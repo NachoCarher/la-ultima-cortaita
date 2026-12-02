@@ -1,0 +1,161 @@
+import { useState } from 'react';
+import { BARRIOS, LAST_BARRIO } from '../../content/barrios';
+import { MUTATOR_MAP } from '../../content/brunchify';
+import { CRIADERAS, TIER_LABEL } from '../../content/criaderas';
+import { criaderaCost } from '../../engine/actions';
+import { duration, fmt } from '../../engine/format';
+import { canTraspasar, nextBarrio, soleraGain } from '../../engine/prestige';
+import { PixelSprite } from '../../sprites/PixelSprite';
+import { useGame } from '../../store/useGame';
+import { burst, floatAt, PALETTES } from '../kit/fx';
+import { PressButton } from '../kit/PressButton';
+import { Badge, Card } from '../kit/Primitives';
+
+export function SoleraTab() {
+  const g = useGame();
+  const s = g.state;
+  const gain = soleraGain(s);
+  const nb = nextBarrio(s);
+  const can = canTraspasar(s);
+  const [armed, setArmed] = useState(false);
+  const lib = s.liberated[s.barrio];
+  const finale = s.barrio === LAST_BARRIO && lib;
+  const passiveNow = s.soleraTotal * 2;
+  const passiveAfter = (s.soleraTotal + gain) * 2;
+
+  const doTraspaso = () => {
+    const ok = finale ? g.startSeason() : g.traspaso();
+    if (ok) {
+      burst(window.innerWidth / 2, window.innerHeight / 3, { count: 26, colors: PALETTES.oro, up: 240, spread: 260 });
+      setArmed(false);
+    }
+    return ok;
+  };
+
+  return (
+    <div className="@container">
+      <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-[380px_1fr]">
+        <div className="space-y-3">
+          <Card title={<><PixelSprite name="bota" size={16} /> {finale ? 'Brunchify contraataca' : 'Traspaso'}</>}>
+            {finale ? (
+              <p className="text-[12.5px] leading-relaxed text-ink-2">
+                Sevilla es tuya. Pero Pelayo ha conseguido otra ronda de financiación… Empieza la <span className="text-gold">temporada {s.season + 2}</span>: Brunchify vuelve a todos los barrios, más fuerte y con
+                nuevas reglas. Tú te llevas toda tu Solera.
+              </p>
+            ) : (
+              <p className="text-[12.5px] leading-relaxed text-ink-2">
+                Traspasas el bar: lo vendes todo y vuelves a empezar con la experiencia criada en <span className="text-gold">Solera</span>.
+                {lib ? (
+                  <> Como has liberado {BARRIOS[s.barrio].name}, abrirás en <span className="text-ink">{BARRIOS[nb].name}</span>.</>
+                ) : (
+                  <> Aún no has liberado {BARRIOS[s.barrio].name}: reabrirías aquí mismo, pero con más Solera.</>
+                )}
+              </p>
+            )}
+            <div className="mt-3 grid grid-cols-3 gap-2 rounded-[6px] border border-line bg-bg-2/60 p-2.5">
+              <div>
+                <div className="text-[11px] text-ink-3">Ganarías</div>
+                <div className="num text-[16px] font-semibold text-gold">+{fmt(gain)}</div>
+              </div>
+              <div>
+                <div className="text-[11px] text-ink-3">Bonus actual</div>
+                <div className="num text-[14px] text-ink-2">+{fmt(passiveNow)} %</div>
+              </div>
+              <div>
+                <div className="text-[11px] text-ink-3">Después</div>
+                <div className="num text-[14px] text-olive">+{fmt(passiveAfter)} %</div>
+              </div>
+            </div>
+            <div className="mt-2 text-[11.5px] text-ink-4">
+              Esta apertura: {duration(s.runTime)} · facturado {fmt(s.runEarned)} €. La Solera crece con la raíz cúbica de lo facturado.
+            </div>
+            {s.mutators.length > 0 && (
+              <div className="mt-2 space-y-1">
+                {s.mutators.map((m) => (
+                  <div key={m} className="text-[11.5px] text-ink-3">
+                    <span className="text-bad">◆</span> {MUTATOR_MAP[m].name}: {MUTATOR_MAP[m].blurb}
+                  </div>
+                ))}
+              </div>
+            )}
+            <PressButton
+              variant={armed ? 'danger' : 'gold'}
+              disabled={!can && !finale}
+              onPress={() => {
+                if (!armed) {
+                  setArmed(true);
+                  setTimeout(() => setArmed(false), 4000);
+                  return;
+                }
+                return doTraspaso();
+              }}
+              className="mt-3 w-full py-2 text-[13px]"
+            >
+              {!can && !finale ? 'Aún no compensa (mínimo 1 de Solera)' : armed ? 'Pulsa otra vez para confirmar' : finale ? 'Empezar nueva temporada' : lib ? `Traspasar y abrir en ${BARRIOS[nb].name}` : 'Traspasar y reabrir'}
+            </PressButton>
+          </Card>
+          <Card title="Solera">
+            <div className="flex items-end justify-between">
+              <div>
+                <div className="text-[11px] text-ink-3">Para gastar</div>
+                <div className="num text-[21px] font-semibold text-gold">{fmt(s.solera)}</div>
+              </div>
+              <div className="text-right">
+                <div className="text-[11px] text-ink-3">Criada en total</div>
+                <div className="num text-[14px] text-ink-2">{fmt(s.soleraTotal)}</div>
+              </div>
+            </div>
+            <p className="mt-2 text-[11.5px] leading-snug text-ink-3">
+              Como en las bodegas de Jerez: lo viejo se mezcla con lo nuevo. Cada punto criado suma un 2 % para siempre, aunque lo gastes en criaderas.
+            </p>
+          </Card>
+        </div>
+        <Card title="Criaderas" right={<span className="text-[11px] text-ink-3">Mejoras permanentes</span>} bodyClass="p-2">
+          {[1, 2, 3, 4].map((tier) => (
+            <div key={tier} className="mb-2 last:mb-0">
+              <div className="mb-1 flex items-center gap-2 px-1 text-[11px] uppercase tracking-wider text-ink-4">
+                <span>{TIER_LABEL[tier]}</span>
+                <span className="h-px flex-1 bg-line" />
+              </div>
+              <div className="grid grid-cols-1 gap-1.5 @2xl:grid-cols-2">
+                {CRIADERAS.filter((c) => c.tier === tier).map((c) => {
+                  const lvl = s.criaderas[c.id] ?? 0;
+                  const maxed = lvl >= c.maxLevel;
+                  const cost = criaderaCost(s, c.id);
+                  const afford = s.solera >= cost;
+                  return (
+                    <div key={c.id} className={`flex items-center gap-2 rounded-[6px] border px-2.5 py-2 ${lvl > 0 ? 'border-gold-2/40 bg-gold-3/10' : 'border-line'}`}>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate text-[12.5px] font-semibold text-ink">{c.name}</span>
+                          {c.maxLevel > 1 && <span className="pixel text-[9px] text-gold-2">{lvl}/{c.maxLevel}</span>}
+                          {c.maxLevel === 1 && lvl > 0 && <Badge tone="gold">Hecho</Badge>}
+                        </div>
+                        <div className="text-[11.5px] leading-snug text-ink-3">{c.blurb}</div>
+                      </div>
+                      {!maxed && (
+                        <PressButton
+                          variant="gold"
+                          affordable={afford}
+                          particles
+                          onPress={(btn) => {
+                            const ok = g.buyCriadera(c.id);
+                            if (ok) floatAt(btn, `−${fmt(cost)}`, 'gold', { dy: -12, size: 10 });
+                            return ok;
+                          }}
+                          className="w-[70px] shrink-0 text-center"
+                        >
+                          <span className="num">{fmt(cost)}</span>
+                        </PressButton>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </Card>
+      </div>
+    </div>
+  );
+}

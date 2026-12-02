@@ -1,0 +1,93 @@
+import type { Franja } from './types';
+
+export const JORNADA = 1800; // segundos reales por jornada
+export const START_Q = 17; // la partida empieza en la 2ª quincena de septiembre: vuelta al cole
+
+export const FRANJAS: { id: Franja; label: string; from: number; traffic: number }[] = [
+  { id: 'desayuno', label: 'Desayuno', from: 0, traffic: 0.8 },
+  { id: 'mediodia', label: 'Mediodía', from: 0.25, traffic: 1.3 },
+  { id: 'tarde', label: 'Tarde', from: 0.55, traffic: 0.75 },
+  { id: 'noche', label: 'Noche', from: 0.75, traffic: 1.15 },
+];
+
+/** El bar abre a las 8:00 y cierra a las 2:00: la jornada son 18 h de reloj de barra. */
+export const OPEN_HOUR = 8;
+export const SERVICE_HOURS = 18;
+
+/** Hora de barra (en tramos de 5 min) para un punto de la jornada. */
+export function clockAt(progress: number): string {
+  const mins = Math.floor((Math.max(0, Math.min(0.9999, progress)) * SERVICE_HOURS * 60) / 5) * 5;
+  const total = OPEN_HOUR * 60 + mins;
+  const h = Math.floor(total / 60) % 24;
+  const m = total % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+/** Posición (0..1) de una hora en punto dentro de la jornada. */
+export function hourPos(h: number): number {
+  const d = (h - OPEN_HOUR + 24) % 24;
+  return d / SERVICE_HOURS;
+}
+
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+export type CalEvent = 'cuaresma' | 'semanaSanta' | 'feria' | 'caracoles' | 'verano' | 'agosto' | 'vela' | 'navidad' | 'invierno';
+
+export const EVENT_LABEL: Record<CalEvent, string> = {
+  cuaresma: 'Cuaresma',
+  semanaSanta: 'Semana Santa',
+  feria: 'Feria de Abril',
+  caracoles: 'Temporada de caracoles',
+  verano: 'Verano',
+  agosto: 'Ola de calor',
+  vela: 'Velá de Santa Ana',
+  navidad: 'Navidad',
+  invierno: 'Invierno',
+};
+
+export function eventsAtQ(q: number): CalEvent[] {
+  const e: CalEvent[] = [];
+  if (q === 4 || q === 5) e.push('cuaresma');
+  if (q === 6) e.push('semanaSanta');
+  if (q === 7) e.push('feria');
+  if (q >= 8 && q <= 11) e.push('caracoles');
+  if (q >= 11 && q <= 17) e.push('verano');
+  if (q === 14 || q === 15) e.push('agosto');
+  if (q === 13) e.push('vela');
+  if (q === 23) e.push('navidad');
+  if (q <= 3 || q >= 21) e.push('invierno');
+  return e;
+}
+
+export interface Calendar {
+  j: number; // jornada global
+  progress: number; // 0..1 dentro de la jornada
+  q: number; // quincena 0..23
+  year: number;
+  franja: Franja;
+  franjaIndex: number;
+  events: CalEvent[];
+  label: string; // "2ª quincena de abril"
+}
+
+export function calendar(time: number): Calendar {
+  const j = Math.floor(time / JORNADA);
+  const progress = (time - j * JORNADA) / JORNADA;
+  const abs = START_Q + j;
+  const q = abs % 24;
+  const year = Math.floor(abs / 24);
+  let fi = 0;
+  for (let i = 0; i < FRANJAS.length; i++) if (progress >= FRANJAS[i].from) fi = i;
+  return {
+    j,
+    progress,
+    q,
+    year,
+    franja: FRANJAS[fi].id,
+    franjaIndex: fi,
+    events: eventsAtQ(q),
+    label: `${q % 2 === 0 ? '1ª' : '2ª'} quincena de ${MESES[Math.floor(q / 2)]}`,
+  };
+}
+
+export const has = (c: Calendar, e: CalEvent) => c.events.includes(e);

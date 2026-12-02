@@ -1,0 +1,154 @@
+import { BARRIOS } from '../content/barrios';
+import { PRODUCT_IDS, STARTING_PRODUCTS } from '../content/products';
+import { UPGRADES } from '../content/upgrades';
+import { JORNADA } from './calendar';
+import type { GameState, ProductId, ProductState, TwistState } from './types';
+
+export const SAVE_VERSION = 2;
+export const START_CASH = 10;
+
+export function freshProducts(): Record<ProductId, ProductState> {
+  const out = {} as Record<ProductId, ProductState>;
+  for (const id of PRODUCT_IDS) out[id] = { unlocked: STARTING_PRODUCTS.includes(id), recipe: 0, priceMult: 1 };
+  return out;
+}
+
+export function freshUpgrades(): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const u of UPGRADES) out[u.id] = 0;
+  // Se empieza con lo puesto: un grifo, una mesa y un camarero (tú).
+  out.grifos = 1;
+  out.mesas = 1;
+  out.camareros = 1;
+  return out;
+}
+
+export function freshTwist(bando: TwistState['bando'] = null): TwistState {
+  return {
+    aceite: 1,
+    crops: [{ plantedAt: null }, { plantedAt: null }, { plantedAt: null }, { plantedAt: null }],
+    km0Until: [0, 0, 0, 0],
+    autenticidad: 1,
+    paella: false,
+    paellaUsed: false,
+    bando,
+    derbiMood: 0,
+    derbiMoodUntil: 0,
+    caseta: 0,
+  };
+}
+
+export function createInitialState(seed = Date.now() % 2147483647): GameState {
+  return {
+    version: SAVE_VERSION,
+    rng: seed | 0,
+    time: 0,
+    runTime: 0,
+    lastSeen: Date.now(),
+    cash: START_CASH,
+    runEarned: 0,
+    totalEarned: 0,
+    barrio: 0,
+    season: 0,
+    mutators: [],
+    liberated: BARRIOS.map(() => false),
+    products: freshProducts(),
+    upgrades: freshUpgrades(),
+    reputation: 3,
+    share: 0,
+    service: 1,
+    solera: 0,
+    soleraTotal: 0,
+    criaderas: {},
+    parroquianos: {},
+    achievements: {},
+    libreta: { barrios: BARRIOS.map(() => false), products: { cortaita: true, cafe: true } },
+    stats: {
+      pours: 0,
+      perfectPours: 0,
+      bestStreak: 0,
+      customers: 0,
+      lost: 0,
+      sold: {},
+      traspasos: 0,
+      purchases: 0,
+      countered: 0,
+      aceiteChanges: 0,
+      harvests: 0,
+      derbisWon: 0,
+      paellasSold: 0,
+      maxProfit: 0,
+      playTime: 0,
+    },
+    pour: { streak: 0, readyAt: 0, buffUntil: 0, buffPct: 0, autoAt: 0 },
+    rival: { active: null, activeUntil: 0, countered: false, nextAt: JORNADA * 1.5, next: 'mimosas' },
+    twist: freshTwist(),
+    history: {
+      samples: [],
+      jornadas: [],
+      acc: { j: 0, revenue: 0, costs: 0, customers: 0, lost: 0, sold: {} },
+      lastSampleAt: -Infinity,
+    },
+    settings: { buyAmount: 1, autobuy: {} },
+    ending: { seen: false, pending: false },
+    seenBarrioIntro: -1,
+    ui: [],
+    uiSeen: [],
+  };
+}
+
+/** Rellena campos que falten en partidas antiguas (migración suave). */
+export function migrate(raw: unknown): GameState {
+  const base = createInitialState();
+  if (!raw || typeof raw !== 'object') return base;
+  renameProducts(raw as Record<string, unknown>);
+  const merged = deepMerge(base, raw as Record<string, unknown>) as GameState;
+  // Productos o mejoras nuevos que no existían en el guardado
+  for (const id of PRODUCT_IDS) if (!merged.products[id]) merged.products[id] = { unlocked: false, recipe: 0, priceMult: 1 };
+  for (const u of UPGRADES) if (merged.upgrades[u.id] === undefined) merged.upgrades[u.id] = 0;
+  while (merged.liberated.length < BARRIOS.length) merged.liberated.push(false);
+  while (merged.libreta.barrios.length < BARRIOS.length) merged.libreta.barrios.push(false);
+  if (!Number.isFinite(merged.history.lastSampleAt)) merged.history.lastSampleAt = -Infinity;
+  merged.version = SAVE_VERSION;
+  return merged;
+}
+
+/**
+ * v1 → v2: en Sevilla la cortaita es la cerveza. El antiguo 'cana' pasa a 'cortaita'
+ * y la antigua 'cortaita' (el café) pasa a 'cafe'. Se renombra en todo registro por producto.
+ */
+function renameProducts(raw: Record<string, unknown>) {
+  if (typeof raw.version === 'number' && raw.version >= 2) return;
+  const swap = (rec: unknown) => {
+    if (!rec || typeof rec !== 'object') return;
+    const r = rec as Record<string, unknown>;
+    if (!('cana' in r) && !('cortaita' in r)) return;
+    const oldCana = r.cana;
+    const oldCortaita = r.cortaita;
+    delete r.cana;
+    delete r.cortaita;
+    if (oldCortaita !== undefined) r.cafe = oldCortaita;
+    if (oldCana !== undefined) r.cortaita = oldCana;
+  };
+  const get = (o: unknown, k: string) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined);
+  swap(raw.products);
+  swap(get(raw.stats, 'sold'));
+  swap(get(raw.libreta, 'products'));
+  const hist = raw.history;
+  swap(get(get(hist, 'acc'), 'sold'));
+  const jornadas = get(hist, 'jornadas');
+  if (Array.isArray(jornadas)) for (const j of jornadas) swap(get(j, 'sold'));
+}
+
+function deepMerge(base: unknown, over: unknown): unknown {
+  if (Array.isArray(base)) return Array.isArray(over) ? over : base;
+  if (base && typeof base === 'object') {
+    if (!over || typeof over !== 'object' || Array.isArray(over)) return base;
+    const out: Record<string, unknown> = { ...(base as Record<string, unknown>) };
+    for (const [k, v] of Object.entries(over as Record<string, unknown>)) {
+      out[k] = k in out ? deepMerge(out[k], v) : v;
+    }
+    return out;
+  }
+  return over === undefined || (typeof over !== typeof base && base !== null && base !== -Infinity) ? base : over;
+}

@@ -1,0 +1,207 @@
+import { describe, expect, it } from 'vitest';
+import { BARRIOS } from '../../src/content/barrios';
+import { buyUpgrade, unlockProduct, upgradeCost } from '../../src/engine/actions';
+import { calendar } from '../../src/engine/calendar';
+import { maxAffordable, seriesCost } from '../../src/engine/costs';
+import { computeFlows, served } from '../../src/engine/economy';
+import { fmt, money } from '../../src/engine/format';
+import { collectMods } from '../../src/engine/mods';
+import { offlineCap, simulateOffline } from '../../src/engine/offline';
+import { scorePour } from '../../src/engine/pour';
+import { soleraGain, startSeason, traspaso } from '../../src/engine/prestige';
+import { deserialize, exportSave, importSave, serialize } from '../../src/engine/save';
+import { createInitialState, migrate } from '../../src/engine/state';
+import { tick } from '../../src/engine/tick';
+import type { GameEvent } from '../../src/engine/types';
+
+const flowsOf = (s: ReturnType<typeof createInitialState>) => {
+  const cal = calendar(s.time);
+  return computeFlows(s, collectMods(s, cal), cal);
+};
+
+describe('costes', () => {
+  it('la serie geométrica suma bien', () => {
+    expect(seriesCost(10, 2, 0, 3)).toBeCloseTo(10 + 20 + 40);
+    expect(seriesCost(10, 2, 2, 1)).toBeCloseTo(40);
+    expect(seriesCost(5, 1, 7, 4)).toBe(20);
+  });
+  it('máximo asequible no se pasa ni se queda corto', () => {
+    for (const cash of [0, 9, 10, 29, 30, 70, 1e6]) {
+      const n = maxAffordable(10, 2, 0, cash);
+      expect(seriesCost(10, 2, 0, n)).toBeLessThanOrEqual(cash + 1e-9);
+      expect(seriesCost(10, 2, 0, n + 1)).toBeGreaterThan(cash);
+    }
+  });
+});
+
+describe('formato es-ES con escala larga', () => {
+  it('formatea miles, millones y billones', () => {
+    expect(fmt(1234)).toBe('1.234');
+    expect(fmt(12430)).toBe('12.430');
+    expect(fmt(1_250_000)).toBe('1,25 M');
+    expect(fmt(3.4e9)).toBe('3,40 mil M');
+    expect(fmt(7.1e12)).toBe('7,10 B');
+    expect(money(1.6)).toBe('1,60 €');
+  });
+});
+
+describe('cuello de botella', () => {
+  it('el servicio suave es monótono y tiende a 1', () => {
+    expect(served(0)).toBe(0);
+    expect(served(0.5)).toBeLessThan(served(1));
+    expect(served(1)).toBeLessThan(served(2));
+    expect(served(100)).toBe(1);
+    expect(served(0.5)).toBeLessThanOrEqual(0.5);
+  });
+  it('sin cocina no se sirven tapas', () => {
+    const s = createInitialState(1);
+    s.products.tosta.unlocked = true;
+    const f = flowsOf(s);
+    expect(f.capacity.cocina).toBe(0);
+    expect(f.served.tosta ?? 0).toBe(0);
+  });
+  it('mejorar la estación limitante sube el beneficio', () => {
+    const s = createInitialState(1);
+    s.cash = 1e9;
+    const before = flowsOf(s);
+    const st = before.limiter === 'clientela' ? 'pizarra' : ({ aforo: 'mesas', barra: 'grifos', cocina: 'fogones', sala: 'camareros' } as const)[before.limiter];
+    buyUpgrade(s, st, 5, []);
+    expect(flowsOf(s).profit).toBeGreaterThan(before.profit);
+  });
+});
+
+describe('tick', () => {
+  it('es determinista', () => {
+    const a = createInitialState(42);
+    const b = createInitialState(42);
+    for (let i = 0; i < 2000; i++) {
+      tick(a, 1);
+      tick(b, 1);
+    }
+    a.lastSeen = b.lastSeen = 0;
+    expect(serialize(a)).toBe(serialize(b));
+  });
+  it('acumula caja y nunca la deja en negativo', () => {
+    const s = createInitialState(3);
+    const c0 = s.cash;
+    for (let i = 0; i < 600; i++) tick(s, 1);
+    expect(s.cash).toBeGreaterThan(c0);
+    expect(s.cash).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('offline', () => {
+  it('respeta el tope de horas', () => {
+    const s = createInitialState(5);
+    const rep = simulateOffline(s, 48 * 3600);
+    expect(rep.simulated).toBe(offlineCap(s));
+    expect(rep.earned).toBeGreaterThan(0);
+  });
+  it('sin tope cuando la pestaña seguía abierta', () => {
+    const s = createInitialState(5);
+    const rep = simulateOffline(s, 10 * 3600, false);
+    expect(rep.simulated).toBe(10 * 3600);
+  });
+});
+
+describe('caña', () => {
+  it('puntúa según la espuma', () => {
+    const s = createInitialState(1);
+    expect(scorePour(s, 0.82)).toBe('perfecta');
+    expect(scorePour(s, 0.75)).toBe('buena');
+    expect(scorePour(s, 0.4)).toBe('corta');
+    expect(scorePour(s, 1.05)).toBe('pasada');
+  });
+});
+
+describe('traspaso', () => {
+  it('conserva Solera, Libreta y parroquianos y avanza de barrio si está liberado', () => {
+    const s = createInitialState(9);
+    s.cash = 1e12;
+    s.runEarned = 1e12;
+    unlockProduct(s, 'tosta', []);
+    s.parroquianos.manolo = 1;
+    s.achievements.cash1k = 1;
+    s.liberated[0] = true;
+    const gain = soleraGain(s);
+    expect(gain).toBeGreaterThan(0);
+    const ev: GameEvent[] = [];
+    expect(traspaso(s, ev)).toBe(true);
+    expect(s.barrio).toBe(1);
+    expect(s.soleraTotal).toBe(gain);
+    expect(s.libreta.products.tosta).toBe(true);
+    expect(s.products.tosta.unlocked).toBe(false);
+    expect(s.parroquianos.manolo).toBe(1);
+    expect(s.achievements.cash1k).toBe(1);
+    expect(s.upgrades.grifos).toBe(1);
+    expect(s.runEarned).toBe(0);
+  });
+  it('sin liberar se reabre en el mismo barrio', () => {
+    const s = createInitialState(9);
+    s.runEarned = 1e9;
+    traspaso(s, []);
+    expect(s.barrio).toBe(0);
+  });
+  it('la nueva temporada solo tras liberar El Salvador', () => {
+    const s = createInitialState(9);
+    expect(startSeason(s, [])).toBe(false);
+    s.barrio = BARRIOS.length - 1;
+    s.liberated = s.liberated.map(() => true);
+    expect(startSeason(s, [])).toBe(true);
+    expect(s.season).toBe(1);
+    expect(s.barrio).toBe(0);
+    expect(s.liberated.every((x) => !x)).toBe(true);
+    expect(s.mutators.length).toBeGreaterThan(0);
+  });
+});
+
+describe('guardado', () => {
+  it('ida y vuelta por JSON y por código exportado', () => {
+    const s = createInitialState(11);
+    for (let i = 0; i < 100; i++) tick(s, 1);
+    s.cash = 1234.5;
+    expect(deserialize(serialize(s)).cash).toBe(1234.5);
+    const code = exportSave(s);
+    expect(code.startsWith('LUC1:')).toBe(true);
+    expect(importSave(code).cash).toBe(1234.5);
+    expect(() => importSave('basura')).toThrow();
+  });
+  it('migra partidas antiguas sin campos nuevos', () => {
+    const old = JSON.parse(serialize(createInitialState(2)));
+    delete old.twist;
+    delete old.upgrades.tpv;
+    old.liberated = [true];
+    const m = migrate(old);
+    expect(m.twist.aceite).toBe(1);
+    expect(m.upgrades.tpv).toBe(0);
+    expect(m.liberated.length).toBe(BARRIOS.length);
+    expect(m.liberated[0]).toBe(true);
+  });
+  it('v1 → v2: la caña pasa a cortaita y la cortaita (café) a café', () => {
+    const old = JSON.parse(serialize(createInitialState(3)));
+    old.version = 1;
+    old.products = { ...old.products, cana: { unlocked: true, recipe: 40, priceMult: 1 }, cortaita: { unlocked: true, recipe: 7, priceMult: 1 } };
+    delete old.products.cafe;
+    old.stats.sold = { cana: 900, cortaita: 120 };
+    old.libreta.products = { cana: true, cortaita: true };
+    old.history.jornadas = [{ j: 0, revenue: 1, costs: 0, customers: 1, lost: 0, sold: { cana: 5 } }];
+    const m = migrate(old);
+    expect(m.products.cortaita.recipe).toBe(40);
+    expect(m.products.cafe.recipe).toBe(7);
+    expect((m.products as Record<string, unknown>).cana).toBeUndefined();
+    expect(m.stats.sold).toEqual({ cortaita: 900, cafe: 120 });
+    expect(m.libreta.products.cafe).toBe(true);
+    expect(m.history.jornadas[0].sold.cortaita).toBe(5);
+    // Un guardado ya migrado no se vuelve a tocar
+    expect(migrate(JSON.parse(serialize(m))).products.cortaita.recipe).toBe(40);
+  });
+  it('las mejoras se pagan', () => {
+    const s = createInitialState(1);
+    s.cash = 100;
+    const c = upgradeCost(s, 'mesas', 1);
+    expect(buyUpgrade(s, 'mesas', 1, [])).toBe(true);
+    expect(s.cash).toBeCloseTo(100 - c);
+    s.cash = 0;
+    expect(buyUpgrade(s, 'mesas', 1, [])).toBe(false);
+  });
+});

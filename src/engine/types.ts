@@ -1,0 +1,297 @@
+// Tipos centrales del motor. Nada de React aquí.
+
+export type Franja = 'desayuno' | 'mediodia' | 'tarde' | 'noche';
+export type Station = 'aforo' | 'barra' | 'cocina' | 'sala';
+export type Limiter = 'clientela' | Station;
+export type ProductKind = 'bebida' | 'tapa';
+
+export type ProductId =
+  | 'cortaita'
+  | 'cafe'
+  | 'tercio'
+  | 'tinto'
+  | 'rebujito'
+  | 'manzanilla'
+  | 'tosta'
+  | 'pringa'
+  | 'ensaladilla'
+  | 'croquetas'
+  | 'espinacas'
+  | 'serranito'
+  | 'papas'
+  | 'pavias'
+  | 'carrillada'
+  | 'solomillo'
+  | 'pescaito'
+  | 'tortillitas'
+  | 'torrijas'
+  | 'caracoles'
+  | 'paella';
+
+export type FranjaWeights = Record<Franja, number>;
+
+export interface ProductDef {
+  id: ProductId;
+  name: string;
+  kind: ProductKind;
+  price: number; // € por unidad
+  unitCost: number; // coste de materia prima
+  demand: number; // peso relativo de demanda
+  franjas: FranjaWeights;
+  unlockCost: number;
+  fromBarrio: number; // índice de barrio desde el que existe
+  recipeBase: number; // coste base de mejorar receta
+  fried?: boolean;
+  seasonal?: number[]; // quincenas en las que se sirve (0..23)
+  special?: boolean; // fuera de la carta normal y de la Libreta (la paella de los guiris)
+  sprite: string;
+  blurb: string;
+}
+
+export type UpgradeCategory = 'barra' | 'cocina' | 'aforo' | 'clientela' | 'equipo' | 'automatizacion';
+
+export interface UpgradeDef {
+  id: string;
+  name: string;
+  category: UpgradeCategory;
+  sprite: string;
+  blurb: string;
+  base: number;
+  growth: number;
+  /** aporte aditivo por nivel a una estación (unidades/min) */
+  station?: Station | 'trafico';
+  perLevel?: number;
+  /** multiplicador por nivel a una estación (p. ej. 1.5) */
+  mult?: { target: Station | 'trafico' | 'todas' | 'coste' | 'precio'; factor: number };
+  maxLevel?: number;
+  /** solo existe en estos barrios */
+  onlyBarrio?: number[];
+}
+
+export interface BarrioDef {
+  id: string;
+  name: string;
+  twist: string; // nombre corto del giro
+  twistBlurb: string;
+  traffic: number; // clientes/min base
+  rival: number; // facturación de Brunchify en el barrio (€/s)
+  rent: number; // alquiler + luz, fracción de los ingresos
+  lore: string;
+  liberatedText: string;
+}
+
+export interface CriaderaDef {
+  id: string;
+  name: string;
+  blurb: string;
+  cost: number; // solera por nivel (base)
+  growth: number;
+  maxLevel: number;
+  tier: number; // fila del árbol (1ª criadera, 2ª...)
+}
+
+export interface ParroquianoDef {
+  id: string;
+  name: string;
+  blurb: string;
+  sprite: string;
+  bonusText: string;
+  hint: string; // pista de desbloqueo
+}
+
+export interface AchievementDef {
+  id: string;
+  name: string;
+  blurb: string;
+}
+
+export interface RivalCampaignDef {
+  id: string;
+  name: string;
+  blurb: string;
+  effect: string; // texto del efecto
+  counter: string; // nombre de la contraprogramación
+  counterBlurb: string;
+}
+
+export interface MutatorDef {
+  id: string;
+  name: string;
+  blurb: string;
+}
+
+// ───────── Estado ─────────
+
+export interface ProductState {
+  unlocked: boolean;
+  recipe: number;
+  priceMult: number; // ajustable desde El Arenal
+}
+
+export interface PourState {
+  streak: number;
+  readyAt: number; // tiempo de juego en que el vaso vuelve a estar listo
+  buffUntil: number; // tiempo de juego (s)
+  buffPct: number;
+  autoAt: number; // próximo tiro automático
+}
+
+export interface RivalState {
+  active: string | null;
+  activeUntil: number;
+  countered: boolean;
+  nextAt: number;
+  next: string;
+}
+
+export interface CropState {
+  plantedAt: number | null; // tiempo de juego
+}
+
+export interface TwistState {
+  aceite: number; // 0..1 (Triana)
+  crops: CropState[]; // Miraflores
+  km0Until: number[]; // por cultivo
+  autenticidad: number; // 0..1 (Santa Cruz)
+  paella: boolean;
+  paellaUsed: boolean; // se puso paella en algún momento de este traspaso
+  bando: 'betis' | 'sevilla' | null;
+  derbiMood: number; // +1 celebración, -1 luto, 0 normal
+  derbiMoodUntil: number;
+  caseta: number; // nivel de caseta (Los Remedios)
+}
+
+export interface Sample {
+  t: number;
+  cash: number;
+  profit: number; // €/s
+  revenue: number;
+  costs: number;
+  customers: number; // cl/min
+  share: number;
+}
+
+export interface JornadaSummary {
+  j: number;
+  revenue: number;
+  costs: number;
+  customers: number;
+  lost: number;
+  sold: Partial<Record<ProductId, number>>;
+}
+
+export interface JornadaAcc {
+  j: number;
+  revenue: number;
+  costs: number;
+  customers: number;
+  lost: number;
+  sold: Partial<Record<ProductId, number>>;
+}
+
+export interface Stats {
+  pours: number;
+  perfectPours: number;
+  bestStreak: number;
+  customers: number;
+  lost: number;
+  sold: Partial<Record<ProductId, number>>;
+  traspasos: number;
+  purchases: number;
+  countered: number;
+  aceiteChanges: number;
+  harvests: number;
+  derbisWon: number;
+  paellasSold: number;
+  maxProfit: number;
+  playTime: number;
+}
+
+export interface Settings {
+  buyAmount: 1 | 10 | 'max';
+  autobuy: Partial<Record<UpgradeCategory | 'recetas', boolean>>;
+}
+
+export interface GameState {
+  version: number;
+  rng: number;
+  time: number; // segundos de juego acumulados (incluye offline)
+  runTime: number;
+  lastSeen: number; // ms reales (Date.now) del último guardado/tick
+  cash: number;
+  runEarned: number;
+  totalEarned: number;
+  barrio: number;
+  season: number; // 0 = primera temporada; 1+ = Brunchify contraataca
+  mutators: string[];
+  liberated: boolean[];
+  products: Record<ProductId, ProductState>;
+  upgrades: Record<string, number>;
+  reputation: number; // 0..5
+  share: number;
+  service: number; // % de servicio de la última lectura (0..1)
+  solera: number;
+  soleraTotal: number;
+  criaderas: Record<string, number>;
+  parroquianos: Record<string, number>; // id → tiempo de desbloqueo
+  achievements: Record<string, number>;
+  libreta: { barrios: boolean[]; products: Partial<Record<ProductId, boolean>> };
+  stats: Stats;
+  pour: PourState;
+  rival: RivalState;
+  twist: TwistState;
+  history: { samples: Sample[]; jornadas: JornadaSummary[]; acc: JornadaAcc; lastSampleAt: number };
+  settings: Settings;
+  ending: { seen: boolean; pending: boolean };
+  seenBarrioIntro: number;
+  ui: string[]; // secciones del dashboard ya desbloqueadas
+  uiSeen: string[]; // secciones que el jugador ya ha abierto
+}
+
+// ───────── Eventos que el motor emite para la UI ─────────
+
+export type GameEvent =
+  | { type: 'unlockProduct'; id: ProductId }
+  | { type: 'purchase'; id: string; levels: number; delta: number }
+  | { type: 'milestone'; id: string; level: number }
+  | { type: 'pour'; quality: PourQuality; amount: number; streak: number }
+  | { type: 'liberated'; barrio: number }
+  | { type: 'parroquiano'; id: string }
+  | { type: 'achievement'; id: string }
+  | { type: 'rival'; id: string }
+  | { type: 'rivalEnd'; id: string; countered: boolean }
+  | { type: 'jornada'; j: number }
+  | { type: 'derbi'; won: boolean }
+  | { type: 'harvest'; crop: number }
+  | { type: 'traspaso'; solera: number }
+  | { type: 'ending' }
+  | { type: 'autobuy'; id: string }
+  | { type: 'feature'; id: string };
+
+export type PourQuality = 'perfecta' | 'buena' | 'corta' | 'pasada';
+
+// ───────── Resultado del cálculo de flujos ─────────
+
+export interface Flows {
+  arrivals: number; // cl/min que querían entrar
+  customers: number; // cl/min atendidos (dentro)
+  lost: number; // cl/min que se van
+  demand: Partial<Record<ProductId, number>>; // u/min
+  served: Partial<Record<ProductId, number>>; // u/min
+  revenueByProduct: Partial<Record<ProductId, number>>; // €/s
+  capacity: Record<Station, number>; // por minuto
+  load: Record<Station, number>; // demanda sobre cada estación (por minuto)
+  utilization: Record<Limiter, number>; // 0..1+
+  limiter: Limiter;
+  serviceRatio: number; // 0..1
+  revenue: number; // €/s
+  ingredients: number; // €/s
+  wages: number; // €/s
+  rent: number; // €/s
+  costs: number; // €/s
+  profit: number; // €/s
+  attraction: number;
+  rivalStrength: number;
+  shareTarget: number;
+  repTarget: number;
+}

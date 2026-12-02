@@ -1,0 +1,46 @@
+// Revelación progresiva del dashboard: al principio solo caja, grifo y carta.
+// Cada sección aparece cuando empieza a tener sentido (y se anuncia como un pequeño logro).
+import { soleraGain } from './prestige';
+import type { GameEvent, GameState } from './types';
+
+export type Feature = 'mejoras' | 'cuello' | 'equipo' | 'barrio' | 'reputacion' | 'calendario' | 'datos' | 'libreta' | 'solera';
+
+export const FEATURE_INFO: Record<Feature, { title: string; text: string }> = {
+  mejoras: { title: 'Mejoras', text: 'Más grifos, mesas y fogones. Lo verde es lo que ganarías por segundo.' },
+  cuello: { title: 'Cuello de botella', text: 'Te dice qué frena el bar: aforo, barra, cocina, sala o falta de gente.' },
+  equipo: { title: 'Equipo', text: 'Camareros, cocineros y, más adelante, un encargado que compra por ti.' },
+  barrio: { title: 'Barrio y Brunchify', text: 'Quítale clientela a Brunchify: con el 51 % de cuota, el barrio es tuyo.' },
+  reputacion: { title: 'Reputación', text: 'Si nadie se queda sin servir, sube la reputación y viene más gente.' },
+  calendario: { title: 'Calendario', text: 'Desayuno, mediodía, tarde y noche. Y Cuaresma, Feria, caracoles…' },
+  datos: { title: 'Datos', text: 'Gráficas, cuenta de resultados y qué se vende más.' },
+  libreta: { title: 'La libreta', text: 'Barrios, carta, parroquianos y logros. Complétala entera.' },
+  solera: { title: 'Solera', text: 'Traspasa el bar para criar Solera: bonus para siempre y el siguiente barrio.' },
+};
+
+const RULES: Record<Feature, (s: GameState) => boolean> = {
+  mejoras: (s) => s.stats.purchases >= 1 || s.totalEarned >= 12 || s.stats.pours >= 3,
+  cuello: (s) => s.stats.purchases >= 2 || s.totalEarned >= 30,
+  barrio: (s) => s.totalEarned >= 45 || s.share >= 0.1 || s.barrio > 0 || s.season > 0,
+  equipo: (s) => s.totalEarned >= 90,
+  reputacion: (s) => s.totalEarned >= 150,
+  calendario: (s) => s.stats.playTime >= 300,
+  libreta: (s) => Object.keys(s.achievements).length >= 2 || s.barrio > 0,
+  datos: (s) => s.stats.playTime >= 600 || s.totalEarned >= 600,
+  solera: (s) => s.soleraTotal > 0 || s.stats.traspasos > 0 || s.liberated[s.barrio] || soleraGain(s) >= 1,
+};
+
+export const FEATURES = Object.keys(RULES) as Feature[];
+
+export function hasFeature(s: GameState, f: Feature) {
+  return s.ui.includes(f);
+}
+
+/** Desbloquea lo que toque. `silent` para partidas cargadas (sin avisos). */
+export function revealFeatures(s: GameState, events: GameEvent[] | null) {
+  for (const f of FEATURES) {
+    if (s.ui.includes(f) || !RULES[f](s)) continue;
+    s.ui.push(f);
+    if (events) events.push({ type: 'feature', id: f });
+    else s.uiSeen.push(f);
+  }
+}

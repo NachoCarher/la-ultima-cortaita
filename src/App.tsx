@@ -1,0 +1,133 @@
+import { useEffect, useState } from 'react';
+import { game } from './store/game';
+import { useGame } from './store/useGame';
+import { Card } from './ui/kit/Primitives';
+import { Header } from './ui/layout/Header';
+import { KpiStrip } from './ui/layout/KpiStrip';
+import { BottomNav, Sidebar } from './ui/layout/Sidebar';
+import { Ticker } from './ui/layout/Ticker';
+import { BarrioIntro } from './ui/overlays/BarrioIntro';
+import { Ending } from './ui/overlays/Ending';
+import { OfflineReport } from './ui/overlays/OfflineReport';
+import { Toasts } from './ui/overlays/Toasts';
+import { Bottleneck } from './ui/panels/Bottleneck';
+import { CalendarCard } from './ui/panels/CalendarCard';
+import { Grifo } from './ui/panels/Grifo';
+import { RivalCard } from './ui/panels/RivalCard';
+import { hasFeature } from './engine/reveal';
+import { TABS, visibleTabs, type TabId } from './ui/tabs';
+import { AjustesTab } from './ui/tabs/AjustesTab';
+import { BarraTab } from './ui/tabs/BarraTab';
+import { BarrioTab } from './ui/tabs/BarrioTab';
+import { DatosTab } from './ui/tabs/DatosTab';
+import { EquipoTab } from './ui/tabs/EquipoTab';
+import { LibretaTab } from './ui/tabs/LibretaTab';
+import { MejorasTab } from './ui/tabs/MejorasTab';
+import { SoleraTab } from './ui/tabs/SoleraTab';
+
+const TAB_KEY = 'luc.tab';
+
+function readTab(): TabId {
+  try {
+    const t = localStorage.getItem(TAB_KEY) as TabId | null;
+    if (t && TABS.some((x) => x.id === t)) return t;
+  } catch {
+    /* sin almacenamiento */
+  }
+  return 'barra';
+}
+
+/** ¿Hay sitio para la columna lateral fija? (≥1280 px) */
+function useWide() {
+  const q = '(min-width: 1280px)';
+  const [wide, setWide] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setWide(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return wide;
+}
+
+export default function App() {
+  const g = useGame();
+  const s = g.state;
+  const [tabRaw, setTabState] = useState<TabId>(readTab);
+  const wide = useWide();
+  const tab: TabId = visibleTabs(s.ui).some((t) => t.id === tabRaw) ? tabRaw : 'barra';
+
+  useEffect(() => {
+    game.start();
+  }, []);
+
+  const setTab = (t: TabId) => {
+    setTabState(t);
+    const f = TABS.find((x) => x.id === t)?.feature;
+    if (f) game.markSeen(f);
+    try {
+      localStorage.setItem(TAB_KEY, t);
+    } catch {
+      /* nada */
+    }
+  };
+
+  const content = {
+    barra: <BarraTab showBottleneck={!wide} />,
+    mejoras: <MejorasTab />,
+    equipo: <EquipoTab />,
+    barrio: <BarrioTab showRival={!wide} />,
+    datos: <DatosTab />,
+    solera: <SoleraTab />,
+    libreta: <LibretaTab />,
+    ajustes: <AjustesTab />,
+  }[tab];
+
+  return (
+    <div className="relative z-10 mx-auto flex h-full max-w-[1680px] 2xl:border-x 2xl:border-line">
+      <Sidebar tab={tab} onTab={setTab} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Header />
+        <KpiStrip />
+        <div className="flex min-h-0 flex-1 gap-3 px-3 pb-2 pt-3 md:px-4">
+          <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pr-1" key={tab}>
+            <div className="animate-fade-in">
+              <BarrioIntro />
+              {content}
+            </div>
+          </main>
+          {wide && (
+            <aside className="flex w-[300px] shrink-0 flex-col gap-3 overflow-y-auto pb-1">
+              <Card title="El grifo">
+                <Grifo />
+              </Card>
+              {hasFeature(s, 'cuello') && (
+                <Card title="Cuello de botella" className="animate-rise">
+                  <Bottleneck />
+                </Card>
+              )}
+              {hasFeature(s, 'barrio') && (
+                <Card title="Brunchify" className="animate-rise">
+                  <RivalCard />
+                </Card>
+              )}
+              {hasFeature(s, 'calendario') && (
+                <Card title="Calendario" className="animate-rise">
+                  <CalendarCard />
+                </Card>
+              )}
+            </aside>
+          )}
+        </div>
+        <footer className="flex shrink-0 items-center gap-4 border-t border-line bg-bg-2/70 px-3 py-1.5 md:px-4">
+          {!wide && <Grifo compact />}
+          <Ticker />
+        </footer>
+        <BottomNav tab={tab} onTab={setTab} />
+      </div>
+      <Toasts />
+      <OfflineReport />
+      <Ending onGoSolera={() => setTab('solera')} />
+    </div>
+  );
+}

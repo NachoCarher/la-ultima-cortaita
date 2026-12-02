@@ -1,0 +1,320 @@
+// Store externo: motor + bucle + persistencia. React solo se suscribe.
+import { autobuy, AUTO_CATS, hasEncargado, type AutoCat } from '../engine/autobuy';
+import * as A from '../engine/actions';
+import { calendar, type Calendar } from '../engine/calendar';
+import type { Mods } from '../engine/mods';
+import { simulateOffline, type OfflineReport } from '../engine/offline';
+import { startSeason, traspaso } from '../engine/prestige';
+import { counterRival } from '../engine/rival';
+import { clearLocal, exportSave, importSave, loadLocal, saveLocal } from '../engine/save';
+import { revealFeatures } from '../engine/reveal';
+import { createInitialState } from '../engine/state';
+import { peek, tick } from '../engine/tick';
+import type { Flows, GameEvent, GameState, ProductId, PourQuality } from '../engine/types';
+
+const TICK_MS = 100;
+const NOTIFY_MS = 200;
+const SAVE_MS = 10_000;
+const AUTOBUY_MS = 2_000;
+/** Si la pestaña estuvo dormida más que esto, se enseña informe al volver. */
+const REPORT_AFTER_S = 120;
+
+type Listener = () => void;
+type EventListener = (e: GameEvent) => void;
+
+export interface UiEvent {
+  kind: 'purchase' | 'fail';
+  id: string;
+  el?: HTMLElement | null;
+  delta?: number;
+}
+
+class GameStore {
+  state: GameState;
+  flows!: Flows;
+  mods!: Mods;
+  cal!: Calendar;
+  version = 0;
+  offlineReport: OfflineReport | null = null;
+
+  private listeners = new Set<Listener>();
+  private eventListeners = new Set<EventListener>();
+  private timer: ReturnType<typeof setInterval> | null = null;
+  private lastReal = 0;
+  private lastNotify = 0;
+  private lastSave = 0;
+  private lastAutobuy = 0;
+
+  constructor() {
+    const loaded = typeof localStorage !== 'undefined' ? loadLocal() : null;
+    this.state = loaded ?? createInitialState();
+    if (loaded) {
+      const away = (Date.now() - loaded.lastSeen) / 1000;
+      if (away > 5) {
+        const rep = simulateOffline(this.state, away);
+        if (away > REPORT_AFTER_S) this.offlineReport = rep;
+      }
+      revealFeatures(this.state, null);
+    }
+    this.refresh();
+  }
+
+  // ── Suscripción ──
+  subscribe = (l: Listener) => {
+    this.listeners.add(l);
+    return () => {
+      this.listeners.delete(l);
+    };
+  };
+  getVersion = () => this.version;
+  onEvent(l: EventListener) {
+    this.eventListeners.add(l);
+    return () => {
+      this.eventListeners.delete(l);
+    };
+  }
+
+  private refresh() {
+    const p = peek(this.state);
+    this.flows = p.flows;
+    this.mods = p.mods;
+    this.cal = p.cal;
+  }
+
+  private emit(events: GameEvent[]) {
+    for (const e of events) for (const l of this.eventListeners) l(e);
+  }
+
+  notify() {
+    this.version++;
+    for (const l of this.listeners) l();
+  }
+
+  private commit(events: GameEvent[] = []) {
+    this.refresh();
+    this.emit(events);
+    this.notify();
+  }
+
+  // ── Bucle ──
+  start() {
+    if (this.timer) return;
+    this.lastReal = performance.now();
+    this.timer = setInterval(() => this.loop(), TICK_MS);
+    const persist = () => this.save();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') persist();
+      else this.loop();
+    });
+    window.addEventListener('pagehide', persist);
+    window.addEventListener('beforeunload', persist);
+  }
+
+  private loop() {
+    const now = performance.now();
+    let elapsed = (now - this.lastReal) / 1000;
+    this.lastReal = now;
+    if (elapsed <= 0) return;
+    const s = this.state;
+
+    // Pestaña dormida mucho rato: se simula como "offline" pero sin tope (la pestaña seguía abierta)
+    if (elapsed > REPORT_AFTER_S) {
+      this.offlineReport = simulateOffline(s, elapsed, false);
+      this.commit();
+      return;
+    }
+
+    const events: GameEvent[] = [];
+    while (elapsed > 0) {
+      const dt = Math.min(elapsed, 1);
+      elapsed -= dt;
+      const r = tick(s, dt);
+      events.push(...r.events);
+    }
+    this.refresh();
+
+    if (now - this.lastAutobuy > AUTOBUY_MS && hasEncargado(s)) {
+      this.lastAutobuy = now;
+      const cats = new Set<AutoCat>(AUTO_CATS.filter((c) => s.settings.autobuy[c]));
+      if (cats.size) {
+        autobuy(s, this.cal, cats, events, 5);
+        this.refresh();
+      }
+    }
+
+    this.emit(events);
+    if (now - this.lastNotify >= NOTIFY_MS || events.length) {
+      this.lastNotify = now;
+      this.notify();
+    }
+    if (now - this.lastSave > SAVE_MS) {
+      this.lastSave = now;
+      this.save();
+    }
+  }
+
+  save() {
+    saveLocal(this.state);
+  }
+
+  // ── Acciones ──
+  buyUpgrade(id: string): boolean {
+    const s = this.state;
+    const n = A.upgradeBuyCount(s, id, s.settings.buyAmount);
+    const delta = A.previewDelta(s, this.cal, this.flows, (d) => (d.upgrades[id] = (d.upgrades[id] ?? 0) + n));
+    const ev: GameEvent[] = [];
+    const ok = A.buyUpgrade(s, id, n, ev, delta);
+    if (ok) this.commit(ev);
+    return ok;
+  }
+
+  buyRecipe(id: ProductId): boolean {
+    const s = this.state;
+    const n = A.recipeBuyCount(s, id, s.settings.buyAmount);
+    const delta = A.previewDelta(s, this.cal, this.flows, (d) => (d.products[id].recipe += n));
+    const ev: GameEvent[] = [];
+    const ok = A.buyRecipe(s, id, n, ev, delta);
+    if (ok) this.commit(ev);
+    return ok;
+  }
+
+  unlockProduct(id: ProductId): boolean {
+    const ev: GameEvent[] = [];
+    const ok = A.unlockProduct(this.state, id, ev);
+    if (ok) this.commit(ev);
+    return ok;
+  }
+
+  setPrice(id: ProductId, mult: number) {
+    A.setPrice(this.state, id, mult);
+    this.commit();
+  }
+
+  pour(fill: number): { quality: PourQuality; amount: number } | null {
+    const ev: GameEvent[] = [];
+    const q = A.pourAction(this.state, fill, this.flows, this.mods, ev);
+    if (!q) return null;
+    this.commit(ev);
+    const e = ev.find((x) => x.type === 'pour');
+    return { quality: q, amount: e && e.type === 'pour' ? e.amount : 0 };
+  }
+
+  setBuyAmount(a: GameState['settings']['buyAmount']) {
+    this.state.settings.buyAmount = a;
+    this.notify();
+  }
+
+  toggleAutobuy(cat: AutoCat) {
+    this.state.settings.autobuy[cat] = !this.state.settings.autobuy[cat];
+    this.notify();
+  }
+
+  changeAceite() {
+    const ok = A.changeAceite(this.state, this.flows);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  plant(i: number) {
+    const ok = A.plant(this.state, i);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  harvest(i: number) {
+    const ev: GameEvent[] = [];
+    const ok = A.harvest(this.state, i, ev);
+    if (ok) this.commit(ev);
+    return ok;
+  }
+
+  togglePaella() {
+    A.togglePaella(this.state);
+    this.commit();
+  }
+
+  chooseBando(b: 'betis' | 'sevilla') {
+    A.chooseBando(this.state, b);
+    this.commit();
+  }
+
+  counterRival() {
+    const ok = counterRival(this.state, this.flows);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  buyCriadera(id: string) {
+    const ok = A.buyCriadera(this.state, id);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  traspaso() {
+    const ev: GameEvent[] = [];
+    const ok = traspaso(this.state, ev);
+    if (ok) {
+      this.save();
+      this.commit(ev);
+    }
+    return ok;
+  }
+
+  startSeason() {
+    const ev: GameEvent[] = [];
+    const ok = startSeason(this.state, ev);
+    if (ok) {
+      this.save();
+      this.commit(ev);
+    }
+    return ok;
+  }
+
+  markSeen(id: string) {
+    if (!this.state.uiSeen.includes(id)) {
+      this.state.uiSeen.push(id);
+      this.notify();
+    }
+  }
+
+  markEndingSeen() {
+    this.state.ending.seen = true;
+    this.notify();
+  }
+
+  markBarrioIntro() {
+    this.state.seenBarrioIntro = this.state.barrio * 100 + this.state.season;
+    this.notify();
+  }
+
+  dismissOffline() {
+    this.offlineReport = null;
+    this.notify();
+  }
+
+  exportCode() {
+    this.save();
+    return exportSave(this.state);
+  }
+
+  importCode(code: string) {
+    const next = importSave(code);
+    this.state = next;
+    this.save();
+    this.commit();
+  }
+
+  reset() {
+    clearLocal();
+    this.state = createInitialState();
+    this.offlineReport = null;
+    this.save();
+    this.commit();
+  }
+
+  calendarNow() {
+    return calendar(this.state.time);
+  }
+}
+
+export const game = new GameStore();

@@ -1,0 +1,206 @@
+import { PRODUCT_MAP } from '../content/products';
+import { FRANJAS, has, type Calendar } from './calendar';
+import { twistMods } from './twists';
+import { crl, hasP, mulP, mulPrice } from './util';
+import type { GameState, ProductId, ProductKind, Station } from './types';
+
+/** Todos los modificadores activos en un instante, de cualquier fuente. */
+export interface Mods {
+  traffic: number;
+  station: Record<Station, number>;
+  price: number;
+  cost: number;
+  income: number;
+  orders: number;
+  kind: Record<ProductKind, number>;
+  product: Partial<Record<ProductId, number>>;
+  productPrice: Partial<Record<ProductId, number>>;
+  fried: number;
+  repBonus: number;
+  repSpeed: number;
+  rival: number;
+  /** penalización a la reputación por clientes perdidos (multiplicador) */
+  lostPenalty: number;
+  pourBonus: number;
+  elasticity: number; // >0 si se pueden tocar precios
+  available: Partial<Record<ProductId, boolean>>; // forzar disponibilidad (paella)
+}
+
+export function baseMods(): Mods {
+  return {
+    traffic: 1,
+    station: { aforo: 1, barra: 1, cocina: 1, sala: 1 },
+    price: 1,
+    cost: 1,
+    income: 1,
+    orders: 1,
+    kind: { bebida: 1, tapa: 1 },
+    product: {},
+    productPrice: {},
+    fried: 1,
+    repBonus: 0,
+    repSpeed: 1,
+    rival: 1,
+    lostPenalty: 1,
+    pourBonus: 1,
+    elasticity: 0,
+    available: {},
+  };
+}
+
+const allStations = (m: Mods, f: number) => {
+  m.station.aforo *= f;
+  m.station.barra *= f;
+  m.station.cocina *= f;
+  m.station.sala *= f;
+};
+
+
+/** Se pueden tocar los precios desde El Arenal en adelante. */
+export function pricingEnabled(s: GameState) {
+  return s.barrio >= 8 || s.season > 0;
+}
+
+export function collectMods(s: GameState, cal: Calendar): Mods {
+  const m = baseMods();
+
+  // ── Franja horaria ──
+  m.traffic *= FRANJAS[cal.franjaIndex].traffic;
+
+  // ── Calendario ──
+  if (has(cal, 'cuaresma')) {
+    mulP(m, 'espinacas', 2);
+    mulP(m, 'pavias', 2.2);
+  }
+  if (has(cal, 'semanaSanta')) {
+    m.traffic *= 1.15;
+    mulP(m, 'torrijas', 3);
+  }
+  if (has(cal, 'feria')) mulP(m, 'rebujito', 3);
+  if (has(cal, 'verano')) {
+    mulP(m, 'tinto', 2.5);
+    mulP(m, 'papas', 1.6);
+    mulP(m, 'ensaladilla', 1.3);
+    mulP(m, 'carrillada', 0.5);
+    mulP(m, 'cafe', 0.8);
+  }
+  if (has(cal, 'agosto')) {
+    m.traffic *= 0.85; // media Sevilla está en Matalascañas
+    mulP(m, 'tercio', 1.4);
+  }
+  if (has(cal, 'invierno')) {
+    mulP(m, 'carrillada', 1.6);
+    mulP(m, 'espinacas', 1.3);
+    mulP(m, 'tinto', 0.4);
+  }
+  if (has(cal, 'navidad')) m.traffic *= 1.3; // cenas de empresa
+
+  // ── Giro del barrio ──
+  twistMods(s, cal, m);
+
+  // ── Campaña de Brunchify ──
+  if (s.rival.active && !s.rival.countered) {
+    const k = Math.max(0, 1 - 0.2 * crl(s, 'gabinete')) * (s.barrio === 9 ? 1.3 : 1);
+    const hit = (f: number) => 1 - (1 - f) * k;
+    switch (s.rival.active) {
+      case 'mimosas':
+        m.kind.bebida *= hit(0.75);
+        break;
+      case 'masaMadre':
+        m.kind.tapa *= hit(0.75);
+        break;
+      case 'influencers':
+        m.repBonus -= 0.8 * k;
+        break;
+      case 'flatWhite':
+        mulP(m, 'cafe', hit(0.5));
+        break;
+      case 'mantas':
+        m.station.aforo *= hit(0.8);
+        break;
+      case 'proveedor':
+        m.cost *= 1 + 0.3 * k;
+        break;
+      case 'conceptStore':
+        m.traffic *= hit(0.8);
+        break;
+      case 'app':
+        m.traffic *= hit(0.85);
+        m.repBonus -= 0.4 * k;
+        break;
+    }
+  }
+
+  // ── Criaderas (Solera) ──
+  m.income *= 1 + 0.25 * crl(s, 'barril');
+  m.traffic *= 1 + 0.2 * crl(s, 'fieles');
+  allStations(m, 1 + 0.15 * crl(s, 'manoSanto'));
+  m.repBonus += 0.25 * crl(s, 'fama');
+  m.pourBonus *= 1 + 0.5 * crl(s, 'pulso');
+
+  // ── Solera acumulada: +2 % por punto ──
+  m.income *= 1 + 0.02 * s.soleraTotal;
+
+  // ── Logros: +1 % cada uno ──
+  m.income *= 1 + 0.01 * Object.keys(s.achievements).length;
+
+  // ── Racha de cortaitas ──
+  if (s.pour.buffUntil > s.time) m.income *= 1 + s.pour.buffPct;
+
+  // ── Parroquianos ──
+  if (hasP(s, 'manolo')) mulP(m, 'cafe', 1.1);
+  if (hasP(s, 'opositora')) mulPrice(m, 'cafe', 1.05);
+  if (hasP(s, 'cunao')) m.pourBonus *= 1.1;
+  if (hasP(s, 'loDeSiempre')) m.orders *= 1.03;
+  if (hasP(s, 'taxista')) m.traffic *= 1.05;
+  if (hasP(s, 'trianero')) m.fried *= 1.1;
+  if (hasP(s, 'maricarmen')) mulP(m, 'torrijas', 1.25);
+  if (hasP(s, 'costalero')) m.station.sala *= 1.05;
+  if (hasP(s, 'influencer')) m.repBonus += 0.1;
+  if (hasP(s, 'pirri')) mulP(m, 'cortaita', 1.1);
+  if (hasP(s, 'bufanda')) mulP(m, 'tercio', 1.1);
+  if (hasP(s, 'despedida')) mulP(m, 'rebujito', 1.25);
+  if (hasP(s, 'reme')) m.station.aforo *= 1.05;
+  if (hasP(s, 'torero')) m.price *= 1.03;
+  if (hasP(s, 'becario')) m.rival *= 0.95;
+  if (hasP(s, 'sevici')) mulP(m, 'tinto', 1.15);
+  if (hasP(s, 'inspector')) m.cost *= 0.95;
+  if (hasP(s, 'parroco')) m.repBonus += 0.1;
+
+  // ── Temporadas de "Brunchify contraataca" ──
+  for (const mu of s.mutators) {
+    switch (mu) {
+      case 'ayuntamiento':
+        m.station.aforo *= 0.7;
+        break;
+      case 'metro':
+        m.traffic *= 1.25;
+        break;
+      case 'calor':
+        m.kind.bebida *= 1.4;
+        for (const id of ['carrillada', 'espinacas', 'pringa', 'solomillo'] as ProductId[]) mulP(m, id, 0.8);
+        break;
+      case 'inflacion':
+        m.cost *= 1.4;
+        m.price *= 1.15;
+        break;
+      case 'turismo':
+        m.traffic *= 1.4;
+        m.repSpeed *= 2;
+        break;
+      case 'ia':
+        m.station.sala *= 0.75;
+        break;
+      case 'nostalgia':
+        for (const id of ['cortaita', 'cafe', 'pringa'] as ProductId[]) mulP(m, id, 1.5);
+        break;
+    }
+  }
+
+  if (pricingEnabled(s)) m.elasticity = s.barrio === 8 ? 0.6 : 1.4;
+  return m;
+}
+
+export function isFried(id: ProductId) {
+  return !!PRODUCT_MAP[id].fried;
+}

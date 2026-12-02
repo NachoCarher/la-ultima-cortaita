@@ -1,0 +1,86 @@
+import type { UpgradeCategory, UpgradeDef } from '../engine/types';
+
+export const UPGRADES: UpgradeDef[] = [
+  // ───── Barra ─────
+  { id: 'grifos', name: 'Grifos de Cruzcarpo', category: 'barra', sprite: 'grifo', station: 'barra', perLevel: 6, base: 10, growth: 1.14,
+    blurb: 'Un grifo más, una cola menos. La espuma no se tira sola.' },
+  { id: 'cafetera', name: 'Cafetera profesional', category: 'barra', sprite: 'cafetera', station: 'barra', perLevel: 5, base: 45, growth: 1.15,
+    blurb: 'Dos brazos, presión de submarino y un ruido que despierta a San Bernardo entero.' },
+  { id: 'camara', name: 'Cámara de botellines', category: 'barra', sprite: 'camara', station: 'barra', perLevel: 45, base: 6_000, growth: 1.16,
+    blurb: 'Tercios a temperatura de “se me congela la mano”.' },
+  { id: 'serpentin', name: 'Serpentín nuevo', category: 'barra', sprite: 'serpentin', mult: { target: 'barra', factor: 1.4 }, base: 150_000, growth: 12, maxLevel: 30,
+    blurb: 'Enfría la cortaita desde el barril. Multiplica lo que despacha la barra.' },
+
+  // ───── Cocina ─────
+  { id: 'fogones', name: 'Fogones', category: 'cocina', sprite: 'fogon', station: 'cocina', perLevel: 4, base: 18, growth: 1.14,
+    blurb: 'Butano, olla exprés y fe en el puchero.' },
+  { id: 'freidora', name: 'Freidora industrial', category: 'cocina', sprite: 'freidora', station: 'cocina', perLevel: 14, base: 700, growth: 1.15,
+    blurb: 'Freír es un arte. Freír a escala industrial es otro arte, pero con extintor.' },
+  { id: 'plancha', name: 'Plancha de hierro', category: 'cocina', sprite: 'plancha', station: 'cocina', perLevel: 70, base: 20_000, growth: 1.16,
+    blurb: 'Hierro colao de los de antes. Ha visto más serranitos que tú.' },
+  { id: 'reformaCocina', name: 'Mejora de cocina', category: 'cocina', sprite: 'reforma', mult: { target: 'cocina', factor: 1.4 }, base: 200_000, growth: 12, maxLevel: 30,
+    blurb: 'Azulejos nuevos, campana extractora y un cocinero que ya no llora.' },
+
+  // ───── Aforo ─────
+  { id: 'mesas', name: 'Mesas de dentro', category: 'aforo', sprite: 'mesa', station: 'aforo', perLevel: 4, base: 12, growth: 1.14,
+    blurb: 'Mesa de mármol y taburete cojo. Lo clásico.' },
+  { id: 'barraPie', name: 'Barra pa’ apoyarse', category: 'aforo', sprite: 'barril', station: 'aforo', perLevel: 12, base: 500, growth: 1.15,
+    blurb: 'Un barril de pie y la gente se apaña. Sevilla se toma de pie.' },
+  { id: 'terraza', name: 'Ampliación de terraza', category: 'aforo', sprite: 'terraza', station: 'aforo', perLevel: 45, base: 9_000, growth: 1.16,
+    blurb: 'Veladores, sombrilla y una licencia que el Ayuntamiento revisará en 2041.' },
+  { id: 'tabique', name: 'Mayor capacidad', category: 'aforo', sprite: 'tabique', mult: { target: 'aforo', factor: 1.4 }, base: 250_000, growth: 12, maxLevel: 30,
+    blurb: 'Tirar un tabique. El arquitecto dice que era maestro. El arquitecto es tu primo.' },
+
+  // ───── Clientela ─────
+  { id: 'pizarra', name: 'Pizarra en la puerta', category: 'clientela', sprite: 'pizarra', station: 'trafico', perLevel: 3, base: 15, growth: 1.14,
+    blurb: '“Hoy: caracoles”. Aunque sea noviembre. (No lo hagas).' },
+  { id: 'altramuces', name: 'Altramuces de cortesía', category: 'clientela', sprite: 'altramuz', station: 'trafico', perLevel: 11, base: 800, growth: 1.15,
+    blurb: 'Gratis. Salados. Te obligan a pedir otra. Economía circular.' },
+  { id: 'tele', name: 'Tele con el fúrbol', category: 'clientela', sprite: 'tele', station: 'trafico', perLevel: 50, base: 25_000, growth: 1.16,
+    blurb: 'Una tele de tubo de 1998. Se ve verde. Para el Betis, perfecta.' },
+  { id: 'bocaABoca', name: 'Incremento de clientes', category: 'clientela', sprite: 'boca', mult: { target: 'trafico', factor: 1.4 }, base: 300_000, growth: 12, maxLevel: 30,
+    blurb: 'Boca a boca: el algoritmo original. Sin cookies, con croquetas.' },
+
+  // ───── Equipo ─────
+  { id: 'camareros', name: 'Camareros', category: 'equipo', sprite: 'camarero', station: 'sala', perLevel: 8, base: 20, growth: 1.15,
+    blurb: 'Bandeja, bolígrafo en la oreja y memoria de elefante: nunca apuntan y nunca fallan.' },
+  { id: 'cocineros', name: 'Cocineros', category: 'equipo', sprite: 'cocinero', station: 'cocina', perLevel: 6, base: 35, growth: 1.15,
+    blurb: 'Saben más de sofrito que de nóminas. Mejor.' },
+  { id: 'barman', name: 'Camarero de barra', category: 'equipo', sprite: 'barman', station: 'barra', perLevel: 20, base: 1_500, growth: 1.16,
+    blurb: 'Tira tres cortaitas a la vez y te cuenta la vida del Papa mientras.' },
+  { id: 'friegaplatos', name: 'Friegaplatos', category: 'equipo', sprite: 'fregadero', mult: { target: 'todas', factor: 1.1 }, base: 40_000, growth: 4, maxLevel: 40,
+    blurb: 'El verdadero motor del negocio. Sin vasos limpios no hay KPI que valga.' },
+  { id: 'pda', name: 'Comandas en PDA', category: 'equipo', sprite: 'pda', mult: { target: 'sala', factor: 1.4 }, base: 100_000, growth: 12, maxLevel: 30,
+    blurb: 'Transformación digital. Los camareros siguen sin apuntar nada, pero ahora con pantalla.' },
+
+  // ───── De barrio ─────
+  { id: 'cuadrilla', name: 'Cuadrilla de costaleros', category: 'equipo', sprite: 'costal', mult: { target: 'todas', factor: 1 }, base: 4_000, growth: 3, maxLevel: 12, onlyBarrio: [2, 10],
+    blurb: 'En Cuaresma y Semana Santa, +35 % de capacidad por nivel. “¡Al cielo con ella!”' },
+  { id: 'caseta', name: 'Caseta de Feria', category: 'barra', sprite: 'farolillo', mult: { target: 'barra', factor: 1 }, base: 1_000_000, growth: 3, maxLevel: 12, onlyBarrio: [7, 10],
+    blurb: 'Abre en Feria: +60 % de barra y aforo por nivel y el rebujito por las nubes.' },
+
+  // ───── Automatización ─────
+  { id: 'proveedor', name: 'Automatización de pedidos', category: 'automatizacion', sprite: 'camion', mult: { target: 'coste', factor: 0.92 }, base: 20_000, growth: 6, maxLevel: 10,
+    blurb: 'El proveedor viene solo. Con el albarán ya firmado y un chascarrillo.' },
+  { id: 'encargado', name: 'Encargado', category: 'automatizacion', sprite: 'encargado', base: 50_000, growth: 1, maxLevel: 1,
+    blurb: 'Compra mejoras por ti cuando no miras. Configurable por sección.' },
+  { id: 'tiradorAuto', name: 'Grifo con temporizador', category: 'automatizacion', sprite: 'reloj', base: 120_000, growth: 1, maxLevel: 1,
+    blurb: 'Tira una cortaita buena cada 20 segundos. No de libro, pero buena.' },
+  { id: 'tpv', name: 'TPV que no se cuelga', category: 'automatizacion', sprite: 'tpv', mult: { target: 'precio', factor: 1.25 }, base: 500_000, growth: 10, maxLevel: 25,
+    blurb: 'Un datáfono que funciona a la primera. La gente paga de la emoción.' },
+];
+
+export const UPGRADE_MAP = Object.fromEntries(UPGRADES.map((u) => [u.id, u])) as Record<string, UpgradeDef>;
+
+export const CATEGORY_LABEL: Record<UpgradeCategory, string> = {
+  barra: 'Barra',
+  cocina: 'Cocina',
+  aforo: 'Aforo',
+  clientela: 'Clientela',
+  equipo: 'Equipo',
+  automatizacion: 'Automatización',
+};
+
+/** Niveles en los que una mejora (o receta) multiplica su aporte por MILESTONE_MULT. */
+export const MILESTONE_MULT = 1.6;
+export const MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 900, 1000];

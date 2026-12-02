@@ -1,0 +1,165 @@
+// Acciones del jugador sobre el estado. Todas devuelven eventos para la UI.
+import { CRIADERA_MAP } from '../content/criaderas';
+import { PRODUCT_MAP } from '../content/products';
+import { UPGRADE_MAP } from '../content/upgrades';
+import type { Calendar } from './calendar';
+import { maxAffordable, milestonesAt, seriesCost } from './costs';
+import { computeFlows, isOffered } from './economy';
+import { collectMods, type Mods } from './mods';
+import { applyPour, scorePour } from './pour';
+import { aceiteChangeCost, harvestCrop, plantCrop } from './twists';
+import type { Flows, GameEvent, GameState, ProductId } from './types';
+import { crl } from './util';
+
+export const RECIPE_GROWTH = 1.18;
+
+export function costDiscount(s: GameState) {
+  return Math.pow(0.92, crl(s, 'costalero'));
+}
+
+export function isUpgradeOffered(s: GameState, id: string) {
+  const u = UPGRADE_MAP[id];
+  if (!u) return false;
+  if (u.onlyBarrio && !u.onlyBarrio.includes(s.barrio)) return false;
+  return true;
+}
+
+export function upgradeLevelCap(id: string) {
+  return UPGRADE_MAP[id].maxLevel ?? Infinity;
+}
+
+/** Niveles que se comprarían con el modo de compra actual (×1, ×10, Máx). */
+export function upgradeBuyCount(s: GameState, id: string, amount: GameState['settings']['buyAmount']): number {
+  const u = UPGRADE_MAP[id];
+  const lvl = s.upgrades[id] ?? 0;
+  const room = upgradeLevelCap(id) - lvl;
+  if (room <= 0) return 0;
+  if (amount === 'max') return Math.max(1, maxAffordable(u.base * costDiscount(s), u.growth, lvl, s.cash, room));
+  return Math.min(amount, room);
+}
+
+export function upgradeCost(s: GameState, id: string, n: number) {
+  const u = UPGRADE_MAP[id];
+  return seriesCost(u.base * costDiscount(s), u.growth, s.upgrades[id] ?? 0, n);
+}
+
+export function buyUpgrade(s: GameState, id: string, n: number, events: GameEvent[], delta = 0): boolean {
+  if (!isUpgradeOffered(s, id) || n <= 0) return false;
+  const lvl = s.upgrades[id] ?? 0;
+  if (lvl + n > upgradeLevelCap(id)) return false;
+  const cost = upgradeCost(s, id, n);
+  if (cost > s.cash) return false;
+  s.cash -= cost;
+  s.upgrades[id] = lvl + n;
+  s.stats.purchases += n;
+  events.push({ type: 'purchase', id, levels: n, delta });
+  if (milestonesAt(lvl + n) > milestonesAt(lvl)) events.push({ type: 'milestone', id, level: lvl + n });
+  return true;
+}
+
+// ───── Productos ─────
+export function recipeCost(s: GameState, id: ProductId, n: number) {
+  return seriesCost(PRODUCT_MAP[id].recipeBase * costDiscount(s), RECIPE_GROWTH, s.products[id].recipe, n);
+}
+
+export function recipeBuyCount(s: GameState, id: ProductId, amount: GameState['settings']['buyAmount']) {
+  if (amount === 'max') return Math.max(1, maxAffordable(PRODUCT_MAP[id].recipeBase * costDiscount(s), RECIPE_GROWTH, s.products[id].recipe, s.cash));
+  return amount;
+}
+
+export function buyRecipe(s: GameState, id: ProductId, n: number, events: GameEvent[], delta = 0): boolean {
+  const p = s.products[id];
+  if (!p.unlocked || n <= 0) return false;
+  const cost = recipeCost(s, id, n);
+  if (cost > s.cash) return false;
+  s.cash -= cost;
+  const lvl = p.recipe;
+  p.recipe += n;
+  s.stats.purchases += n;
+  events.push({ type: 'purchase', id: `receta:${id}`, levels: n, delta });
+  if (milestonesAt(p.recipe) > milestonesAt(lvl)) events.push({ type: 'milestone', id: `receta:${id}`, level: p.recipe });
+  return true;
+}
+
+export function unlockCost(s: GameState, id: ProductId) {
+  return PRODUCT_MAP[id].unlockCost * costDiscount(s);
+}
+
+export function unlockProduct(s: GameState, id: ProductId, events: GameEvent[]): boolean {
+  const def = PRODUCT_MAP[id];
+  const p = s.products[id];
+  if (p.unlocked || !isOffered(s, def)) return false;
+  const cost = unlockCost(s, id);
+  if (cost > s.cash) return false;
+  s.cash -= cost;
+  p.unlocked = true;
+  s.libreta.products[id] = true;
+  events.push({ type: 'unlockProduct', id });
+  return true;
+}
+
+export function setPrice(s: GameState, id: ProductId, mult: number) {
+  s.products[id].priceMult = Math.max(0.5, Math.min(3, Math.round(mult * 20) / 20));
+}
+
+// ───── Giros ─────
+export function changeAceite(s: GameState, flows: Flows): boolean {
+  const cost = aceiteChangeCost(flows);
+  if (s.cash < cost || s.twist.aceite >= 0.99) return false;
+  s.cash -= cost;
+  s.twist.aceite = 1;
+  s.stats.aceiteChanges++;
+  return true;
+}
+
+export function plant(s: GameState, i: number) {
+  return plantCrop(s, i);
+}
+
+export function harvest(s: GameState, i: number, events: GameEvent[]) {
+  return harvestCrop(s, i, events);
+}
+
+export function togglePaella(s: GameState) {
+  s.twist.paella = !s.twist.paella;
+  if (s.twist.paella) s.twist.paellaUsed = true;
+}
+
+export function chooseBando(s: GameState, b: 'betis' | 'sevilla') {
+  s.twist.bando = b;
+}
+
+// ───── Cortaita (grifo) ─────
+export function pourAction(s: GameState, fill: number, flows: Flows, m: Mods, events: GameEvent[]) {
+  if (s.time < s.pour.readyAt) return null;
+  const q = scorePour(s, fill);
+  applyPour(s, flows, m, q, true, events);
+  return q;
+}
+
+// ───── Criaderas ─────
+export function criaderaCost(s: GameState, id: string) {
+  const c = CRIADERA_MAP[id];
+  return Math.ceil(c.cost * Math.pow(c.growth, crl(s, id)));
+}
+
+export function buyCriadera(s: GameState, id: string): boolean {
+  const c = CRIADERA_MAP[id];
+  if (!c || crl(s, id) >= c.maxLevel) return false;
+  const cost = criaderaCost(s, id);
+  if (s.solera < cost) return false;
+  s.solera -= cost;
+  s.criaderas[id] = crl(s, id) + 1;
+  return true;
+}
+
+// ───── Previsión de impacto (para la UI y el encargado) ─────
+export function previewDelta(s: GameState, cal: Calendar, base: Flows, mutate: (draft: GameState) => void): number {
+  const draft: GameState = {
+    ...s,
+    upgrades: { ...s.upgrades },
+    products: Object.fromEntries(Object.entries(s.products).map(([k, v]) => [k, { ...v }])) as GameState['products'],
+  };
+  mutate(draft);
+  return computeFlows(draft, collectMods(draft, cal), cal).profit - base.profit;
+}

@@ -1,0 +1,186 @@
+// Simulador de balance: un "jugador de oficina" voraz.
+// 9 h/día con la pestaña abierta (mira cada 20 min), el resto offline con su tope.
+// Uso: npm run simulate [-- días]
+import { BARRIOS, LAST_BARRIO } from '../src/content/barrios';
+import { CRIADERAS } from '../src/content/criaderas';
+import { buyCriadera, buyUpgrade, changeAceite, chooseBando, criaderaCost, harvest, plant, setPrice, togglePaella, upgradeCost } from '../src/engine/actions';
+import { autobuy, AUTO_CATS } from '../src/engine/autobuy';
+import { calendar } from '../src/engine/calendar';
+import { computeFlows } from '../src/engine/economy';
+import { fmt } from '../src/engine/format';
+import { collectMods, pricingEnabled } from '../src/engine/mods';
+import { simulateOffline } from '../src/engine/offline';
+import { applyPour } from '../src/engine/pour';
+import { canTraspasar, soleraGain, traspaso } from '../src/engine/prestige';
+import { counterRival } from '../src/engine/rival';
+import { createInitialState } from '../src/engine/state';
+import { peek, tick } from '../src/engine/tick';
+import { cropProgress, CROPS, twistLevel } from '../src/engine/twists';
+import type { GameEvent, GameState } from '../src/engine/types';
+
+const DAYS = Number(process.argv[2] ?? 70);
+// CAL=1: Brunchify invencible; se libera a la fuerza en los días objetivo y se anota la fuerza que debería tener.
+const CAL = !!process.env.CAL;
+const TARGET_DAYS = [0.03, 0.4, 1.7, 3.8, 6.5, 10, 14, 19, 25, 32, 40];
+const suggested: number[] = [];
+let runMaxAttraction = 0;
+const dailyMax: number[] = [];
+if (CAL) for (const b of BARRIOS) b.rival = 1e300;
+const ONLINE_H = 9;
+const CHECK_EVERY = 20 * 60;
+const DT = 10;
+
+const s: GameState = createInitialState(12345);
+const cats = new Set(AUTO_CATS);
+const liberatedAt: (number | null)[] = BARRIOS.map(() => null);
+let clock = 0; // segundos reales desde el inicio
+let liberatedRunAt: number | null = null;
+let maxGapNoBuy = 0;
+let lastBuyAt = 0;
+let lastPurchases = 0;
+const log: string[] = [];
+
+function day(t: number) {
+  return `día ${(t / 86400).toFixed(2)}`;
+}
+
+function botCheck() {
+  const ev: GameEvent[] = [];
+  const cal = calendar(s.time);
+  let { flows, mods } = peek(s);
+
+  // Unas cañas a mano (70 % de libro)
+  for (let i = 0; i < 6; i++) applyPour(s, flows, mods, i % 3 === 2 ? 'buena' : 'perfecta', true, ev);
+
+  // Únicos: encargado y grifo automático
+  for (const id of ['encargado', 'tiradorAuto']) {
+    if ((s.upgrades[id] ?? 0) === 0 && upgradeCost(s, id, 1) <= s.cash * 0.6) buyUpgrade(s, id, 1, ev);
+  }
+  // Giros
+  if (twistLevel(s, 'freidora') && s.twist.aceite < 0.5) changeAceite(s, flows);
+  if (twistLevel(s, 'huerto')) CROPS.forEach((_, i) => (cropProgress(s, i) >= 1 ? harvest(s, i, ev) : plant(s, i)));
+  if (twistLevel(s, 'guiris')) {
+    if (!s.twist.paella && s.twist.autenticidad > 0.75) togglePaella(s);
+    if (s.twist.paella && s.twist.autenticidad < 0.45) togglePaella(s);
+  }
+  if (twistLevel(s, 'derbi') && !s.twist.bando) chooseBando(s, 'betis');
+  if (pricingEnabled(s)) optimizePrices();
+  if (s.rival.active && !s.rival.countered && flows.revenue * 45 < s.cash * 0.2) counterRival(s, flows);
+
+  autobuy(s, cal, cats, ev, 400);
+  for (const k of AUTO_CATS) s.settings.autobuy[k] = true;
+
+  // Criaderas: lo más barato primero (prioridad a ingresos)
+  for (let guard = 0; guard < 200; guard++) {
+    const opts = CRIADERAS.filter((c) => (s.criaderas[c.id] ?? 0) < c.maxLevel).sort((a, b) => criaderaCost(s, a.id) - criaderaCost(s, b.id));
+    const c = opts.find((o) => criaderaCost(s, o.id) <= s.solera);
+    if (!c || !buyCriadera(s, c.id)) break;
+  }
+
+  // Traspaso
+  const gain = soleraGain(s);
+  if (canTraspasar(s)) {
+    const lib = s.liberated[s.barrio];
+    const sinceLib = liberatedRunAt === null ? 0 : clock - liberatedRunAt;
+    const stalledHours = s.runTime / 3600;
+    const stalled = clock - lastBuyAt > 4 * 3600;
+    if (
+      (lib && (gain >= Math.max(1, s.soleraTotal * 0.5) || sinceLib > 3 * 3600)) ||
+      (!lib && stalledHours > 2 && (gain >= Math.max(3, s.soleraTotal * 1.2) || (stalled && gain >= Math.max(3, s.soleraTotal * 0.3))))
+    ) {
+      log.push(`  ${day(clock)}  traspaso en ${BARRIOS[s.barrio].name}${lib ? '' : ' (sin liberar)'} → +${gain} solera (total ${s.soleraTotal + gain})`);
+      traspaso(s, ev);
+      liberatedRunAt = null;
+      runMaxAttraction = 0;
+    }
+  }
+  ({ flows } = peek(s));
+  if (s.stats.purchases > lastPurchases) {
+    lastPurchases = s.stats.purchases;
+    lastBuyAt = clock;
+  }
+}
+
+function optimizePrices() {
+  const cal = calendar(s.time);
+  for (const id of Object.keys(s.products) as (keyof GameState['products'])[]) {
+    if (!s.products[id].unlocked) continue;
+    let best = s.products[id].priceMult;
+    let bestP = -Infinity;
+    for (const pm of [0.75, 1, 1.25, 1.5, 2, 2.5, 3]) {
+      setPrice(s, id, pm);
+      const p = computeFlows(s, collectMods(s, cal), cal).profit;
+      if (p > bestP) {
+        bestP = p;
+        best = pm;
+      }
+    }
+    setPrice(s, id, best);
+  }
+}
+
+function onEvents(events: GameEvent[]) {
+  for (const e of events) {
+    if (e.type === 'liberated') {
+      liberatedAt[e.barrio] = clock;
+      liberatedRunAt = clock;
+      log.push(`★ ${day(clock)}  LIBERADO ${BARRIOS[e.barrio].name}  (solera ${s.soleraTotal}, ${fmt(peek(s).flows.profit)} €/s)`);
+    }
+  }
+}
+
+const t0 = Date.now();
+outer: for (let d = 0; d < DAYS; d++) {
+  // Jornada laboral
+  let sinceCheck = CHECK_EVERY;
+  for (let t = 0; t < ONLINE_H * 3600; t += DT) {
+    if (sinceCheck >= CHECK_EVERY) {
+      botCheck();
+      sinceCheck = 0;
+      if (clock - lastBuyAt > maxGapNoBuy && clock - lastBuyAt > 10 * 3600 && process.env.GAP) {
+        const f = peek(s).flows;
+        console.log('GAP', day(clock), BARRIOS[s.barrio].name, ((clock - lastBuyAt) / 3600).toFixed(1), 'h', 'cash', fmt(s.cash), 'profit', fmt(f.profit), 'lim', f.limiter, 'util', JSON.stringify(Object.fromEntries(Object.entries(f.utilization).map(([k, v]) => [k, +v.toFixed(2)]))));
+      }
+      maxGapNoBuy = Math.max(maxGapNoBuy, clock - lastBuyAt);
+    }
+    const cb = s.cash;
+    const r = tick(s, DT);
+    onEvents(r.events);
+    runMaxAttraction = Math.max(runMaxAttraction, r.flows.attraction);
+    const dd = Math.floor(clock / 86400);
+    dailyMax[dd] = Math.max(dailyMax[dd] ?? 0, r.flows.attraction);
+    if (CAL && !s.liberated[s.barrio] && clock >= TARGET_DAYS[s.barrio] * 86400) {
+      const d0 = Math.floor(clock / 86400);
+      suggested[s.barrio] = Math.max(runMaxAttraction, dailyMax[d0 - 1] ?? 0, dailyMax[d0] ?? 0) / 1.08;
+      s.liberated[s.barrio] = true;
+      s.libreta.barrios[s.barrio] = true;
+      onEvents([{ type: 'liberated', barrio: s.barrio }]);
+    }
+    clock += DT;
+    sinceCheck += DT;
+    if (s.liberated[LAST_BARRIO]) break outer;
+  }
+  botCheck();
+  // Fuera de la oficina
+  const away = (24 - ONLINE_H) * 3600;
+  const rep = simulateOffline(s, away);
+  for (const b of rep.liberated) {
+    liberatedAt[b] = clock + rep.simulated;
+    liberatedRunAt = clock + rep.simulated;
+    log.push(`★ ${day(clock + rep.simulated)}  LIBERADO ${BARRIOS[b].name} (offline)`);
+  }
+  clock += away;
+  if (s.liberated[LAST_BARRIO]) break;
+  if (d % 5 === 4) {
+    const { flows } = peek(s);
+    log.push(`  · ${day(clock)}  ${BARRIOS[s.barrio].name}  cuota ${(s.share * 100).toFixed(1)} %  ${fmt(flows.profit)} €/s  rival ${fmt(flows.rivalStrength)}  solera ${s.soleraTotal}  limitado por ${flows.limiter}`);
+  }
+}
+
+console.log(log.join('\n'));
+console.log('\n── Resumen ──');
+BARRIOS.forEach((b, i) => console.log(`${String(i + 1).padStart(2)}. ${b.name.padEnd(14)} ${liberatedAt[i] === null ? '—' : day(liberatedAt[i]!)}`));
+console.log(`Traspasos: ${s.stats.traspasos} · Solera total: ${s.soleraTotal} · Hueco máx. sin compras (online): ${(maxGapNoBuy / 3600).toFixed(1)} h`);
+if (CAL) console.log('Máx. atracción por día:', dailyMax.map((v) => fmt(v)).join(' | '));
+if (CAL) console.log('Rival sugerido (€/s):', JSON.stringify(suggested.map((v) => Number(v.toPrecision(2)))));
+console.log(`Simulado en ${((Date.now() - t0) / 1000).toFixed(1)} s`);

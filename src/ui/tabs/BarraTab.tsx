@@ -1,0 +1,277 @@
+import { useRef } from 'react';
+import { BARRIOS } from '../../content/barrios';
+import { PRODUCTS } from '../../content/products';
+import { recipeBuyCount, recipeCost, unlockCost, previewDelta } from '../../engine/actions';
+import { milestonesAt, nextMilestone, recipeMult } from '../../engine/costs';
+import { isAvailable, isOffered, unitPrice } from '../../engine/economy';
+import { fmt, fmtFine, money, rate } from '../../engine/format';
+import { pricingEnabled } from '../../engine/mods';
+import { hasFeature } from '../../engine/reveal';
+import type { GameEvent, ProductDef } from '../../engine/types';
+import { game } from '../../store/game';
+import { useGame, useGameEvent } from '../../store/useGame';
+import { Bottleneck } from '../panels/Bottleneck';
+import { purchaseFeedback } from '../kit/feedback';
+import { burstAt, floatAt, PALETTES, pulse } from '../kit/fx';
+import { HopSprite } from '../kit/HopSprite';
+import { PixelSprite } from '../../sprites/PixelSprite';
+import { PressButton } from '../kit/PressButton';
+import { ProgressBar } from '../kit/ProgressBar';
+import { Badge, Card, Segmented, Tip } from '../kit/Primitives';
+
+export function BuyAmount() {
+  const g = useGame();
+  return (
+    <Segmented
+      value={String(g.state.settings.buyAmount)}
+      options={[
+        { value: '1', label: '×1' },
+        { value: '10', label: '×10' },
+        { value: 'max', label: 'Máx' },
+      ]}
+      onChange={(v) => g.setBuyAmount(v === 'max' ? 'max' : (Number(v) as 1 | 10))}
+    />
+  );
+}
+
+export function BarraTab({ showBottleneck }: { showBottleneck: boolean }) {
+  const g = useGame();
+  const s = g.state;
+  const unlocked = PRODUCTS.filter((p) => !p.special && s.products[p.id].unlocked);
+  const allUnlockable = PRODUCTS.filter((p) => !p.special && !s.products[p.id].unlocked && isOffered(s, p)).sort((a, b) => a.unlockCost - b.unlockCost);
+  // Revelación progresiva: lo asequible y los dos siguientes; el resto, como incógnita.
+  const shownN = Math.max(2, allUnlockable.filter((p) => unlockCost(s, p.id) <= s.cash).length + 2);
+  const unlockable = allUnlockable.slice(0, shownN);
+  const mystery = allUnlockable.length - unlockable.length;
+  const later = PRODUCTS.filter((p) => !p.special && !isOffered(s, p));
+  const paella = g.mods.available.paella ? PRODUCTS.find((p) => p.id === 'paella')! : null;
+  const totalRev = Math.max(1e-9, g.flows.revenue);
+
+  return (
+    <div className="space-y-3">
+      {showBottleneck && hasFeature(s, 'cuello') && (
+        <Card>
+          <Bottleneck compact />
+        </Card>
+      )}
+      <Card
+        title={
+          <>
+            <PixelSprite name="cortaita" size={16} /> Carta · {unlocked.length} productos
+          </>
+        }
+        right={<BuyAmount />}
+        bodyClass="p-2"
+      >
+        <div className="@container">
+          <div className="grid grid-cols-1 gap-2 @2xl:grid-cols-2 @6xl:grid-cols-3">
+            {unlocked.map((p) => (
+              <ProductCard key={p.id} p={p} share={(g.flows.revenueByProduct[p.id] ?? 0) / totalRev} />
+            ))}
+            {paella && <ProductCard p={paella} share={(g.flows.revenueByProduct.paella ?? 0) / totalRev} />}
+            {unlockable.map((p) => (
+              <LockedCard key={p.id} p={p} />
+            ))}
+          </div>
+          {mystery > 0 && (
+            <div className="mt-2 rounded-[6px] border border-dashed border-line px-2.5 py-2 text-[11.5px] text-ink-4">
+              Quedan {mystery} platos más por apuntar en la carta. Se irán dejando ver según crezca la caja.
+            </div>
+          )}
+          {later.length > 0 && hasFeature(s, 'solera') && (
+            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-[6px] border border-dashed border-line px-2.5 py-2 text-[11.5px] text-ink-4">
+              <span>Llegarán con otros barrios:</span>
+              {later.map((p) => (
+                <Tip key={p.id} tip={<>{p.name} · llega en {BARRIOS[p.fromBarrio].name}</>}>
+                  <PixelSprite name={p.sprite} size={16} muted />
+                </Tip>
+              ))}
+            </div>
+          )}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function ProductCard({ p, share }: { p: ProductDef; share: number }) {
+  const g = useGame();
+  const s = g.state;
+  const ps = s.products[p.id];
+  const rowRef = useRef<HTMLDivElement>(null);
+  const served = g.flows.served[p.id] ?? 0;
+  const demand = g.flows.demand[p.id] ?? 0;
+  const available = isAvailable(s, p, g.cal, g.mods);
+  const price = unitPrice(s, p, g.mods);
+  const n = recipeBuyCount(s, p.id, s.settings.buyAmount);
+  const cost = recipeCost(s, p.id, n);
+  const can = s.cash >= cost;
+  const special = !!p.special;
+  const delta = special ? 0 : previewDelta(s, g.cal, g.flows, (d) => (d.products[p.id].recipe += n));
+  const lvl = ps.recipe;
+  const nextM = nextMilestone(lvl);
+  const prevM = [0, 10, 25, 50, 100, 150, 200, 300, 400, 500].filter((m) => m <= lvl).pop() ?? 0;
+  const mProgress = (lvl - prevM) / Math.max(1, nextM - prevM);
+
+  useGameEvent((e: GameEvent) => {
+    if (e.type === 'milestone' && e.id === `receta:${p.id}`) {
+      burstAt(rowRef.current?.querySelector('button') ?? null, { count: 18, colors: PALETTES.oro, up: 200 });
+    }
+  });
+
+  return (
+    <div ref={rowRef} className={`rounded-[7px] border border-line bg-bg-2/60 p-2.5 transition-colors hover:border-line-2 ${available ? '' : 'opacity-60'}`}>
+      <div className="flex items-start gap-2.5">
+        <div className="mt-0.5 rounded-[5px] border border-line bg-surface-2 p-1">
+          <HopSprite name={p.sprite} perMin={served} size={32} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <span className="truncate text-[13px] font-semibold text-ink">{p.name}</span>
+            {!special && lvl > 0 && <span className="pixel text-[9px] text-gold-2">Nv {lvl}</span>}
+            {special && <Badge tone="bad">Guiris</Badge>}
+            {!available && <Badge>Fuera de temporada</Badge>}
+          </div>
+          <Tip tip={p.blurb} className="block w-full">
+            <p className="line-clamp-1 text-[11.5px] text-ink-3">{p.blurb}</p>
+          </Tip>
+        </div>
+        <div className="shrink-0 text-right">
+          <div className="num text-[13px] font-semibold text-ink">{money(price)}</div>
+          <div className="text-[10.5px] text-ink-4">por {p.kind === 'bebida' ? 'unidad' : 'ración'}</div>
+        </div>
+      </div>
+
+      <div className="mt-2 grid grid-cols-3 gap-2 text-[11px]">
+        <div>
+          <div className="text-ink-4">Vende</div>
+          <div className="num text-ink-2">{fmt(served, true)}/min</div>
+        </div>
+        <div>
+          <div className="text-ink-4">Factura</div>
+          <div className="num text-ink-2">{rate(g.flows.revenueByProduct[p.id] ?? 0).replace('+', '')}</div>
+        </div>
+        <div>
+          <div className="text-ink-4">De la caja</div>
+          <div className="num text-ink-2">{Math.round(share * 100)} %</div>
+        </div>
+      </div>
+      <Tip tip={<>Servido {fmt(served, true)} de {fmt(demand, true)} pedidos/min</>} className="mt-1.5 block w-full">
+        <ProgressBar value={demand > 0 ? served / demand : 0} tone={demand > 0 && served / demand < 0.85 ? 'beer' : 'olive'} height={4} />
+      </Tip>
+
+      {pricingEnabled(s) && !special && <PriceSlider id={p.id} />}
+
+      {!special && (
+        <div className="mt-2 flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="flex justify-between text-[10.5px] text-ink-4">
+              <span>Receta ×{fmt(recipeMult(lvl), true)}</span>
+              <span>
+                hito Nv {nextM} · ×{(1.6).toString().replace('.', ',')}
+              </span>
+            </div>
+            <ProgressBar value={mProgress} tone="gold" height={3} className="mt-1" />
+          </div>
+          <PressButton
+            affordable={can}
+            onPress={(btn) => {
+              const before = milestonesAt(lvl);
+              const ok = g.buyRecipe(p.id);
+              if (ok) purchaseFeedback(btn, rowRef.current, delta, { milestone: milestonesAt(game.state.products[p.id].recipe) > before });
+              return ok;
+            }}
+            className="w-[128px] shrink-0 text-left"
+          >
+            <div className="flex items-center justify-between">
+              <span>Mejorar{n > 1 ? ` ×${n}` : ''}</span>
+              {delta >= 0.0005 && <span className="num text-[10.5px] text-olive">+{fmtFine(delta)}</span>}
+            </div>
+            <div className={`num text-[11px] ${can ? 'text-gold' : 'text-ink-3'}`}>{money(cost)}</div>
+          </PressButton>
+        </div>
+      )}
+      {special && <PaellaToggle />}
+    </div>
+  );
+}
+
+function PriceSlider({ id }: { id: ProductDef['id'] }) {
+  const g = useGame();
+  const pm = g.state.products[id].priceMult;
+  return (
+    <div className="mt-2 flex items-center gap-2 text-[11px]">
+      <span className="w-[52px] text-ink-4">Precio</span>
+      <input
+        type="range"
+        min={0.5}
+        max={3}
+        step={0.05}
+        value={pm}
+        onChange={(e) => g.setPrice(id, Number(e.target.value))}
+        className="slider flex-1"
+        aria-label="Multiplicador de precio"
+      />
+      <span className={`num w-[38px] text-right ${pm > 1 ? 'text-gold' : pm < 1 ? 'text-olive' : 'text-ink-2'}`}>×{pm.toFixed(2).replace('.', ',')}</span>
+    </div>
+  );
+}
+
+function PaellaToggle() {
+  const g = useGame();
+  return (
+    <div className="mt-2 flex items-center justify-between gap-2 text-[11.5px] text-ink-3">
+      <span>Autenticidad {Math.round(g.state.twist.autenticidad * 100)} %</span>
+      <PressButton variant="danger" onPress={() => g.togglePaella()}>
+        Quitar paella de la carta
+      </PressButton>
+    </div>
+  );
+}
+
+function LockedCard({ p }: { p: ProductDef }) {
+  const g = useGame();
+  const s = g.state;
+  const cost = unlockCost(s, p.id);
+  const can = s.cash >= cost;
+  const ref = useRef<HTMLDivElement>(null);
+  const seasonal = p.seasonal ? ' · de temporada' : '';
+  return (
+    <div
+      ref={ref}
+      className={`flex items-center gap-2.5 rounded-[7px] border border-dashed p-2.5 transition-colors ${can ? 'border-gold-2/60 bg-gold-3/10 animate-glow' : 'border-line bg-transparent'}`}
+    >
+      <div className="rounded-[5px] border border-line bg-surface-2/50 p-1">
+        <PixelSprite name={p.sprite} size={32} muted={!can} />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5">
+          <span className={`truncate text-[13px] font-semibold ${can ? 'text-ink' : 'text-ink-3'}`}>{p.name}</span>
+          {can && <Badge tone="new">Nuevo</Badge>}
+        </div>
+        <div className="truncate text-[11.5px] text-ink-4">
+          {p.kind === 'bebida' ? 'Bebida' : 'Tapa'} · {money(p.price)}
+          {seasonal}
+        </div>
+      </div>
+      <PressButton
+        variant={can ? 'gold' : 'buy'}
+        affordable={can}
+        particles
+        onPress={(btn) => {
+          const ok = g.unlockProduct(p.id);
+          if (ok) {
+            floatAt(btn, '¡A la carta!', 'gold', { dy: -16 });
+            burstAt(btn, { count: 20, colors: PALETTES.oro, up: 210, spread: 150 });
+            pulse(ref.current, 'row-flash');
+          }
+          return ok;
+        }}
+        className="shrink-0 text-left"
+      >
+        <div>Poner en carta</div>
+        <div className={`num text-[11px] ${can ? 'text-gold' : 'text-ink-3'}`}>{money(cost)}</div>
+      </PressButton>
+    </div>
+  );
+}

@@ -1,0 +1,95 @@
+import { useEffect, useRef } from 'react';
+import { BARRIOS } from '../../content/barrios';
+import { EVENT_LABEL, FRANJAS } from '../../engine/calendar';
+import { libreta } from '../../engine/completion';
+import { fmt, moneyCaja } from '../../engine/format';
+import { PixelSprite } from '../../sprites/PixelSprite';
+import { game } from '../../store/game';
+import { hasFeature } from '../../engine/reveal';
+import { useGame } from '../../store/useGame';
+import { AnimatedNumber } from '../kit/AnimatedNumber';
+import { cajaFloat } from '../kit/fx';
+import { ProgressBar } from '../kit/ProgressBar';
+import { Tip } from '../kit/Primitives';
+import { barLevel } from '../level';
+
+const moneyFmt = (n: number) => moneyCaja(n);
+
+export function Header() {
+  const g = useGame();
+  const s = g.state;
+  const cal = g.cal;
+  const lib = libreta(s);
+  const lvl = barLevel(s.totalEarned);
+  const cajaRef = useRef<HTMLDivElement>(null);
+  const lastEarned = useRef(s.totalEarned);
+
+  // Goteo de caja: cada pocos segundos, un "+X €" discreto junto al saldo.
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      const now = game.state.totalEarned;
+      const d = now - lastEarned.current;
+      lastEarned.current = now;
+      if (d > 0.01) cajaFloat(`+${fmt(d, true)} €`, 'rate', true);
+    }, 4000);
+    return () => clearInterval(id);
+  }, []);
+
+  const barrio = BARRIOS[s.barrio];
+  const franja = FRANJAS[cal.franjaIndex];
+  const mainEvent = cal.events.find((e) => e !== 'invierno' && e !== 'verano');
+
+  return (
+    <header className="relative flex shrink-0 items-center gap-3 border-b border-line px-3 py-2 md:px-4">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <PixelSprite name="logo" size={32} className="md:hidden" />
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h1 className="truncate text-[15px] font-semibold leading-[20px] tracking-tight text-ink">La Última Cortaita</h1>
+            <Tip tip={<>Nivel del bar: sube con lo facturado en toda su historia.</>} side="bottom">
+              <span className="pixel inline-flex h-[18px] items-center rounded-[3px] border border-gold-2/50 bg-gold-3/40 px-1.5 pt-px text-[10px] leading-none text-gold">Nv {lvl.level}</span>
+            </Tip>
+          </div>
+          <div className="flex items-center gap-1.5 truncate text-[11.5px] text-ink-3">
+            <span className="text-ink-2">{barrio.name}</span>
+            {s.season > 0 && <span className="text-gold-2">· T{s.season + 1}</span>}
+            {hasFeature(s, 'calendario') && (
+              <>
+            <span className="text-ink-4">·</span>
+            <span className="hidden sm:inline">Jornada {cal.j + 1}</span>
+            <span className="hidden text-ink-4 sm:inline">·</span>
+            <span className="hidden lg:inline">{cal.label}</span>
+            <span className="hidden text-ink-4 lg:inline">·</span>
+            <span>{franja.label}</span>
+            {mainEvent && <span className="ml-1 rounded-[3px] bg-wood-2/60 px-1 text-[10.5px] text-beer">{EVENT_LABEL[mainEvent]}</span>}
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+      <div className="ml-auto flex items-center gap-3 md:gap-5">
+        {hasFeature(s, 'libreta') && (
+        <Tip tip={<>Libreta: {lib.done} de {lib.total} entradas. Barrios, productos, parroquianos y logros.</>} side="bottom" className="hidden sm:inline-flex">
+          <div className="w-[92px]">
+            <div className="flex items-center justify-between text-[11px] text-ink-3">
+              <span className="flex items-center gap-1">
+                <PixelSprite name="libreta" size={14} /> Libreta
+              </span>
+              <span className="num text-ink-2">{Math.floor(lib.pct * 100)} %</span>
+            </div>
+            <ProgressBar value={lib.pct} tone="gold" height={4} className="mt-1" />
+          </div>
+        </Tip>
+        )}
+        <div ref={cajaRef} id="kpi-caja" className="whitespace-nowrap rounded-[6px] px-1.5 text-right">
+          <div className="text-[11px] uppercase tracking-[0.08em] text-ink-3">Caja</div>
+          <AnimatedNumber value={s.cash} format={moneyFmt} flashOnJump className="text-[19px] font-semibold leading-tight text-ink md:text-[21px]" />
+        </div>
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 top-0 opacity-40">
+        <ProgressBar value={lvl.progress} tone="gold" height={1} segmented={false} className="!rounded-none" />
+      </div>
+    </header>
+  );
+}
