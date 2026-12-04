@@ -40,7 +40,7 @@ export function MejorasTab() {
   return (
     <div className="@container">
       <div className="mb-2 flex items-center justify-between">
-        <p className="text-[12px] text-ink-3">El beneficio solo sube si mejoras lo que te limita. El número verde es lo que ganarías por segundo.</p>
+        <p className="text-[12px] text-ink-3">El beneficio solo sube si mejoras lo que te limita. El numerito verde es el beneficio extra que te deja, en €/s.</p>
         <BuyAmount />
       </div>
       <div className="grid grid-cols-1 gap-3 @3xl:grid-cols-2">
@@ -61,7 +61,7 @@ export function MejorasTab() {
               }
               right={
                 <span className="num text-[11px] text-ink-3">
-                  {st ? `${fmt(Math.min(load, cap), true)} / ${fmt(cap, true)} por min` : `${fmt(f.arrivals, true)} clientes/min`}
+                  {st ? `${fmt(Math.min(load, cap), true)} / ${fmt(cap, true)} por min` : `Llegan ${fmt(f.arrivals, true)} clientes/min`}
                 </span>
               }
               bodyClass="p-1.5"

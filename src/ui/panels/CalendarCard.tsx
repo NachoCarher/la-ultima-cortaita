@@ -25,7 +25,7 @@ export function CalendarCard() {
         <div className="flex items-center gap-2">
           <PixelSprite name={sky.sprite} size={24} />
           <div className="leading-tight">
-            <div className="text-[13px] font-semibold text-ink">Jornada {cal.j + 1}</div>
+            <div className="text-[13px] font-semibold text-ink" title="Cada jornada dura 30 minutos de verdad y en el calendario cuenta una quincena. De desayuno a cierre.">Jornada {cal.j + 1}</div>
             <div className="text-[11px] text-ink-3">{cal.label}</div>
           </div>
         </div>
@@ -94,7 +94,7 @@ export function CalendarCard() {
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-ink-3">
-        <span>Cierra en {duration(left)}</span>
+        <span>Cierra en {duration(left)} (de los de verdad)</span>
         {cal.events.map((e) => (
           <span key={e} className="rounded-[3px] bg-wood-2/50 px-1 text-[10.5px] text-beer">
             {EVENT_LABEL[e]}

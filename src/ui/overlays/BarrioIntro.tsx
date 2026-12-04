@@ -20,7 +20,7 @@ export function BarrioIntro() {
         </div>
         <p className="text-[12px] leading-snug text-ink-3">
           {s.barrio === 0 && s.season === 0
-            ? 'Brunchify ha prometido que en Sevilla no se tirará ni una cortaita más: todo kombucha de jengibre y cerveza craft a 9 €. Tu bar es el último. Empieza por lo básico: mantén pulsado el grifo (o la barra espaciadora) y suelta cuando la espuma llegue a la marca dorada.'
+            ? 'Brunchify ha prometido que en Sevilla no se tirará ni una cortaita más: todo kombucha de jengibre y cerveza craft a 9 €. Tu bar es el último. Empieza por lo básico: mantén pulsado el grifo (o la barra espaciadora) y suelta cuando el borde de la espuma esté dentro de la franja dorada: dos deos y pa’ dentro.'
             : `${b.lore} ${b.twistBlurb}`}
         </p>
       </div>

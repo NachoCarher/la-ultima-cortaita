@@ -4,7 +4,7 @@ import type { BarrioDef } from '../engine/types';
 // Afinado con scripts/simulate.ts
 export const BARRIOS: BarrioDef[] = [
   {
-    id: 'sanbernardo', name: 'San Bernardo', twist: 'Tutorial', traffic: 10, rival: 12, rent: 0.050,
+    id: 'sanbernardo', name: 'San Bernardo', twist: 'Aprendiz', traffic: 10, rival: 12, rent: 0.050,
     twistBlurb: 'Aquí se aprende el oficio. Sin sorpresas (de momento).',
     lore: 'Barrio de toreros, bomberos y de la vieja Fábrica de Artillería. Aquí abrió tu abuelo. Brunchify solo tiene un food truck aparcado en doble fila.',
     liberatedText: 'El food truck se ha ido. Dicen que a Madrid, “donde valoran la innovación”.',
@@ -53,7 +53,7 @@ export const BARRIOS: BarrioDef[] = [
   },
   {
     id: 'arenal', name: 'El Arenal', twist: 'Clientela pudiente', traffic: 40, rival: 1_900_000_000_000, rent: 0.098,
-    twistBlurb: 'Aquí puedes poner tú los precios. Pagan sin mirar, pero miran mucho lo que pagan.',
+    twistBlurb: 'Aquí puedes poner tú los precios. Pagan sin rechistar, pero si te pasas, se notan las sillas vacías.',
     lore: 'La Maestranza, el río y señores con chaqueta en agosto. Brunchify cobra 9 € por un agua “con alma”.',
     liberatedText: 'El agua con alma se vende ahora como agua. Del grifo. Gratis.',
   },

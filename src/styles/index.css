@@ -393,6 +393,17 @@ input[type='range'].slider::-moz-range-thumb {
   100% { transform: rotate(-8deg) scale(1); opacity: 0; }
 }
 
+/* ── Señalado del tutorial ── */
+[data-spot] {
+  outline: 2px dashed var(--color-gold);
+  outline-offset: 3px;
+  animation: tuto-pulse 1.3s ease-in-out infinite;
+}
+@keyframes tuto-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(236 199 108 / 0); }
+  50% { box-shadow: 0 0 0 4px rgb(236 199 108 / 0.35), 0 0 18px 2px rgb(236 199 108 / 0.35); }
+}
+
 /* ── Sacudida suave de pantalla ── */
 .shake {
   animation: shake 320ms steps(6, end);

@@ -3,8 +3,9 @@ import { BARRIOS, LAST_BARRIO } from '../../content/barrios';
 import { MUTATOR_MAP } from '../../content/brunchify';
 import { CRIADERAS, TIER_LABEL } from '../../content/criaderas';
 import { criaderaCost } from '../../engine/actions';
-import { duration, fmt } from '../../engine/format';
-import { canTraspasar, nextBarrio, soleraGain } from '../../engine/prestige';
+import { duration, fmt, money } from '../../engine/format';
+import { canTraspasar, nextBarrio, SOLERA_DIVISOR, soleraGain } from '../../engine/prestige';
+import { crl } from '../../engine/util';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
 import { burst, floatAt, PALETTES } from '../kit/fx';
@@ -22,6 +23,9 @@ export function SoleraTab() {
   const finale = s.barrio === LAST_BARRIO && lib;
   const passiveNow = s.soleraTotal * 2;
   const passiveAfter = (s.soleraTotal + gain) * 2;
+  // Lo que hay que ganar en la apertura para criar el primer punto (la Bodega lo rebaja).
+  const firstPoint = SOLERA_DIVISOR / Math.pow(1 + 0.2 * crl(s, 'bodega'), 3);
+  const missing = Math.max(0, firstPoint - s.runEarned);
 
   const doTraspaso = () => {
     const ok = finale ? g.startSeason() : g.traspaso();
@@ -67,10 +71,11 @@ export function SoleraTab() {
               </div>
             </div>
             <div className="mt-2 text-[11.5px] text-ink-4">
-              Esta apertura: {duration(s.runTime)} · facturado {fmt(s.runEarned)} €. La Solera crece con la raíz cúbica de lo facturado.
+              Esta apertura: {duration(s.runTime)} · ganado {fmt(s.runEarned)} €. Para criar el doble de Solera hay que ganar ocho veces más.
             </div>
             {s.mutators.length > 0 && (
               <div className="mt-2 space-y-1">
+                <div className="text-[11.5px] font-semibold text-ink-2">Esta temporada, Brunchify juega con:</div>
                 {s.mutators.map((m) => (
                   <div key={m} className="text-[11.5px] text-ink-3">
                     <span className="text-bad">◆</span> {MUTATOR_MAP[m].name}: {MUTATOR_MAP[m].blurb}
@@ -91,7 +96,7 @@ export function SoleraTab() {
               }}
               className="mt-3 w-full py-2 text-[13px]"
             >
-              {!can && !finale ? 'Aún no compensa (mínimo 1 de Solera)' : armed ? 'Pulsa otra vez para confirmar' : finale ? 'Empezar nueva temporada' : lib ? `Traspasar y abrir en ${BARRIOS[nb].name}` : 'Traspasar y reabrir'}
+              {!can && !finale ? `Aún no compensa: te falta ganar ${money(missing)} en esta apertura` : armed ? 'Pulsa otra vez para confirmar' : finale ? 'Empezar nueva temporada' : lib ? `Traspasar y abrir en ${BARRIOS[nb].name}` : 'Traspasar y reabrir'}
             </PressButton>
           </Card>
           <Card title="Solera">
@@ -110,7 +115,7 @@ export function SoleraTab() {
             </p>
           </Card>
         </div>
-        <Card title="Criaderas" right={<span className="text-[11px] text-ink-3">Mejoras permanentes</span>} bodyClass="p-2">
+        <Card title="Criaderas" right={<span className="text-[11px] text-ink-3">Para siempre</span>} bodyClass="p-2">
           {[1, 2, 3, 4].map((tier) => (
             <div key={tier} className="mb-2 last:mb-0">
               <div className="mb-1 flex items-center gap-2 px-1 text-[11px] uppercase tracking-wider text-ink-4">

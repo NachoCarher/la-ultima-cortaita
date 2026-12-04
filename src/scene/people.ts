@@ -8,7 +8,30 @@ export type Pose = 'stand' | 'walk' | 'hold' | 'drink' | 'sit' | 'sitDrink' | 't
 
 export interface PersonCfg extends PortraitCfg {
   pants?: string;
+  /** colores de la bufanda (por defecto, rojiblanca) */
+  scarf?: [string, string];
+  /** tipo de personaje: decide qué dice en la barra */
+  kind?: Kind;
 }
+
+export type Kind =
+  | 'normal'
+  | 'betico'
+  | 'sevillista'
+  | 'flamenca'
+  | 'guiri'
+  | 'abuela'
+  | 'jubilado'
+  | 'cura'
+  | 'albanil'
+  | 'costalero'
+  | 'senorito'
+  | 'ejecutivo'
+  | 'moderno'
+  | 'cunao'
+  | 'rockero'
+  | 'torero'
+  | 'periodista';
 
 /** Un tono más oscuro de cada color de PALETTE (sombreado de tres tonos). */
 export const DARK: Record<string, string> = {
@@ -196,12 +219,14 @@ function buildProfile(cfg: PersonCfg, pose: Pose): string[] {
     case 'alzacuello':
       g.set(11, 8, 'h');
       break;
-    case 'bufanda':
-      g.row(10, 5, 'rhrh');
-      g.row(11, 3, 'rhrhr');
-      g.set(12, 3, 'h');
-      g.set(13, 3, 'r');
+    case 'bufanda': {
+      const [a, b] = cfg.scarf ?? ['r', 'h'];
+      g.row(10, 5, a + b + a + b);
+      g.row(11, 3, a + b + a + b + a);
+      g.set(12, 3, b);
+      g.set(13, 3, a);
       break;
+    }
     case 'medalla':
       g.set(11, 8, 'G');
       g.set(12, 9, 'g');
@@ -311,14 +336,100 @@ const PARROQUIANO_PANTS: Record<string, string> = {
 };
 
 // ── Clientes anónimos: variedad determinista ──
-const HAIRS: PortraitCfg['hair'][] = ['short', 'short', 'short', 'long', 'long', 'bald', 'curly', 'bun'];
-const HAIR_COLORS = ['N', 'N', 'n', 'x', 'S', 'l', 'T', 'W', 'q'];
-const SHIRTS = ['u', 'U', 'r', 'o', 'O', 'e', 'b', 'h', 'v', 'g', 'B', 'w', 'q', 'i', 'R'];
-const PANTS = ['U', 'U', 'N', 'S', 'W', 'x', 'B', 'n'];
-const SKINS = ['p', 'p', 'p', 'P'];
+const HAIRS: PortraitCfg['hair'][] = ['short', 'short', 'short', 'long', 'long', 'bald', 'curly', 'bun', 'gelled'];
+const HAIR_COLORS = ['N', 'N', 'n', 'x', 'S', 'l', 'T', 'W', 'q', 'Y'];
+const SHIRTS = ['u', 'U', 'r', 'o', 'O', 'e', 'b', 'h', 'v', 'g', 'B', 'w', 'q', 'i', 'R', 'a', 'V', 'E'];
+const PANTS = ['U', 'U', 'N', 'S', 'W', 'x', 'B', 'n', 'b'];
+const SKINS = ['p', 'p', 'p', 'P', 'P', 'n'];
 
-export function randomCfg(rnd: () => number, opts: { scarf?: boolean; flower?: boolean } = {}): PersonCfg {
-  const pick = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)];
+export interface CrowdOpts {
+  scarf?: boolean;
+  flower?: boolean;
+  derbi?: boolean;
+  feria?: boolean;
+  semanaSanta?: boolean;
+  calor?: boolean;
+}
+
+type Pick = <T>(a: readonly T[]) => T;
+
+/** Personajes reconocibles de cualquier bar de Sevilla. Parten de una persona normal y la "visten". */
+const ARCHETYPES: { kind: Kind; w: (o: CrowdOpts) => number; dress: (c: PersonCfg, pick: Pick, rnd: () => number) => void }[] = [
+  { kind: 'betico', w: (o) => (o.derbi ? 6 : 1.4), dress: (c, pick, rnd) => {
+    c.shirt = 'h'; c.shirt2 = 'e'; c.shirtStyle = 'rayas';
+    if (rnd() < 0.6) { c.neck = 'bufanda'; c.scarf = ['e', 'h']; }
+    if (rnd() < 0.3) c.mustache = true;
+    c.pants = pick(['U', 'N', 'S']);
+  } },
+  { kind: 'sevillista', w: (o) => (o.derbi ? 6 : 1.4), dress: (c, pick, rnd) => {
+    c.shirt = 'h'; c.shirtStyle = undefined;
+    if (rnd() < 0.7) { c.neck = 'bufanda'; c.scarf = ['r', 'h']; } else { c.shirt2 = 'r'; c.shirtStyle = 'rayas'; }
+    c.pants = pick(['x', 'N', 'U']);
+  } },
+  { kind: 'flamenca', w: (o) => (o.feria ? 7 : 0.8), dress: (c, pick) => {
+    c.hair = pick(['bun', 'long'] as const); c.hairColor = pick(['N', 'x', 'n']);
+    c.hat = 'flor'; c.earring = true; c.blush = true;
+    c.shirt = pick(['r', 'R', 'i', 'u', 'h']); c.shirt2 = c.shirt === 'h' ? 'r' : 'h'; c.shirtStyle = 'lunares';
+    c.pants = c.shirt; c.mustache = false; c.beard = false;
+  } },
+  { kind: 'guiri', w: (o) => (o.calor ? 4 : 1.2), dress: (c, pick, rnd) => {
+    c.skin = 'p'; c.blush = true; c.hairColor = pick(['Y', 'i', 'q']); c.hair = pick(['short', 'long', 'curly'] as const);
+    if (rnd() < 0.5) c.hat = 'paja'; else c.glasses = 'sol';
+    c.shirt = pick(['i', 'a', 'q', 'u']); c.shirt2 = 'h'; c.shirtStyle = rnd() < 0.5 ? 'lunares' : undefined;
+    c.pants = 'b';
+  } },
+  { kind: 'abuela', w: (o) => (o.semanaSanta ? 2.5 : 1.2), dress: (c, pick, rnd) => {
+    c.hair = 'bun'; c.hairColor = pick(['l', 'S']); c.glasses = rnd() < 0.7; c.mustache = false; c.beard = false;
+    c.shirt = pick(['v', 'V', 'N', 'U']); c.shirt2 = 'h'; c.shirtStyle = rnd() < 0.5 ? 'lunares' : undefined;
+    c.pants = c.shirt; c.neck = 'medalla';
+    if (rnd() < 0.15) c.hat = 'mantilla';
+  } },
+  { kind: 'jubilado', w: () => 1.6, dress: (c, pick, rnd) => {
+    c.hair = pick(['bald', 'short'] as const); c.hairColor = pick(['l', 'S']); c.mustache = rnd() < 0.6;
+    c.glasses = rnd() < 0.5; c.shirt = pick(['b', 'B', 'h']); c.shirt2 = pick(['n', 'W', 'S']); c.shirtStyle = 'chaleco';
+    c.pants = pick(['S', 'n', 'W']);
+    if (rnd() < 0.3) c.hat = 'cap';
+  } },
+  { kind: 'cura', w: (o) => (o.semanaSanta ? 2 : 0.4), dress: (c) => {
+    c.shirt = 'x'; c.shirtStyle = undefined; c.neck = 'alzacuello'; c.pants = 'x'; c.hair = 'short'; c.hairColor = 'S'; c.glasses = true;
+  } },
+  { kind: 'albanil', w: () => 1, dress: (c, pick, rnd) => {
+    c.hat = 'casco'; c.shirt = pick(['q', 'o', 'i']); c.shirtStyle = undefined; c.pants = 'U'; c.mustache = rnd() < 0.5; c.hair = 'short';
+  } },
+  { kind: 'costalero', w: (o) => (o.semanaSanta ? 5 : 0.3), dress: (c) => {
+    c.hat = 'costal'; c.shirt = 'x'; c.shirtStyle = undefined; c.pants = 'x'; c.hair = 'short';
+  } },
+  { kind: 'senorito', w: (o) => (o.feria ? 3 : 0.9), dress: (c, pick) => {
+    c.hair = 'gelled'; c.hairColor = pick(['N', 'x', 'n']); c.mustache = true; c.beard = false;
+    c.shirt = 'h'; c.shirt2 = pick(['U', 'N', 'x']); c.shirtStyle = 'chaleco'; c.neck = 'pajarita'; c.pants = c.shirt2;
+  } },
+  { kind: 'ejecutivo', w: () => 1, dress: (c, pick, rnd) => {
+    c.shirt = pick(['h', 'u']); c.shirtStyle = undefined; c.neck = 'corbata'; c.pants = pick(['S', 'U', 'x']); c.glasses = rnd() < 0.4;
+    c.hair = pick(['short', 'gelled', 'bald'] as const);
+  } },
+  { kind: 'moderno', w: () => 1, dress: (c, pick, rnd) => {
+    c.beard = true; c.glasses = true; c.hair = pick(['gelled', 'curly', 'bun'] as const);
+    c.hairColor = rnd() < 0.3 ? pick(['v', 'u', 'e']) : pick(['N', 'x']);
+    c.shirt = pick(['U', 'h', 'E']); c.shirt2 = pick(['h', 'U']); c.shirtStyle = 'rayas'; c.earring = rnd() < 0.5; c.pants = pick(['b', 'U']);
+  } },
+  { kind: 'cunao', w: () => 2, dress: (c, pick, rnd) => {
+    c.hair = pick(['short', 'gelled', 'bald'] as const); c.mustache = rnd() < 0.5; c.beard = !c.mustache && rnd() < 0.4;
+    c.glasses = rnd() < 0.6 ? 'sol' : false; c.neck = 'medalla';
+    c.shirt = pick(['u', 'a', 'h', 'R', 'q']); c.shirtStyle = undefined; c.pants = pick(['b', 'U']);
+  } },
+  { kind: 'rockero', w: () => 0.6, dress: (c, pick) => {
+    c.hair = 'long'; c.hairColor = pick(['x', 'N', 'S']); c.beard = true; c.earring = true; c.shirt = 'x'; c.shirtStyle = undefined; c.pants = 'U'; c.glasses = 'sol';
+  } },
+  { kind: 'torero', w: (o) => (o.feria ? 1 : 0.15), dress: (c) => {
+    c.hat = 'montera'; c.shirt = 'g'; c.shirt2 = 'G'; c.shirtStyle = 'luces'; c.pants = 'g'; c.hair = 'short'; c.hairColor = 'x';
+  } },
+  { kind: 'periodista', w: () => 0.4, dress: (c, pick) => {
+    c.neck = 'acreditacion'; c.glasses = true; c.shirt = pick(['u', 'b', 'h']); c.shirtStyle = undefined;
+  } },
+];
+
+export function randomCfg(rnd: () => number, opts: CrowdOpts = {}): PersonCfg {
+  const pick: Pick = (a) => a[Math.floor(rnd() * a.length)];
   const hair = pick(HAIRS);
   const cfg: PersonCfg = {
     hair,
@@ -326,6 +437,7 @@ export function randomCfg(rnd: () => number, opts: { scarf?: boolean; flower?: b
     skin: pick(SKINS),
     shirt: pick(SHIRTS),
     pants: pick(PANTS),
+    kind: 'normal',
   };
   if (rnd() < 0.12) cfg.glasses = rnd() < 0.3 ? 'sol' : true;
   if (hair !== 'long' && hair !== 'bun' && rnd() < 0.2) cfg.mustache = true;
@@ -337,6 +449,15 @@ export function randomCfg(rnd: () => number, opts: { scarf?: boolean; flower?: b
   if (rnd() < 0.07) cfg.hat = 'cap';
   if (opts.flower && (hair === 'long' || hair === 'bun') && rnd() < 0.7) cfg.hat = 'flor';
   if (opts.scarf && rnd() < 0.45) cfg.neck = 'bufanda';
+
+  // Seis de cada diez son "personajes"; el resto, gente normal
+  if (rnd() < 0.6) {
+    const ws = ARCHETYPES.map((a) => a.w(opts));
+    let t = rnd() * ws.reduce((x, y) => x + y, 0);
+    const a = ARCHETYPES.find((_, i) => (t -= ws[i]) < 0) ?? ARCHETYPES[0];
+    a.dress(cfg, pick, rnd);
+    cfg.kind = a.kind;
+  }
   return cfg;
 }
 

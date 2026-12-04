@@ -246,6 +246,8 @@ export interface GameState {
   seenBarrioIntro: number;
   ui: string[]; // secciones del dashboard ya desbloqueadas
   uiSeen: string[]; // secciones que el jugador ya ha abierto
+  /** tutorial de Er Manolo: paso actual, si terminó y qué explicaciones de sección ya se han leído */
+  tutorial: { step: number; done: boolean; tips: string[] };
 }
 
 // ───────── Eventos que el motor emite para la UI ─────────

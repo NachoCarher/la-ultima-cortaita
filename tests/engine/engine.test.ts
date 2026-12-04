@@ -205,3 +205,26 @@ describe('guardado', () => {
     expect(buyUpgrade(s, 'mesas', 1, [])).toBe(false);
   });
 });
+
+describe('tutorial', () => {
+  it('partida nueva: empieza en el paso 0', async () => {
+    const { createInitialState } = await import('../../src/engine/state');
+    expect(createInitialState().tutorial).toEqual({ step: 0, done: false, tips: [] });
+  });
+  it('partida antigua avanzada: no se le impone el tutorial', async () => {
+    const { createInitialState, migrate } = await import('../../src/engine/state');
+    const old = JSON.parse(JSON.stringify(createInitialState())) as Record<string, unknown>;
+    delete old.tutorial;
+    old.totalEarned = 5000;
+    old.ui = ['mejoras', 'cuello'];
+    const m = migrate(old);
+    expect(m.tutorial.done).toBe(true);
+    expect(m.tutorial.tips).toEqual(['mejoras', 'cuello']);
+  });
+  it('partida antigua recién empezada: sí lo ve', async () => {
+    const { createInitialState, migrate } = await import('../../src/engine/state');
+    const old = JSON.parse(JSON.stringify(createInitialState())) as Record<string, unknown>;
+    delete old.tutorial;
+    expect(migrate(old).tutorial.done).toBe(false);
+  });
+});

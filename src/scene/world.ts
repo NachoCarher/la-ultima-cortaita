@@ -8,7 +8,8 @@ import type { Flows, GameState, ProductId } from '../engine/types';
 import { bake, type Baked } from './bake';
 import { sceneBus } from './bus';
 import { AZULEJO, SP } from './pal';
-import { frontSprite, parroquianoCfg, personSprite, randomCfg, staffSprite, type PersonCfg, type Pose, type StaffPose } from './people';
+import { frontSprite, parroquianoCfg, personSprite, randomCfg, staffSprite, type Kind, type PersonCfg, type Pose, type StaffPose } from './people';
+import { angryLine, pickLine } from './chatter';
 import { BARRIO_PICTURES } from './pictures';
 import * as A from './props';
 
@@ -663,6 +664,7 @@ interface Actor {
   spot?: Spot;
   queueIdx?: number;
   bubble?: { icon: string; until: number };
+  speech?: { text: string; until: number };
   drinkAt: number;
   drinkUntil: number;
   regular?: string;
@@ -719,6 +721,9 @@ export class BarWorld {
   snap: Snapshot | null = null;
   blinkAt = 2;
   arrivedOnce = false;
+  speakIn = 4;
+  /** cambia cada vez que alguien empieza o deja de hablar (la capa HTML de bocadillos lo vigila) */
+  speechVersion = 0;
 
   setSize(W: number) {
     if (W !== this.W) {
@@ -730,11 +735,13 @@ export class BarWorld {
   private ensure(snap: Snapshot) {
     const look = lookOf(snap.state, snap.cal);
     const key = JSON.stringify({ ...look, parroquianos: undefined, W: this.W });
-    const pk = `${look.barrio}|${look.feria}|${look.invierno}|${look.derbi}`;
+    const pk = `${look.barrio}|${look.feria}|${look.invierno}|${look.derbi}|${look.semanaSanta}|${look.calor}`;
     if (pk !== this.poolKey) {
       this.poolKey = pk;
       const r = mulberry(99 + look.barrio * 13);
-      this.pool = Array.from({ length: 28 }, () => randomCfg(r, { scarf: look.invierno || look.derbi, flower: look.feria }));
+      this.pool = Array.from({ length: 36 }, () =>
+        randomCfg(r, { scarf: look.invierno || look.derbi, flower: look.feria, derbi: look.derbi, feria: look.feria, semanaSanta: look.semanaSanta, calor: look.calor }),
+      );
     }
     const regularsChanged = !this.look || this.look.parroquianos.join() !== look.parroquianos.join();
     this.look = look;
@@ -968,6 +975,7 @@ export class BarWorld {
         if (!a.bubble && a.waitTotal > 0.6) a.bubble = { icon: 'wait', until: this.time + a.stay };
         if (a.waitTotal > a.stay) {
           a.bubble = { icon: 'bang', until: this.time + 1.4 };
+          if (this.rnd() < 0.5) this.say(a, angryLine(this.rnd), 2.6);
           this.puff(a.x + 6, PERSON_Y + 2);
           a.queueIdx = undefined;
           this.leave(a);
@@ -1023,6 +1031,9 @@ export class BarWorld {
     }
     this.slides = this.slides.filter((s) => Math.abs(s.to - s.x) >= 0.5 || s.actor !== undefined);
 
+    // ── Charla de barra ──
+    this.chatter(dt, snap);
+
     // ── Vapor, chispas ──
     if (!this.reduced) {
       if (this.look.kitchen && this.rnd() < dt * (this.look.fryer ? 7 : 3.5)) this.steam(10 + this.rnd() * 14, 48);
@@ -1036,6 +1047,47 @@ export class BarWorld {
     this.particles = this.particles.filter((p) => p.life < p.max);
     if (this.registerOpen > 0) this.registerOpen -= dt;
     if (this.time > this.blinkAt + 0.15) this.blinkAt = this.time + 2.5 + this.rnd() * 3;
+  }
+
+  private say(a: Actor, text: string, secs?: number) {
+    a.speech = { text, until: this.time + (secs ?? Math.min(7, 3 + text.length / 14)) };
+    this.speechVersion++;
+  }
+
+  private chatter(dt: number, snap: Snapshot) {
+    for (const a of this.actors)
+      if (a.speech && (a.speech.until < this.time || (a.phase === 'out' && a.x > this.W - 4))) {
+        a.speech = undefined;
+        this.speechVersion++;
+      }
+    this.speakIn -= dt;
+    if (this.speakIn > 0) return;
+    this.speakIn = (this.reduced ? 12 : 5) + this.rnd() * 6;
+    if (this.actors.filter((a) => a.speech).length >= 2) return;
+    const who = this.actors.filter((a) => a.phase === 'stay' && !a.speech && a.x > 4 && a.x < this.W - 16);
+    if (!who.length) return;
+    const a = who[Math.floor(this.rnd() * who.length)];
+    const look = this.look;
+    const slow = snap.flows.serviceRatio < 0.8 && snap.flows.limiter !== 'clientela';
+    const kind: Kind | undefined = a.regular === 'cunao' ? 'cunao' : a.regular === 'costalero' ? 'costalero' : a.regular === 'torero' ? 'torero' : a.regular === 'parroco' ? 'cura' : a.regular === 'kevin' ? 'guiri' : a.regular === 'reme' ? 'abuela' : a.cfg.kind;
+    this.say(
+      a,
+      pickLine(
+        kind,
+        { derbi: look.derbi, feria: look.feria, semanaSanta: look.semanaSanta, calor: look.calor, navidad: look.navidad, invierno: look.invierno, caracoles: look.caracoles, slow, morning: snap.cal.franjaIndex === 0 },
+        this.rnd,
+      ),
+    );
+  }
+
+  /** Bocadillos de texto activos, en coordenadas de la escena (centro de la cabeza). */
+  speechBubbles() {
+    return this.actors
+      .filter((a) => a.speech)
+      .map((a) => {
+        const seated = a.spot?.kind === 'seat' && a.phase === 'stay';
+        return { id: a.id, x: Math.round(a.x + 6), y: PERSON_Y + 1 + (seated ? 3 : 0), text: a.speech!.text };
+      });
   }
 
   private steam(x: number, y: number) {
@@ -1163,7 +1215,7 @@ export class BarWorld {
     }
     // bocadillos
     for (const a of this.actors) {
-      if (!a.bubble || a.bubble.until < this.time) continue;
+      if (!a.bubble || a.bubble.until < this.time || a.speech) continue;
       const bx = Math.round(a.x + (a.face ? -3 : 5));
       const seated = a.spot?.kind === 'seat' && a.phase === 'stay';
       const by = PERSON_Y - 7 + (seated ? 3 : 0);

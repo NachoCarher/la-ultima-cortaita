@@ -94,6 +94,7 @@ export function createInitialState(seed = Date.now() % 2147483647): GameState {
     seenBarrioIntro: -1,
     ui: [],
     uiSeen: [],
+    tutorial: { step: 0, done: false, tips: [] },
   };
 }
 
@@ -102,7 +103,12 @@ export function migrate(raw: unknown): GameState {
   const base = createInitialState();
   if (!raw || typeof raw !== 'object') return base;
   renameProducts(raw as Record<string, unknown>);
+  const hadTutorial = 'tutorial' in (raw as Record<string, unknown>);
   const merged = deepMerge(base, raw as Record<string, unknown>) as GameState;
+  // Partidas de antes del tutorial: quien ya ha jugado un rato no lo necesita
+  if (!hadTutorial && (merged.totalEarned > 100 || merged.barrio > 0 || merged.season > 0)) {
+    merged.tutorial = { step: 99, done: true, tips: [...merged.ui] };
+  }
   // Productos o mejoras nuevos que no existían en el guardado
   for (const id of PRODUCT_IDS) if (!merged.products[id]) merged.products[id] = { unlocked: false, recipe: 0, priceMult: 1 };
   for (const u of UPGRADES) if (merged.upgrades[u.id] === undefined) merged.upgrades[u.id] = 0;

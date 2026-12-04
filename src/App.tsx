@@ -24,6 +24,7 @@ import { EquipoTab } from './ui/tabs/EquipoTab';
 import { LibretaTab } from './ui/tabs/LibretaTab';
 import { MejorasTab } from './ui/tabs/MejorasTab';
 import { SoleraTab } from './ui/tabs/SoleraTab';
+import { SectionTip, Tutorial } from './ui/tutorial/Tutorial';
 
 const TAB_KEY = 'luc.tab';
 
@@ -93,11 +94,14 @@ export default function App() {
           <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pr-1" key={tab}>
             <div className="animate-fade-in">
               <BarrioIntro />
+              {!wide && <Tutorial />}
+              <SectionTip tab={tab} />
               {content}
             </div>
           </main>
           {wide && (
             <aside className="flex w-[300px] shrink-0 flex-col gap-3 overflow-y-auto pb-1">
+              <Tutorial />
               <Card title="El grifo">
                 <Grifo />
               </Card>

@@ -29,7 +29,7 @@ export function hourPos(h: number): number {
   return d / SERVICE_HOURS;
 }
 
-const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+export const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 export type CalEvent = 'cuaresma' | 'semanaSanta' | 'feria' | 'caracoles' | 'verano' | 'agosto' | 'vela' | 'navidad' | 'invierno';
 

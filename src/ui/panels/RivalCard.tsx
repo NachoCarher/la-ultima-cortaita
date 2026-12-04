@@ -54,12 +54,15 @@ export function RivalCard() {
             <p className="mt-0.5 text-[11.5px] leading-snug text-ink-3">{active.blurb}</p>
             <div className={`mt-1 text-[11.5px] ${s.rival.countered ? 'text-ink-4 line-through' : 'text-bad'}`}>{active.effect}</div>
             {!s.rival.countered ? (
-              <PressButton variant="olive" affordable={s.cash >= cost} onPress={() => g.counterRival()} particles className="mt-2 w-full text-left">
+              <>
+              <div className="mt-2 text-[10.5px] uppercase tracking-wider text-ink-3">Contraprogramar (anula la campaña)</div>
+              <PressButton variant="olive" affordable={s.cash >= cost} onPress={() => g.counterRival()} particles className="mt-1 w-full text-left">
                 <div className="flex items-center justify-between gap-2">
                   <span className="truncate">{active.counter}</span>
                   <span className="num shrink-0 text-gold">{money(cost)}</span>
                 </div>
               </PressButton>
+              </>
             ) : (
               <div className="mt-1.5 text-[11.5px] text-olive">{active.counter}. {active.counterBlurb}</div>
             )}

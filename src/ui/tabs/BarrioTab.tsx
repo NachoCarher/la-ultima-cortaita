@@ -82,10 +82,14 @@ function TwistPanel({ t }: { t: TwistId }) {
           </div>
           <ProgressBar value={a} tone={a > 0.75 ? 'olive' : a < 0.35 ? 'bad' : 'beer'} height={6} className="mt-1.5" />
           <div className="mt-2 flex items-center justify-between gap-2">
-            <span className="text-[11.5px] text-ink-3">{hasP(s, 'trianero') ? 'Curro vigila el color del aceite.' : 'Un aceite dura unos 40 minutos.'}</span>
-            <PressButton variant="olive" affordable={s.cash >= cost} particles onPress={() => g.changeAceite()} className="shrink-0">
-              Cambiar aceite · <span className="num text-gold">{money(cost)}</span>
-            </PressButton>
+            <span className="text-[11.5px] text-ink-3">{hasP(s, 'trianero') ? 'Curro vigila el color del aceite.' : 'Recién cambiado fríe de libro unos 10 min; pasados 25, se cansa.'}</span>
+            {a >= 0.99 ? (
+              <span className="pixel shrink-0 rounded-[5px] border border-dashed border-olive-2/60 px-2 py-1 text-[10px] text-olive">Aceite recién cambiado</span>
+            ) : (
+              <PressButton variant="olive" affordable={s.cash >= cost} particles onPress={() => g.changeAceite()} className="shrink-0">
+                Cambiar aceite · <span className="num text-gold">{money(cost)}</span>
+              </PressButton>
+            )}
           </div>
         </Card>
       );
@@ -235,7 +239,7 @@ function TwistPanel({ t }: { t: TwistId }) {
     case 'precios':
       return (
         <Card title={<><PixelSprite name="tpv" size={16} /> Clientela pudiente</>}>
-          <p className="text-[12px] text-ink-2">Desde aquí puedes tocar los precios en la Barra. En El Arenal la gente apenas mira lo que paga: sube precios donde vayas justo de capacidad.</p>
+          <p className="text-[12px] text-ink-2">Desde aquí puedes tocar los precios en la Carta. En El Arenal la gente apenas mira lo que paga: sube precios donde vayas justo de capacidad.</p>
           <p className="mt-1.5 text-[11.5px] text-ink-3">Fuera del Arenal la clientela es más sensible al precio. Ajusta con cabeza.</p>
         </Card>
       );

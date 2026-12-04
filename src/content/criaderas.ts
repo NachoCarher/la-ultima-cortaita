@@ -4,7 +4,7 @@ import type { CriaderaDef } from '../engine/types';
 // como en las bodegas de Jerez, lo viejo se mezcla con lo nuevo.
 export const CRIADERAS: CriaderaDef[] = [
   // 1ª criadera
-  { id: 'barril', tier: 1, name: 'Solera de barril', cost: 1, growth: 1.6, maxLevel: 40,
+  { id: 'barril', tier: 1, name: 'Barril de la casa', cost: 1, growth: 1.6, maxLevel: 40,
     blurb: '+25 % a todos los ingresos por nivel (suma).' },
   { id: 'lata', tier: 1, name: 'La lata de las propinas', cost: 1, growth: 2, maxLevel: 12,
     blurb: 'Empiezas cada traspaso con más caja (×4 por nivel).' },
@@ -49,5 +49,5 @@ export const TIER_LABEL: Record<number, string> = {
   1: '1ª criadera',
   2: '2ª criadera',
   3: '3ª criadera',
-  4: 'Solera madre',
+  4: '4ª criadera · la madre',
 };

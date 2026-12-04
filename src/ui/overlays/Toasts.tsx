@@ -35,7 +35,7 @@ function toToast(e: GameEvent): Omit<Toast, 'id'> | null {
       return { sprite: 'giralda', title: `¡${BARRIOS[e.barrio].name} liberado!`, text: 'Brunchify hace las maletas. Ya puedes traspasar y abrir en el siguiente barrio.', tone: 'gold' };
     case 'rival': {
       const c = CAMPAIGN_MAP[e.id];
-      return c ? { sprite: 'aguacate', title: `Brunchify lanza “${c.name}”`, text: `${c.effect}. Puedes contraprogramar.`, tone: 'bad' } : null;
+      return c ? { sprite: 'aguacate', title: `Brunchify lanza “${c.name}”`, text: `${c.effect}. Contraprográmala en Barrio antes de que te haga pupa.`, tone: 'bad' } : null;
     }
     case 'derbi':
       return { sprite: 'tele', title: e.won ? '¡Derbi ganado!' : 'Derbi perdido', text: e.won ? 'El barrio, de celebración.' : 'Luto en la barra. O manque pierda.', tone: e.won ? 'olive' : 'muted' };

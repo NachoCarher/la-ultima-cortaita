@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { BARRIOS } from '../../content/barrios';
 import { PRODUCTS } from '../../content/products';
 import { recipeBuyCount, recipeCost, unlockCost, previewDelta } from '../../engine/actions';
+import { MESES } from '../../engine/calendar';
 import { milestonesAt, nextMilestone, recipeMult } from '../../engine/costs';
 import { isAvailable, isOffered, unitPrice } from '../../engine/economy';
 import { fmt, fmtFine, money, rate } from '../../engine/format';
@@ -156,7 +157,7 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
           <div className="num text-ink-2">{rate(g.flows.revenueByProduct[p.id] ?? 0).replace('+', '')}</div>
         </div>
         <div>
-          <div className="text-ink-4">De la caja</div>
+          <div className="text-ink-4">De lo que entra</div>
           <div className="num text-ink-2">{Math.round(share * 100)} %</div>
         </div>
       </div>
@@ -168,16 +169,22 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
 
       {!special && (
         <div className="mt-2 flex items-center gap-2">
-          <div className="min-w-0 flex-1">
-            <div className="flex justify-between text-[10.5px] text-ink-4">
-              <span>Receta ×{fmt(recipeMult(lvl), true)}</span>
-              <span>
-                hito Nv {nextM} · ×{(1.6).toString().replace('.', ',')}
-              </span>
+          <Tip
+            tip={<>Mejorar la receta: se cobra más y se pide un poco más, pero también gasta más género. En los niveles 10, 25, 50… pega un salto (×1,6).</>}
+            className="block min-w-0 flex-1"
+          >
+            <div className="w-full">
+              <div className="flex justify-between text-[10.5px] text-ink-4">
+                <span>Receta ×{fmt(recipeMult(lvl), true)}</span>
+                <span>
+                  hito Nv {nextM} · ×{(1.6).toString().replace('.', ',')}
+                </span>
+              </div>
+              <ProgressBar value={mProgress} tone="gold" height={3} className="mt-1" />
             </div>
-            <ProgressBar value={mProgress} tone="gold" height={3} className="mt-1" />
-          </div>
+          </Tip>
           <PressButton
+            data-tuto={`receta-${p.id}`}
             affordable={can}
             onPress={(btn) => {
               const before = milestonesAt(lvl);
@@ -242,13 +249,20 @@ function PaellaToggle() {
   );
 }
 
+/** "solo de mayo a junio": meses que cubren las quincenas de temporada. */
+function seasonText(qs: number[]) {
+  const from = MESES[Math.floor(Math.min(...qs) / 2)];
+  const to = MESES[Math.floor(Math.max(...qs) / 2)];
+  return from === to ? `solo en ${from}` : `solo de ${from} a ${to}`;
+}
+
 function LockedCard({ p }: { p: ProductDef }) {
   const g = useGame();
   const s = g.state;
   const cost = unlockCost(s, p.id);
   const can = s.cash >= cost;
   const ref = useRef<HTMLDivElement>(null);
-  const seasonal = p.seasonal ? ' · de temporada' : '';
+  const seasonal = p.seasonal ? ` · ${seasonText(p.seasonal)}` : '';
   return (
     <div
       ref={ref}
@@ -271,6 +285,7 @@ function LockedCard({ p }: { p: ProductDef }) {
         </div>
       </div>
       <PressButton
+        data-tuto={`carta-${p.id}`}
         variant={can ? 'gold' : 'buy'}
         affordable={can}
         particles

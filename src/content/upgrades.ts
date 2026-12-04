@@ -3,7 +3,7 @@ import type { UpgradeCategory, UpgradeDef } from '../engine/types';
 export const UPGRADES: UpgradeDef[] = [
   // ───── Barra ─────
   { id: 'grifos', name: 'Grifos de Cruzcarpo', category: 'barra', sprite: 'grifo', station: 'barra', perLevel: 6, base: 10, growth: 1.14,
-    blurb: 'Un grifo más, una cola menos. La espuma no se tira sola.' },
+    blurb: 'Un grifo más, una cola menos (capacidad de barra). La espuma no se tira sola.' },
   { id: 'cafetera', name: 'Cafetera profesional', category: 'barra', sprite: 'cafetera', station: 'barra', perLevel: 5, base: 45, growth: 1.15,
     blurb: 'Dos brazos, presión de submarino y un ruido que despierta a San Bernardo entero.' },
   { id: 'camara', name: 'Cámara de botellines', category: 'barra', sprite: 'camara', station: 'barra', perLevel: 45, base: 6_000, growth: 1.16,
@@ -28,7 +28,7 @@ export const UPGRADES: UpgradeDef[] = [
     blurb: 'Un barril de pie y la gente se apaña. Sevilla se toma de pie.' },
   { id: 'terraza', name: 'Ampliación de terraza', category: 'aforo', sprite: 'terraza', station: 'aforo', perLevel: 45, base: 9_000, growth: 1.16,
     blurb: 'Veladores, sombrilla y una licencia que el Ayuntamiento revisará en 2041.' },
-  { id: 'tabique', name: 'Mayor capacidad', category: 'aforo', sprite: 'tabique', mult: { target: 'aforo', factor: 1.4 }, base: 250_000, growth: 12, maxLevel: 30,
+  { id: 'tabique', name: 'Más aforo', category: 'aforo', sprite: 'tabique', mult: { target: 'aforo', factor: 1.4 }, base: 250_000, growth: 12, maxLevel: 30,
     blurb: 'Tirar un tabique. El arquitecto dice que era maestro. El arquitecto es tu primo.' },
 
   // ───── Clientela ─────

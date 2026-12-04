@@ -15,10 +15,12 @@ const FOAM = 0.11;
 
 const VERDICT: Record<PourQuality, { text: string; cls: string }> = {
   perfecta: { text: '¡De libro!', cls: 'text-gold' },
-  buena: { text: 'Buena cortaita', cls: 'text-ink-2' },
+  buena: { text: 'Buena, pero no de libro', cls: 'text-ink-2' },
   corta: { text: 'Le falta espuma', cls: 'text-ink-3' },
   pasada: { text: 'Pa’l cuñao', cls: 'text-bad' },
 };
+
+const RACHA_TIP = 'Cada cortaita de libro suma a la racha y te da +1 % a lo que entra durante un minuto (hasta +25 %). Una buena no la rompe; si te quedas corto o te pasas, se acaba.';
 
 export function Grifo({ compact = false }: { compact?: boolean }) {
   const g = useGame();
@@ -166,6 +168,7 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
 
   const button = (
     <button
+      data-tuto="grifo"
       onPointerDown={(e) => {
         (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
         begin();
@@ -195,7 +198,7 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
         <div className="w-[190px] min-w-0">{button}</div>
         <div className="hidden min-w-0 text-[11px] leading-tight sm:block">
           {verdict && <div className={`font-semibold ${VERDICT[verdict].cls}`}>{VERDICT[verdict].text}</div>}
-          <div className="text-ink-3">Racha ×{s.pour.streak}{buffOn && <span className="text-gold"> · +{Math.round(s.pour.buffPct * 100)} %</span>}</div>
+          <div className="text-ink-3" title={RACHA_TIP}>Racha ×{s.pour.streak}{buffOn && <span className="text-gold"> · +{Math.round(s.pour.buffPct * 100)} %</span>}</div>
         </div>
       </div>
     );
@@ -208,7 +211,7 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
         {button}
         <div className="flex items-center justify-between text-[11.5px]">
           <span className={`font-semibold transition-opacity ${verdict ? `opacity-100 ${VERDICT[verdict].cls}` : 'opacity-0'}`}>{verdict ? VERDICT[verdict].text : '·'}</span>
-          <span className="text-ink-3">
+          <span className="text-ink-3" title={RACHA_TIP}>
             Racha <span className="num text-ink-2">×{s.pour.streak}</span>
             {buffOn && <span className="text-gold"> · +{Math.round(s.pour.buffPct * 100)} %</span>}
           </span>

@@ -44,7 +44,7 @@ export function EquipoTab() {
           >
             {enc ? (
               <>
-                <p className="mb-2 text-[11.5px] text-ink-3">Marca qué secciones puede comprar. Elige siempre lo que antes se amortiza y no gasta en migajas.</p>
+                <p className="mb-2 text-[11.5px] text-ink-3">Marca qué secciones puede comprar. Va comprando cada poco, primero lo que antes se amortiza; si lo mejor aún no llega, espera.</p>
                 <div className="grid grid-cols-2 gap-1.5 @lg:grid-cols-3">
                   {AUTO_CATS.map((c) => {
                     const on = !!s.settings.autobuy[c];

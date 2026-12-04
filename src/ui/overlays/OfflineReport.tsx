@@ -24,7 +24,7 @@ export function OfflineReport() {
           <Row label="Tiempo fuera" value={duration(r.away)} />
           {capped && <Row label="Contabilizado" value={`${duration(r.simulated)} (tope)`} muted />}
           <Row label="Jornadas cerradas" value={String(r.jornadas)} />
-          <Row label="Facturado" value={money(r.earned)} strong />
+          <Row label="Ganado" value={money(r.earned)} strong />
           <Row label="Clientes atendidos" value={fmt(r.customers)} />
           {r.lost > 1 && <Row label="Se fueron al Brunchify" value={fmt(r.lost)} muted />}
           {r.purchases > 0 && <Row label="Compras del encargado" value={String(r.purchases)} />}

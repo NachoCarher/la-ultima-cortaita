@@ -1,0 +1,97 @@
+// Tutorial de arranque: las "comandas del aprendiz" que va dictando Er Manolo.
+// Cada paso se cumple jugando (no hay que pulsar "siguiente") y señala dónde hacerlo.
+import type { Flows, GameState } from '../../engine/types';
+import type { TabId } from '../tabs';
+
+export interface Step {
+  id: string;
+  /** objetivo corto, en la lista */
+  goal: string;
+  /** lo que dice Manolo */
+  say: string;
+  /** elemento a señalar (selector CSS); si no está a la vista, se señala la pestaña */
+  target: string;
+  tab?: TabId;
+  done: (s: GameState, f: Flows) => boolean;
+}
+
+export const STEPS: Step[] = [
+  {
+    id: 'tirar',
+    goal: 'Tira tu primera cortaita',
+    say: '¡Bienvenío, niño! Yo soy Er Manolo, de esta esquina desde el 82. Lo primero: mantén pulsado el grifo (o la barra espaciadora) y suelta cuando la espuma llegue a la franja dorada.',
+    target: '[data-tuto="grifo"]',
+    done: (s) => s.stats.pours >= 1,
+  },
+  {
+    id: 'libro',
+    goal: 'Tira una cortaita de libro',
+    say: 'Si sueltas con el borde de la espuma dentro de la franja, sale de libro: paga más y suma racha. Dos deos de espuma, ni uno más.',
+    target: '[data-tuto="grifo"]',
+    done: (s) => s.stats.perfectPours >= 1,
+  },
+  {
+    id: 'receta',
+    goal: 'Mejora la receta de la cortaita',
+    say: 'Con lo que vayas haciendo, mejora la receta: se cobra más y se pide más. Eso sí, también gasta más género.',
+    target: '[data-tuto="receta-cortaita"]',
+    tab: 'barra',
+    done: (s) => s.products.cortaita.recipe >= 1,
+  },
+  {
+    id: 'carta',
+    goal: 'Pon la Tostá en la carta',
+    say: 'Una cortaita sin tapa es como Sevilla sin Giralda. Pon la Tostá de manteca colorá en la carta.',
+    target: '[data-tuto="carta-tosta"]',
+    tab: 'barra',
+    done: (s) => s.products.tosta.unlocked,
+  },
+  {
+    id: 'fogones',
+    goal: 'Compra unos fogones',
+    say: '¡Ojú! Sin fogones no sale ni una tapa. Vete a Mejoras, apartado Cocina, y compra unos.',
+    target: '[data-tuto="up-fogones"]',
+    tab: 'mejoras',
+    done: (s) => (s.upgrades.fogones ?? 0) >= 1,
+  },
+  {
+    id: 'cuello',
+    goal: 'Llega a +0,30 €/s de beneficio',
+    say: 'Mira el Cuello de botella: el bar va al ritmo de lo que más se ahoga. Mejora eso y no otra cosa, que lo demás es tirar el dinero.',
+    target: '[data-tuto="cuello"]',
+    done: (s, f) => f.profit >= 0.3 || s.totalEarned >= 400,
+  },
+  {
+    id: 'equipo',
+    goal: 'Contrata a alguien en Equipo',
+    say: 'Tú solo no puedes con todo. En Equipo, los camareros llevan las comandas a las mesas y los cocineros sacan tapas. La pestaña sale en cuanto el bar haya ganado 90 €.',
+    target: '[data-tuto="up-camareros"]',
+    tab: 'equipo',
+    done: (s) => ['camareros', 'cocineros', 'barman', 'friegaplatos'].some((id) => (s.upgrades[id] ?? 0) >= 1),
+  },
+  {
+    id: 'cuota',
+    goal: 'Quítale un 10 % de cuota a Brunchify',
+    say: 'Y lo importante: el Brunchify quiere cerrarnos. Tu cuota sale de lo que ganas y de tu reputación. Cuando te lleves el 51 % del negocio del barrio, se van. Empieza por el 10 %.',
+    target: '#kpi-cuota',
+    done: (s) => s.share >= 0.1 || s.liberated[s.barrio],
+  },
+];
+
+export const FINAL_SAY =
+  'Ya sabes lo básico, niño. Lo demás te lo voy contando cuando toque: cada vez que se abra algo nuevo, aquí estaré. Y ponme otra, anda.';
+
+/** Explicación de cada sección la primera vez que se abre (en boca de Manolo). */
+export const SECTION_TIPS: Partial<Record<TabId, string>> = {
+  mejoras:
+    'Aquí se compra lo que hace crecer el bar: grifos (barra), fogones (cocina), mesas (aforo) y lo que trae gente (clientela). El numerito verde es lo que te deja de más por segundo. Compra lo que te frena, no lo más bonito.',
+  equipo:
+    'Los camareros llevan las comandas a las mesas (eso es la sala), los cocineros sacan tapas y el camarero de barra echa una mano en el grifo. Más adelante podrás contratar un encargado que compra por ti.',
+  barrio:
+    'Este es el barrio, y aquí manda Brunchify. Llega al 51 % del negocio y se van con su aguacate a otra parte. Cada barrio tiene su giro: léelo bien, que cambia las reglas.',
+  datos: 'Las cuentas claras: de dónde sale el dinero, qué se vende más y cómo va la cosa jornada a jornada.',
+  solera:
+    'El traspaso: vendes el bar y empiezas de cero, pero con Solera, que es la experiencia criada. Cada punto da +2 % para siempre. Si has liberado el barrio, abres en el siguiente. En las criaderas gastas Solera en mejoras que no se pierden.',
+  libreta:
+    'La libreta del bar: barrios, carta, parroquianos y logros. Cada logro da +1 % y cada parroquiano, su bonus. Las pistas te dicen cómo conseguir a los que faltan.',
+};

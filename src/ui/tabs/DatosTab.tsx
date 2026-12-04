@@ -89,7 +89,7 @@ export function DatosTab() {
         </Card>
         <Card title="Toda la vida">
           <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 @lg:grid-cols-3">
-            <Stat label="Facturado" value={`${fmt(s.totalEarned)} €`} />
+            <Stat label="Ganado" value={`${fmt(s.totalEarned)} €`} />
             <Stat label="Clientes atendidos" value={fmt(s.stats.customers)} />
             <Stat label="Se fueron al Brunchify" value={fmt(s.stats.lost)} />
             <Stat label="Cortaitas a mano" value={fmt(s.stats.pours)} sub={`${fmt(s.stats.perfectPours)} de libro`} />

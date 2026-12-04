@@ -34,7 +34,7 @@ export const PARROQUIANOS: ParroquianoDef[] = [
     bonusText: '+0,1 a la reputación objetivo', hint: 'Llega a 4,5 de reputación en la Alameda.' },
   { id: 'kevin', name: 'Kevin de Mánchester', sprite: 'p_kevin',
     blurb: 'Pide paella a las seis de la tarde y sangría con el desayuno. Buen chaval.',
-    bonusText: '+10 % a lo que pagan los guiris', hint: 'Sirve 500 paellas en Santa Cruz.' },
+    bonusText: 'Los guiris pagan aún más (+10 % al recargo)', hint: 'Sirve 500 paellas en Santa Cruz.' },
   { id: 'pirri', name: 'El Pirri', sprite: 'p_pirri',
     blurb: 'Bético de los de “manque pierda”. Lleva la camiseta de 2005 y no la lava por superstición.',
     bonusText: '+10 % de demanda de cortaita', hint: 'Gana un derbi con el Real Betis.' },

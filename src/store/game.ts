@@ -277,6 +277,30 @@ class GameStore {
     }
   }
 
+  // ── Tutorial ──
+  tutorialStep(step: number) {
+    if (step === this.state.tutorial.step) return;
+    this.state.tutorial.step = step;
+    this.notify();
+  }
+
+  tutorialDone() {
+    this.state.tutorial.done = true;
+    this.save();
+    this.notify();
+  }
+
+  tutorialRestart() {
+    this.state.tutorial = { step: 0, done: false, tips: [] };
+    this.save();
+    this.notify();
+  }
+
+  tipSeen(id: string) {
+    if (!this.state.tutorial.tips.includes(id)) this.state.tutorial.tips.push(id);
+    this.notify();
+  }
+
   markEndingSeen() {
     this.state.ending.seen = true;
     this.notify();

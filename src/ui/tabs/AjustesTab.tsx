@@ -68,6 +68,12 @@ export function AjustesTab() {
               <li>· Con la pestaña cerrada el bar sigue abierto hasta {Math.round(offlineCap(g.state) / 3600)} h.</li>
             </ul>
           </Card>
+          <Card title="Tutorial">
+            <p className="text-[12px] text-ink-3">Er Manolo te vuelve a contar lo básico desde el principio, sin tocar tu partida.</p>
+            <PressButton variant="gold" className="mt-2" onPress={() => { g.tutorialRestart(); return true; }}>
+              Repetir tutorial
+            </PressButton>
+          </Card>
           <Card title="Empezar de cero">
             <p className="text-[12px] text-ink-3">Borra la partida de este navegador. No hay vuelta atrás (salvo que tengas un código exportado).</p>
             <PressButton

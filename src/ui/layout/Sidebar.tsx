@@ -24,6 +24,7 @@ export function Sidebar({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => void 
         return (
           <button
             key={t.id}
+            data-tuto={`tab-${t.id}`}
             onClick={() => onTab(t.id)}
             title={`${t.label} · ${t.hint}`}
             className={`press group relative flex animate-rise items-center gap-2.5 rounded-[6px] px-2 py-[7px] text-left text-[13px] ${
@@ -59,6 +60,7 @@ export function BottomNav({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => voi
       {visibleTabs(g.state.ui).map((t) => (
         <button
           key={t.id}
+          data-tuto={`tab-${t.id}`}
           onClick={() => onTab(t.id)}
           className={`press relative flex flex-1 flex-col items-center gap-0.5 rounded-[5px] py-1 text-[10px] ${t.id === tab ? 'bg-surface-2 text-ink' : 'text-ink-3'}`}
         >

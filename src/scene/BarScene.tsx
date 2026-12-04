@@ -43,6 +43,8 @@ export function BarScene() {
   const world = useMemo(() => new BarWorld(), []);
   const reduced = useReducedMotion();
   const [dims, setDims] = useState({ W: 300, scale: 3, crop: 0 });
+  const [bubbles, setBubbles] = useState<ReturnType<BarWorld['speechBubbles']>>([]);
+  const speechVer = useRef(-1);
 
   // Tamaño: escala entera (×3 en grande, ×2 en compacto) y ancho nativo según el hueco
   useEffect(() => {
@@ -90,6 +92,10 @@ export function BarScene() {
       world.update(dt, { state: game.state, flows: game.flows, cal: game.cal });
       ctx.setTransform(1, 0, 0, 1, 0, -dims.crop);
       world.render(ctx);
+      if (world.speechVersion !== speechVer.current) {
+        speechVer.current = world.speechVersion;
+        setBubbles(world.speechBubbles());
+      }
     };
     const start = () => {
       cancelAnimationFrame(raf);
@@ -139,6 +145,28 @@ export function BarScene() {
               background: `radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(10,6,4,.45) 100%), repeating-linear-gradient(0deg, rgba(0,0,0,.07) 0 1px, transparent 1px ${scale}px)`,
             }}
           />
+          {/* lo que se dice en la barra */}
+          {bubbles.map((b) => {
+            const half = 96;
+            const x = b.x * scale;
+            const cx = Math.max(half + 4, Math.min(dims.W * scale - half - 4, x));
+            const song = b.text.includes('♪');
+            return (
+              <div key={b.id} className="pointer-events-none absolute z-10 animate-rise" style={{ left: cx, top: (b.y - dims.crop) * scale - 6, transform: 'translate(-50%, -100%)' }}>
+                <div
+                  className={`relative w-max max-w-[192px] rounded-[4px] border-2 border-[#1c140f] px-2 py-1 text-center text-[11.5px] font-semibold leading-snug shadow-[0_2px_0_rgba(0,0,0,.45)] ${
+                    song ? 'bg-[#f3e3b5] italic text-[#5a3a12]' : 'bg-[#fbf6e9] text-[#2a1f17]'
+                  }`}
+                >
+                  {b.text}
+                  <span
+                    className="absolute top-full h-0 w-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-[#1c140f]"
+                    style={{ left: `calc(50% + ${x - cx}px - 5px)` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
           <div className="pixel pointer-events-none absolute right-2 top-1.5 rounded-[2px] bg-[#0f0b08]/55 px-1.5 py-px text-[10px] leading-[14px] text-[#f6f0e0]/85">
             J{g.cal.j + 1} · {hora}
           </div>

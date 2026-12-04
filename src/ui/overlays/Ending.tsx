@@ -25,7 +25,7 @@ export function Ending({ onGoSolera }: { onGoSolera: () => void }) {
           </p>
           <div className="mx-auto grid max-w-[340px] grid-cols-3 gap-2 pt-1 text-left">
             <div>
-              <div className="text-[11px] text-ink-4">Facturado</div>
+              <div className="text-[11px] text-ink-4">Ganado</div>
               <div className="num text-[13px] text-ink">{fmt(s.totalEarned)} €</div>
             </div>
             <div>

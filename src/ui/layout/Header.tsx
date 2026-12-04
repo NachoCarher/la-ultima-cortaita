@@ -48,7 +48,7 @@ export function Header() {
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <h1 className="truncate text-[15px] font-semibold leading-[20px] tracking-tight text-ink">La Última Cortaita</h1>
-            <Tip tip={<>Nivel del bar: sube con lo facturado en toda su historia.</>} side="bottom">
+            <Tip tip={<>Nivel del bar: pura honra, no cambia nada. Sube con lo ganado en toda su historia.</>} side="bottom">
               <span className="pixel inline-flex h-[18px] items-center rounded-[3px] border border-gold-2/50 bg-gold-3/40 px-1.5 pt-px text-[10px] leading-none text-gold">Nv {lvl.level}</span>
             </Tip>
           </div>
@@ -83,7 +83,8 @@ export function Header() {
           </div>
         </Tip>
         )}
-        <div ref={cajaRef} id="kpi-caja" className="whitespace-nowrap rounded-[6px] px-1.5 text-right">
+        {/* ancho fijo: la libreta no baila cuando cambian las cifras */}
+        <div ref={cajaRef} id="kpi-caja" className="w-[196px] shrink-0 whitespace-nowrap rounded-[6px] px-1.5 text-right md:w-[236px]">
           <div className="text-[11px] uppercase tracking-[0.08em] text-ink-3">Caja</div>
           <AnimatedNumber value={s.cash} format={moneyFmt} flashOnJump className="pixel text-[18px] leading-tight text-ink [text-shadow:0_2px_0_rgb(0_0_0/0.45)] md:text-[20px]" />
         </div>

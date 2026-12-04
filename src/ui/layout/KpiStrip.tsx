@@ -54,6 +54,7 @@ export function KpiStrip() {
       </Tile>
       {hasFeature(s, 'barrio') && (
       <Tile
+        id="kpi-cuota"
         className="animate-rise"
         label={
           <>
@@ -82,7 +83,7 @@ export function KpiStrip() {
         className="hidden 2xl:block"
         label="Servicio"
         foot={
-          f.limiter === 'clientela' ? <>Sobra capacidad: falta gente</> : <>Limitado por {LIMITER_LABEL[f.limiter].toLowerCase()}</>
+          f.limiter === 'clientela' ? <>Sobra sitio: falta gente</> : <>Limitado por {LIMITER_LABEL[f.limiter].toLowerCase()}</>
         }
       >
         <span className="num pixel text-[16px] leading-[22px] text-ink">{pct(f.serviceRatio)}</span>

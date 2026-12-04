@@ -6,7 +6,7 @@ import type { GameEvent, GameState } from './types';
 export type Feature = 'mejoras' | 'cuello' | 'equipo' | 'barrio' | 'reputacion' | 'calendario' | 'datos' | 'libreta' | 'solera';
 
 export const FEATURE_INFO: Record<Feature, { title: string; text: string }> = {
-  mejoras: { title: 'Mejoras', text: 'Más grifos, mesas y fogones. Lo verde es lo que ganarías por segundo.' },
+  mejoras: { title: 'Mejoras', text: 'Más grifos, mesas y fogones. Lo verde es el beneficio extra que te deja, en €/s.' },
   cuello: { title: 'Cuello de botella', text: 'Te dice qué frena el bar: aforo, barra, cocina, sala o falta de gente.' },
   equipo: { title: 'Equipo', text: 'Camareros, cocineros y, más adelante, un encargado que compra por ti.' },
   barrio: { title: 'Barrio y Brunchify', text: 'Quítale negocio a Brunchify: con el 51 % de cuota, el barrio es tuyo.' },

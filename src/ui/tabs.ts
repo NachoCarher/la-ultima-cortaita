@@ -3,7 +3,7 @@ import type { Feature } from '../engine/reveal';
 export type TabId = 'barra' | 'mejoras' | 'equipo' | 'barrio' | 'datos' | 'solera' | 'libreta' | 'ajustes';
 
 export const TABS: { id: TabId; label: string; sprite: string; hint: string; feature?: Feature }[] = [
-  { id: 'barra', label: 'Barra', sprite: 'cortaita', hint: 'Productos y ventas' },
+  { id: 'barra', label: 'Carta', sprite: 'cortaita', hint: 'Productos, recetas y ventas' },
   { id: 'mejoras', label: 'Mejoras', sprite: 'grifo', hint: 'Equipamiento y capacidad', feature: 'mejoras' },
   { id: 'equipo', label: 'Equipo', sprite: 'camarero', hint: 'Personal y automatización', feature: 'equipo' },
   { id: 'barrio', label: 'Barrio', sprite: 'giralda', hint: 'Giro del barrio y Brunchify', feature: 'barrio' },

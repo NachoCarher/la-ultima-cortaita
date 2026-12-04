@@ -5,29 +5,35 @@ import { useGame } from '../../store/useGame';
 import { ProgressBar } from '../kit/ProgressBar';
 
 const ADVICE: Record<Limiter, string> = {
-  clientela: 'Sobra sitio: atrae más gente (pizarra, altramuces, tele).',
-  aforo: 'Se quedan en la puerta: más mesas, barra o terraza.',
-  barra: 'La barra no da abasto: grifos, cafetera o camarero de barra.',
-  cocina: 'La cocina va ahogada: fogones, freidora o cocineros.',
-  sala: 'Faltan manos en sala: contrata camareros.',
+  clientela: 'Atrae más gente: pizarra, altramuces, tele.',
+  aforo: 'Se quedan en la puerta: más mesas, barra pa’ apoyarse o terraza.',
+  barra: 'La barra no da abasto: grifos, cafetera o camarero de barra (en Equipo).',
+  cocina: 'La cocina va ahogada: fogones, freidora o cocineros (en Equipo).',
+  sala: 'Faltan manos en sala: contrata camareros (en Equipo).',
 };
 
 const ROWS: { id: Exclude<Limiter, 'clientela'>; unit: string }[] = [
-  { id: 'aforo', unit: 'cl/min' },
-  { id: 'barra', unit: 'beb/min' },
+  { id: 'aforo', unit: 'clientes/min' },
+  { id: 'barra', unit: 'bebidas/min' },
   { id: 'cocina', unit: 'tapas/min' },
   { id: 'sala', unit: 'comandas/min' },
 ];
+
+/** "Limitado por X"; si lo que falta es gente, se dice tal cual. */
+function LimiterTitle({ limiter }: { limiter: Limiter }) {
+  if (limiter === 'clientela') return <>Sobra sitio: <span className="text-gold">falta gente</span></>;
+  return <>Limitado por <span className="text-gold">{LIMITER_LABEL[limiter].toLowerCase()}</span></>;
+}
 
 export function Bottleneck({ compact = false }: { compact?: boolean }) {
   const g = useGame();
   const f = g.flows;
   if (compact) {
     return (
-      <div>
+      <div data-tuto="cuello">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
           <div className="text-[12.5px] font-semibold text-ink">
-            Limitado por <span className="text-gold">{LIMITER_LABEL[f.limiter].toLowerCase()}</span>
+            <LimiterTitle limiter={f.limiter} />
             <span className="ml-2 font-normal text-ink-3">{ADVICE[f.limiter]}</span>
           </div>
         </div>
@@ -54,10 +60,10 @@ export function Bottleneck({ compact = false }: { compact?: boolean }) {
     );
   }
   return (
-    <div className="space-y-2.5">
+    <div data-tuto="cuello" className="space-y-2.5">
       <div className="flex items-baseline justify-between">
         <div className="text-[13px] font-semibold text-ink">
-          Limitado por <span className="text-gold">{LIMITER_LABEL[f.limiter].toLowerCase()}</span>
+          <LimiterTitle limiter={f.limiter} />
         </div>
         <div className="num text-[11px] text-ink-3">{Math.round(f.serviceRatio * 100)} % servido</div>
       </div>
