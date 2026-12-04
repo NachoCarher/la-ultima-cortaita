@@ -1,4 +1,4 @@
-import { clockAt, EVENT_LABEL, FRANJAS, hourPos, JORNADA } from '../../engine/calendar';
+import { clockAt, EVENT_EFFECT, EVENT_LABEL, FRANJAS, hourPos, JORNADA } from '../../engine/calendar';
 import { duration } from '../../engine/format';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
@@ -93,14 +93,16 @@ export function CalendarCard() {
         <span className="num absolute right-0">02:00</span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-ink-3">
-        <span>Cierra en {duration(left)} (de los de verdad)</span>
-        {cal.events.map((e) => (
-          <span key={e} className="rounded-[3px] bg-wood-2/50 px-1 text-[10.5px] text-beer">
-            {EVENT_LABEL[e]}
-          </span>
-        ))}
-      </div>
+      <div className="text-[11px] text-ink-3">Cierra en {duration(left)} reales. Cada jornada dura 30 min y cuenta como una quincena.</div>
+      {cal.events.length > 0 && (
+        <ul className="space-y-0.5 text-[11px] text-ink-3">
+          {cal.events.map((e) => (
+            <li key={e}>
+              <span className="rounded-[3px] bg-wood-2/50 px-1 text-[10.5px] text-beer">{EVENT_LABEL[e]}</span> {EVENT_EFFECT[e]}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

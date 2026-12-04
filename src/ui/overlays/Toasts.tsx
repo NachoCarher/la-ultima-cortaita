@@ -32,10 +32,10 @@ function toToast(e: GameEvent): Omit<Toast, 'id'> | null {
       return p ? { sprite: p.sprite, title: `Nuevo parroquiano · ${p.name}`, text: p.bonusText, tone: 'olive' } : null;
     }
     case 'liberated':
-      return { sprite: 'giralda', title: `¡${BARRIOS[e.barrio].name} liberado!`, text: 'Brunchify hace las maletas. Ya puedes traspasar y abrir en el siguiente barrio.', tone: 'gold' };
+      return { sprite: 'giralda', title: `¡${BARRIOS[e.barrio].name} liberado!`, text: 'Brunchify hace las maletas. Ya puedes traspasar (en Solera) y abrir en el siguiente barrio.', tone: 'gold' };
     case 'rival': {
       const c = CAMPAIGN_MAP[e.id];
-      return c ? { sprite: 'aguacate', title: `Brunchify lanza “${c.name}”`, text: `${c.effect}. Contraprográmala en Barrio antes de que te haga pupa.`, tone: 'bad' } : null;
+      return c ? { sprite: 'aguacate', title: `Brunchify lanza “${c.name}”`, text: `${c.effect}. Contraprográmala en la tarjeta de Brunchify antes de que te haga pupa.`, tone: 'bad' } : null;
     }
     case 'derbi':
       return { sprite: 'tele', title: e.won ? '¡Derbi ganado!' : 'Derbi perdido', text: e.won ? 'El barrio, de celebración.' : 'Luto en la barra. O manque pierda.', tone: e.won ? 'olive' : 'muted' };
@@ -92,7 +92,7 @@ export function Toasts() {
   });
   const close = (id: number) => setItems((xs) => xs.filter((x) => x.id !== id));
   return (
-    <div className="pointer-events-none fixed bottom-14 right-3 z-50 flex w-[300px] max-w-[calc(100vw-24px)] flex-col gap-2 md:bottom-16">
+    <div className="pointer-events-none fixed bottom-[136px] right-3 z-50 flex w-[300px] max-w-[calc(100vw-24px)] flex-col gap-2 md:bottom-16">
       {items.map((t) => (
         <div key={t.id} className={`card animate-rise pointer-events-auto relative flex items-start gap-2.5 border px-3 py-2.5 shadow-2xl shadow-black/50 ${TONE[t.tone]}`}>
           <div className="rounded-[4px] border border-line bg-surface-2 p-0.5">

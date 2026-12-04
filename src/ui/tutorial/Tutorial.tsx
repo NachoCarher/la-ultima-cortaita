@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { game } from '../../store/game';
 import { useGame } from '../../store/useGame';
+import { TOUCH } from '../kit/touch';
 import type { TabId } from '../tabs';
 import { FINAL_SAY, SECTION_TIPS, STEPS } from './steps';
 
@@ -85,13 +86,13 @@ export function Tutorial() {
           Comandas del aprendiz · {Math.min(step, STEPS.length)}/{STEPS.length}
         </h3>
         <div className="flex items-center gap-1">
-          <button type="button" onClick={() => setMin(true)} className="rounded-[3px] px-1.5 text-[11px] text-ink-3 hover:bg-surface-3 hover:text-ink" aria-label="Minimizar">
+          <button type="button" onClick={() => setMin(true)} className="rounded-[3px] px-1.5 text-[11px] text-ink-3 hover:bg-surface-3 hover:text-ink" aria-label="Minimizar" title="Minimizar">
             ▁
           </button>
         </div>
       </header>
       <div className="space-y-2 px-3 pb-2.5 pt-2">
-        <Manolo>{finished ? FINAL_SAY : cur!.say}</Manolo>
+        <Manolo>{finished ? FINAL_SAY : TOUCH ? (cur!.sayTouch ?? cur!.say) : cur!.say}</Manolo>
         <ol className="space-y-0.5 text-[12px]">
           {STEPS.map((st, i) => {
             const doneI = i < step;

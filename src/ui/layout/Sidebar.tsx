@@ -56,7 +56,7 @@ export function BottomNav({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => voi
   const g = useGame();
   const hints = tabHints(g.state);
   return (
-    <nav className="flex shrink-0 justify-between border-t border-line bg-bg-2 px-1 py-1 md:hidden">
+    <nav className="flex shrink-0 justify-between border-t border-line bg-bg-2 px-1 pt-1 pb-[max(4px,env(safe-area-inset-bottom))] md:hidden">
       {visibleTabs(g.state.ui).map((t) => (
         <button
           key={t.id}

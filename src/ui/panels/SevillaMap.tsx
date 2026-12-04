@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BARRIOS } from '../../content/barrios';
 import { SP } from '../../scene/pal';
 import { useGame } from '../../store/useGame';
+import { TOUCH } from '../kit/touch';
 
 const H = 84;
 const WATER = -1;
@@ -374,7 +375,8 @@ export function SevillaMap() {
         <span className="flex items-center gap-1.5">
           <span className="h-[9px] w-[9px] rounded-[1px] bg-[#565d59]" /> De Brunchify
         </span>
-        <span className="ml-auto hidden text-ink-4 sm:inline">Pasa el ratón por un barrio</span>
+        <span className="text-ink-4">Número = orden de los barrios</span>
+        {!TOUCH && <span className="ml-auto hidden text-ink-4 sm:inline">Pasa el ratón por un barrio para ver su giro</span>}
       </div>
       <ol className="sr-only">
         {BARRIOS.map((b, i) => (

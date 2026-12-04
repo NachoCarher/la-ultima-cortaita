@@ -1,4 +1,5 @@
 import { BARRIOS } from '../../content/barrios';
+import { PRODUCT_MAP } from '../../content/products';
 import { JORNADA } from '../../engine/calendar';
 import { duration, money, pct } from '../../engine/format';
 import { activeTwists, aceiteChangeCost, cropGrowTime, cropProgress, CROPS, isDerbiDay, type TwistId } from '../../engine/twists';
@@ -54,7 +55,7 @@ export function BarrioTab({ showRival }: { showRival: boolean }) {
             <TwistPanel key={t} t={t} />
           ))}
           {showRival && (
-            <Card title="La competencia">
+            <Card title="Brunchify">
               <RivalCard />
             </Card>
           )}
@@ -77,12 +78,12 @@ function TwistPanel({ t }: { t: TwistId }) {
           <div className="flex items-center justify-between text-[12px]">
             <span className="text-ink-2">Aceite</span>
             <span className={`num ${a > 0.75 ? 'text-olive' : a < 0.35 ? 'text-bad' : 'text-ink-2'}`}>
-              {a > 0.75 ? 'Nuevo: fritura de libro (+30 %)' : a < 0.15 ? 'Negro como el café' : a < 0.35 ? 'Cansado (−40 % fritos)' : 'Aguanta'}
+              {a > 0.75 ? 'Nuevo: +30 % de fritos' : a < 0.15 ? 'Negro como el café: −70 % de fritos' : a < 0.35 ? 'Cansado: −40 % de fritos' : 'Aguanta'}
             </span>
           </div>
           <ProgressBar value={a} tone={a > 0.75 ? 'olive' : a < 0.35 ? 'bad' : 'beer'} height={6} className="mt-1.5" />
           <div className="mt-2 flex items-center justify-between gap-2">
-            <span className="text-[11.5px] text-ink-3">{hasP(s, 'trianero') ? 'Curro vigila el color del aceite.' : 'Recién cambiado fríe de libro unos 10 min; pasados 25, se cansa.'}</span>
+            <span className="text-[11.5px] text-ink-3">{hasP(s, 'trianero') ? 'Curro vigila el color del aceite.' : 'Recién cambiado se piden más fritos unos 10 min; pasados 25, se cansa y baja la reputación.'}</span>
             {a >= 0.99 ? (
               <span className="pixel shrink-0 rounded-[5px] border border-dashed border-olive-2/60 px-2 py-1 text-[10px] text-olive">Aceite recién cambiado</span>
             ) : (
@@ -104,13 +105,13 @@ function TwistPanel({ t }: { t: TwistId }) {
           <p className="text-[12px] text-ink-2">
             {inSS
               ? cal.franja === 'noche'
-                ? '¡La Madrugá! La noche se multiplica por cuatro.'
-                : 'Semana Santa: la ciudad en la calle. Esta noche, la Madrugá.'
+                ? '¡La Madrugá! Esta noche viene cuatro veces más gente.'
+                : 'Semana Santa: la ciudad en la calle (+60 % de clientes). Esta noche, la Madrugá.'
               : inC
-                ? 'Cuaresma: torrijas, pavías y espinacas a tope.'
+                ? 'Cuaresma: +30 % de clientes, y pavías y espinacas a tope.'
                 : `Cuaresma en ${duration(cuaresma)} · Semana Santa en ${duration(ss)}.`}
           </p>
-          <p className="mt-1.5 text-[11.5px] text-ink-3">Por las noches hay ensayos de costaleros (+30 %). La Cuadrilla de costaleros (en Equipo) da capacidad extra en Cuaresma y Semana Santa.</p>
+          <p className="mt-1.5 text-[11.5px] text-ink-3">Por las noches hay ensayos de costaleros (+30 % de clientes). La Cuadrilla de costaleros (en Equipo) da capacidad extra en Cuaresma y Semana Santa.</p>
         </Card>
       );
     }
@@ -128,7 +129,7 @@ function TwistPanel({ t }: { t: TwistId }) {
                     <PixelSprite name={p < 0 ? 'c_brote' : p < 0.5 ? 'c_brote' : c.sprite} size={32} muted={p < 0} />
                     <div className="min-w-0">
                       <div className="text-[12px] font-semibold text-ink">{c.name}</div>
-                      <div className="truncate text-[10.5px] text-ink-4">{km0 ? `Km 0 · ${duration(s.twist.km0Until[i] - s.time)}` : c.products.join(', ')}</div>
+                      <div className="truncate text-[10.5px] text-ink-4">{km0 ? `Km 0 · ${duration(s.twist.km0Until[i] - s.time)}` : c.products.map((id) => PRODUCT_MAP[id].name).join(', ')}</div>
                     </div>
                   </div>
                   {p >= 0 && !ready && <ProgressBar value={p} tone="olive" height={4} className="mt-1.5" />}
@@ -158,7 +159,7 @@ function TwistPanel({ t }: { t: TwistId }) {
               );
             })}
           </div>
-          <p className="mt-2 text-[11.5px] text-ink-3">Lo cosechado hace esos platos más pedidos y más caros durante dos jornadas, y la clientela lo nota en la reputación.</p>
+          <p className="mt-2 text-[11.5px] text-ink-3">Planta, espera a que crezca y recoge. Lo cosechado (Km 0) hace esos platos más pedidos (+30 %) y más caros (+25 %) durante dos jornadas, y sube la reputación.</p>
         </Card>
       );
     case 'resenas': {
@@ -173,7 +174,7 @@ function TwistPanel({ t }: { t: TwistId }) {
           <p className="mt-2 text-[11.5px] italic text-ink-3">
             {top ? '“Auténtico. El camarero me llamó ‘mi arma’. Cinco estrellas.”' : '“Bien, pero tardaron siglos con la ensaladilla. Tres estrellas.”'}
           </p>
-          <p className="mt-1 text-[11.5px] text-ink-4">Aquí la reputación vuela: cada cliente que se va cuenta doble.</p>
+          <p className="mt-1 text-[11.5px] text-ink-4">Servicio es el % de pedidos que llegas a servir: con 98 % o más, +25 % de ingresos. Aquí la reputación vuela: cada cliente que se va sin servir cuenta doble.</p>
         </Card>
       );
     }
@@ -221,7 +222,7 @@ function TwistPanel({ t }: { t: TwistId }) {
                   {s.twist.derbiMood > 0 ? 'Ganamos el derbi: el barrio está de celebración.' : s.twist.bando === 'betis' ? 'Perdimos. Manque pierda: aquí se sigue bebiendo.' : 'Perdimos. Luto en la barra.'}
                 </p>
               )}
-              <p className="mt-1.5 text-[11.5px] text-ink-3">Los días de derbi la cortaita y el tercio se triplican. Cuidado con el aforo.</p>
+              <p className="mt-1.5 text-[11.5px] text-ink-3">Hay derbi cada tres jornadas: viene mucha más gente y se piden el triple de cortaitas y tercios. Cuidado con el aforo. Si gana tu equipo, una jornada de celebración (más clientes); si pierde, menos.</p>
             </>
           )}
         </Card>

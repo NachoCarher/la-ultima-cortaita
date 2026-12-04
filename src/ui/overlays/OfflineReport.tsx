@@ -26,12 +26,12 @@ export function OfflineReport() {
           <Row label="Jornadas cerradas" value={String(r.jornadas)} />
           <Row label="Ganado" value={money(r.earned)} strong />
           <Row label="Clientes atendidos" value={fmt(r.customers)} />
-          {r.lost > 1 && <Row label="Se fueron al Brunchify" value={fmt(r.lost)} muted />}
+          {r.lost > 1 && <Row label="Se fueron sin servir" value={fmt(r.lost)} muted />}
           {r.purchases > 0 && <Row label="Compras del encargado" value={String(r.purchases)} />}
           {r.campaigns > 0 && <Row label="Campañas de Brunchify" value={String(r.campaigns)} muted />}
           {r.liberated.length > 0 && <Row label="Barrios liberados" value={r.liberated.map((b) => BARRIOS[b].name).join(', ')} strong />}
           {r.parroquianos.length > 0 && <Row label="Nuevos parroquianos" value={r.parroquianos.map((p) => PARROQUIANO_MAP[p]?.name).join(', ')} />}
-          {capped && <p className="pt-1 text-[11.5px] text-ink-4">Con la Siesta reparadora (Solera) el bar aguanta más horas sin ti.</p>}
+          {capped && <p className="pt-1 text-[11.5px] text-ink-4">Con la Siesta reparadora (una criadera de Solera) el bar aguanta más horas sin ti.</p>}
         </div>
         <div className="flex justify-end border-t border-line px-4 py-3">
           <PressButton variant="gold" onPress={() => g.dismissOffline()} particles className="px-4 py-1.5">

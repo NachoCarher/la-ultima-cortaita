@@ -9,7 +9,7 @@ const ADVICE: Record<Limiter, string> = {
   aforo: 'Se quedan en la puerta: más mesas, barra pa’ apoyarse o terraza.',
   barra: 'La barra no da abasto: grifos, cafetera o camarero de barra (en Equipo).',
   cocina: 'La cocina va ahogada: fogones, freidora o cocineros (en Equipo).',
-  sala: 'Faltan manos en sala: contrata camareros (en Equipo).',
+  sala: 'Faltan camareros que lleven las comandas: contrátalos en Equipo.',
 };
 
 const ROWS: { id: Exclude<Limiter, 'clientela'>; unit: string }[] = [
@@ -56,6 +56,7 @@ export function Bottleneck({ compact = false }: { compact?: boolean }) {
             );
           })}
         </div>
+        <p className="mt-1.5 text-[10.5px] text-ink-4">Por minuto, lo que se despacha / el máximo: aforo en clientes, barra en bebidas, cocina en tapas y sala (camareros) en comandas.</p>
       </div>
     );
   }

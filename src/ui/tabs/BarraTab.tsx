@@ -79,7 +79,7 @@ export function BarraTab({ showBottleneck }: { showBottleneck: boolean }) {
           </div>
           {mystery > 0 && (
             <div className="mt-2 rounded-[6px] border border-dashed border-line px-2.5 py-2 text-[11.5px] text-ink-4">
-              Quedan {mystery} platos más por apuntar en la carta. Se irán dejando ver según crezca la caja.
+              Quedan {mystery} productos más por poner en carta. Se irán dejando ver según crezca la caja.
             </div>
           )}
           {later.length > 0 && hasFeature(s, 'solera') && (
@@ -116,6 +116,7 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
   const nextM = nextMilestone(lvl);
   const prevM = [0, 10, 25, 50, 100, 150, 200, 300, 400, 500].filter((m) => m <= lvl).pop() ?? 0;
   const mProgress = (lvl - prevM) / Math.max(1, nextM - prevM);
+  const noKitchen = p.kind !== 'bebida' && g.flows.capacity.cocina <= 0;
 
   useGameEvent((e: GameEvent) => {
     if (e.type === 'milestone' && e.id === `receta:${p.id}`) {
@@ -132,14 +133,20 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <span className="truncate text-[13px] font-semibold text-ink">{p.name}</span>
-            {!special && lvl > 0 && <span className="pixel text-[9px] text-gold-2">Nv {lvl}</span>}
+            {!special && lvl > 0 && <span className="pixel shrink-0 whitespace-nowrap text-[9px] text-gold-2">Nv {lvl}</span>}
             {special && <Badge tone="bad">Guiris</Badge>}
             {!available && <Badge>Fuera de temporada</Badge>}
-            {p.kind !== 'bebida' && g.flows.capacity.cocina <= 0 && <SinCocina />}
+            {noKitchen && <SinCocina />}
           </div>
-          <Tip tip={p.blurb} className="block w-full">
-            <p className="line-clamp-1 text-[11.5px] text-ink-3">{p.blurb}</p>
-          </Tip>
+          {noKitchen ? (
+            <p className="text-[11.5px] leading-snug text-bad">Sin fogones no sale ni una. Cómpralos en Mejoras → Cocina.</p>
+          ) : !available && p.seasonal ? (
+            <p className="text-[11.5px] leading-snug text-ink-3">Fuera de temporada: se sirve {seasonText(p.seasonal)}.</p>
+          ) : (
+            <Tip tip={p.blurb} className="block w-full">
+              <p className="line-clamp-1 text-[11.5px] text-ink-3">{p.blurb}</p>
+            </Tip>
+          )}
         </div>
         <div className="shrink-0 text-right">
           <div className="num text-[13px] font-semibold text-ink">{money(price)}</div>
@@ -176,9 +183,7 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
             <div className="w-full">
               <div className="flex justify-between text-[10.5px] text-ink-4">
                 <span>Receta ×{fmt(recipeMult(lvl), true)}</span>
-                <span>
-                  hito Nv {nextM} · ×{(1.6).toString().replace('.', ',')}
-                </span>
+                <span>×1,6 al nivel {nextM}</span>
               </div>
               <ProgressBar value={mProgress} tone="gold" height={3} className="mt-1" />
             </div>

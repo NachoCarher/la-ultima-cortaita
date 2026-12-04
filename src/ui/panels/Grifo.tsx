@@ -4,6 +4,7 @@ import { fmt } from '../../engine/format';
 import { perfectHalfWidth, POUR_COOLDOWN, POUR_GOOD as GOOD, POUR_TARGET } from '../../engine/pour';
 import type { PourQuality } from '../../engine/types';
 import { game } from '../../store/game';
+import { TOUCH } from '../kit/touch';
 import { useGame } from '../../store/useGame';
 import { burstAt, cajaFloat, floatAt, flyChip, PALETTES } from '../kit/fx';
 import { sceneBus } from '../../scene/bus';
@@ -20,7 +21,7 @@ const VERDICT: Record<PourQuality, { text: string; cls: string }> = {
   pasada: { text: 'Pa’l cuñao', cls: 'text-bad' },
 };
 
-const RACHA_TIP = 'Cada cortaita de libro suma a la racha y te da +1 % a lo que entra durante un minuto (hasta +25 %). Una buena no la rompe; si te quedas corto o te pasas, se acaba.';
+const RACHA_TIP = 'Racha: cortaitas de libro seguidas. Cada una te da +1 % de ingresos durante un minuto (hasta +25 %). Una buena no la rompe; si te quedas corto o te pasas, se acaba.';
 
 export function Grifo({ compact = false }: { compact?: boolean }) {
   const g = useGame();
@@ -182,7 +183,7 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
       }`}
     >
       <div className="text-[12.5px] font-semibold text-ink">{ready ? (holding.current ? 'Tirando…' : 'Mantén pa’ tirar') : 'Vaso al lavavajillas…'}</div>
-      <div className="text-[11px] text-ink-3">{ready ? 'Suelta con dos deos de espuma · tecla espacio' : `${cooldownLeft.toFixed(1).replace('.', ',')} s`}</div>
+      <div className="text-[11px] text-ink-3">{ready ? (TOUCH ? 'Suelta con dos deos de espuma' : 'Suelta con dos deos de espuma · tecla espacio') : `${cooldownLeft.toFixed(1).replace('.', ',')} s`}</div>
       {!ready && (
         <div className="absolute inset-x-0 bottom-0 h-[2px] bg-line">
           <div className="h-full bg-olive" style={{ width: `${(1 - cooldownLeft / POUR_COOLDOWN) * 100}%` }} />
@@ -193,12 +194,12 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
 
   if (compact) {
     return (
-      <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 flex-1 items-center gap-3 md:flex-none">
         {glass}
-        <div className="w-[190px] min-w-0">{button}</div>
-        <div className="hidden min-w-0 text-[11px] leading-tight sm:block">
+        <div className="min-w-0 flex-1 md:w-[190px] md:flex-none">{button}</div>
+        <div className="min-w-0 shrink-0 text-[11px] leading-tight">
           {verdict && <div className={`font-semibold ${VERDICT[verdict].cls}`}>{VERDICT[verdict].text}</div>}
-          <div className="text-ink-3" title={RACHA_TIP}>Racha ×{s.pour.streak}{buffOn && <span className="text-gold"> · +{Math.round(s.pour.buffPct * 100)} %</span>}</div>
+          <div className="text-ink-3" title={RACHA_TIP}>Racha {s.pour.streak}{buffOn && <span className="text-gold"> · +{Math.round(s.pour.buffPct * 100)} %</span>}</div>
         </div>
       </div>
     );
@@ -212,8 +213,8 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
         <div className="flex items-center justify-between text-[11.5px]">
           <span className={`font-semibold transition-opacity ${verdict ? `opacity-100 ${VERDICT[verdict].cls}` : 'opacity-0'}`}>{verdict ? VERDICT[verdict].text : '·'}</span>
           <span className="text-ink-3" title={RACHA_TIP}>
-            Racha <span className="num text-ink-2">×{s.pour.streak}</span>
-            {buffOn && <span className="text-gold"> · +{Math.round(s.pour.buffPct * 100)} %</span>}
+            Racha <span className="num text-ink-2">{s.pour.streak}</span>
+            {buffOn && <span className="text-gold"> · +{Math.round(s.pour.buffPct * 100)} % ingresos</span>}
           </span>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { CATEGORY_LABEL, UPGRADES } from '../../content/upgrades';
 import { isUpgradeOffered, upgradeCost } from '../../engine/actions';
 import { fmt } from '../../engine/format';
+import { hasFeature } from '../../engine/reveal';
 import type { Station, UpgradeCategory } from '../../engine/types';
 import { useGame } from '../../store/useGame';
 import { ProgressBar } from '../kit/ProgressBar';
@@ -8,11 +9,11 @@ import { Card } from '../kit/Primitives';
 import { BuyAmount } from './BarraTab';
 import { UpgradeRow } from './UpgradeRow';
 
-const GROUPS: { cat: UpgradeCategory; station?: Station; sprite: string }[] = [
-  { cat: 'barra', station: 'barra', sprite: 'grifo' },
-  { cat: 'cocina', station: 'cocina', sprite: 'fogon' },
-  { cat: 'aforo', station: 'aforo', sprite: 'mesa' },
-  { cat: 'clientela', sprite: 'pizarra' },
+const GROUPS: { cat: UpgradeCategory; station?: Station; sprite: string; unit: string; staff?: string }[] = [
+  { cat: 'barra', station: 'barra', sprite: 'grifo', unit: 'bebidas/min', staff: 'El camarero de barra también suma aquí: está en Equipo.' },
+  { cat: 'cocina', station: 'cocina', sprite: 'fogon', unit: 'tapas/min', staff: 'Los cocineros también suman aquí: están en Equipo.' },
+  { cat: 'aforo', station: 'aforo', sprite: 'mesa', unit: 'clientes/min' },
+  { cat: 'clientela', sprite: 'pizarra', unit: 'clientes/min' },
 ];
 
 /** Mejoras visibles: las que tienes, las asequibles pronto y la siguiente por descubrir. */
@@ -61,7 +62,7 @@ export function MejorasTab() {
               }
               right={
                 <span className="num text-[11px] text-ink-3">
-                  {st ? `${fmt(Math.min(load, cap), true)} / ${fmt(cap, true)} por min` : `Llegan ${fmt(f.arrivals, true)} clientes/min`}
+                  {st ? `${fmt(Math.min(load, cap), true)} / ${fmt(cap, true)} ${gr.unit}` : `Llegan ${fmt(f.arrivals, true)} ${gr.unit}`}
                 </span>
               }
               bodyClass="p-1.5"
@@ -71,7 +72,8 @@ export function MejorasTab() {
               {ids.map((id) => (
                 <UpgradeRow key={id} id={id} />
               ))}
-              {hidden > 0 && <div className="px-2 pb-1.5 pt-1 text-[11.5px] text-ink-4">Más mejoras cuando la caja dé pa’ tanto ({hidden})</div>}
+              {hidden > 0 && <div className="px-2 pb-1.5 pt-1 text-[11.5px] text-ink-4">Más mejoras cuando la caja dé pa’ tanto: quedan {hidden}.</div>}
+              {gr.staff && hasFeature(s, 'equipo') && <div className="px-2 pb-1.5 pt-1 text-[11.5px] text-ink-4">{gr.staff}</div>}
             </Card>
           );
         })}

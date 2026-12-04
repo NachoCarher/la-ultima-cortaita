@@ -125,7 +125,9 @@ export default function App() {
         </div>
         <footer className="flex shrink-0 items-center gap-4 border-t border-line bg-bg-2/70 px-3 py-1.5 md:px-4">
           {!wide && <Grifo compact />}
-          <Ticker />
+          <div className="hidden min-w-0 flex-1 md:flex">
+            <Ticker />
+          </div>
         </footer>
         <BottomNav tab={tab} onTab={setTab} />
       </div>

@@ -63,7 +63,7 @@ export function DatosTab() {
           <div className="mt-3 border-t border-line pt-2">
             <div className="mb-1 flex justify-between text-[11px] text-ink-3">
               <span>Beneficio por jornada</span>
-              <span>hoy: {money(acc.revenue - acc.costs)}</span>
+              <span>esta jornada: {money(acc.revenue - acc.costs)}</span>
             </div>
             {jornadas.length > 0 ? (
               <Columns data={[...jornadas.map((j) => Math.max(0, j.revenue - j.costs)), Math.max(0, acc.revenue - acc.costs)]} />
@@ -91,16 +91,16 @@ export function DatosTab() {
           <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 @lg:grid-cols-3">
             <Stat label="Ganado" value={`${fmt(s.totalEarned)} €`} />
             <Stat label="Clientes atendidos" value={fmt(s.stats.customers)} />
-            <Stat label="Se fueron al Brunchify" value={fmt(s.stats.lost)} />
+            <Stat label="Se fueron sin servir" value={fmt(s.stats.lost)} />
             <Stat label="Cortaitas a mano" value={fmt(s.stats.pours)} sub={`${fmt(s.stats.perfectPours)} de libro`} />
-            <Stat label="Mejor racha" value={`×${s.stats.bestStreak}`} />
+            <Stat label="Mejor racha" value={`${s.stats.bestStreak} de libro`} />
             <Stat label="Mejor beneficio" value={rate(s.stats.maxProfit)} />
             <Stat label="Traspasos" value={s.stats.traspasos} />
-            <Stat label="Compras" value={fmt(s.stats.purchases)} />
+            <Stat label="Niveles comprados" value={fmt(s.stats.purchases)} />
             <Stat label="Tiempo de barra" value={duration(s.stats.playTime)} />
             <Stat label="Cafés servidos" value={fmt(s.stats.sold.cafe ?? 0)} />
             <Stat label="Cortaitas servidas" value={fmt(s.stats.sold.cortaita ?? 0)} />
-            <Stat label="Campañas frenadas" value={s.stats.countered} />
+            <Stat label="Campañas contraprogramadas" value={s.stats.countered} />
           </div>
         </Card>
       </div>

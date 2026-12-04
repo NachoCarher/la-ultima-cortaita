@@ -58,20 +58,20 @@ export function SoleraTab() {
             )}
             <div className="mt-3 grid grid-cols-3 gap-2 rounded-[6px] border border-line bg-bg-2/60 p-2.5">
               <div>
-                <div className="text-[11px] text-ink-3">Ganarías</div>
+                <div className="text-[11px] text-ink-3">Solera a criar</div>
                 <div className="num text-[16px] font-semibold text-gold">+{fmt(gain)}</div>
               </div>
               <div>
-                <div className="text-[11px] text-ink-3">Bonus actual</div>
+                <div className="text-[11px] text-ink-3">Bonus ingresos</div>
                 <div className="num text-[14px] text-ink-2">+{fmt(passiveNow)} %</div>
               </div>
               <div>
-                <div className="text-[11px] text-ink-3">Después</div>
+                <div className="text-[11px] text-ink-3">Tras traspasar</div>
                 <div className="num text-[14px] text-olive">+{fmt(passiveAfter)} %</div>
               </div>
             </div>
             <div className="mt-2 text-[11.5px] text-ink-4">
-              Esta apertura: {duration(s.runTime)} · ganado {fmt(s.runEarned)} €. Para criar el doble de Solera hay que ganar ocho veces más.
+              Esta apertura (desde el último traspaso): {duration(s.runTime)} · ganado {fmt(s.runEarned)} €. Para criar el doble de Solera hay que ganar ocho veces más.
             </div>
             {s.mutators.length > 0 && (
               <div className="mt-2 space-y-1">
@@ -111,11 +111,11 @@ export function SoleraTab() {
               </div>
             </div>
             <p className="mt-2 text-[11.5px] leading-snug text-ink-3">
-              Como en las bodegas de Jerez: lo viejo se mezcla con lo nuevo. Cada punto criado suma un 2 % para siempre, aunque lo gastes en criaderas.
+              Como en las bodegas de Jerez: lo viejo se mezcla con lo nuevo. Cada punto criado suma un 2 % de ingresos para siempre, aunque lo gastes en criaderas.
             </p>
           </Card>
         </div>
-        <Card title="Criaderas" right={<span className="text-[11px] text-ink-3">Para siempre</span>} bodyClass="p-2">
+        <Card title="Criaderas" right={<span className="text-[11px] text-ink-3">Se pagan con Solera · para siempre</span>} bodyClass="p-2">
           {[1, 2, 3, 4].map((tier) => (
             <div key={tier} className="mb-2 last:mb-0">
               <div className="mb-1 flex items-center gap-2 px-1 text-[11px] uppercase tracking-wider text-ink-4">

@@ -26,14 +26,14 @@ export function EquipoTab() {
           {staff.ids.map((id) => (
             <UpgradeRow key={id} id={id} />
           ))}
-          {staff.hidden > 0 && <div className="px-2 pb-1.5 pt-1 text-[11.5px] text-ink-4">Más contrataciones cuando crezca el negocio ({staff.hidden})</div>}
+          {staff.hidden > 0 && <div className="px-2 pb-1.5 pt-1 text-[11.5px] text-ink-4">Más contrataciones cuando crezca el negocio: quedan {staff.hidden}.</div>}
         </Card>
         <div className="space-y-3">
           <Card title="Automatización" bodyClass="p-1.5" skin="pizarra">
             {auto.ids.map((id) => (
               <UpgradeRow key={id} id={id} />
             ))}
-            {auto.hidden > 0 && <div className="px-2 pb-1.5 pt-1 text-[11.5px] text-ink-4">Más automatización más adelante ({auto.hidden})</div>}
+            {auto.hidden > 0 && <div className="px-2 pb-1.5 pt-1 text-[11.5px] text-ink-4">Más automatización más adelante: quedan {auto.hidden}.</div>}
           </Card>
           <Card
             title={

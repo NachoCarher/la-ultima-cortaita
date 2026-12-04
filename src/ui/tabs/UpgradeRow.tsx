@@ -23,10 +23,10 @@ const TARGET_LABEL: Record<string, string> = {
   aforo: 'aforo',
   barra: 'barra',
   cocina: 'cocina',
-  sala: 'sala',
+  sala: 'sala (camareros)',
   trafico: 'clientes',
-  todas: 'todas las estaciones',
-  coste: 'coste de materia prima',
+  todas: 'toda la capacidad',
+  coste: 'de coste de materia prima',
   precio: 'precios',
 };
 
@@ -74,10 +74,10 @@ export function UpgradeRow({ id, extra }: { id: string; extra?: string }) {
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <Tip tip={u.blurb}>
-            <span className={`truncate text-[13px] font-semibold ${lvl > 0 ? 'text-ink' : 'text-ink-2'}`}>{u.name}</span>
+          <Tip tip={u.blurb} className="min-w-0">
+            <span className={`block truncate text-[13px] font-semibold ${lvl > 0 ? 'text-ink' : 'text-ink-2'}`}>{u.name}</span>
           </Tip>
-          {lvl > 0 && !oneShot && <span className="pixel text-[9px] text-gold-2">Nv {lvl}</span>}
+          {lvl > 0 && !oneShot && <span className="pixel shrink-0 whitespace-nowrap text-[9px] text-gold-2">Nv {lvl}</span>}
           {oneShot && lvl > 0 && <Badge tone="olive">{hire ? 'Contratado' : 'Instalado'}</Badge>}
           {lvl === 0 && can && <Badge tone="new">Nuevo</Badge>}
         </div>
@@ -88,7 +88,7 @@ export function UpgradeRow({ id, extra }: { id: string; extra?: string }) {
         {additive && lvl > 0 && (
           <div className="mt-1 flex items-center gap-2">
             <ProgressBar value={(lvl - prevM) / Math.max(1, nextM - prevM)} tone="gold" height={3} className="max-w-[160px]" />
-            <span className="shrink-0 whitespace-nowrap text-[10.5px] text-ink-4">aporte ×1,6 en Nv {nextM}</span>
+            <span className="shrink-0 whitespace-nowrap text-[10.5px] text-ink-4">aporte ×1,6 al nivel {nextM}</span>
           </div>
         )}
       </div>

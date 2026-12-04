@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { BARRIOS } from '../../content/barrios';
-import { EVENT_LABEL, FRANJAS } from '../../engine/calendar';
+import { EVENT_EFFECT, EVENT_LABEL, FRANJAS } from '../../engine/calendar';
 import { libreta } from '../../engine/completion';
 import { fmt, moneyCaja } from '../../engine/format';
 import { PixelSprite } from '../../sprites/PixelSprite';
@@ -47,46 +47,57 @@ export function Header() {
         <PixelSprite name="logo" size={32} className="md:hidden" />
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h1 className="truncate text-[15px] font-semibold leading-[20px] tracking-tight text-ink">La Última Cortaita</h1>
+            <h1 className="truncate text-[14px] font-semibold sm:text-[15px] leading-[20px] tracking-tight text-ink">La Última Cortaita</h1>
             <Tip tip={<>Nivel del bar: pura honra, no cambia nada. Sube con lo ganado en toda su historia.</>} side="bottom">
-              <span className="pixel inline-flex h-[18px] items-center rounded-[3px] border border-gold-2/50 bg-gold-3/40 px-1.5 pt-px text-[10px] leading-none text-gold">Nv {lvl.level}</span>
+              <span className="pixel inline-flex h-[18px] items-center shrink-0 whitespace-nowrap rounded-[3px] border border-gold-2/50 bg-gold-3/40 px-1.5 pt-px text-[10px] leading-none text-gold"><span className="sm:hidden">Nv</span><span className="hidden sm:inline">Nivel</span>&nbsp;{lvl.level}</span>
             </Tip>
+            {/* libreta en la misma línea que el título: fija, no baila con la caja */}
+            {hasFeature(s, 'libreta') && (
+              <div className="hidden shrink-0 sm:block">
+                <Tip tip={<>Libreta: {lib.done} de {lib.total} entradas apuntadas (barrios, productos, parroquianos y logros).</>} side="bottom">
+                  <div className="flex h-[18px] items-center gap-1.5 whitespace-nowrap rounded-[3px] border border-line-2 bg-surface-2/70 px-1.5 text-[11px] text-ink-3">
+                    <PixelSprite name="libreta" size={12} />
+                    <span>Libreta</span>
+                    <ProgressBar value={lib.pct} tone="gold" height={4} className="w-[56px]" />
+                    <span className="num w-[36px] whitespace-nowrap text-right text-ink-2">{Math.floor(lib.pct * 100)} %</span>
+                  </div>
+                </Tip>
+              </div>
+            )}
           </div>
           <div className="flex items-center gap-1.5 truncate text-[11.5px] text-ink-3">
             <span className="text-ink-2">{barrio.name}</span>
-            {s.season > 0 && <span className="text-gold-2">· T{s.season + 1}</span>}
+            {s.season > 0 && (
+              <Tip tip={<>Brunchify contraataca: tras liberar El Salvador, Sevilla vuelve a empezar con reglas extra más duras.</>} side="bottom">
+                <span className="text-gold-2">· Temporada {s.season + 1}</span>
+              </Tip>
+            )}
             {hasFeature(s, 'calendario') && (
               <>
             <span className="text-ink-4">·</span>
-            <span className="hidden sm:inline">Jornada {cal.j + 1}</span>
+            <span className="hidden sm:inline">
+              <Tip tip={<>Cada jornada dura 30 minutos reales y cuenta como una quincena del calendario.</>} side="bottom">
+                <span>Jornada {cal.j + 1}</span>
+              </Tip>
+            </span>
             <span className="hidden text-ink-4 sm:inline">·</span>
             <span className="hidden lg:inline">{cal.label}</span>
             <span className="hidden text-ink-4 lg:inline">·</span>
             <span>{franja.label}</span>
-            {mainEvent && <span className="ml-1 rounded-[3px] bg-wood-2/60 px-1 text-[10.5px] text-beer">{EVENT_LABEL[mainEvent]}</span>}
+            {mainEvent && (
+              <Tip tip={<>{EVENT_LABEL[mainEvent]}: {EVENT_EFFECT[mainEvent]}.</>} side="bottom">
+                <span className="ml-1 rounded-[3px] bg-wood-2/60 px-1 text-[10.5px] text-beer">{EVENT_LABEL[mainEvent]}</span>
+              </Tip>
+            )}
               </>
             )}
           </div>
         </div>
       </div>
-      <div className="ml-auto flex items-center gap-3 md:gap-5">
-        {hasFeature(s, 'libreta') && (
-        <Tip tip={<>Libreta: {lib.done} de {lib.total} entradas. Barrios, productos, parroquianos y logros.</>} side="bottom" className="hidden sm:inline-flex">
-          <div className="w-[92px]">
-            <div className="flex items-center justify-between text-[11px] text-ink-3">
-              <span className="flex items-center gap-1">
-                <PixelSprite name="libreta" size={14} /> Libreta
-              </span>
-              <span className="num text-ink-2">{Math.floor(lib.pct * 100)} %</span>
-            </div>
-            <ProgressBar value={lib.pct} tone="gold" height={4} className="mt-1" />
-          </div>
-        </Tip>
-        )}
-        {/* ancho fijo: la libreta no baila cuando cambian las cifras */}
-        <div ref={cajaRef} id="kpi-caja" className="w-[196px] shrink-0 whitespace-nowrap rounded-[6px] px-1.5 text-right md:w-[236px]">
+      <div className="ml-auto flex items-center">
+        <div ref={cajaRef} id="kpi-caja" className="shrink-0 whitespace-nowrap rounded-[6px] px-1.5 text-right">
           <div className="text-[11px] uppercase tracking-[0.08em] text-ink-3">Caja</div>
-          <AnimatedNumber value={s.cash} format={moneyFmt} flashOnJump className="pixel text-[18px] leading-tight text-ink [text-shadow:0_2px_0_rgb(0_0_0/0.45)] md:text-[20px]" />
+          <AnimatedNumber value={s.cash} format={moneyFmt} flashOnJump className="pixel text-[16px] leading-tight text-ink [text-shadow:0_2px_0_rgb(0_0_0/0.45)] sm:text-[18px] md:text-[20px]" />
         </div>
       </div>
       {/* cenefa de azulejo del barrio, como en la pared del bar */}

@@ -55,7 +55,7 @@ export function BarScene() {
       if (!w) return;
       const short = window.innerHeight < 760;
       const scale = w >= 720 && !short ? 3 : 2;
-      const W = Math.max(200, Math.min(460, Math.ceil(w / scale)));
+      const W = Math.max(170, Math.min(460, Math.ceil(w / scale)));
       const crop = short ? 22 : 0;
       setDims((d) => (d.W === W && d.scale === scale && d.crop === crop ? d : { W, scale, crop }));
     };

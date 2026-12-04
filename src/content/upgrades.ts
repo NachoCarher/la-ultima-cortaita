@@ -57,7 +57,7 @@ export const UPGRADES: UpgradeDef[] = [
   { id: 'cuadrilla', name: 'Cuadrilla de costaleros', category: 'equipo', sprite: 'costal', mult: { target: 'todas', factor: 1 }, base: 4_000, growth: 3, maxLevel: 12, onlyBarrio: [2, 10],
     blurb: 'En Cuaresma y Semana Santa, +35 % de capacidad por nivel. “¡Al cielo con ella!”' },
   { id: 'caseta', name: 'Caseta de Feria', category: 'barra', sprite: 'farolillo', mult: { target: 'barra', factor: 1 }, base: 1_000_000, growth: 3, maxLevel: 12, onlyBarrio: [7, 10],
-    blurb: 'Abre en Feria: +60 % de barra y aforo por nivel y el rebujito por las nubes.' },
+    blurb: 'Solo en Feria: +60 % de capacidad de barra y aforo por nivel, pa’ despachar tanto rebujito.' },
 
   // ───── Automatización ─────
   { id: 'proveedor', name: 'Automatización de pedidos', category: 'automatizacion', sprite: 'camion', mult: { target: 'coste', factor: 0.92 }, base: 20_000, growth: 6, maxLevel: 10,

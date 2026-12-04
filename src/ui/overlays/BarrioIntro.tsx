@@ -2,6 +2,7 @@ import { BARRIOS } from '../../content/barrios';
 import { useGame } from '../../store/useGame';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { PressButton } from '../kit/PressButton';
+import { TOUCH } from '../kit/touch';
 
 /** Aviso al estrenar barrio (no modal): qué cambia aquí. */
 export function BarrioIntro() {
@@ -20,7 +21,7 @@ export function BarrioIntro() {
         </div>
         <p className="text-[12px] leading-snug text-ink-3">
           {s.barrio === 0 && s.season === 0
-            ? 'Brunchify ha prometido que en Sevilla no se tirará ni una cortaita más: todo kombucha de jengibre y cerveza craft a 9 €. Tu bar es el último. Empieza por lo básico: mantén pulsado el grifo (o la barra espaciadora) y suelta cuando el borde de la espuma esté dentro de la franja dorada: dos deos y pa’ dentro.'
+            ? `Brunchify ha prometido que en Sevilla no se tirará ni una cortaita más: todo kombucha de jengibre y cerveza craft a 9 €. Tu bar es el último. Empieza por lo básico: ${TOUCH ? 'mantén el dedo en el grifo y suéltalo' : 'mantén pulsado el grifo (o la barra espaciadora) y suelta'} cuando el borde de la espuma esté dentro de la franja dorada: dos deos y pa’ dentro.`
             : `${b.lore} ${b.twistBlurb}`}
         </p>
       </div>

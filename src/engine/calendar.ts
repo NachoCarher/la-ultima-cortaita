@@ -45,6 +45,19 @@ export const EVENT_LABEL: Record<CalEvent, string> = {
   invierno: 'Invierno',
 };
 
+/** Lo que hace cada evento, en corto (efectos de engine/mods.ts y twists.ts). */
+export const EVENT_EFFECT: Record<CalEvent, string> = {
+  cuaresma: 'el doble de espinacas y pavías',
+  semanaSanta: '+15 % de clientes y torrijas ×3',
+  feria: 'rebujito ×3',
+  caracoles: 'hay caracoles, si los tienes en carta',
+  verano: 'tinto ×2,5 y papas aliñás ×1,6; menos carrillada y café',
+  agosto: '−15 % de clientes (media Sevilla en la playa), tercio ×1,4',
+  vela: 'en Triana, +30 % de clientes y de fritos',
+  navidad: '+30 % de clientes (cenas de empresa)',
+  invierno: 'carrillada ×1,6 y espinacas ×1,3; el tinto, casi nada',
+};
+
 export function eventsAtQ(q: number): CalEvent[] {
   const e: CalEvent[] = [];
   if (q === 4 || q === 5) e.push('cuaresma');

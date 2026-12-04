@@ -9,7 +9,7 @@ export function purchaseFeedback(btn: HTMLElement, row: HTMLElement | null, delt
   pulse(row, 'row-flash');
   if (events.milestone) {
     burstAt(btn, { count: 18, colors: PALETTES.oro, up: 200, spread: 140 });
-    floatAt(btn, '¡Hito!', 'gold', { dy: -18, size: 12 });
+    floatAt(btn, '¡Salto ×1,6!', 'gold', { dy: -18, size: 12 });
     shake();
   }
 }
