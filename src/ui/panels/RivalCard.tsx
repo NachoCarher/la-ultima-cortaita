@@ -6,6 +6,7 @@ import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
 import { PressButton } from '../kit/PressButton';
 import { ProgressBar } from '../kit/ProgressBar';
+import { Tip } from '../kit/Primitives';
 
 export function RivalCard() {
   const g = useGame();
@@ -34,7 +35,9 @@ export function RivalCard() {
         </div>
         <ProgressBar value={s.share} marker={0.51} tone={s.liberated[s.barrio] ? 'gold' : 'olive'} height={6} className="mt-1" />
         <div className="mt-1 flex justify-between text-[11px] text-ink-4">
-          <span>Tú: {fmt(f.attraction)} de tirón</span>
+          <Tip tip={<>Lo que facturas por segundo, ajustado por tu reputación (con 3 estrellas cuenta tal cual).</>}>
+            <span>Tú: {fmt(f.attraction)} €/s con tu fama</span>
+          </Tip>
           <span>Ellos: {fmt(f.rivalStrength)} €/s</span>
         </div>
       </div>

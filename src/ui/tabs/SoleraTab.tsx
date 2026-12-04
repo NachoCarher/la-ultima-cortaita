@@ -36,7 +36,7 @@ export function SoleraTab() {
     <div className="@container">
       <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-[380px_1fr]">
         <div className="space-y-3">
-          <Card title={<><PixelSprite name="bota" size={16} /> {finale ? 'Brunchify contraataca' : 'Traspaso'}</>}>
+          <Card skin="comanda" title={<><PixelSprite name="bota" size={16} /> {finale ? 'Brunchify contraataca' : 'Traspaso'}</>}>
             {finale ? (
               <p className="text-[12.5px] leading-relaxed text-ink-2">
                 Sevilla es tuya. Pero Pelayo ha conseguido otra ronda de financiación… Empieza la <span className="text-gold">temporada {s.season + 2}</span>: Brunchify vuelve a todos los barrios, más fuerte y con

@@ -45,7 +45,7 @@ export function BarrioTab({ showRival }: { showRival: boolean }) {
           {twists.length === 0 && (
             <Card title="Cómo se gana un barrio">
               <p className="text-[12.5px] leading-relaxed text-ink-2">
-                Cuando tu bar se lleve más del <span className="text-gold">51 %</span> de la clientela del barrio, Brunchify hace las maletas. La cuota sale de lo que facturas y de tu reputación.
+                Cuando tu bar se lleve más del <span className="text-gold">51 %</span> del negocio del barrio, Brunchify hace las maletas. La cuota sale de lo que facturas y de tu reputación.
                 Luego podrás <span className="text-ink">traspasar</span> el bar y abrir en el siguiente barrio, con la Solera que hayas criado.
               </p>
             </Card>
@@ -154,7 +154,7 @@ function TwistPanel({ t }: { t: TwistId }) {
               );
             })}
           </div>
-          <p className="mt-2 text-[11.5px] text-ink-3">Lo cosechado abarata y mejora esos platos durante dos jornadas, y la clientela lo nota en la reputación.</p>
+          <p className="mt-2 text-[11.5px] text-ink-3">Lo cosechado hace esos platos más pedidos y más caros durante dos jornadas, y la clientela lo nota en la reputación.</p>
         </Card>
       );
     case 'resenas': {
@@ -184,7 +184,7 @@ function TwistPanel({ t }: { t: TwistId }) {
           <ProgressBar value={aut} tone={aut > 0.7 ? 'olive' : aut < 0.4 ? 'bad' : 'beer'} height={6} className="mt-1.5" />
           <p className="mt-2 text-[11.5px] text-ink-3">Los guiris pagan un 35 % más. La paella deja mucho dinero, pero espanta a la gente del barrio y baja la reputación.</p>
           <PressButton variant={s.twist.paella ? 'danger' : 'gold'} onPress={() => g.togglePaella()} className="mt-2 w-full">
-            {s.twist.paella ? 'Quitar la paella de la carta' : 'Poner paella de sobre (12 €)'}
+            {s.twist.paella ? 'Quitar la paella de la carta' : 'Poner paella de sobre'}
           </PressButton>
         </Card>
       );
@@ -199,7 +199,7 @@ function TwistPanel({ t }: { t: TwistId }) {
               <p className="text-[12px] text-ink-2">En Nervión hay que mojarse. ¿De qué equipo es la casa?</p>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <PressButton variant="olive" onPress={() => g.chooseBando('betis')} className="py-2">
-                  Real Betís Balompié
+                  Real Betis Balompié
                 </PressButton>
                 <PressButton variant="danger" onPress={() => g.chooseBando('sevilla')} className="py-2">
                   Sevilla Fúrbo Clú
@@ -228,7 +228,7 @@ function TwistPanel({ t }: { t: TwistId }) {
       return (
         <Card title={<><PixelSprite name="farolillo" size={16} /> La Feria</>}>
           <p className="text-[12px] text-ink-2">{inF ? '¡Feria! Rebujito a jarras y el barrio entero de farolillos.' : `Feria en ${duration(untilQ(7, cal.q, cal.progress))}. Mientras, se monta la portada.`}</p>
-          <p className="mt-1.5 text-[11.5px] text-ink-3">La Caseta de Feria (en Mejoras, Barra) multiplica barra y aforo durante la Feria. Sin caseta, no hay rebujito que valga.</p>
+          <p className="mt-1.5 text-[11.5px] text-ink-3">La Caseta de Feria (en Mejoras, Barra) multiplica barra y aforo durante la Feria. Sin caseta, la barra no da abasto con tanto rebujito.</p>
         </Card>
       );
     }

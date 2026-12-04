@@ -86,7 +86,7 @@ export function UpgradeRow({ id, extra }: { id: string; extra?: string }) {
         {additive && lvl > 0 && (
           <div className="mt-1 flex items-center gap-2">
             <ProgressBar value={(lvl - prevM) / Math.max(1, nextM - prevM)} tone="gold" height={3} className="max-w-[160px]" />
-            <span className="text-[10.5px] text-ink-4">×1,6 en Nv {nextM}</span>
+            <span className="shrink-0 whitespace-nowrap text-[10.5px] text-ink-4">×1,6 en Nv {nextM}</span>
           </div>
         )}
       </div>
@@ -104,7 +104,7 @@ export function UpgradeRow({ id, extra }: { id: string; extra?: string }) {
           className="w-[124px] shrink-0 text-left"
         >
           <div className="flex items-center justify-between gap-1">
-            <span>{oneShot ? 'Contratar' : lvl === 0 ? 'Comprar' : 'Mejorar'}{n > 1 ? ` ×${n}` : ''}</span>
+            <span className="pixel text-[11px] leading-[15px]">{oneShot ? 'Contratar' : lvl === 0 ? 'Comprar' : 'Mejorar'}{n > 1 ? ` ×${n}` : ''}</span>
             {delta >= 0.0005 && <span className="num text-[10.5px] text-olive">+{fmtFine(delta)}</span>}
           </div>
           <div className={`num text-[11px] ${can ? 'text-gold' : 'text-ink-3'}`}>{money(cost)}</div>

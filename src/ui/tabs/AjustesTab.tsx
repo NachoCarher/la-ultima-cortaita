@@ -64,7 +64,7 @@ export function AjustesTab() {
               <li>· Mira qué te limita (aforo, barra, cocina, sala o clientela) y mejora eso.</li>
               <li>· Tira cortaitas de libro para un empujón y una racha de bonus.</li>
               <li>· Llega al 51 % de cuota y Brunchify se va del barrio.</li>
-              <li>· Traspasa para criar Solera y abrir en el siguiente barrio.</li>
+              <li>· Traspasa para criar Solera. Si el barrio ya es tuyo, abres en el siguiente.</li>
               <li>· Con la pestaña cerrada el bar sigue abierto hasta {Math.round(offlineCap(g.state) / 3600)} h.</li>
             </ul>
           </Card>

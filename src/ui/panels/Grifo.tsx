@@ -6,6 +6,7 @@ import type { PourQuality } from '../../engine/types';
 import { game } from '../../store/game';
 import { useGame } from '../../store/useGame';
 import { burstAt, cajaFloat, floatAt, flyChip, PALETTES } from '../kit/fx';
+import { sceneBus } from '../../scene/bus';
 
 const FILL_TIME = 1.35; // s hasta llenar el vaso
 const MAX_FILL = 1.12;
@@ -39,6 +40,7 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
     if (!holding.current) return;
     const f = Math.min(MAX_FILL, (t - start.current) / 1000 / FILL_TIME);
     fillRef.current = f;
+    sceneBus.fill = f;
     setFill(f);
     raf.current = requestAnimationFrame(tickFill);
   }, []);
@@ -46,6 +48,7 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
   const begin = useCallback(() => {
     if (holding.current || game.state.time < game.state.pour.readyAt) return;
     holding.current = true;
+    sceneBus.holding = true;
     setVerdict(null);
     start.current = performance.now();
     raf.current = requestAnimationFrame(tickFill);
@@ -54,6 +57,7 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
   const release = useCallback(() => {
     if (!holding.current) return;
     holding.current = false;
+    sceneBus.holding = false;
     cancelAnimationFrame(raf.current);
     const f = fillRef.current;
     const res = game.pour(f);
@@ -70,6 +74,7 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
     // el vaso se va al lavavajillas
     setTimeout(() => {
       fillRef.current = 0;
+      sceneBus.fill = 0;
       setFill(0);
     }, 380);
   }, []);
@@ -169,7 +174,7 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
       onPointerCancel={release}
       onPointerLeave={() => holding.current && release()}
       disabled={!ready && !holding.current}
-      className={`press relative w-full overflow-hidden rounded-[6px] border px-3 py-2 text-left disabled:cursor-default ${
+      className={`press press-3d relative w-full overflow-hidden rounded-[6px] border px-3 py-2 text-left disabled:cursor-default ${
         holding.current ? 'border-gold-2 bg-gold-3/50' : 'border-line-2 bg-surface-3 hover:border-gold-2/60'
       }`}
     >

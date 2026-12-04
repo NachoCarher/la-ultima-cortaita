@@ -15,7 +15,7 @@ export function LibretaTab() {
   const complete = lib.done === lib.total;
   return (
     <div className="@container space-y-3">
-      <Card>
+      <Card skin="comanda">
         <div className="flex flex-wrap items-center gap-4">
           <div className="relative">
             <PixelSprite name="libreta" size={44} />
@@ -56,7 +56,7 @@ export function LibretaTab() {
       </Card>
 
       <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
-        <Card title="Parroquianos" right={<span className="num text-[11px] text-ink-3">{lib.parroquianos[0]}/20</span>} bodyClass="p-2">
+        <Card skin="comanda" title="Parroquianos" right={<span className="num text-[11px] text-ink-3">{lib.parroquianos[0]}/20</span>} bodyClass="p-2">
           <div className="grid grid-cols-1 gap-1.5 @lg:grid-cols-2">
             {PARROQUIANOS.map((p) => {
               const has = s.parroquianos[p.id] !== undefined;
@@ -76,7 +76,7 @@ export function LibretaTab() {
           </div>
         </Card>
         <div className="space-y-3">
-          <Card title="Barrios" right={<span className="num text-[11px] text-ink-3">{lib.barrios[0]}/11</span>}>
+          <Card skin="comanda" title="Barrios" right={<span className="num text-[11px] text-ink-3">{lib.barrios[0]}/11</span>}>
             <div className="grid grid-cols-1 gap-1 @md:grid-cols-2">
               {BARRIOS.map((b, i) => {
                 const done = s.libreta.barrios[i];
@@ -92,7 +92,7 @@ export function LibretaTab() {
               })}
             </div>
           </Card>
-          <Card title="Carta" right={<span className="num text-[11px] text-ink-3">{lib.products[0]}/20</span>}>
+          <Card skin="comanda" title="Carta" right={<span className="num text-[11px] text-ink-3">{lib.products[0]}/20</span>}>
             <div className="flex flex-wrap gap-1.5">
               {PRODUCTS.filter((p) => !p.special).map((p) => {
                 const has = !!s.libreta.products[p.id];
@@ -106,7 +106,7 @@ export function LibretaTab() {
               })}
             </div>
           </Card>
-          <Card title="Logros" right={<span className="num text-[11px] text-ink-3">{lib.achievements[0]}/30 · +1 % cada uno</span>} bodyClass="p-2">
+          <Card skin="comanda" title="Logros" right={<span className="num text-[11px] text-ink-3">{lib.achievements[0]}/30 · +1 % cada uno</span>} bodyClass="p-2">
             <div className="grid grid-cols-1 gap-1 @md:grid-cols-2">
               {ACHIEVEMENTS.map((a) => {
                 const has = s.achievements[a.id] !== undefined;

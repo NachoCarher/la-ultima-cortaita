@@ -23,7 +23,7 @@ export const BARRIOS: BarrioDef[] = [
   },
   {
     id: 'miraflores', name: 'Miraflores', twist: 'El huerto del parque', traffic: 19, rival: 530_000, rent: 0.068,
-    twistBlurb: 'Planta en los huertos del parque. Lo cosechado abarata y mejora la cocina (kilómetro cero de verdad).',
+    twistBlurb: 'Planta en los huertos del parque. Lo cosechado se pide más y se cobra más caro (kilómetro cero de verdad).',
     lore: 'El parque que levantaron los vecinos a pulso, con sus huertos y su hacienda. Brunchify vende “kale de proximidad”, importado de Holanda en avión.',
     liberatedText: 'El kale de proximidad vuelve a Holanda. En avión, claro.',
   },
@@ -35,7 +35,7 @@ export const BARRIOS: BarrioDef[] = [
   },
   {
     id: 'santacruz', name: 'Santa Cruz', twist: 'Guiris', traffic: 26, rival: 20_000_000, rent: 0.080,
-    twistBlurb: 'Los guiris pagan el doble y piden paella. La paella da dinero… y quita autenticidad.',
+    twistBlurb: 'Los guiris pagan un 35 % más y piden paella. La paella da dinero… y quita autenticidad.',
     lore: 'Callejuelas, azulejos y chanclas con calcetines. Brunchify sirve “Spanish brunch”: paella con aguacate.',
     liberatedText: 'Kevin, de Mánchester, ha probado la pringá. Ha llorado. Se queda a vivir.',
   },

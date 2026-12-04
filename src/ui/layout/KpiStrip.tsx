@@ -34,7 +34,7 @@ export function KpiStrip() {
   return (
     <div className="grid shrink-0 grid-cols-2 gap-2 px-3 pt-3 md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] md:px-4">
       <Tile id="kpi-profit" label={<>Beneficio</>} foot={<>Ingresos {fmt(f.revenue, true)} €/s · gastos {fmt(f.costs, true)} €/s</>}>
-        <AnimatedNumber value={f.profit} format={rateFmt} className={`text-[16px] font-semibold ${f.profit >= 0 ? 'text-ink' : 'text-bad'}`} />
+        <AnimatedNumber value={f.profit} format={rateFmt} className={`pixel text-[16px] leading-[22px] ${f.profit >= 0 ? 'text-ink' : 'text-bad'}`} />
         <Sparkline data={profitSeries} color="var(--color-olive)" />
       </Tile>
       <Tile label="Clientes" foot={
@@ -47,7 +47,7 @@ export function KpiStrip() {
           )
         }>
         <span className="flex items-baseline gap-1">
-          <AnimatedNumber value={f.customers} format={clFmt} className="text-[16px] font-semibold text-ink" />
+          <AnimatedNumber value={f.customers} format={clFmt} className="pixel text-[16px] leading-[22px] text-ink" />
           <span className="text-[11px] text-ink-3">/min</span>
         </span>
         <Sparkline data={custSeries} color="var(--color-beer)" />
@@ -63,7 +63,7 @@ export function KpiStrip() {
         }
         foot={<>Brunchify factura {fmt(f.rivalStrength)} €/s aquí</>}
       >
-        <span className="num text-[16px] font-semibold text-ink">{pct(s.share, 1)}</span>
+        <span className="num pixel text-[16px] leading-[22px] text-ink">{pct(s.share, 1)}</span>
         <div className="mb-1 w-[46%]">
           <ProgressBar value={s.share} marker={0.51} tone={liberated ? 'gold' : 'olive'} height={5} />
         </div>
@@ -71,7 +71,7 @@ export function KpiStrip() {
       )}
       {hasFeature(s, 'reputacion') && (
       <Tile className="animate-rise" label="Reputación" foot={<>Objetivo {f.repTarget.toFixed(1).replace('.', ',')} · sube con buen servicio</>}>
-        <span className="num text-[16px] font-semibold text-ink">{s.reputation.toFixed(2).replace('.', ',')}</span>
+        <span className="num pixel text-[16px] leading-[22px] text-ink">{s.reputation.toFixed(2).replace('.', ',')}</span>
         <span className="mb-1">
           <Stars value={s.reputation} />
         </span>
@@ -85,7 +85,7 @@ export function KpiStrip() {
           f.limiter === 'clientela' ? <>Sobra capacidad: falta gente</> : <>Limitado por {LIMITER_LABEL[f.limiter].toLowerCase()}</>
         }
       >
-        <span className="num text-[16px] font-semibold text-ink">{pct(f.serviceRatio)}</span>
+        <span className="num pixel text-[16px] leading-[22px] text-ink">{pct(f.serviceRatio)}</span>
         <div className="mb-1 w-[46%]">
           <ProgressBar value={f.serviceRatio} tone={f.serviceRatio > 0.9 ? 'olive' : f.serviceRatio > 0.6 ? 'beer' : 'bad'} height={5} />
         </div>
@@ -94,7 +94,7 @@ export function KpiStrip() {
       {hasFeature(s, 'solera') && (
       <Tile className="hidden 2xl:block" label="Solera" foot={<>+{Math.round(s.soleraTotal * 2)} % a todo lo que entra</>}>
         <Tip tip="Solera acumulada en todos los traspasos. Cada punto suma un 2 % de ingresos.">
-          <span className="num text-[16px] font-semibold text-gold">{fmt(s.soleraTotal)}</span>
+          <span className="num pixel text-[16px] leading-[22px] text-gold">{fmt(s.soleraTotal)}</span>
         </Tip>
         <span className="mb-0.5 text-[11px] text-ink-3">{fmt(s.solera)} sin gastar</span>
       </Tile>

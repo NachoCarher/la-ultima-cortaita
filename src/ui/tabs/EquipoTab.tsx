@@ -18,18 +18,18 @@ export function EquipoTab() {
   return (
     <div className="@container">
       <div className="mb-2 flex items-center justify-between">
-        <p className="text-[12px] text-ink-3">Personal, automatización y el encargado, que compra por ti cuando no miras.</p>
+        <p className="text-[12px] text-ink-3">Personal, automatización y el encargado, que compra por ti, mires o no.</p>
         <BuyAmount />
       </div>
       <div className="grid grid-cols-1 gap-3 @3xl:grid-cols-2">
-        <Card title="Personal" bodyClass="p-1.5">
+        <Card title="Personal" bodyClass="p-1.5" skin="pizarra">
           {staff.ids.map((id) => (
             <UpgradeRow key={id} id={id} />
           ))}
           {staff.hidden > 0 && <div className="px-2 pb-1.5 pt-1 text-[11.5px] text-ink-4">Más contrataciones cuando crezca el negocio ({staff.hidden})</div>}
         </Card>
         <div className="space-y-3">
-          <Card title="Automatización" bodyClass="p-1.5">
+          <Card title="Automatización" bodyClass="p-1.5" skin="pizarra">
             {auto.ids.map((id) => (
               <UpgradeRow key={id} id={id} />
             ))}

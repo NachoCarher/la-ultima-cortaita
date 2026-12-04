@@ -22,7 +22,7 @@ export const CRIADERAS: CriaderaDef[] = [
   { id: 'aceiteGranel', tier: 2, name: 'Aceite a granel', cost: 10, growth: 1, maxLevel: 1,
     blurb: 'El aceite de la freidora se cambia solo cuando hace falta.' },
   { id: 'gabinete', tier: 2, name: 'Gabinete de prensa', cost: 20, growth: 2.5, maxLevel: 4,
-    blurb: 'Las campañas de Brunchify pegan un 20 % menos por nivel. Al nivel 1 contraprograma solo.' },
+    blurb: 'Las campañas de Brunchify pegan un 20 % menos por nivel. Desde el nivel 1 contraprograma solo al empezar la campaña, si hay caja.' },
   // 3ª criadera
   { id: 'fieles', tier: 3, name: 'Clientela fiel', cost: 40, growth: 1.7, maxLevel: 30,
     blurb: '+20 % de clientes por nivel (suma).' },
@@ -38,7 +38,7 @@ export const CRIADERAS: CriaderaDef[] = [
   { id: 'bodega', tier: 4, name: 'Bodega en la Cartuja', cost: 250, growth: 1.9, maxLevel: 20,
     blurb: '+20 % de Solera al traspasar por nivel.' },
   { id: 'costalero', tier: 4, name: 'Manos de costalero', cost: 200, growth: 1.8, maxLevel: 20,
-    blurb: 'Todas las mejoras un 8 % más baratas por nivel.' },
+    blurb: 'Mejoras, recetas y poner en carta, un 8 % más baratos por nivel.' },
   { id: 'tirador', tier: 4, name: 'El tirador del abuelo', cost: 400, growth: 1, maxLevel: 1,
     blurb: 'El grifo automático tira cortaitas de libro, no solo buenas.' },
 ];

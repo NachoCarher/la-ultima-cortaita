@@ -4,20 +4,20 @@
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-pixel: 'Silkscreen', ui-monospace, monospace;
 
-  /* Carbón y oliva */
-  --color-bg: #141512;
-  --color-bg-2: #181a15;
-  --color-surface: #1c1e19;
-  --color-surface-2: #22251e;
-  --color-surface-3: #2a2e25;
-  --color-line: #2c3027;
-  --color-line-2: #3a3f33;
+  /* Madera de noche: carbón cálido */
+  --color-bg: #16110d;
+  --color-bg-2: #1b1511;
+  --color-surface: #211a15;
+  --color-surface-2: #281f19;
+  --color-surface-3: #31271f;
+  --color-line: #3a2e24;
+  --color-line-2: #4c3d2f;
 
   /* Crema y beige */
-  --color-ink: #ece4d0;
-  --color-ink-2: #bdb5a0;
-  --color-ink-3: #847f6e;
-  --color-ink-4: #5d5a4e;
+  --color-ink: #f1e7d1;
+  --color-ink-2: #c7b89d;
+  --color-ink-3: #92826b;
+  --color-ink-4: #6a5c4b;
 
   /* Acentos */
   --color-olive: #8a9a55;
@@ -33,6 +33,11 @@
   --color-bad: #b86a4f;
   --color-bad-2: #4a2a1f;
   --color-good: #9aae62;
+  --color-azul: #5b8db8;
+  --color-azul-2: #2f5677;
+  --color-chalk: #ebe6d8;
+  --color-pizarra: #1e2823;
+  --color-pizarra-2: #2a3730;
 
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
@@ -114,8 +119,8 @@ body::before {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(1200px 600px at 12% -10%, rgb(138 154 85 / 0.07), transparent 60%),
-    radial-gradient(900px 500px at 110% 110%, rgb(143 94 56 / 0.07), transparent 60%);
+    radial-gradient(1100px 620px at 30% -12%, rgb(217 164 65 / 0.075), transparent 62%),
+    radial-gradient(900px 520px at 108% 112%, rgb(143 94 56 / 0.09), transparent 60%);
   z-index: 0;
 }
 
@@ -240,6 +245,166 @@ input[type='range'].slider::-moz-range-thumb {
   border-radius: 1px;
 }
 
+
+/* ── Botón pixel 3D: canto inferior que se hunde al pulsar ── */
+.press-3d {
+  box-shadow:
+    0 2px 0 0 rgb(0 0 0 / 0.55),
+    inset 0 1px 0 0 rgb(255 255 255 / 0.07),
+    inset 0 -1px 0 0 rgb(0 0 0 / 0.25);
+  margin-bottom: 2px;
+}
+.press-3d:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    0 0 0 0 rgb(0 0 0 / 0.55),
+    inset 0 1px 0 0 rgb(0 0 0 / 0.2);
+}
+
+/* ── Pizarra con tiza (carta y mejoras) ──
+   Reasigna los tokens dentro del bloque: todo lo de dentro pasa a tiza sobre pizarra. */
+.pizarra {
+  --color-surface: #1e2823;
+  --color-surface-2: #25322b;
+  --color-surface-3: #2e3d35;
+  --color-bg-2: #1a231e;
+  --color-line: #36463d;
+  --color-line-2: #4a5c51;
+  --color-ink: #ece8da;
+  --color-ink-2: #c9c7b9;
+  --color-ink-3: #959a8d;
+  --color-ink-4: #6f776c;
+  background:
+    radial-gradient(60% 40% at 18% 12%, rgb(235 230 216 / 0.035), transparent 70%),
+    radial-gradient(50% 50% at 85% 80%, rgb(235 230 216 / 0.03), transparent 70%),
+    var(--color-pizarra);
+  border: 3px solid #5e3b22;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 1px #24160c,
+    inset 0 0 18px rgb(0 0 0 / 0.35),
+    0 0 0 1px #1c140f,
+    0 2px 0 0 rgb(0 0 0 / 0.4);
+}
+.pizarra > header {
+  border-bottom: 1px dashed rgb(235 230 216 / 0.16);
+}
+.pizarra > header h3 {
+  color: var(--color-chalk);
+  text-shadow: 0 0 1px rgb(235 230 216 / 0.35);
+}
+
+/* ── Papel de comanda (libreta, logros, informes) ── */
+.comanda {
+  --color-surface: #efe6cf;
+  --color-surface-2: #e5d9bd;
+  --color-surface-3: #d9cba9;
+  --color-bg-2: #e8dec4;
+  --color-line: #cdbd9c;
+  --color-line-2: #b4a07e;
+  --color-ink: #2a1f17;
+  --color-ink-2: #4a3a2a;
+  --color-ink-3: #55432f;
+  --color-ink-4: #6a5640;
+  --color-gold: #6e4c12;
+  --color-gold-2: #6e4c12;
+  --color-gold-3: #e6cf92;
+  --color-olive: #3f4c18;
+  --color-olive-2: #5a6830;
+  --color-olive-3: #d3d8ad;
+  --color-bad: #8a3220;
+  --color-bad-2: #f0cdbd;
+  --color-beer: #76500f;
+  position: relative;
+  color: var(--color-ink);
+  background:
+    linear-gradient(90deg, transparent 22px, rgb(196 67 47 / 0.22) 22px 23px, transparent 23px),
+    repeating-linear-gradient(180deg, transparent 0 21px, rgb(47 95 143 / 0.08) 21px 22px),
+    linear-gradient(180deg, #f3ebd6, #ebe0c5);
+  border: none;
+  border-radius: 2px;
+  box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.6), 0 1px 0 rgb(0 0 0 / 0.3);
+  margin: 7px 0;
+}
+/* bordes en zigzag de papel arrancado */
+.comanda::before,
+.comanda::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7px;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, #f3ebd6 33.33%, transparent 33.33%) 0 0 / 10px 7px repeat-x,
+    linear-gradient(225deg, #f3ebd6 33.33%, transparent 33.33%) 0 0 / 10px 7px repeat-x;
+}
+.comanda::before {
+  top: -7px;
+  transform: scaleY(-1);
+}
+.comanda::after {
+  bottom: -7px;
+  background:
+    linear-gradient(135deg, #ebe0c5 33.33%, transparent 33.33%) 0 0 / 10px 7px repeat-x,
+    linear-gradient(225deg, #ebe0c5 33.33%, transparent 33.33%) 0 0 / 10px 7px repeat-x;
+}
+.comanda {
+  -webkit-font-smoothing: auto;
+}
+.comanda > header {
+  border-bottom: 1px dashed var(--color-line-2);
+}
+.comanda > header h3 {
+  color: var(--color-ink-2);
+}
+
+/* ── Cenefa de azulejo ── */
+.cenefa {
+  height: 8px;
+  image-rendering: pixelated;
+  background-repeat: repeat-x;
+  background-size: 16px 16px;
+  background-position: 0 -4px;
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(0 0 0 / 0.35);
+}
+
+/* ── Sello de tiza "¡NUEVO!" ── */
+.sello {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  line-height: 1;
+  padding: 3px 5px 2px;
+  color: #f1e9d2;
+  border: 2px solid #f1e9d2;
+  border-radius: 3px;
+  text-shadow: 0 0 2px rgb(241 233 210 / 0.5);
+  background: rgb(30 40 35 / 0.85);
+  animation: sello 2.6s var(--ease-out-soft) forwards;
+}
+@keyframes sello {
+  0% { transform: rotate(-12deg) scale(2.2); opacity: 0; }
+  12% { transform: rotate(-8deg) scale(0.92); opacity: 1; }
+  18% { transform: rotate(-8deg) scale(1); opacity: 1; }
+  80% { transform: rotate(-8deg) scale(1); opacity: 1; }
+  100% { transform: rotate(-8deg) scale(1); opacity: 0; }
+}
+
+/* ── Sacudida suave de pantalla ── */
+.shake {
+  animation: shake 320ms steps(6, end);
+}
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-2px, 1px); }
+  40% { transform: translate(2px, -1px); }
+  60% { transform: translate(-1px, -1px); }
+  80% { transform: translate(1px, 1px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -248,7 +413,11 @@ input[type='range'].slider::-moz-range-thumb {
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
-  .ticker-track {
+  .ticker-track,
+  .shake {
     animation: none;
+  }
+  .press-3d:active:not(:disabled) {
+    transform: none;
   }
 }

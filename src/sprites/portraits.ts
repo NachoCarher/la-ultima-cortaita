@@ -1,12 +1,12 @@
 // Generador de retratos 16×16 por capas: cara base + pelo + sombrero + accesorios.
 // Así los 20 parroquianos, el personal y el CEO comparten estilo sin dibujar cada uno a mano.
 
-type Hair = 'short' | 'bald' | 'long' | 'bun' | 'curly' | 'gelled';
-type Hat = 'none' | 'chef' | 'cap' | 'montera' | 'mantilla' | 'flor' | 'casco' | 'costal' | 'paja';
-type Neck = 'none' | 'pajarita' | 'corbata' | 'alzacuello' | 'bufanda' | 'medalla' | 'acreditacion';
-type Shirt = 'plain' | 'rayas' | 'chaleco' | 'lunares' | 'luces';
+export type Hair = 'short' | 'bald' | 'long' | 'bun' | 'curly' | 'gelled';
+export type Hat = 'none' | 'chef' | 'cap' | 'montera' | 'mantilla' | 'flor' | 'casco' | 'costal' | 'paja';
+export type Neck = 'none' | 'pajarita' | 'corbata' | 'alzacuello' | 'bufanda' | 'medalla' | 'acreditacion';
+export type Shirt = 'plain' | 'rayas' | 'chaleco' | 'lunares' | 'luces';
 
-interface PortraitCfg {
+export interface PortraitCfg {
   skin?: string;
   hair: Hair;
   hairColor: string;
@@ -237,7 +237,7 @@ export function portrait(cfg: PortraitCfg): string[] {
   return g.map((r) => r.map((ch) => map[ch] ?? ch).join(''));
 }
 
-const CFG: Record<string, PortraitCfg> = {
+export const PORTRAIT_CFG: Record<string, PortraitCfg> = {
   p_manolo: { hair: 'bald', hairColor: 'l', mustache: true, shirt: 'B', shirtStyle: 'chaleco', shirt2: 'W' },
   p_opositora: { hair: 'long', hairColor: 'N', glasses: true, shirt: 'v' },
   p_cunao: { hair: 'short', hairColor: 'n', mustache: true, shirt: 'o', neck: 'none' },
@@ -268,6 +268,6 @@ const CFG: Record<string, PortraitCfg> = {
 
 export function portraits(): Record<string, string[]> {
   const out: Record<string, string[]> = {};
-  for (const [id, cfg] of Object.entries(CFG)) out[id] = portrait(cfg);
+  for (const [id, cfg] of Object.entries(PORTRAIT_CFG)) out[id] = portrait(cfg);
   return out;
 }

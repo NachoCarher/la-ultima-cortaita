@@ -65,6 +65,7 @@ export function MejorasTab() {
                 </span>
               }
               bodyClass="p-1.5"
+              skin="pizarra"
             >
               {st && <ProgressBar value={cap > 0 ? Math.min(1, load / cap) : 0} tone={isLim ? 'gold' : 'olive'} height={3} className="mx-2 mb-1 mt-1 !w-auto" />}
               {ids.map((id) => (

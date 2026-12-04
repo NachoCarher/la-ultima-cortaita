@@ -2,14 +2,14 @@ import type { MutatorDef, RivalCampaignDef } from '../engine/types';
 
 export const CEO = 'Pelayo Brunchez';
 
-// Campañas: efectos implementados en engine/mods.ts (mismo id). Duran una jornada.
+// Campañas: efectos implementados en engine/mods.ts (mismo id). Duran media jornada.
 export const CAMPAIGNS: RivalCampaignDef[] = [
   { id: 'mimosas', name: 'Mimosas ilimitadas', blurb: '“Brunch sin límites, propósito sin fin”.',
     effect: '−25 % demanda de bebidas', counter: 'Cortaita y tapa a 2 €, como Dios manda', counterBlurb: 'Lo de toda la vida, pero anunciado en pizarra.' },
   { id: 'masaMadre', name: 'Masa madre disruptiva', blurb: 'Tostadas a 12 € con “storytelling”.',
     effect: '−25 % demanda de tapas', counter: 'Pringá con pan de Alcalá', counterBlurb: 'Pan de verdad, de un pueblo de verdad.' },
   { id: 'influencers', name: 'Influencers con gafas de sol dentro', blurb: 'Treinta stories de un huevo poché.',
-    effect: '−20 % de reputación', counter: 'Er Manolo sale en la tele local', counterBlurb: 'Habla diez minutos del Corpus de 1974. Viral.' },
+    effect: '−0,8 a la reputación objetivo', counter: 'Er Manolo sale en la tele local', counterBlurb: 'Habla diez minutos del Corpus de 1974. Viral.' },
   { id: 'flatWhite', name: 'Flat white de avena 2×1', blurb: '“El café de bar ha muerto, larga vida al flat white”.',
     effect: '−50 % demanda de café', counter: 'Café con cariño', counterBlurb: 'Igual que siempre, pero el camarero sonríe. Desconcierta.' },
   { id: 'mantas', name: 'Terraza con mantitas de cuadros', blurb: 'Estufas de seta y mantas de Ikea.',
@@ -19,7 +19,7 @@ export const CAMPAIGNS: RivalCampaignDef[] = [
   { id: 'conceptStore', name: 'Concept store enfrente', blurb: 'Vende tazas a 40 € y velas que huelen a “Sevilla”.',
     effect: '−20 % de clientes', counter: 'Tapa gratis con la cortaita', counterBlurb: 'El arma definitiva. Y lo saben.' },
   { id: 'app', name: 'App con gamificación', blurb: 'Puntos, insignias y rachas por pedir brunch. Qué cosa más rara.',
-    effect: '−15 % de clientes, −10 % reputación', counter: 'Tarjeta de sellos de cartón', counterBlurb: 'Diez cafés, uno gratis. Sin descargar ná.' },
+    effect: '−15 % de clientes, −0,4 a la reputación objetivo', counter: 'Tarjeta de sellos de cartón', counterBlurb: 'Diez cafés, uno gratis. Sin descargar ná.' },
 ];
 
 export const CAMPAIGN_MAP = Object.fromEntries(CAMPAIGNS.map((c) => [c.id, c])) as Record<string, RivalCampaignDef>;

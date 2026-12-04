@@ -9,7 +9,7 @@ import type { GameEvent } from '../../engine/types';
 import { TABS } from '../tabs';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGameEvent } from '../../store/useGame';
-import { burst, PALETTES } from '../kit/fx';
+import { burst, confetti, PALETTES, shake, stamp } from '../kit/fx';
 
 interface Toast {
   id: number;
@@ -51,6 +51,27 @@ function toToast(e: GameEvent): Omit<Toast, 'id'> | null {
   }
 }
 
+/** Celebraciones a pantalla completa para los hitos gordos (nada con movimiento reducido). */
+function juice(e: GameEvent) {
+  switch (e.type) {
+    case 'unlockProduct':
+      confetti(45);
+      // la tarjeta nueva aparece en el siguiente render
+      setTimeout(() => stamp(document.querySelector(`[data-product="${e.id}"]`)), 80);
+      break;
+    case 'liberated':
+      confetti(120);
+      shake();
+      break;
+    case 'traspaso':
+      confetti(90);
+      break;
+    case 'achievement':
+      confetti(36);
+      break;
+  }
+}
+
 const TONE: Record<Toast['tone'], string> = {
   gold: 'border-gold-2/60',
   olive: 'border-olive-2/70',
@@ -61,24 +82,37 @@ const TONE: Record<Toast['tone'], string> = {
 export function Toasts() {
   const [items, setItems] = useState<Toast[]>([]);
   useGameEvent((e) => {
+    juice(e);
     const t = toToast(e);
     if (!t) return;
     const id = ++seq;
     setItems((xs) => [...xs.slice(-2), { ...t, id }]);
     if (e.type === 'liberated') burst(window.innerWidth - 160, window.innerHeight - 120, { count: 24, colors: PALETTES.oro, up: 230, spread: 200 });
-    setTimeout(() => setItems((xs) => xs.filter((x) => x.id !== id)), e.type === 'liberated' ? 7000 : e.type === 'feature' ? 6500 : 4200);
+    setTimeout(() => close(id), e.type === 'liberated' ? 7000 : e.type === 'feature' ? 6500 : 4200);
   });
+  const close = (id: number) => setItems((xs) => xs.filter((x) => x.id !== id));
   return (
     <div className="pointer-events-none fixed bottom-14 right-3 z-50 flex w-[300px] max-w-[calc(100vw-24px)] flex-col gap-2 md:bottom-16">
       {items.map((t) => (
-        <div key={t.id} className={`card animate-rise pointer-events-auto flex items-start gap-2.5 border px-3 py-2.5 shadow-2xl shadow-black/50 ${TONE[t.tone]}`}>
+        <div key={t.id} className={`card animate-rise pointer-events-auto relative flex items-start gap-2.5 border px-3 py-2.5 shadow-2xl shadow-black/50 ${TONE[t.tone]}`}>
           <div className="rounded-[4px] border border-line bg-surface-2 p-0.5">
             <PixelSprite name={t.sprite} size={32} />
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1 pr-4">
             <div className="text-[12.5px] font-semibold text-ink">{t.title}</div>
             <div className="text-[11.5px] leading-snug text-ink-3">{t.text}</div>
           </div>
+          <button
+            type="button"
+            onClick={() => close(t.id)}
+            aria-label="Cerrar aviso"
+            title="Cerrar"
+            className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-[3px] text-ink-3 transition-colors hover:bg-surface-3 hover:text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
+          >
+            <svg viewBox="0 0 8 8" width="8" height="8" shapeRendering="crispEdges" aria-hidden>
+              <path d="M0 0h1v1h-1zM7 0h1v1h-1zM1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM3 4h1v1h-1zM5 5h1v1h-1zM2 5h1v1h-1zM6 6h1v1h-1zM1 6h1v1h-1zM7 7h1v1h-1zM0 7h1v1h-1z" fill="currentColor" />
+            </svg>
+          </button>
         </div>
       ))}
     </div>

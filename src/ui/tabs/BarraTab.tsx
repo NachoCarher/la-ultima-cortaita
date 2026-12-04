@@ -11,6 +11,7 @@ import type { GameEvent, ProductDef } from '../../engine/types';
 import { game } from '../../store/game';
 import { useGame, useGameEvent } from '../../store/useGame';
 import { Bottleneck } from '../panels/Bottleneck';
+import { BarScene } from '../../scene/BarScene';
 import { purchaseFeedback } from '../kit/feedback';
 import { burstAt, floatAt, PALETTES, pulse } from '../kit/fx';
 import { HopSprite } from '../kit/HopSprite';
@@ -49,6 +50,7 @@ export function BarraTab({ showBottleneck }: { showBottleneck: boolean }) {
 
   return (
     <div className="space-y-3">
+      <BarScene />
       {showBottleneck && hasFeature(s, 'cuello') && (
         <Card>
           <Bottleneck compact />
@@ -62,6 +64,7 @@ export function BarraTab({ showBottleneck }: { showBottleneck: boolean }) {
         }
         right={<BuyAmount />}
         bodyClass="p-2"
+        skin="pizarra"
       >
         <div className="@container">
           <div className="grid grid-cols-1 gap-2 @2xl:grid-cols-2 @6xl:grid-cols-3">
@@ -120,7 +123,7 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
   });
 
   return (
-    <div ref={rowRef} className={`rounded-[7px] border border-line bg-bg-2/60 p-2.5 transition-colors hover:border-line-2 ${available ? '' : 'opacity-60'}`}>
+    <div ref={rowRef} data-product={p.id} className={`rounded-[7px] border border-line bg-bg-2/60 p-2.5 transition-colors hover:border-line-2 ${available ? '' : 'opacity-60'}`}>
       <div className="flex items-start gap-2.5">
         <div className="mt-0.5 rounded-[5px] border border-line bg-surface-2 p-1">
           <HopSprite name={p.sprite} perMin={served} size={32} />
@@ -131,6 +134,7 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
             {!special && lvl > 0 && <span className="pixel text-[9px] text-gold-2">Nv {lvl}</span>}
             {special && <Badge tone="bad">Guiris</Badge>}
             {!available && <Badge>Fuera de temporada</Badge>}
+            {p.kind !== 'bebida' && g.flows.capacity.cocina <= 0 && <SinCocina />}
           </div>
           <Tip tip={p.blurb} className="block w-full">
             <p className="line-clamp-1 text-[11.5px] text-ink-3">{p.blurb}</p>
@@ -184,7 +188,7 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
             className="w-[128px] shrink-0 text-left"
           >
             <div className="flex items-center justify-between">
-              <span>Mejorar{n > 1 ? ` ×${n}` : ''}</span>
+              <span className="pixel text-[11px] leading-[15px]">Mejorar{n > 1 ? ` ×${n}` : ''}</span>
               {delta >= 0.0005 && <span className="num text-[10.5px] text-olive">+{fmtFine(delta)}</span>}
             </div>
             <div className={`num text-[11px] ${can ? 'text-gold' : 'text-ink-3'}`}>{money(cost)}</div>
@@ -193,6 +197,15 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
       )}
       {special && <PaellaToggle />}
     </div>
+  );
+}
+
+/** Aviso: hay tapa en carta (o a punto) pero no hay cocina que la saque. */
+function SinCocina() {
+  return (
+    <Tip tip={<>Sin fogones no sale ni una tapa. Cómpralos en Mejoras → Cocina.</>}>
+      <Badge tone="bad">Sin cocina</Badge>
+    </Tip>
   );
 }
 
@@ -249,9 +262,12 @@ function LockedCard({ p }: { p: ProductDef }) {
           <span className={`truncate text-[13px] font-semibold ${can ? 'text-ink' : 'text-ink-3'}`}>{p.name}</span>
           {can && <Badge tone="new">Nuevo</Badge>}
         </div>
-        <div className="truncate text-[11.5px] text-ink-4">
-          {p.kind === 'bebida' ? 'Bebida' : 'Tapa'} · {money(p.price)}
-          {seasonal}
+        <div className="flex min-w-0 items-center gap-1.5 text-[11.5px] text-ink-4">
+          <span className="truncate">
+            {p.kind === 'bebida' ? 'Bebida' : 'Tapa'} · {money(p.price)}
+            {seasonal}
+          </span>
+          {p.kind !== 'bebida' && g.flows.capacity.cocina <= 0 && <SinCocina />}
         </div>
       </div>
       <PressButton
@@ -269,7 +285,7 @@ function LockedCard({ p }: { p: ProductDef }) {
         }}
         className="shrink-0 text-left"
       >
-        <div>Poner en carta</div>
+        <div className="pixel text-[11px] leading-[15px]">Poner en carta</div>
         <div className={`num text-[11px] ${can ? 'text-gold' : 'text-ink-3'}`}>{money(cost)}</div>
       </PressButton>
     </div>

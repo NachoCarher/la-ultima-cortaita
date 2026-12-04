@@ -9,12 +9,12 @@ export const FEATURE_INFO: Record<Feature, { title: string; text: string }> = {
   mejoras: { title: 'Mejoras', text: 'Más grifos, mesas y fogones. Lo verde es lo que ganarías por segundo.' },
   cuello: { title: 'Cuello de botella', text: 'Te dice qué frena el bar: aforo, barra, cocina, sala o falta de gente.' },
   equipo: { title: 'Equipo', text: 'Camareros, cocineros y, más adelante, un encargado que compra por ti.' },
-  barrio: { title: 'Barrio y Brunchify', text: 'Quítale clientela a Brunchify: con el 51 % de cuota, el barrio es tuyo.' },
+  barrio: { title: 'Barrio y Brunchify', text: 'Quítale negocio a Brunchify: con el 51 % de cuota, el barrio es tuyo.' },
   reputacion: { title: 'Reputación', text: 'Si nadie se queda sin servir, sube la reputación y viene más gente.' },
   calendario: { title: 'Calendario', text: 'Desayuno, mediodía, tarde y noche. Y Cuaresma, Feria, caracoles…' },
   datos: { title: 'Datos', text: 'Gráficas, cuenta de resultados y qué se vende más.' },
   libreta: { title: 'La libreta', text: 'Barrios, carta, parroquianos y logros. Complétala entera.' },
-  solera: { title: 'Solera', text: 'Traspasa el bar para criar Solera: bonus para siempre y el siguiente barrio.' },
+  solera: { title: 'Solera', text: 'Traspasa el bar para criar Solera: bonus para siempre y, con el barrio liberado, el siguiente.' },
 };
 
 const RULES: Record<Feature, (s: GameState) => boolean> = {

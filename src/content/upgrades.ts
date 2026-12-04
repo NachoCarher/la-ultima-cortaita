@@ -63,7 +63,7 @@ export const UPGRADES: UpgradeDef[] = [
   { id: 'proveedor', name: 'Automatización de pedidos', category: 'automatizacion', sprite: 'camion', mult: { target: 'coste', factor: 0.92 }, base: 20_000, growth: 6, maxLevel: 10,
     blurb: 'El proveedor viene solo. Con el albarán ya firmado y un chascarrillo.' },
   { id: 'encargado', name: 'Encargado', category: 'automatizacion', sprite: 'encargado', base: 50_000, growth: 1, maxLevel: 1,
-    blurb: 'Compra mejoras por ti cuando no miras. Configurable por sección.' },
+    blurb: 'Compra por ti, mires o no. Configurable por sección.' },
   { id: 'tiradorAuto', name: 'Grifo con temporizador', category: 'automatizacion', sprite: 'reloj', base: 120_000, growth: 1, maxLevel: 1,
     blurb: 'Tira una cortaita buena cada 20 segundos. No de libro, pero buena.' },
   { id: 'tpv', name: 'TPV que no se cuelga', category: 'automatizacion', sprite: 'tpv', mult: { target: 'precio', factor: 1.25 }, base: 500_000, growth: 10, maxLevel: 25,

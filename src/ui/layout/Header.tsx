@@ -12,6 +12,7 @@ import { cajaFloat } from '../kit/fx';
 import { ProgressBar } from '../kit/ProgressBar';
 import { Tip } from '../kit/Primitives';
 import { barLevel } from '../level';
+import { azulejoUrl } from '../../scene/BarScene';
 
 const moneyFmt = (n: number) => moneyCaja(n);
 
@@ -84,9 +85,11 @@ export function Header() {
         )}
         <div ref={cajaRef} id="kpi-caja" className="whitespace-nowrap rounded-[6px] px-1.5 text-right">
           <div className="text-[11px] uppercase tracking-[0.08em] text-ink-3">Caja</div>
-          <AnimatedNumber value={s.cash} format={moneyFmt} flashOnJump className="text-[19px] font-semibold leading-tight text-ink md:text-[21px]" />
+          <AnimatedNumber value={s.cash} format={moneyFmt} flashOnJump className="pixel text-[18px] leading-tight text-ink [text-shadow:0_2px_0_rgb(0_0_0/0.45)] md:text-[20px]" />
         </div>
       </div>
+      {/* cenefa de azulejo del barrio, como en la pared del bar */}
+      <div aria-hidden className="cenefa pointer-events-none absolute inset-x-0 -bottom-[9px] z-10 border-b border-black/40" style={{ backgroundImage: azulejoUrl(s.barrio) }} />
       <div className="pointer-events-none absolute inset-x-0 top-0 opacity-40">
         <ProgressBar value={lvl.progress} tone="gold" height={1} segmented={false} className="!rounded-none" />
       </div>

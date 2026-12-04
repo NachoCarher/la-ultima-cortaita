@@ -1,11 +1,31 @@
 import type { ReactNode } from 'react';
 
-export function Card({ title, right, children, className = '', bodyClass = '', id }: { title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string; bodyClass?: string; id?: string }) {
+/** Soporte de la tarjeta: TabernaOS (por defecto), pizarra con tiza o papel de comanda. */
+export type CardSkin = 'os' | 'pizarra' | 'comanda';
+
+export function Card({
+  title,
+  right,
+  children,
+  className = '',
+  bodyClass = '',
+  id,
+  skin = 'os',
+}: {
+  title?: ReactNode;
+  right?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  bodyClass?: string;
+  id?: string;
+  skin?: CardSkin;
+}) {
+  const base = skin === 'os' ? 'card' : skin;
   return (
-    <section id={id} className={`card flex min-w-0 flex-col ${className}`}>
+    <section id={id} className={`${base} flex min-w-0 flex-col ${className}`}>
       {(title || right) && (
         <header className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
-          <h3 className="flex min-w-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{title}</h3>
+          <h3 className="pixel flex min-w-0 items-center gap-2 text-[10px] uppercase leading-[16px] tracking-[0.06em] text-ink-3">{title}</h3>
           {right}
         </header>
       )}
@@ -22,7 +42,7 @@ export function Badge({ children, tone = 'muted', className = '' }: { children: 
     bad: 'border-bad/50 text-bad bg-bad-2/40',
     new: 'border-gold/70 text-gold bg-gold-3/50 animate-glow',
   }[tone];
-  return <span className={`pixel inline-flex items-center rounded-[3px] border px-1 py-px text-[9px] uppercase leading-none ${t} ${className}`}>{children}</span>;
+  return <span className={`pixel inline-flex shrink-0 items-center whitespace-nowrap rounded-[3px] border px-1 py-px text-[9px] uppercase leading-none ${t} ${className}`}>{children}</span>;
 }
 
 export function Tip({ children, tip, className = '', side = 'top' }: { children: ReactNode; tip: ReactNode; className?: string; side?: 'top' | 'bottom' }) {

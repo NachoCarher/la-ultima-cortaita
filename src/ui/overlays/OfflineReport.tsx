@@ -12,11 +12,11 @@ export function OfflineReport() {
   const capped = r.simulated < r.away - 1;
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px] animate-fade-in">
-      <div className="card animate-rise w-[380px] max-w-full shadow-2xl shadow-black/60">
+      <div className="comanda animate-rise w-[380px] max-w-full shadow-2xl shadow-black/60">
         <div className="flex items-center gap-2.5 border-b border-line px-4 py-3">
           <PixelSprite name="tpv" size={32} />
           <div>
-            <div className="text-[13.5px] font-semibold text-ink">Informe de cierre de caja</div>
+            <div className="pixel text-[13px] uppercase leading-[18px] text-ink">Informe de cierre de caja</div>
             <div className="text-[11.5px] text-ink-3">Mientras no estabas, el bar siguió abierto.</div>
           </div>
         </div>

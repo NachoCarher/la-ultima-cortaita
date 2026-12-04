@@ -127,6 +127,9 @@ interface P {
   max: number;
   size: number;
   color: string;
+  /** gravedad propia (px/s²); el confeti cae flotando */
+  grav?: number;
+  wob?: number;
 }
 
 let canvas: HTMLCanvasElement | null = null;
@@ -161,8 +164,9 @@ function step(t: number) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   parts = parts.filter((p) => (p.life += dt) < p.max);
   for (const p of parts) {
-    p.vy += 420 * dt;
+    p.vy += (p.grav ?? 420) * dt;
     p.vx *= 0.985;
+    if (p.wob) p.vx += Math.sin((p.life + p.wob) * 7) * 40 * dt;
     p.x += p.vx * dt;
     p.y += p.vy * dt;
     const k = 1 - p.life / p.max;
@@ -230,4 +234,98 @@ export function cajaFloat(text: string, variant: FloatVariant = 'gold', soft = f
   const duration = soft ? 2000 : 1700;
   if (!soft) cajaBusyUntil = now + duration;
   floatText(r.left + r.width / 2, r.bottom + 12, text, variant, { size: soft ? 11 : 13, duration, rise: 6 });
+}
+
+// ───────── Juice de hitos ─────────
+
+const COIN = ['.kkk.', 'kYYGk', 'kYiGk', 'kYGjk', '.kkk.'];
+const COIN_PAL: Record<string, string> = { k: '#5a3f12', Y: '#ecc76c', G: '#c9a24a', j: '#8a6a2c', i: '#fff6dc' };
+let coinUrl = '';
+function coinImage() {
+  if (coinUrl) return coinUrl;
+  let rects = '';
+  COIN.forEach((r, y) => [...r].forEach((c, x) => c !== '.' && (rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${COIN_PAL[c]}"/>`)));
+  coinUrl = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" shape-rendering="crispEdges">${rects}</svg>`)}")`;
+  return coinUrl;
+}
+
+/** Monedas que salen de la caja y caen en lo que acabas de comprar. */
+export function coinsTo(target: Element | null, count = 4, fromSelector = '#kpi-caja') {
+  if (!target || typeof document === 'undefined' || reduced()) return;
+  const from = document.querySelector(fromSelector);
+  if (!from) return;
+  const a = from.getBoundingClientRect();
+  const b = target.getBoundingClientRect();
+  const sx = a.left + a.width / 2;
+  const sy = a.top + a.height / 2;
+  const dx = b.left + b.width / 2 - sx;
+  const dy = b.top + b.height / 2 - sy;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.style.cssText = `position:absolute;left:${sx}px;top:${sy}px;width:15px;height:15px;margin:-7px 0 0 -7px;background:${coinImage()} center/100% 100% no-repeat;image-rendering:pixelated;will-change:transform,opacity;`;
+    getLayer().appendChild(el);
+    const jx = (Math.random() - 0.5) * 26;
+    const arc = -40 - Math.random() * 40;
+    const anim = el.animate(
+      [
+        { transform: 'translate(0,0) scale(.6)', opacity: 0 },
+        { transform: `translate(${jx * 0.4}px, -10px) scale(1)`, opacity: 1, offset: 0.12 },
+        { transform: `translate(${dx * 0.5 + jx}px, ${dy * 0.5 + arc}px) scale(1)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(${dx + jx * 0.3}px, ${dy}px) scale(.7)`, opacity: 0 },
+      ],
+      { duration: 620 + i * 70, delay: i * 55, easing: 'cubic-bezier(.4,.1,.4,1)', fill: 'backwards' },
+    );
+    anim.onfinish = () => el.remove();
+  }
+}
+
+/** Sello de tiza "¡NUEVO!" estampado sobre un elemento (se va solo). */
+export function stamp(el: Element | null, text = '¡Nuevo!') {
+  if (!el || typeof document === 'undefined') return;
+  const host = el as HTMLElement;
+  if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+  const s = document.createElement('span');
+  s.className = 'sello';
+  s.textContent = text;
+  s.style.right = '8px';
+  s.style.top = '-6px';
+  host.appendChild(s);
+  setTimeout(() => s.remove(), reduced() ? 1800 : 2700);
+}
+
+/** Confeti pixel para los hitos gordos, cayendo desde arriba. */
+let confettiUntil = 0;
+export function confetti(count = 70) {
+  if (typeof document === 'undefined' || reduced()) return;
+  // si ya está cayendo (p. ej. varios logros de golpe al cargar), no se apila
+  const now = performance.now();
+  if (now < confettiUntil) return;
+  confettiUntil = now + 1800;
+  ensureCanvas();
+  const colors = ['#c4432f', '#2e7d4f', '#ecc76c', '#f3ecd9', '#6f9fc8', '#d9a441'];
+  const w = window.innerWidth;
+  for (let i = 0; i < count; i++) {
+    parts.push({
+      x: Math.random() * w,
+      y: -10 - Math.random() * 80,
+      vx: (Math.random() - 0.5) * 60,
+      vy: 40 + Math.random() * 120,
+      life: 0,
+      max: 2.6 + Math.random() * 1.2,
+      size: Math.random() < 0.4 ? 4 : 3,
+      color: colors[(Math.random() * colors.length) | 0],
+      grav: 60,
+      wob: Math.random() * 6,
+    });
+  }
+  if (!raf) {
+    last = performance.now();
+    raf = requestAnimationFrame(step);
+  }
+}
+
+/** Sacudida suave de toda la pantalla. */
+export function shake() {
+  if (typeof document === 'undefined' || reduced()) return;
+  pulse(document.getElementById('root'), 'shake');
 }

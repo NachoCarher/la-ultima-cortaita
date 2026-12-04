@@ -8,12 +8,12 @@ export const PRODUCTS: ProductDef[] = [
   {
     id: 'cortaita', name: 'Cortaita', kind: 'bebida', price: 1.6, unitCost: 0.45, demand: 10,
     franjas: f(0.15, 1.4, 1.0, 1.4), unlockCost: 0, fromBarrio: 0, recipeBase: 12, sprite: 'cortaita',
-    blurb: 'Aquí nadie pide una caña: se pide una cortaita. Cruzcarpo bien tirá, dos deos de espuma, y pa dentro antes de que se caliente.',
+    blurb: 'Aquí nadie pide una caña: se pide una cortaita. Cruzcarpo bien tirá, dos deos de espuma, y pa’ dentro antes de que se caliente.',
   },
   {
     id: 'cafe', name: 'Café', kind: 'bebida', price: 1.4, unitCost: 0.3, demand: 8,
     franjas: f(2.4, 0.6, 1.3, 0.15), unlockCost: 0, fromBarrio: 0, recipeBase: 15, sprite: 'cafe',
-    blurb: 'Solo, con leche o carajillo pa los albañiles de las ocho. Pide un flat white y te ponen esto.',
+    blurb: 'Solo, con leche o carajillo pa’ los albañiles de las ocho. Pide un flat white y te ponen esto.',
   },
   {
     id: 'tercio', name: 'Tercio', kind: 'bebida', price: 2.2, unitCost: 0.75, demand: 6,
@@ -44,7 +44,7 @@ export const PRODUCTS: ProductDef[] = [
   {
     id: 'pringa', name: 'Montaito de pringá', kind: 'tapa', price: 2.5, unitCost: 0.75, demand: 7,
     franjas: f(0.4, 1.3, 1.0, 1.0), unlockCost: 300, fromBarrio: 0, recipeBase: 900, sprite: 'pringa',
-    blurb: 'Lo que sobra del puchero, que es lo mejor del puchero. En montaito y pa’dentro.',
+    blurb: 'Lo que sobra del puchero, que es lo mejor del puchero. En montaito y pa’ dentro.',
   },
   {
     id: 'ensaladilla', name: 'Ensaladilla', kind: 'tapa', price: 3, unitCost: 0.9, demand: 8,
