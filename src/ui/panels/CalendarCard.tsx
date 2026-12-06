@@ -4,7 +4,7 @@ import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
 
 // Cielo de cada franja: del alba al cierre. `dark` = texto claro encima.
-const SKY: { sprite: string; bg: string; dark: boolean }[] = [
+export const SKY: { sprite: string; bg: string; dark: boolean }[] = [
   { sprite: 'sol_alba', bg: 'linear-gradient(90deg,#3d3a4f 0%,#8a5f55 45%,#c79a63 100%)', dark: true },
   { sprite: 'sol', bg: 'linear-gradient(90deg,#c9ae6e 0%,#dcc68f 50%,#cdb173 100%)', dark: false },
   { sprite: 'sol_tarde', bg: 'linear-gradient(90deg,#c08a4c 0%,#94553a 55%,#5e3644 100%)', dark: true },

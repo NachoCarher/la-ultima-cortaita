@@ -4,6 +4,7 @@ import { useGame } from './store/useGame';
 import { Card } from './ui/kit/Primitives';
 import { Header } from './ui/layout/Header';
 import { KpiStrip } from './ui/layout/KpiStrip';
+import { CalendarStrip } from './ui/panels/CalendarStrip';
 import { BottomNav, Sidebar } from './ui/layout/Sidebar';
 import { Ticker } from './ui/layout/Ticker';
 import { BarrioIntro } from './ui/overlays/BarrioIntro';
@@ -90,6 +91,7 @@ export default function App() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Header />
         <KpiStrip />
+        {!wide && hasFeature(s, 'calendario') && <CalendarStrip />}
         <div className="flex min-h-0 flex-1 gap-3 px-3 pb-2 pt-3 md:px-4">
           <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pr-1" key={tab}>
             <div className="animate-fade-in">

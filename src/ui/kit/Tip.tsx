@@ -14,7 +14,7 @@ type Pos = { left: number; top: number };
  * - Ratón: se abre al pasar por encima.
  * - Dedo: un toque lo abre; otro toque en cualquier sitio lo cierra (y ese toque no pulsa lo de debajo).
  * - Teclado: se abre con el foco o con Intro/Espacio y se cierra con Escape.
- * - Lector de pantalla: el texto está siempre como descripción oculta del disparador.
+ * - Lector de pantalla: el texto es la descripción del disparador (aria-describedby a un nodo oculto).
  * Se pinta en un portal con posición fija y ajustado a la pantalla, así que nunca ensancha la página.
  */
 export function Tip({ children, tip, className = '', side = 'top' }: { children: ReactNode; tip: ReactNode; className?: string; side?: 'top' | 'bottom' }) {
@@ -94,7 +94,8 @@ export function Tip({ children, tip, className = '', side = 'top' }: { children:
       onBlur={() => setOpen(false)}
     >
       {children}
-      <span id={id} className="sr-only">
+      {/* oculto: no suma al nombre del disparador, pero aria-describedby lo lee igual */}
+      <span id={id} hidden>
         {tip}
       </span>
       {open &&

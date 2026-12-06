@@ -70,6 +70,8 @@ export interface Look {
   navidad: boolean;
   invierno: boolean;
   derbi: boolean;
+  /** franja del día (0 desayuno … 3 noche): cambia la calle de la puerta y la fuerza de las lámparas */
+  franja: number;
   parroquianos: string[];
 }
 
@@ -112,6 +114,7 @@ export function lookOf(s: GameState, cal: Calendar): Look {
     navidad: ev.includes('navidad'),
     invierno: ev.includes('invierno'),
     derbi: s.barrio === 6,
+    franja: cal.franjaIndex,
     parroquianos: shown,
   };
 }
@@ -359,26 +362,42 @@ function pizarraWall(ctx: Ctx, x: number, y: number, rnd: () => number) {
   ctx.globalAlpha = 1;
 }
 
+/** La calle que se ve por la puerta en cada franja: alba, día, tarde y noche. */
+const STREET: { sky: string; skyLow: string; sun: string; sunX: number; sunY: number; wall: string; wallDark: string; window: string; windowTop: string; lamp: boolean }[] = [
+  { sky: '#8a7a9a', skyLow: '#d9a27e', sun: '#ffd9a0', sunX: 3, sunY: 5, wall: '#b88446', wallDark: '#9a6c33', window: '#5a5e6a', windowTop: '#8a93a3', lamp: false },
+  { sky: '#7fb0d6', skyLow: '#a9cde6', sun: '#fff1c2', sunX: 20, sunY: 1, wall: '#d29a4e', wallDark: '#b07e3a', window: '#4a5868', windowTop: '#9fb4c8', lamp: false },
+  { sky: '#b8664a', skyLow: '#e39a55', sun: '#ffc070', sunX: 22, sunY: 5, wall: '#b47a3c', wallDark: '#93642e', window: '#e0a850', windowTop: '#ffd890', lamp: true },
+  { sky: '#232a40', skyLow: '#2c3350', sun: '', sunX: 0, sunY: 0, wall: '#a8783a', wallDark: '#7d5a2c', window: '#f0c060', windowTop: '#ffe3a0', lamp: true },
+];
+
 function door(ctx: Ctx, L: Layout, look: Look) {
   const x = L.doorX;
   const top = 54;
   const w = 30;
   const hgt = WALL_BASE + 1 - top;
-  // ── La calle de noche ──
-  rect(ctx, x, top, w, hgt, '#232a40');
-  px(ctx, x + 6, top + 3, '#c9c3a8');
-  px(ctx, x + 21, top + 5, '#8f8b7a');
-  // fachada de enfrente, de albero, con su ventana enrejada iluminada
+  // ── La calle, según la hora ──
+  const st = STREET[look.franja] ?? STREET[3];
+  rect(ctx, x, top, w, hgt, st.sky);
+  rect(ctx, x, top + 6, w, 3, st.skyLow);
+  if (look.franja === 3) {
+    px(ctx, x + 6, top + 3, '#c9c3a8');
+    px(ctx, x + 21, top + 5, '#8f8b7a');
+    px(ctx, x + 14, top + 1, '#8f8b7a');
+  } else {
+    // sol (o el sol bajo del alba y de la tarde)
+    rect(ctx, x + st.sunX, top + st.sunY, 3, 3, st.sun);
+  }
+  // fachada de enfrente, de albero, con su ventana enrejada
   const fy = top + 9;
-  rect(ctx, x, fy, w, hgt - 9, '#a8783a');
+  rect(ctx, x, fy, w, hgt - 9, st.wall);
   rect(ctx, x, fy, w, 2, '#e9e1cf');
-  rect(ctx, x, fy + 2, w, 1, '#7d5a2c');
-  for (let yy = fy + 4; yy < WALL_BASE - 5; yy += 5) for (let xx = x + ((yy / 5) % 2 ? 0 : 3); xx < x + w; xx += 7) px(ctx, xx, yy, '#97692f');
+  rect(ctx, x, fy + 2, w, 1, st.wallDark);
+  for (let yy = fy + 4; yy < WALL_BASE - 5; yy += 5) for (let xx = x + ((yy / 5) % 2 ? 0 : 3); xx < x + w; xx += 7) px(ctx, xx, yy, st.wallDark);
   const wx = x + 8;
   const wy = fy + 6;
   rect(ctx, wx - 1, wy - 1, 14, 13, '#e9e1cf');
-  rect(ctx, wx, wy, 12, 11, '#f0c060');
-  rect(ctx, wx, wy, 12, 3, '#ffe3a0');
+  rect(ctx, wx, wy, 12, 11, st.window);
+  rect(ctx, wx, wy, 12, 3, st.windowTop);
   for (let k = 0; k < 4; k++) rect(ctx, wx + 1 + k * 3, wy, 1, 11, '#1a1410');
   rect(ctx, wx, wy + 5, 12, 1, '#1a1410');
   rect(ctx, wx - 1, wy + 11, 14, 1, '#1a1410');
@@ -390,6 +409,15 @@ function door(ctx: Ctx, L: Layout, look: Look) {
   rect(ctx, x, WALL_BASE - 4, w, 5, '#5a4a3c');
   rect(ctx, x, WALL_BASE - 4, w, 1, '#8a7560');
   for (let xx = x + 1; xx < x + w; xx += 3) px(ctx, xx, WALL_BASE - 2 + (xx % 2), '#4a3c30');
+  // farola en la esquina: encendida de tarde y de noche, con su charco de luz en la acera
+  const fx = x + w - 4;
+  rect(ctx, fx, fy + 3, 1, 4, '#2a2a2a');
+  rect(ctx, fx - 1, fy + 2, 3, 2, st.lamp ? '#ffe3a0' : '#4a4a48');
+  if (st.lamp) {
+    px(ctx, fx - 2, fy + 3, '#f0c060');
+    px(ctx, fx + 2, fy + 3, '#f0c060');
+    for (let xx = fx - 5; xx <= fx + 1; xx += 2) px(ctx, xx, WALL_BASE - 3, '#a8916a');
+  }
   if (look.terraza) {
     // sombrilla y velador en la terraza
     rect(ctx, x + 2, fy + 10, 15, 2, '#c4432f');
@@ -463,6 +491,9 @@ function garland(ctx: Ctx, W: number, kind: 'feria' | 'navidad') {
 }
 
 /** Luz de las lámparas con difuminado ordenado: charcos de luz pixel. */
+/** Fuerza de las lámparas por franja: de día entra luz por la puerta; de noche mandan las lámparas. */
+const LAMP_STRENGTH = [1.15, 1.05, 1.3, 1.5];
+
 function light(ctx: Ctx, W: number, h: number, lamps: number[], strength = 1) {
   const img = ctx.getImageData(0, 0, W, h);
   const d = img.data;
@@ -734,7 +765,9 @@ export class BarWorld {
 
   private ensure(snap: Snapshot) {
     const look = lookOf(snap.state, snap.cal);
-    const key = JSON.stringify({ ...look, parroquianos: undefined, W: this.W });
+    // la franja solo cambia la luz: se repinta el fondo sin rehacer la disposición ni mover a nadie
+    const key = JSON.stringify({ ...look, parroquianos: undefined, franja: undefined, W: this.W });
+    const franjaChanged = !!this.look && this.look.franja !== look.franja;
     const pk = `${look.barrio}|${look.feria}|${look.invierno}|${look.derbi}|${look.semanaSanta}|${look.calor}`;
     if (pk !== this.poolKey) {
       this.poolKey = pk;
@@ -755,8 +788,12 @@ export class BarWorld {
       if (oldSpots) for (const a of this.actors) this.reseat(a);
       this.syncWaiters();
       this.syncRegulars(true);
-    } else if (regularsChanged) {
-      this.syncRegulars(false);
+    } else {
+      if (franjaChanged) {
+        this.bg = this.paint((ctx) => drawBackground(ctx, this.L, look), true);
+        this.bar = this.paint((ctx) => drawBarra(ctx, this.L, look), true);
+      }
+      if (regularsChanged) this.syncRegulars(false);
     }
   }
 
@@ -767,7 +804,7 @@ export class BarWorld {
     const ctx = c.getContext('2d')!;
     ctx.imageSmoothingEnabled = false;
     draw(ctx);
-    if (lit) light(ctx, this.W, H, this.L.lamps, 1.25);
+    if (lit) light(ctx, this.W, H, this.L.lamps, LAMP_STRENGTH[this.look?.franja ?? 1]);
     return c;
   }
 
