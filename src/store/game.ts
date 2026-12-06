@@ -323,7 +323,15 @@ class GameStore {
 
   importCode(code: string) {
     const next = importSave(code);
+    // la partida importada pasa a ser la de verdad: la copia de antes de las pruebas ya no vale
+    setFixtureMark(null);
+    this.replaceState(next);
+  }
+
+  /** Cambia la partida entera (importar, reiniciar, partidas de prueba) y la guarda. */
+  private replaceState(next: GameState) {
     this.state = next;
+    this.offlineReport = null;
     this.save();
     this.commit();
   }
@@ -334,10 +342,7 @@ class GameStore {
     this.save();
     if (!backupLocal(this.state)) return false;
     setFixtureMark(id);
-    this.state = next;
-    this.offlineReport = null;
-    this.save();
-    this.commit();
+    this.replaceState(next);
     return true;
   }
 
@@ -345,20 +350,15 @@ class GameStore {
   restoreBackup(): boolean {
     const prev = loadBackup();
     if (!prev) return false;
-    this.state = prev;
-    this.offlineReport = null;
     setFixtureMark(null);
-    this.save();
-    this.commit();
+    this.replaceState(prev);
     return true;
   }
 
   reset() {
     clearLocal();
-    this.state = createInitialState();
-    this.offlineReport = null;
-    this.save();
-    this.commit();
+    setFixtureMark(null);
+    this.replaceState(createInitialState());
   }
 
   calendarNow() {

@@ -12,6 +12,7 @@ import { FEATURES } from '../engine/reveal';
 import { createInitialState } from '../engine/state';
 import { tick } from '../engine/tick';
 import type { GameEvent, GameState } from '../engine/types';
+import { TABS } from '../ui/tabs';
 
 export interface Fixture {
   id: string;
@@ -32,12 +33,13 @@ function base(): GameState {
   const s = createInitialState(SEED);
   s.ui = [...FEATURES];
   s.uiSeen = [...FEATURES];
-  s.tutorial = { step: 99, done: true, tips: ['barra', 'mejoras', 'equipo', 'barrio', 'datos', 'solera', 'libreta', 'ajustes'] };
+  s.tutorial = { step: 99, done: true, tips: TABS.map((t) => t.id) };
   return s;
 }
 
-function situar(s: GameState, q: number, franja: number, year = 0) {
-  s.time = (jornadaEnQuincena(q, year) + franja) * JORNADA;
+/** Pone el reloj en la quincena q, a una `fraccion` de la jornada (0 abre a las 8:00; 0,8 ya es de noche). */
+function situar(s: GameState, q: number, fraccion: number, year = 0) {
+  s.time = (jornadaEnQuincena(q, year) + fraccion) * JORNADA;
   s.runTime = s.time;
 }
 
@@ -58,7 +60,7 @@ function logros(s: GameState, ids: string[]) {
   ids.forEach((id, i) => (s.achievements[id] = i * 60));
 }
 
-/** Gasta un presupuesto como lo haría el Encargado y deja reposar la cuota y la reputación. */
+/** Gasta un presupuesto como lo haría el Encargado (con él contratado) y apunta en la libreta lo desbloqueado. */
 function crecer(s: GameState, caja: number, pasos: number) {
   const ev: GameEvent[] = [];
   s.cash = caja;
@@ -97,6 +99,9 @@ export const FIXTURES: Fixture[] = [
       situar(s, 9, 0.8);
       parroquianos(s, 4);
       logros(s, ['primeraCana', 'cash1k', 'liberado1', 'traspaso1']);
+      // la freidora, aunque el Encargado aún no la vea rentable: es lo que se quiere probar
+      s.cash = 1e5;
+      buyUpgrade(s, 'freidora', 8, []);
       crecer(s, 3e6, 800);
       s.twist.aceite = 0.4;
       reposar(s, 600);

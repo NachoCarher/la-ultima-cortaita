@@ -90,9 +90,22 @@ Añadidas tras la evaluación de game-trend:
 
 - 34 traspasos y El Salvador liberado el día 43.
 - Solera total al final: **683.063**. Como cada punto suma un 2 % de ingresos, el bonus pasivo es ×13.662.
-- **Hueco máximo sin compras estando conectado: 6,0 h.**
+- **Hueco máximo sin compras estando conectado: 6,3 h.**
 
-Ese perfil ya es optimista. La evaluación fija estos umbrales para seguir, iterar o replantear (estimaciones, salvo donde se cita fuente en el informe):
+Ese perfil ya es optimista.
+
+**Punto de partida medido en la fase 0** (`npm run ritmo`, 2026-12-06, antes de cualquier cambio de balance):
+
+| Métrica | Oficina (9 h/día, mira cada 20 min) | Casual (2 h/día, mira cada hora) |
+|---|---|---|
+| Primer traspaso | 3,7 h jugadas (día 0,15) | 4,0 h jugadas (día 2) |
+| Hueco máximo sin compras jugando | 6,3 h | 6,0 h |
+| Final de la temporada 1 | día 43 · 396 h jugadas · 34 traspasos | día 148 · 296 h jugadas · 18 traspasos |
+| Solera al final | 683.063 | 339.656 |
+
+El casual traspasa menos: solo da el bar por atascado tras 4 h *jugando* sin poder comprar. El de oficina cuenta también la noche, como cuando se calibraron los barrios.
+
+La evaluación fija estos umbrales para seguir, iterar o replantear (estimaciones, salvo donde se cita fuente en el informe):
 
 | Métrica | Objetivo | Iterar | Replantear |
 |---|---|---|---|
@@ -109,12 +122,12 @@ Cada fase es una rama y un PR. Van ordenadas de menos a más riesgo: primero lo 
 
 Sin esto, cada arreglo de móvil se comprueba a ojo y con una partida recién empezada, donde casi nada está desbloqueado.
 
-- [ ] **Partidas de prueba**: 3 o 4 estados (inicio, Triana con freidora, Arenal, temporada 2) generados con el motor (`createInitialState` + `tick`), no a mano, para que no se queden viejos.
+- [x] **Partidas de prueba**: 3 o 4 estados (inicio, Triana con freidora, Arenal, temporada 2) generados con el motor (`createInitialState` + `tick`), no a mano, para que no se queden viejos.
   - En local: `?fixture=arenal`.
   - En la web publicada: tras `?debug`, con aviso de que sustituyen tu partida y copia de seguridad antes.
-- [ ] **Detector de desbordes** solo en dev: marca en consola los elementos más anchos que el viewport.
-- [ ] **Lista de comprobación de móvil** en este documento: 430×932 (iPhone 14 Pro Max), 375×667 (iPhone SE), táctil activado (`pointer: coarse`), todas las pestañas con la partida «Arenal».
-- [ ] **Medición del ritmo** en `scripts/simulate.ts`:
+- [x] **Detector de desbordes** en dev y con `?debug`: marca en consola los elementos que se salen por los lados (también los fijos, como la cabecera y la navegación inferior).
+- [x] **Lista de comprobación de móvil** en este documento: 430×932 (iPhone 14 Pro Max), 375×667 (iPhone SE), táctil activado (`pointer: coarse`), todas las pestañas con la partida «Arenal».
+- [x] **Medición del ritmo** en `scripts/simulate.ts`:
   - perfil casual (2 h al día abiertas, mira cada hora, traspasa menos) junto al de oficina;
   - en el resumen, tiempo hasta el primer traspaso, hueco máximo sin compras y Solera al final de la temporada 1 de los dos perfiles.
 

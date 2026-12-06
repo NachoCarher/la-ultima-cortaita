@@ -29,6 +29,8 @@ function selectorOf(el: Element): string {
  * overflow hidden/clip lo recorta antes: eso no provoca desplazamiento.
  */
 function bounds(el: Element): { left: number; right: number } | null {
+  const screen = { left: 0, right: document.documentElement.clientWidth };
+  if (getComputedStyle(el).position === 'fixed') return screen;
   let p = el.parentElement;
   while (p && p !== document.body && p !== document.documentElement) {
     const ox = getComputedStyle(p).overflowX;
@@ -39,7 +41,7 @@ function bounds(el: Element): { left: number; right: number } | null {
     }
     p = p.parentElement;
   }
-  return { left: 0, right: document.documentElement.clientWidth };
+  return screen;
 }
 
 /**
@@ -56,7 +58,7 @@ export function overflowReport(): Desborde[] {
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) continue;
     const cs = getComputedStyle(el);
-    if (cs.position === 'fixed' || cs.display === 'none') continue;
+    if (cs.display === 'none') continue;
     const b = bounds(el);
     if (!b || (r.right <= b.right + 1 && r.left >= b.left - 1)) continue;
     hits.add(el);

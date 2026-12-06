@@ -40,6 +40,7 @@ describe('partidas de prueba', () => {
     };
     expect(at('triana')).toMatchObject({ barrio: 1, franja: 'noche' });
     expect(at('triana').events).toContain('caracoles');
+    expect(build('triana').upgrades.freidora ?? 0).toBeGreaterThan(0);
     expect(at('arenal')).toMatchObject({ barrio: 8, franja: 'mediodia' });
     expect(at('arenal').events).toContain('feria');
     expect(at('temporada2')).toMatchObject({ barrio: 0, season: 1, franja: 'noche' });

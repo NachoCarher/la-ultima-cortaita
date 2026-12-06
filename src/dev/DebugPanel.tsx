@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { fixtureMark } from '../engine/save';
 import { game } from '../store/game';
 import { useGame } from '../store/useGame';
-import { buildFixture, FIXTURES } from './fixtures';
+import { buildFixture, FIXTURE_MAP, FIXTURES } from './fixtures';
 import { overflowReport } from './overflow';
 
 /** StrictMode monta dos veces en desarrollo: que ?fixture solo cargue una. */
@@ -23,7 +23,7 @@ export default function DebugPanel() {
   }, []);
 
   const load = (id: string, ask = true) => {
-    const f = FIXTURES.find((x) => x.id === id);
+    const f = FIXTURE_MAP[id];
     if (!f) return;
     if (ask && !window.confirm(`Cargar «${f.name}» sustituye la partida que estás jugando.\n\nAntes se guarda una copia y puedes volver a ella desde este panel.`)) return;
     setBusy(id);
@@ -40,8 +40,8 @@ export default function DebugPanel() {
     if (!import.meta.env.DEV || autoLoaded) return;
     autoLoaded = true;
     const id = new URLSearchParams(location.search).get('fixture');
-    if (id && FIXTURES.some((f) => f.id === id)) load(id, false);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    if (id && FIXTURE_MAP[id]) load(id, false);
+  }, []);
 
   if (!open) {
     return (
@@ -78,7 +78,10 @@ export default function DebugPanel() {
       </div>
       {loaded && (
         <button
-          onClick={() => window.confirm('¿Volver a tu partida de verdad? La de prueba se pierde.') && game.restoreBackup()}
+          onClick={() => {
+            if (!window.confirm('¿Volver a tu partida de verdad? La de prueba se pierde.')) return;
+            if (!game.restoreBackup()) window.alert('No hay copia de tu partida guardada en este navegador.');
+          }}
           className="mt-2 block w-full rounded-[5px] border border-olive-2 bg-olive-3/50 px-2 py-1.5 text-left font-semibold text-ink"
         >
           Volver a mi partida

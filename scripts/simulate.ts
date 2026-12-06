@@ -1,6 +1,7 @@
 // Simulador de balance con dos perfiles de jugador:
 //  · oficina (por defecto): voraz, 9 h/día con la pestaña abierta y mira cada 20 min; el resto, offline con su tope.
-//  · casual (PERFIL=casual): 2 h/día abiertas y mira cada hora.
+//  · casual (PERFIL=casual): 2 h/día abiertas, mira cada hora y traspasa menos
+//    (solo da el bar por atascado si lleva 4 h *jugando* sin poder comprar).
 // Uso: npm run simulate [-- días]   ·   PERFIL=casual npm run simulate -- 200
 // RESUMEN=1 imprime solo el resumen y las métricas de ritmo (npm run ritmo lanza los dos perfiles).
 import { BARRIOS, LAST_BARRIO } from '../src/content/barrios';
@@ -29,14 +30,17 @@ let runMaxAttraction = 0;
 const dailyMax: number[] = [];
 if (CAL) for (const b of BARRIOS) b.rival = 1e300;
 const PERFILES = {
-  oficina: { online: 9, checkMin: 20 },
-  casual: { online: 2, checkMin: 60 },
+  // atascoJugando: el «atascado» cuenta solo horas con la pestaña abierta. El de oficina cuenta
+  // también la noche, como cuando se calibraron los barrios (unos 40 días hasta El Salvador).
+  oficina: { online: 9, checkMin: 20, atascoJugando: false },
+  casual: { online: 2, checkMin: 60, atascoJugando: true },
 } as const;
 const PERFIL = (process.env.PERFIL ?? 'oficina') as keyof typeof PERFILES;
 if (!PERFILES[PERFIL]) throw new Error(`Perfil desconocido: ${PERFIL} (oficina | casual)`);
 const RESUMEN = !!process.env.RESUMEN;
 const ONLINE_H = PERFILES[PERFIL].online;
 const CHECK_EVERY = PERFILES[PERFIL].checkMin * 60;
+const ATASCO_JUGANDO = PERFILES[PERFIL].atascoJugando;
 const DT = 10;
 
 const s: GameState = createInitialState(12345);
@@ -96,7 +100,7 @@ function botCheck() {
     const lib = s.liberated[s.barrio];
     const sinceLib = liberatedRunAt === null ? 0 : clock - liberatedRunAt;
     const stalledHours = s.runTime / 3600;
-    const stalled = clock - lastBuyAt > 4 * 3600;
+    const stalled = (ATASCO_JUGANDO ? onlineSinceBuy : clock - lastBuyAt) > 4 * 3600;
     if (
       (lib && (gain >= Math.max(1, s.soleraTotal * 0.5) || sinceLib > 3 * 3600)) ||
       (!lib && stalledHours > 2 && (gain >= Math.max(3, s.soleraTotal * 1.2) || (stalled && gain >= Math.max(3, s.soleraTotal * 0.3))))
@@ -150,13 +154,13 @@ outer: for (let d = 0; d < DAYS; d++) {
   let sinceCheck = CHECK_EVERY;
   for (let t = 0; t < ONLINE_H * 3600; t += DT) {
     if (sinceCheck >= CHECK_EVERY) {
+      maxOnlineGap = Math.max(maxOnlineGap, onlineSinceBuy);
       botCheck();
       sinceCheck = 0;
       if (onlineSinceBuy > maxOnlineGap && onlineSinceBuy > 3 * 3600 && process.env.GAP) {
         const f = peek(s).flows;
         console.log('GAP', day(clock), BARRIOS[s.barrio].name, (onlineSinceBuy / 3600).toFixed(1), 'h jugadas', 'cash', fmt(s.cash), 'profit', fmt(f.profit), 'lim', f.limiter, 'util', JSON.stringify(Object.fromEntries(Object.entries(f.utilization).map(([k, v]) => [k, +v.toFixed(2)]))));
       }
-      maxOnlineGap = Math.max(maxOnlineGap, onlineSinceBuy);
     }
     const cb = s.cash;
     const r = tick(s, DT);
@@ -177,6 +181,7 @@ outer: for (let d = 0; d < DAYS; d++) {
     onlineSinceBuy += DT;
     if (s.liberated[LAST_BARRIO]) break outer;
   }
+  maxOnlineGap = Math.max(maxOnlineGap, onlineSinceBuy);
   botCheck();
   // Fuera de la oficina
   const away = (24 - ONLINE_H) * 3600;
