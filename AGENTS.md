@@ -1,0 +1,73 @@
+# AGENTS.md
+
+Guía para agentes de IA (Claude Code, Codex, Cursor…) que trabajen en este repo. Para la visión general del juego, mira el [README](README.md).
+
+## Qué es
+
+*La Última Cortaita*: juego incremental *idle* sobre una taberna sevillana que se disfraza de dashboard («TabernaOS»). Liberas barrios llegando al 51 % de cuota frente a Brunchify, traspasas el bar para ganar Solera y, tras El Salvador, empiezan las temporadas de «Brunchify contraataca». Es una SPA estática (React 18 + Vite 6 + Tailwind v4) que se publica en GitHub Pages con cada push a `main`. No tiene backend: la partida se guarda en `localStorage`.
+
+## Comandos
+
+```bash
+npm install --no-package-lock --registry=https://registry.npmjs.org/   # ver «Ojo con el lock»
+npm run dev          # http://localhost:5173
+npm test             # Vitest (tests/engine)
+npm run build        # tsc -b + vite build (también es la comprobación de tipos)
+npm run simulate     # simulador de balance; CAL=1 sugiere valores de rival por barrio
+npx tsx scripts/growth.ts   # crecimiento dentro de una sola apertura
+```
+
+Antes de dar algo por terminado, ejecuta `npm test` y `npm run build`. No hay linter configurado. TypeScript está en modo `strict` con `noUnusedLocals` y `noUnusedParameters`.
+
+**Ojo con el lock:** `package-lock.json` apunta a un registry privado que no se alcanza desde fuera, así que `npm install` a secas falla. El CI borra el lock antes de instalar. No regeneres ni subas el lock salvo que te lo pidan.
+
+## Arquitectura
+
+```
+src/engine/   Motor puro en TS. Sin React ni DOM (salvo save.ts con localStorage).
+src/content/  Datos y lore: productos, mejoras, barrios, parroquianos, logros, criaderas, campañas, teletipo.
+src/store/    GameStore: bucle a 10 Hz, notifica a ~5 Hz, autoguardado cada 10 s y Encargado cada 2 s.
+src/ui/       React: layout, pestañas, paneles, overlays, tutorial y kit de microinteracciones.
+src/scene/    «Cámara» de la barra en canvas pixel art. Solo lee el estado y nunca lo cambia.
+src/sprites/  Sprites 16×16 escritos como texto (cada carácter es un color de PALETTE; '.' es transparente).
+scripts/      Simulador de balance (tsx).
+tests/engine/ Tests del motor y de los sprites.
+```
+
+### Flujo de datos
+
+1. `GameStore.loop()` ([src/store/game.ts](src/store/game.ts)) llama a `tick(state, dt)` en pasos de 1 s como máximo.
+2. `tick` ([src/engine/tick.ts](src/engine/tick.ts)) calcula el calendario, luego `collectMods` y luego `computeFlows`. Actualiza caja, estadísticas, reputación y cuota, giros, rival e historial, y devuelve `GameEvent[]`.
+3. La UI se suscribe con `useGame()` (`useSyncExternalStore`) y lee `game.state`, `game.flows`, `game.mods` y `game.cal`. Los eventos llegan con `useGameEvent`.
+4. Las acciones del jugador pasan **siempre** por métodos de `GameStore`, que llaman a funciones de [src/engine/actions.ts](src/engine/actions.ts) y después a `commit(events)`. La UI nunca muta `state` directamente.
+
+### Piezas clave del motor
+
+- **[economy.ts](src/engine/economy.ts)**: economía de flujo `clientes → aforo → barra|cocina → sala → caja`. Cada etapa usa un mínimo suave (`served(r)`, con `SOFT_P = 6`). Devuelve `Flows`: limitador, beneficio, `shareTarget` y `repTarget`.
+- **[mods.ts](src/engine/mods.ts)**: **todo** modificador (franja, calendario, giro del barrio, campaña de Brunchify, criaderas, Solera, logros, parroquianos, mutadores) se suma a un único objeto `Mods`. Si añades un efecto nuevo, va aquí o en `twistMods` ([twists.ts](src/engine/twists.ts)).
+- **[calendar.ts](src/engine/calendar.ts)**: 1 jornada = 1800 s reales = 1 quincena. Hay 4 franjas. La partida arranca en la 2ª quincena de septiembre. `EVENT_EFFECT` describe cada evento del calendario para la UI.
+- **[prestige.ts](src/engine/prestige.ts)**: traspaso y temporadas. La Solera es `floor(cbrt(runEarned / 1e6))`.
+- **[reveal.ts](src/engine/reveal.ts)**: las secciones del dashboard se revelan poco a poco (`s.ui`). Las pestañas de [ui/tabs.ts](src/ui/tabs.ts) dependen de estas *features*.
+- **[unlocks.ts](src/engine/unlocks.ts)**: condiciones de parroquianos y logros, comprobadas cada segundo de juego.
+- **[autobuy.ts](src/engine/autobuy.ts)**: el Encargado. Es el mismo algoritmo que usa el simulador.
+- **[offline.ts](src/engine/offline.ts)**: progreso con la pestaña cerrada (tope de 8 h, ampliable).
+- **[state.ts](src/engine/state.ts)** y **[save.ts](src/engine/save.ts)**: estado inicial, migración suave (`deepMerge` sobre un estado nuevo) y exportación `LUC1:…`.
+
+## Reglas para trabajar aquí
+
+- **El motor es puro y determinista.** Nada de `Math.random()`, `Date.now()` ni React dentro de `tick` o la economía: usa `rand(s)` de [rng.ts](src/engine/rng.ts) (la semilla vive en el estado). El test «es determinista» lo comprueba.
+- **Primero el motor, luego la UI.** Las reglas del juego viven en `src/engine/`. La UI solo muestra y llama al store. La escena (`src/scene/`) es solo presentación.
+- **Los textos tienen que cuadrar con el motor.** Si cambias un efecto, actualiza también el texto que lo explica: `blurb`/`bonusText` en `src/content/`, `EVENT_EFFECT`, `FEATURE_INFO`, [ui/hints.ts](src/ui/hints.ts) y los pasos del tutorial ([ui/tutorial/steps.ts](src/ui/tutorial/steps.ts)).
+- **Cambios en `GameState`**: añade el campo en [types.ts](src/engine/types.ts) y su valor inicial en `createInitialState`. `migrate` rellena los campos que falten en partidas viejas. Si cambia la forma de algo que ya existe (renombres, tipos), sube `SAVE_VERSION` y escribe la migración explícita, como `renameProducts`. Añade un test en `tests/engine/engine.test.ts`.
+- **Contenido nuevo** (producto, mejora, parroquiano, cultivo): defínelo en `src/content/` y dale un sprite en [sprites.ts](src/sprites/sprites.ts). El test de sprites exige que exista, que sea de 16×16 y que use colores de `PALETTE`. Los productos nuevos también necesitan su `ProductId` en `types.ts`.
+- **Balance**: los valores `rival` y `rent` de [barrios.ts](src/content/barrios.ts) están calibrados con `scripts/simulate.ts` (objetivo: unos 40 días de «jugador de oficina» hasta El Salvador). Si tocas la economía o los costes, ejecuta `npm run simulate` y comenta cómo cambian los tiempos.
+- **Números para el jugador**: usa `fmt`, `money`, `rate`, `pct`, `perMin`… de [format.ts](src/engine/format.ts) (es-ES, escala larga: M, mil M, B = 10¹², T = 10¹⁸). No uses `toLocaleString` a pelo.
+- **Estilo**: los colores son tokens de Tailwind en `@theme` ([styles/index.css](src/styles/index.css)), con paleta de «madera de noche»: `bg`, `surface`, `ink`, `gold`, `olive`… Usa esos tokens y no hex sueltos. Las animaciones van con el kit propio ([ui/kit/fx.ts](src/ui/kit/fx.ts), Web Animations API), sin librerías nuevas. Respeta `prefers-reduced-motion`.
+- **Dependencias**: el proyecto tiene muy pocas a propósito (React y fuentes). No añadas ninguna sin preguntar.
+- **Diseño adaptable**: hay columna lateral fija a ≥1280 px, navegación inferior en móvil y soporte táctil ([ui/kit/touch.ts](src/ui/kit/touch.ts)).
+
+## Idioma y tono
+
+- Código, comentarios, nombres de dominio, textos de UI y mensajes de commit van **en español**. Los identificadores mezclan español del dominio (`barrio`, `franja`, `cuota`, `traspaso`) con inglés técnico (`tick`, `flows`, `mods`).
+- El tono es humor sevillano cariñoso. En Sevilla, la **cortaita** es la caña de cerveza; el café es `cafe`. Brunchify es la cadena de brunch rival y Er Manolo es el parroquiano que da el tutorial.
+- Mensajes de commit: una frase en español, en presente, que describa el cambio desde el punto de vista del juego (mira `git log`).
