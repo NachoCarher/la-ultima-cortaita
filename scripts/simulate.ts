@@ -1,6 +1,8 @@
-// Simulador de balance: un "jugador de oficina" voraz.
-// 9 h/día con la pestaña abierta (mira cada 20 min), el resto offline con su tope.
-// Uso: npm run simulate [-- días]
+// Simulador de balance con dos perfiles de jugador:
+//  · oficina (por defecto): voraz, 9 h/día con la pestaña abierta y mira cada 20 min; el resto, offline con su tope.
+//  · casual (PERFIL=casual): 2 h/día abiertas y mira cada hora.
+// Uso: npm run simulate [-- días]   ·   PERFIL=casual npm run simulate -- 200
+// RESUMEN=1 imprime solo el resumen y las métricas de ritmo (npm run ritmo lanza los dos perfiles).
 import { BARRIOS, LAST_BARRIO } from '../src/content/barrios';
 import { CRIADERAS } from '../src/content/criaderas';
 import { buyCriadera, buyUpgrade, changeAceite, chooseBando, criaderaCost, harvest, plant, setPrice, togglePaella, upgradeCost } from '../src/engine/actions';
@@ -26,8 +28,15 @@ const suggested: number[] = [];
 let runMaxAttraction = 0;
 const dailyMax: number[] = [];
 if (CAL) for (const b of BARRIOS) b.rival = 1e300;
-const ONLINE_H = 9;
-const CHECK_EVERY = 20 * 60;
+const PERFILES = {
+  oficina: { online: 9, checkMin: 20 },
+  casual: { online: 2, checkMin: 60 },
+} as const;
+const PERFIL = (process.env.PERFIL ?? 'oficina') as keyof typeof PERFILES;
+if (!PERFILES[PERFIL]) throw new Error(`Perfil desconocido: ${PERFIL} (oficina | casual)`);
+const RESUMEN = !!process.env.RESUMEN;
+const ONLINE_H = PERFILES[PERFIL].online;
+const CHECK_EVERY = PERFILES[PERFIL].checkMin * 60;
 const DT = 10;
 
 const s: GameState = createInitialState(12345);
@@ -35,8 +44,12 @@ const cats = new Set(AUTO_CATS);
 const liberatedAt: (number | null)[] = BARRIOS.map(() => null);
 let clock = 0; // segundos reales desde el inicio
 let liberatedRunAt: number | null = null;
-let maxGapNoBuy = 0;
 let lastBuyAt = 0;
+// Ritmo: tiempo jugado (con la pestaña abierta) y huecos sin poder comprar nada mientras se juega
+let online = 0;
+let onlineSinceBuy = 0;
+let maxOnlineGap = 0;
+let firstTraspaso = null as { clock: number; online: number } | null;
 let lastPurchases = 0;
 const log: string[] = [];
 
@@ -90,6 +103,7 @@ function botCheck() {
     ) {
       log.push(`  ${day(clock)}  traspaso en ${BARRIOS[s.barrio].name}${lib ? '' : ' (sin liberar)'} → +${gain} solera (total ${s.soleraTotal + gain})`);
       traspaso(s, ev);
+      if (!firstTraspaso) firstTraspaso = { clock, online };
       liberatedRunAt = null;
       runMaxAttraction = 0;
     }
@@ -98,6 +112,7 @@ function botCheck() {
   if (s.stats.purchases > lastPurchases) {
     lastPurchases = s.stats.purchases;
     lastBuyAt = clock;
+    onlineSinceBuy = 0;
   }
 }
 
@@ -137,11 +152,11 @@ outer: for (let d = 0; d < DAYS; d++) {
     if (sinceCheck >= CHECK_EVERY) {
       botCheck();
       sinceCheck = 0;
-      if (clock - lastBuyAt > maxGapNoBuy && clock - lastBuyAt > 10 * 3600 && process.env.GAP) {
+      if (onlineSinceBuy > maxOnlineGap && onlineSinceBuy > 3 * 3600 && process.env.GAP) {
         const f = peek(s).flows;
-        console.log('GAP', day(clock), BARRIOS[s.barrio].name, ((clock - lastBuyAt) / 3600).toFixed(1), 'h', 'cash', fmt(s.cash), 'profit', fmt(f.profit), 'lim', f.limiter, 'util', JSON.stringify(Object.fromEntries(Object.entries(f.utilization).map(([k, v]) => [k, +v.toFixed(2)]))));
+        console.log('GAP', day(clock), BARRIOS[s.barrio].name, (onlineSinceBuy / 3600).toFixed(1), 'h jugadas', 'cash', fmt(s.cash), 'profit', fmt(f.profit), 'lim', f.limiter, 'util', JSON.stringify(Object.fromEntries(Object.entries(f.utilization).map(([k, v]) => [k, +v.toFixed(2)]))));
       }
-      maxGapNoBuy = Math.max(maxGapNoBuy, clock - lastBuyAt);
+      maxOnlineGap = Math.max(maxOnlineGap, onlineSinceBuy);
     }
     const cb = s.cash;
     const r = tick(s, DT);
@@ -158,6 +173,8 @@ outer: for (let d = 0; d < DAYS; d++) {
     }
     clock += DT;
     sinceCheck += DT;
+    online += DT;
+    onlineSinceBuy += DT;
     if (s.liberated[LAST_BARRIO]) break outer;
   }
   botCheck();
@@ -177,10 +194,19 @@ outer: for (let d = 0; d < DAYS; d++) {
   }
 }
 
-console.log(log.join('\n'));
-console.log('\n── Resumen ──');
+if (!RESUMEN) console.log(log.join('\n'));
+console.log(`\n── Resumen · perfil ${PERFIL} (${ONLINE_H} h/día, mira cada ${CHECK_EVERY / 60} min) ──`);
 BARRIOS.forEach((b, i) => console.log(`${String(i + 1).padStart(2)}. ${b.name.padEnd(14)} ${liberatedAt[i] === null ? '—' : day(liberatedAt[i]!)}`));
-console.log(`Traspasos: ${s.stats.traspasos} · Solera total: ${s.soleraTotal} · Hueco máx. sin compras (online): ${(maxGapNoBuy / 3600).toFixed(1)} h`);
+console.log(`Traspasos: ${s.stats.traspasos} · Solera total: ${s.soleraTotal}`);
+
+// Métricas de ritmo (umbrales en docs/PLAN.md, «Ritmo y Solera»)
+const hm = (secs: number) => (secs < 3600 ? `${Math.round(secs / 60)} min` : `${(secs / 3600).toFixed(1).replace('.', ',')} h`);
+const fin = liberatedAt[LAST_BARRIO];
+console.log('\n── Ritmo ──');
+console.log(`Primer traspaso: ${firstTraspaso ? `${hm(firstTraspaso.online)} jugados (${day(firstTraspaso.clock)})` : 'no llega'}`);
+console.log(`Hueco máximo sin compras jugando: ${hm(maxOnlineGap)}`);
+console.log(`Final de la temporada 1: ${fin === null ? `no llega en ${DAYS} días` : `${day(fin)} · ${hm(online)} jugados`}`);
+console.log(`Solera al final: ${s.soleraTotal}${fin === null ? ' (sin terminar)' : ''}`);
 if (CAL) console.log('Máx. atracción por día:', dailyMax.map((v) => fmt(v)).join(' | '));
 if (CAL) console.log('Rival sugerido (€/s):', JSON.stringify(suggested.map((v) => Number(v.toPrecision(2)))));
 console.log(`Simulado en ${((Date.now() - t0) / 1000).toFixed(1)} s`);

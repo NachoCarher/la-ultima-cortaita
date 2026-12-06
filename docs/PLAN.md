@@ -52,7 +52,7 @@ Además, los tooltips invisibles (`opacity-0`, `w-max`, posición absoluta) sigu
 | # | Nota | Causa encontrada | Fase |
 |---|---|---|---|
 | 1 | La cafetera de la cámara no se parece a la de la mejora | Son dos dibujos distintos: `CAFETERA` en [props.ts](../src/scene/props.ts) y el sprite `cafetera` de [sprites.ts](../src/sprites/sprites.ts) | 4 |
-| 2 | La Libreta se desplaza en horizontal en móvil | Probablemente los `Tip` invisibles de la carta y de los parroquianos desbordan el ancho. Hay que confirmarlo con el detector de desbordes de la fase 0 | 1 |
+| 2 | La Libreta se desplaza en horizontal en móvil | **Confirmado con el detector de la fase 0:** los `Tip` invisibles de la carta de la Libreta ensanchan el `<main>` (489 px de contenido en 406 px, a 430 de ancho). En Mejoras y Equipo hay tooltips que se salen unos px por la izquierda, sin provocar desplazamiento | 1 |
 | 3 | Cifras de los KPI mezclan pixel y letra normal | [KpiStrip.tsx](../src/ui/layout/KpiStrip.tsx): cifra en `.pixel`, unidad («/min») en Inter, estrellas aparte | 1 |
 | 4 | Descripciones de productos ilegibles en móvil | `line-clamp-1` + texto completo solo en `Tip` ([BarraTab.tsx](../src/ui/tabs/BarraTab.tsx)) | 1 |
 | 5 | Poca separación entre la cenefa de azulejos y lo que va debajo | `.cenefa` va absoluta a `-bottom-[9px]` y el `KpiStrip` empieza con `pt-2` | 1 |
@@ -121,6 +121,19 @@ Sin esto, cada arreglo de móvil se comprueba a ojo y con una partida recién em
 **Hecho cuando**:
 - Cualquier pestaña se revisa en el navegador a 430 y 375 px en menos de un minuto.
 - El simulador da las cuatro métricas de ritmo que se pegarán en cada PR desde ahora.
+
+#### Lista de comprobación de móvil
+
+Para cada fase que toque la interfaz:
+
+1. `npm run dev` y abrir `http://localhost:5173/?fixture=arenal` (en desarrollo carga sin preguntar). En la web publicada: `?debug` y elegir la partida en el panel.
+2. Ancho 430×932 (iPhone 14 Pro Max) y después 375×667 (iPhone SE), con táctil (`pointer: coarse`).
+3. Recorrer las 8 pestañas. En cada una:
+   - el panel de pruebas dice «Nada se sale por los lados» (o `window.__desbordes()` en la consola devuelve `[]`);
+   - ningún nombre, cifra o etiqueta sale cortado con «…»;
+   - lo esencial se lee sin pasar el ratón.
+4. Repetir con `?fixture=triana` (giro con panel propio) y `?fixture=temporada2` (mutadores, Navidad de noche).
+5. Header, KPI, grifo y navegación inferior sin solaparse con la isla dinámica ni con la barra de Safari.
 
 ### Fase 1 · Legibilidad en móvil (solo UI) — notas 2, 3, 4, 5, 7, 8, 9, 12, 16
 
