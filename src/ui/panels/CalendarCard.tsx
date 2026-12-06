@@ -2,14 +2,8 @@ import { clockAt, EVENT_EFFECT, EVENT_LABEL, FRANJAS, hourPos, JORNADA } from '.
 import { duration } from '../../engine/format';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
+import { EVENT_CHIP, SKY } from './sky';
 
-// Cielo de cada franja: del alba al cierre. `dark` = texto claro encima.
-export const SKY: { sprite: string; bg: string; dark: boolean }[] = [
-  { sprite: 'sol_alba', bg: 'linear-gradient(90deg,#3d3a4f 0%,#8a5f55 45%,#c79a63 100%)', dark: true },
-  { sprite: 'sol', bg: 'linear-gradient(90deg,#c9ae6e 0%,#dcc68f 50%,#cdb173 100%)', dark: false },
-  { sprite: 'sol_tarde', bg: 'linear-gradient(90deg,#c08a4c 0%,#94553a 55%,#5e3644 100%)', dark: true },
-  { sprite: 'luna', bg: 'linear-gradient(90deg,#3a3049 0%,#232637 45%,#181b25 100%)', dark: true },
-];
 
 const HOURS = [8, 12, 16, 20];
 
@@ -98,7 +92,7 @@ export function CalendarCard() {
         <ul className="space-y-0.5 text-[11px] text-ink-3">
           {cal.events.map((e) => (
             <li key={e}>
-              <span className="rounded-[3px] bg-wood-2/50 px-1 text-[10.5px] text-beer">{EVENT_LABEL[e]}</span> {EVENT_EFFECT[e]}
+              <span className={EVENT_CHIP}>{EVENT_LABEL[e]}</span> {EVENT_EFFECT[e]}
             </li>
           ))}
         </ul>

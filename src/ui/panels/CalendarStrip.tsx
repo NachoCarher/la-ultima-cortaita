@@ -3,7 +3,8 @@ import { EVENT_LABEL, FRANJAS } from '../../engine/calendar';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
 import { Sheet } from '../kit/Sheet';
-import { CalendarCard, SKY } from './CalendarCard';
+import { CalendarCard } from './CalendarCard';
+import { EVENT_CHIP, SKY } from './sky';
 
 /**
  * Franja fina del calendario bajo los KPI, para pantallas sin columna lateral.
@@ -14,8 +15,8 @@ export function CalendarStrip() {
   const cal = g.cal;
   const [open, setOpen] = useState(false);
   const p = cal.progress;
-  // invierno y verano duran meses: el chip es para lo que tiene fecha
-  const events = cal.events.filter((e) => e !== 'invierno' && e !== 'verano');
+  // todos los eventos, también verano e invierno: en el móvil no hay otro sitio donde verlos
+  const events = cal.events;
 
   return (
     <div className="shrink-0 px-3 pt-1.5 md:px-4">
@@ -34,7 +35,7 @@ export function CalendarStrip() {
             <span className="text-ink-4">·</span>
             <span className="text-ink-3">{cal.label}</span>
             {events.map((e) => (
-              <span key={e} className="whitespace-nowrap rounded-[3px] bg-wood-2/60 px-1 text-[10.5px] text-beer">
+              <span key={e} className={EVENT_CHIP}>
                 {EVENT_LABEL[e]}
               </span>
             ))}
@@ -49,7 +50,7 @@ export function CalendarStrip() {
             ))}
             <span className="absolute inset-y-0 right-0 bg-bg/55 transition-[width] duration-500" style={{ width: `${(1 - p) * 100}%` }} />
           </span>
-          <span className="absolute -bottom-[2px] -top-[2px] w-[2px] -translate-x-1/2 rounded-full bg-gold shadow-[0_0_4px_rgba(201,162,74,.7)] transition-[left] duration-500" style={{ left: `${p * 100}%` }} />
+          <span className="absolute -bottom-[2px] -top-[2px] w-[2px] -translate-x-1/2 rounded-full bg-gold shadow-[0_0_4px_var(--color-gold)] transition-[left] duration-500" style={{ left: `${p * 100}%` }} />
         </span>
       </button>
       {open && (

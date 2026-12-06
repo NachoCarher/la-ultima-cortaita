@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { BARRIOS } from '../../content/barrios';
-import { EVENT_EFFECT, EVENT_LABEL, FRANJAS } from '../../engine/calendar';
+import { datedEvents, EVENT_EFFECT, EVENT_LABEL, FRANJAS } from '../../engine/calendar';
 import { libreta } from '../../engine/completion';
 import { fmt, moneyCaja } from '../../engine/format';
 import { PixelSprite } from '../../sprites/PixelSprite';
@@ -11,6 +11,7 @@ import { AnimatedNumber } from '../kit/AnimatedNumber';
 import { cajaFloat } from '../kit/fx';
 import { ProgressBar } from '../kit/ProgressBar';
 import { Tip, TIP_MARK } from '../kit/Primitives';
+import { EVENT_CHIP } from '../panels/sky';
 import { barLevel } from '../level';
 import { azulejoUrl } from '../../scene/BarScene';
 
@@ -39,7 +40,7 @@ export function Header() {
 
   const barrio = BARRIOS[s.barrio];
   const franja = FRANJAS[cal.franjaIndex];
-  const mainEvent = cal.events.find((e) => e !== 'invierno' && e !== 'verano');
+  const mainEvent = datedEvents(cal)[0];
 
   return (
     // mb-[13px]: la cenefa cuelga 9 px bajo el header (8 + borde); 4 px más de aire antes de los KPI
@@ -67,7 +68,7 @@ export function Header() {
               </div>
             )}
           </div>
-          <div className="flex items-center gap-1.5 truncate text-[11.5px] text-ink-3">
+          <div className="flex flex-wrap items-center gap-x-1.5 text-[11.5px] text-ink-3">
             <span className="text-ink-2">{barrio.name}</span>
             {s.season > 0 && (
               <Tip tip={<>Brunchify contraataca: tras liberar El Salvador, Sevilla vuelve a empezar con reglas extra más duras.</>} side="bottom">
@@ -76,7 +77,7 @@ export function Header() {
             )}
             {/* sin columna lateral, el calendario va en su franja bajo los KPI (CalendarStrip) */}
             {hasFeature(s, 'calendario') && (
-              <span className="hidden items-center gap-1.5 xl:inline-flex">
+              <span className="hidden flex-wrap items-center gap-x-1.5 xl:inline-flex">
                 <span className="text-ink-4">·</span>
                 <Tip tip={<>Cada jornada dura 30 minutos reales y cuenta como una quincena del calendario.</>} side="bottom">
                   <span className={TIP_MARK}>Jornada {cal.j + 1}</span>
@@ -87,7 +88,7 @@ export function Header() {
                 <span>{franja.label}</span>
                 {mainEvent && (
                   <Tip tip={<>{EVENT_LABEL[mainEvent]}: {EVENT_EFFECT[mainEvent]}.</>} side="bottom">
-                    <span className="ml-1 whitespace-nowrap rounded-[3px] bg-wood-2/60 px-1 text-[10.5px] text-beer">{EVENT_LABEL[mainEvent]}</span>
+                    <span className={`ml-1 ${EVENT_CHIP}`}>{EVENT_LABEL[mainEvent]}</span>
                   </Tip>
                 )}
               </span>

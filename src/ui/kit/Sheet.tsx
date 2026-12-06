@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 
 /**
  * Hoja que sube desde abajo (móvil y tableta). Se cierra con la ✕, tocando fuera o con Escape.
- * Al abrirse, el foco entra en la hoja; al cerrarse, vuelve a quien la abrió.
+ * Al abrirse, el foco entra en la hoja y la página de detrás queda inerte (ni foco ni toques);
+ * al cerrarse, vuelve a quien la abrió.
  */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null);
@@ -13,6 +14,8 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
+    const root = document.getElementById('root');
+    root?.setAttribute('inert', '');
     panel.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close.current();
@@ -20,6 +23,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
+      root?.removeAttribute('inert');
       opener?.focus?.();
     };
   }, []);

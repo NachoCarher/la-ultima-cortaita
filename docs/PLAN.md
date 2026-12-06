@@ -214,9 +214,11 @@ Hay que revisar también el teletipo y los toasts.
 
 > **Hecha** en la rama `fase-2-calendario-movil`. Comprobada a 375, 430 y 1024 px con la partida «Arenal», y la calle en las cuatro franjas.
 > Cambios sobre lo previsto:
-> - El chip del evento ya no está en la cabecera por debajo de 1280 px: va siempre en la franja, con todos los eventos con fecha.
+> - Por debajo de 1280 px, el evento ya no está en la cabecera: va en la franja, con todos los eventos (también verano e invierno, que cambian la carta). Desde 1280 px la línea de la cabecera pasa a dos renglones antes que cortar el chip.
 > - Por debajo de 400 px se esconde el logo de la cabecera para que el título quepa entero.
-> - La calle cambia de cielo, sol, fachada y ventana; la farola de la esquina se enciende de tarde y de noche. Al cambiar de franja solo se repinta el fondo: nadie se mueve de su sitio.
+> - La calle cambia de cielo, sol, fachada y ventana; la farola de la esquina se enciende de tarde (ya anochece) y de noche. Las lámparas del bar brillan como siempre de día y más de tarde y de noche. Al cambiar de franja solo se repinta el fondo: nadie se mueve de su sitio.
+> - La hoja del calendario deja la página de detrás inerte mientras está abierta (el foco no se escapa).
+> - Arreglo de la fase 1: el texto del globo ya no se suma al nombre de lo que lo abre en los lectores de pantalla.
 
 **Hecho cuando** en móvil, sin cambiar de pestaña, se ve en qué jornada, quincena, franja y evento estás.
 

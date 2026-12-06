@@ -105,6 +105,9 @@ export function calendar(time: number): Calendar {
 
 export const has = (c: Calendar, e: CalEvent) => c.events.includes(e);
 
+/** Eventos con fecha (sin invierno ni verano, que duran meses): los que merecen chip. */
+export const datedEvents = (c: Calendar) => c.events.filter((e) => e !== 'invierno' && e !== 'verano');
+
 /** "solo de mayo a junio": meses que cubren las quincenas de temporada. */
 export function seasonText(qs: number[]) {
   const from = MESES[Math.floor(Math.min(...qs) / 2)];
