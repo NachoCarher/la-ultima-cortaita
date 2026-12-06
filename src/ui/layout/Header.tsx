@@ -42,6 +42,7 @@ export function Header() {
   const mainEvent = cal.events.find((e) => e !== 'invierno' && e !== 'verano');
 
   return (
+    // mb-[13px]: la cenefa cuelga 9 px bajo el header (8 + borde); 4 px más de aire antes de los KPI
     <header className="relative mb-[13px] flex shrink-0 items-center gap-3 border-b border-line px-3 py-2 md:px-4">
       <div className="flex min-w-0 items-center gap-2.5">
         <PixelSprite name="logo" size={32} className="md:hidden" />

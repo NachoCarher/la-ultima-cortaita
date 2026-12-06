@@ -9,7 +9,7 @@ import { PixelSprite } from '../../sprites/PixelSprite';
 import { purchaseFeedback } from '../kit/feedback';
 import { PressButton } from '../kit/PressButton';
 import { ProgressBar } from '../kit/ProgressBar';
-import { BUY_BUTTON, BuyLabel } from '../kit/BuyLabel';
+import { BUY_BUTTON_CLASS, BuyLabel } from '../kit/BuyLabel';
 import { Badge, Tip, TIP_MARK } from '../kit/Primitives';
 
 const UNIT: Record<string, string> = {
@@ -65,7 +65,6 @@ export function UpgradeRow({ id, extra }: { id: string; extra?: string }) {
   const nextM = nextMilestone(lvl);
   const prevM = [0, 10, 25, 50, 100, 150, 200, 300, 400, 500].filter((m) => m <= lvl).pop() ?? 0;
   const oneShot = cap === 1;
-  // "Contratar" solo para personas; los aparatos se compran y quedan instalados.
   const hire = id === 'encargado';
 
   return (
@@ -105,11 +104,17 @@ export function UpgradeRow({ id, extra }: { id: string; extra?: string }) {
             if (ok) purchaseFeedback(btn, rowRef.current, delta, { milestone: additive && milestonesAt(game.state.upgrades[id]) > before });
             return ok;
           }}
-          className={BUY_BUTTON}
+          className={BUY_BUTTON_CLASS}
         >
-          <BuyLabel label={`${oneShot ? (hire ? 'Contratar' : 'Comprar') : lvl === 0 ? 'Comprar' : 'Mejorar'}${n > 1 ? ` ×${n}` : ''}`} delta={delta} cost={cost} can={can} />
+          <BuyLabel verb={buyVerb(id, lvl, oneShot)} n={n} delta={delta} cost={cost} can={can} />
         </PressButton>
       )}
     </div>
   );
+}
+
+/** «Contratar» solo para personas; lo que se compra una vez queda instalado; lo demás se mejora tras la primera compra. */
+function buyVerb(id: string, lvl: number, oneShot: boolean) {
+  if (oneShot) return id === 'encargado' ? 'Contratar' : 'Comprar';
+  return lvl === 0 ? 'Comprar' : 'Mejorar';
 }

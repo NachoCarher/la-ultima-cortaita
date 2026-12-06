@@ -56,21 +56,21 @@ Además, los tooltips invisibles (`opacity-0`, `w-max`, posición absoluta) sigu
 | # | Nota | Causa encontrada | Fase |
 |---|---|---|---|
 | 1 | La cafetera de la cámara no se parece a la de la mejora | Son dos dibujos distintos: `CAFETERA` en [props.ts](../src/scene/props.ts) y el sprite `cafetera` de [sprites.ts](../src/sprites/sprites.ts) | 4 |
-| 2 | La Libreta se desplaza en horizontal en móvil | **Confirmado con el detector de la fase 0:** los `Tip` invisibles de la carta de la Libreta ensanchan el `<main>` (489 px de contenido en 406 px, a 430 de ancho). En Mejoras y Equipo hay tooltips que se salen unos px por la izquierda, sin provocar desplazamiento | 1 |
-| 3 | Cifras de los KPI mezclan pixel y letra normal | [KpiStrip.tsx](../src/ui/layout/KpiStrip.tsx): cifra en `.pixel`, unidad («/min») en Inter, estrellas aparte | 1 |
-| 4 | Descripciones de productos ilegibles en móvil | `line-clamp-1` + texto completo solo en `Tip` ([BarraTab.tsx](../src/ui/tabs/BarraTab.tsx)) | 1 |
-| 5 | Poca separación entre la cenefa de azulejos y lo que va debajo | `.cenefa` va absoluta a `-bottom-[9px]` y el `KpiStrip` empieza con `pt-2` | 1 |
+| 2 | La Libreta se desplaza en horizontal en móvil | **Confirmado con el detector de la fase 0:** los `Tip` invisibles de la carta de la Libreta ensanchan el `<main>` (489 px de contenido en 406 px, a 430 de ancho). En Mejoras y Equipo hay tooltips que se salen unos px por la izquierda, sin provocar desplazamiento | 1 ✅ |
+| 3 | Cifras de los KPI mezclan pixel y letra normal | [KpiStrip.tsx](../src/ui/layout/KpiStrip.tsx): cifra en `.pixel`, unidad («/min») en Inter, estrellas aparte | 1 ✅ |
+| 4 | Descripciones de productos ilegibles en móvil | `line-clamp-1` + texto completo solo en `Tip` ([BarraTab.tsx](../src/ui/tabs/BarraTab.tsx)) | 1 ✅ |
+| 5 | Poca separación entre la cenefa de azulejos y lo que va debajo | `.cenefa` va absoluta a `-bottom-[9px]` y el `KpiStrip` empieza con `pt-2` | 1 ✅ |
 | 6 | En móvil no hay rastro de época, festivo, jornada ni día/noche | `CalendarCard` solo está en la columna lateral; el header esconde Jornada y quincena | 2 |
-| 7 | «Liberado» no se lee en la tarjeta de cuota | La etiqueta del `Tile` lleva `truncate` y comparte línea con «Cuota en San Bernardo» | 1 |
-| 8 | Títulos y descripciones cortados (p. ej. Altramuces) | `truncate` en [UpgradeRow.tsx](../src/ui/tabs/UpgradeRow.tsx), botón fijo de 124 px | 1 |
-| 9 | Número verde «+82,2» en el botón sin explicar | Es `previewDelta`: el beneficio extra en €/s que daría la compra. Sale sin unidad ni etiqueta | 1 |
+| 7 | «Liberado» no se lee en la tarjeta de cuota | La etiqueta del `Tile` lleva `truncate` y comparte línea con «Cuota en San Bernardo» | 1 ✅ |
+| 8 | Títulos y descripciones cortados (p. ej. Altramuces) | `truncate` en [UpgradeRow.tsx](../src/ui/tabs/UpgradeRow.tsx), botón fijo de 124 px | 1 ✅ |
+| 9 | Número verde «+82,2» en el botón sin explicar | Es `previewDelta`: el beneficio extra en €/s que daría la compra. Sale sin unidad ni etiqueta | 1 ✅ |
 | 10 | Parroquianos poco llamativos y poco personalizados | Se pintan como un cliente más ([world.ts](../src/scene/world.ts), `parroquianoCfg`) y no tienen frases propias (salvo el cuñao) | 4 y 5 |
 | 11 | No se ve la etiqueta de temporada en el header | Es la del evento (`EVENT_LABEL`, p. ej. «Temporada de caracoles»): la línea entera es `truncate` y se corta | 2 |
-| 12 | El «+X €» de la cortaita se sale de pantalla con 4+ cifras | `floatText` ([fx.ts](../src/ui/kit/fx.ts)) centra el texto en el vaso, pegado al borde izquierdo, y no lo ajusta al viewport | 1 |
+| 12 | El «+X €» de la cortaita se sale de pantalla con 4+ cifras | `floatText` ([fx.ts](../src/ui/kit/fx.ts)) centra el texto en el vaso, pegado al borde izquierdo, y no lo ajusta al viewport | 1 ✅ |
 | 13 | Criaderas y Solera mal explicadas | `blurb` sueltos en [criaderas.ts](../src/content/criaderas.ts), sin decir qué tienes ahora ni qué ganas con el siguiente nivel | 3 |
 | 14 | No está claro cómo mejorar la Sala | Mejoras tiene grupos para barra, cocina, aforo y clientela, pero no para sala: la sala son Camareros y PDA, en **Equipo** | 3 |
 | 15 | El 51 % de cuota cuesta entenderlo | `shareTarget = atracción / (atracción + Brunchify)` se enseña como porcentaje sin contexto | 3 |
-| 16 | La carta de la Libreta no enseña nombres en móvil | Solo sprites; el nombre está en un `Tip` | 1 |
+| 16 | La carta de la Libreta no enseña nombres en móvil | Solo sprites; el nombre está en un `Tip` | 1 ✅ |
 | 17 | Pixel art: tercio a lo Cruzcampo, cortaita a medio vaso, croquetas flotando, cuadro de Semana Santa poco reconocible | Sprites `tercio`, `cortaita` y `croquetas` en [sprites.ts](../src/sprites/sprites.ts). El cuadro de La Macarena ([pictures.ts](../src/scene/pictures.ts)) es «el arco y la muralla», no un motivo cofrade | 4 |
 | 18 | La freidora no se entiende; plantear moverla | Giro de Triana en [twists.ts](../src/engine/twists.ts). Decisión: pasa a la Cocina | 6 |
 | 19 | Diálogos de NPC según época y barrio | [chatter.ts](../src/scene/chatter.ts) ya recibe algo de contexto (derbi, feria, navidad…), pero no el barrio ni la quincena | 5 |
@@ -158,6 +158,9 @@ Para cada fase que toque la interfaz:
 > Cambios sobre lo previsto:
 > - En móvil, el botón de compra baja a su propia línea a todo lo ancho, con la acción, lo que da y el precio en una sola fila. El efecto queda bajo el nombre.
 > - El título «La Última Cortaita» y el chip del evento aún se cortan a 375 px. Es el header, y va con la fase 2 (nota 11).
+> - Las descripciones de producto siguen en una línea (`line-clamp-1`) porque son lore; con un toque se leen enteras en el globo.
+> - El subrayado punteado va en los textos con globo. Las insignias y chips («Nv», «Sin cocina», el evento) se tocan igual, pero no se subrayan.
+> - El toque que cierra un globo no pulsa lo que hay debajo (no se compra sin querer). El globo se abre también con Intro o Espacio, y su texto está siempre disponible para lectores de pantalla.
 
 1. **Lo esencial, a la vista.**
    - Nombres sin `truncate` en móvil: hasta 2 líneas.

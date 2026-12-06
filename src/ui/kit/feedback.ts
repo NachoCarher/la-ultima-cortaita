@@ -1,11 +1,11 @@
-import { fmtFine } from '../../engine/format';
+import { rateFine } from '../../engine/format';
 import type { GameEvent } from '../../engine/types';
 import { burstAt, coinsTo, flyChip, floatAt, PALETTES, pulse, shake } from './fx';
 
 /** Feedback estándar tras una compra con éxito: chip de impacto hacia el KPI y destello de fila. */
 export function purchaseFeedback(btn: HTMLElement, row: HTMLElement | null, delta: number, events: { milestone?: boolean } = {}) {
   coinsTo(btn, 3);
-  if (delta >= 0.0005) flyChip(btn, '#kpi-profit', `+${fmtFine(delta)} €/s`);
+  if (delta >= 0.0005) flyChip(btn, '#kpi-profit', rateFine(delta));
   pulse(row, 'row-flash');
   if (events.milestone) {
     burstAt(btn, { count: 18, colors: PALETTES.oro, up: 200, spread: 140 });

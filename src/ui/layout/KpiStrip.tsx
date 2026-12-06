@@ -1,16 +1,15 @@
 import { BARRIOS } from '../../content/barrios';
 import { LIMITER_LABEL } from '../../engine/economy';
-import { fmt, pct, rate } from '../../engine/format';
+import { fmt, pct, perMin, rate } from '../../engine/format';
 import { hasFeature } from '../../engine/reveal';
 import { useGame } from '../../store/useGame';
 import { AnimatedNumber } from '../kit/AnimatedNumber';
 import { Sparkline } from '../kit/Charts';
 import { ProgressBar } from '../kit/ProgressBar';
-import { Stars, Tip } from '../kit/Primitives';
+import { Stars, Tip, TIP_MARK } from '../kit/Primitives';
 import type { ReactNode } from 'react';
 
 const rateFmt = (n: number) => rate(n);
-const clFmt = (n: number) => `${fmt(n, true)} /min`;
 /** Cifra de un KPI: Inter con números tabulares. El pixel queda para la Caja y los sellos. */
 const KPI_NUM = 'num text-[15px] font-semibold leading-[20px] md:text-[18px] md:leading-[24px]';
 
@@ -49,7 +48,7 @@ export function KpiStrip() {
             <>Nadie se va. Así da gusto.</>
           )
         }>
-        <AnimatedNumber value={f.customers} format={clFmt} className={`${KPI_NUM} text-ink`} />
+        <AnimatedNumber value={f.customers} format={perMin} className={`${KPI_NUM} text-ink`} />
         <span className="hidden sm:inline-flex"><Sparkline data={custSeries} color="var(--color-beer)" /></span>
       </Tile>
       {hasFeature(s, 'barrio') && (
@@ -95,7 +94,7 @@ export function KpiStrip() {
       {hasFeature(s, 'solera') && (
       <Tile className="hidden 2xl:block" label="Solera" foot={<>+{Math.round(s.soleraTotal * 2)} % a todo lo que entra</>}>
         <Tip tip="Solera criada en todos los traspasos. Cada punto suma un 2 % de ingresos, aunque la gastes.">
-          <span className={`${KPI_NUM} text-gold`}>{fmt(s.soleraTotal)}</span>
+          <span className={`${KPI_NUM} ${TIP_MARK} text-gold`}>{fmt(s.soleraTotal)}</span>
         </Tip>
         <span className="mb-0.5 text-[11px] text-ink-3">{fmt(s.solera)} para gastar</span>
       </Tile>

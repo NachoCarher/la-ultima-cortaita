@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { createPortal } from 'react-dom';
 
 /** Subrayado punteado para los textos que abren globo: se sabe que hay más sin ocupar sitio. */
-export const TIP_MARK = 'underline decoration-dotted decoration-ink-4 underline-offset-[3px]';
+export const TIP_MARK = 'underline decoration-dotted decoration-ink-3 underline-offset-[3px]';
 
 const MARGIN = 8;
 const GAP = 6;
@@ -12,8 +12,9 @@ type Pos = { left: number; top: number };
 /**
  * Globo con más información (lore, chistes, detalle).
  * - Ratón: se abre al pasar por encima.
- * - Dedo: un toque lo abre; otro toque en cualquier sitio lo cierra.
- * - Teclado: se abre con el foco y se cierra con Escape.
+ * - Dedo: un toque lo abre; otro toque en cualquier sitio lo cierra (y ese toque no pulsa lo de debajo).
+ * - Teclado: se abre con el foco o con Intro/Espacio y se cierra con Escape.
+ * - Lector de pantalla: el texto está siempre como descripción oculta del disparador.
  * Se pinta en un portal con posición fija y ajustado a la pantalla, así que nunca ensancha la página.
  */
 export function Tip({ children, tip, className = '', side = 'top' }: { children: ReactNode; tip: ReactNode; className?: string; side?: 'top' | 'bottom' }) {
@@ -21,7 +22,8 @@ export function Tip({ children, tip, className = '', side = 'top' }: { children:
   const [pos, setPos] = useState<Pos | null>(null);
   const anchor = useRef<HTMLSpanElement>(null);
   const bubble = useRef<HTMLDivElement>(null);
-  const lastPointer = useRef<string>('mouse');
+  /** Tipo del último puntero que tocó el disparador; vacío si el clic no vino de un puntero (teclado, VoiceOver). */
+  const lastPointer = useRef<PointerEvent['pointerType'] | ''>('');
   const id = useId();
 
   // Colocar el globo encima (o debajo si no cabe) y dentro de la pantalla.
@@ -38,14 +40,19 @@ export function Tip({ children, tip, className = '', side = 'top' }: { children:
     const fitsAbove = a.top - GAP - b.height >= MARGIN;
     const fitsBelow = a.bottom + GAP + b.height <= vh - MARGIN;
     const below = side === 'bottom' ? fitsBelow || !fitsAbove : !fitsAbove && fitsBelow;
-    setPos({ left, top: below ? a.bottom + GAP : a.top - GAP - b.height });
+    const top = below ? a.bottom + GAP : a.top - GAP - b.height;
+    setPos({ left, top: Math.max(MARGIN, Math.min(top, vh - MARGIN - b.height)) });
   }, [open, side, tip]);
 
   // Abierto: cualquier toque fuera del disparador, el desplazamiento o Escape lo cierran.
   useEffect(() => {
     if (!open) return;
     const close = (e: Event) => {
-      if (e.type === 'pointerdown' && anchor.current?.contains(e.target as Node)) return;
+      if (e.type === 'pointerdown') {
+        if (anchor.current?.contains(e.target as Node)) return;
+        // con el dedo, el toque que cierra el globo no debe pulsar también el botón que haya debajo
+        if ((e as PointerEvent).pointerType !== 'mouse') swallowNextClick();
+      }
       setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
@@ -67,22 +74,34 @@ export function Tip({ children, tip, className = '', side = 'top' }: { children:
     <span
       ref={anchor}
       tabIndex={0}
-      aria-describedby={open ? id : undefined}
+      role="button"
+      aria-expanded={open}
+      aria-describedby={id}
       className={`relative inline-flex outline-none focus-visible:rounded-[3px] focus-visible:ring-1 focus-visible:ring-gold-2 ${className}`}
       onPointerDown={(e) => (lastPointer.current = e.pointerType)}
       onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(true)}
       onPointerLeave={(e) => e.pointerType === 'mouse' && setOpen(false)}
-      onClick={() => lastPointer.current !== 'mouse' && setOpen((o) => !o)}
+      onClick={() => {
+        if (lastPointer.current !== 'mouse') setOpen((o) => !o);
+        lastPointer.current = '';
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        setOpen((o) => !o);
+      }}
       onFocus={(e) => e.currentTarget.matches(':focus-visible') && setOpen(true)}
       onBlur={() => setOpen(false)}
     >
       {children}
+      <span id={id} className="sr-only">
+        {tip}
+      </span>
       {open &&
         createPortal(
           <div
             ref={bubble}
-            id={id}
-            role="tooltip"
+            aria-hidden
             style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? 'visible' : 'hidden' }}
             className="pointer-events-none fixed z-[70] w-max max-w-[min(260px,calc(100vw-16px))] rounded-[5px] border border-line-2 bg-bg-2 px-2 py-1.5 text-left text-[12px] font-normal normal-case leading-snug tracking-normal text-ink-2 shadow-xl shadow-black/40"
           >
@@ -92,4 +111,19 @@ export function Tip({ children, tip, className = '', side = 'top' }: { children:
         )}
     </span>
   );
+}
+
+/** Se come el próximo clic (el que sigue al toque que cierra un globo). Si no llega pronto, se olvida. */
+function swallowNextClick() {
+  const eat = (e: MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    done();
+  };
+  const done = () => {
+    document.removeEventListener('click', eat, true);
+    clearTimeout(timer);
+  };
+  const timer = setTimeout(done, 500);
+  document.addEventListener('click', eat, true);
 }

@@ -3,12 +3,12 @@ import { BARRIOS } from '../../content/barrios';
 import { PARROQUIANOS } from '../../content/parroquianos';
 import { PRODUCTS } from '../../content/products';
 import type { ProductDef } from '../../engine/types';
+import { seasonText } from '../../engine/calendar';
 import { libreta } from '../../engine/completion';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
 import { ProgressBar } from '../kit/ProgressBar';
 import { Card, Tip, TIP_MARK } from '../kit/Primitives';
-import { seasonText } from './BarraTab';
 
 export function LibretaTab() {
   const g = useGame();

@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { BARRIOS } from '../../content/barrios';
 import { PRODUCTS } from '../../content/products';
 import { recipeBuyCount, recipeCost, unlockCost, previewDelta } from '../../engine/actions';
-import { MESES } from '../../engine/calendar';
+import { seasonText } from '../../engine/calendar';
 import { milestonesAt, nextMilestone, recipeMult } from '../../engine/costs';
 import { isAvailable, isOffered, unitPrice } from '../../engine/economy';
 import { fmt, money, rate } from '../../engine/format';
@@ -19,7 +19,7 @@ import { HopSprite } from '../kit/HopSprite';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { PressButton } from '../kit/PressButton';
 import { ProgressBar } from '../kit/ProgressBar';
-import { BUY_BUTTON, BuyLabel } from '../kit/BuyLabel';
+import { BUY_BUTTON_CLASS, BuyLabel } from '../kit/BuyLabel';
 import { Badge, Card, Segmented, Tip, TIP_MARK } from '../kit/Primitives';
 
 export function BuyAmount() {
@@ -87,9 +87,10 @@ export function BarraTab({ showBottleneck }: { showBottleneck: boolean }) {
             <div className="mt-2 flex flex-wrap items-center gap-2 rounded-[6px] border border-dashed border-line px-2.5 py-2 text-[11.5px] text-ink-4">
               <span>Llegarán con otros barrios:</span>
               {later.map((p) => (
-                <Tip key={p.id} tip={<>{p.name} · llega en {BARRIOS[p.fromBarrio].name}</>}>
+                <span key={p.id} className="inline-flex items-center gap-1 text-ink-3">
                   <PixelSprite name={p.sprite} size={16} muted />
-                </Tip>
+                  {p.name} ({BARRIOS[p.fromBarrio].name})
+                </span>
               ))}
             </div>
           )}
@@ -198,9 +199,9 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
               if (ok) purchaseFeedback(btn, rowRef.current, delta, { milestone: milestonesAt(game.state.products[p.id].recipe) > before });
               return ok;
             }}
-            className={BUY_BUTTON}
+            className={BUY_BUTTON_CLASS}
           >
-            <BuyLabel label={`Mejorar${n > 1 ? ` ×${n}` : ''}`} delta={delta} cost={cost} can={can} />
+            <BuyLabel verb="Mejorar" n={n} delta={delta} cost={cost} can={can} />
           </PressButton>
         </div>
       )}
@@ -251,12 +252,6 @@ function PaellaToggle() {
   );
 }
 
-/** "solo de mayo a junio": meses que cubren las quincenas de temporada. */
-export function seasonText(qs: number[]) {
-  const from = MESES[Math.floor(Math.min(...qs) / 2)];
-  const to = MESES[Math.floor(Math.max(...qs) / 2)];
-  return from === to ? `solo en ${from}` : `solo de ${from} a ${to}`;
-}
 
 function LockedCard({ p }: { p: ProductDef }) {
   const g = useGame();
