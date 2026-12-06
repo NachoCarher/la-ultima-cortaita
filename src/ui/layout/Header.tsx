@@ -10,7 +10,7 @@ import { useGame } from '../../store/useGame';
 import { AnimatedNumber } from '../kit/AnimatedNumber';
 import { cajaFloat } from '../kit/fx';
 import { ProgressBar } from '../kit/ProgressBar';
-import { Tip } from '../kit/Primitives';
+import { Tip, TIP_MARK } from '../kit/Primitives';
 import { barLevel } from '../level';
 import { azulejoUrl } from '../../scene/BarScene';
 
@@ -42,7 +42,8 @@ export function Header() {
   const mainEvent = cal.events.find((e) => e !== 'invierno' && e !== 'verano');
 
   return (
-    <header className="relative flex shrink-0 items-center gap-3 border-b border-line px-3 py-2 md:px-4">
+    // mb-[13px]: la cenefa cuelga 9 px bajo el header (8 + borde); 4 px más de aire antes de los KPI
+    <header className="relative mb-[13px] flex shrink-0 items-center gap-3 border-b border-line px-3 py-2 md:px-4">
       <div className="flex min-w-0 items-center gap-2.5">
         <PixelSprite name="logo" size={32} className="md:hidden" />
         <div className="min-w-0">
@@ -69,7 +70,7 @@ export function Header() {
             <span className="text-ink-2">{barrio.name}</span>
             {s.season > 0 && (
               <Tip tip={<>Brunchify contraataca: tras liberar El Salvador, Sevilla vuelve a empezar con reglas extra más duras.</>} side="bottom">
-                <span className="text-gold-2">· Temporada {s.season + 1}</span>
+                <span className="text-gold-2">· <span className={TIP_MARK}>Temporada {s.season + 1}</span></span>
               </Tip>
             )}
             {hasFeature(s, 'calendario') && (
@@ -77,7 +78,7 @@ export function Header() {
             <span className="text-ink-4">·</span>
             <span className="hidden sm:inline">
               <Tip tip={<>Cada jornada dura 30 minutos reales y cuenta como una quincena del calendario.</>} side="bottom">
-                <span>Jornada {cal.j + 1}</span>
+                <span className={TIP_MARK}>Jornada {cal.j + 1}</span>
               </Tip>
             </span>
             <span className="hidden text-ink-4 sm:inline">·</span>

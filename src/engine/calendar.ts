@@ -104,3 +104,10 @@ export function calendar(time: number): Calendar {
 }
 
 export const has = (c: Calendar, e: CalEvent) => c.events.includes(e);
+
+/** "solo de mayo a junio": meses que cubren las quincenas de temporada. */
+export function seasonText(qs: number[]) {
+  const from = MESES[Math.floor(Math.min(...qs) / 2)];
+  const to = MESES[Math.floor(Math.max(...qs) / 2)];
+  return from === to ? `solo en ${from}` : `solo de ${from} a ${to}`;
+}

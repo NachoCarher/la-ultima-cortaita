@@ -2,10 +2,10 @@ import { useRef } from 'react';
 import { BARRIOS } from '../../content/barrios';
 import { PRODUCTS } from '../../content/products';
 import { recipeBuyCount, recipeCost, unlockCost, previewDelta } from '../../engine/actions';
-import { MESES } from '../../engine/calendar';
+import { seasonText } from '../../engine/calendar';
 import { milestonesAt, nextMilestone, recipeMult } from '../../engine/costs';
 import { isAvailable, isOffered, unitPrice } from '../../engine/economy';
-import { fmt, fmtFine, money, rate } from '../../engine/format';
+import { fmt, money, rate } from '../../engine/format';
 import { pricingEnabled } from '../../engine/mods';
 import { hasFeature } from '../../engine/reveal';
 import type { GameEvent, ProductDef } from '../../engine/types';
@@ -19,7 +19,8 @@ import { HopSprite } from '../kit/HopSprite';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { PressButton } from '../kit/PressButton';
 import { ProgressBar } from '../kit/ProgressBar';
-import { Badge, Card, Segmented, Tip } from '../kit/Primitives';
+import { BUY_BUTTON_CLASS, BuyLabel } from '../kit/BuyLabel';
+import { Badge, Card, Segmented, Tip, TIP_MARK } from '../kit/Primitives';
 
 export function BuyAmount() {
   const g = useGame();
@@ -86,9 +87,10 @@ export function BarraTab({ showBottleneck }: { showBottleneck: boolean }) {
             <div className="mt-2 flex flex-wrap items-center gap-2 rounded-[6px] border border-dashed border-line px-2.5 py-2 text-[11.5px] text-ink-4">
               <span>Llegarán con otros barrios:</span>
               {later.map((p) => (
-                <Tip key={p.id} tip={<>{p.name} · llega en {BARRIOS[p.fromBarrio].name}</>}>
+                <span key={p.id} className="inline-flex items-center gap-1 text-ink-3">
                   <PixelSprite name={p.sprite} size={16} muted />
-                </Tip>
+                  {p.name} ({BARRIOS[p.fromBarrio].name})
+                </span>
               ))}
             </div>
           )}
@@ -131,8 +133,8 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
           <HopSprite name={p.sprite} perMin={served} size={32} />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <span className="truncate text-[13px] font-semibold text-ink">{p.name}</span>
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+            <span className="text-[13px] font-semibold leading-tight text-ink">{p.name}</span>
             {!special && lvl > 0 && <span className="pixel shrink-0 whitespace-nowrap text-[9px] text-gold-2">Nv {lvl}</span>}
             {special && <Badge tone="bad">Guiris</Badge>}
             {!available && <Badge>Fuera de temporada</Badge>}
@@ -144,7 +146,7 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
             <p className="text-[11.5px] leading-snug text-ink-3">Fuera de temporada: se sirve {seasonText(p.seasonal)}.</p>
           ) : (
             <Tip tip={p.blurb} className="block w-full">
-              <p className="line-clamp-1 text-[11.5px] text-ink-3">{p.blurb}</p>
+              <p className={`line-clamp-1 text-[11.5px] text-ink-3 ${TIP_MARK}`}>{p.blurb}</p>
             </Tip>
           )}
         </div>
@@ -175,14 +177,14 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
       {pricingEnabled(s) && !special && <PriceSlider id={p.id} />}
 
       {!special && (
-        <div className="mt-2 flex items-center gap-2">
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5">
           <Tip
             tip={<>Mejorar la receta: se cobra más y se pide un poco más, pero también gasta más género. En los niveles 10, 25, 50… pega un salto (×1,6).</>}
             className="block min-w-0 flex-1"
           >
             <div className="w-full">
               <div className="flex justify-between text-[10.5px] text-ink-4">
-                <span>Receta ×{fmt(recipeMult(lvl), true)}</span>
+                <span className={TIP_MARK}>Receta ×{fmt(recipeMult(lvl), true)}</span>
                 <span>×1,6 al nivel {nextM}</span>
               </div>
               <ProgressBar value={mProgress} tone="gold" height={3} className="mt-1" />
@@ -197,13 +199,9 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
               if (ok) purchaseFeedback(btn, rowRef.current, delta, { milestone: milestonesAt(game.state.products[p.id].recipe) > before });
               return ok;
             }}
-            className="w-[128px] shrink-0 text-left"
+            className={BUY_BUTTON_CLASS}
           >
-            <div className="flex items-center justify-between">
-              <span className="pixel text-[11px] leading-[15px]">Mejorar{n > 1 ? ` ×${n}` : ''}</span>
-              {delta >= 0.0005 && <span className="num text-[10.5px] text-olive">+{fmtFine(delta)}</span>}
-            </div>
-            <div className={`num text-[11px] ${can ? 'text-gold' : 'text-ink-3'}`}>{money(cost)}</div>
+            <BuyLabel verb="Mejorar" n={n} delta={delta} cost={cost} can={can} />
           </PressButton>
         </div>
       )}
@@ -254,12 +252,6 @@ function PaellaToggle() {
   );
 }
 
-/** "solo de mayo a junio": meses que cubren las quincenas de temporada. */
-function seasonText(qs: number[]) {
-  const from = MESES[Math.floor(Math.min(...qs) / 2)];
-  const to = MESES[Math.floor(Math.max(...qs) / 2)];
-  return from === to ? `solo en ${from}` : `solo de ${from} a ${to}`;
-}
 
 function LockedCard({ p }: { p: ProductDef }) {
   const g = useGame();
@@ -277,12 +269,12 @@ function LockedCard({ p }: { p: ProductDef }) {
         <PixelSprite name={p.sprite} size={32} muted={!can} />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
-          <span className={`truncate text-[13px] font-semibold ${can ? 'text-ink' : 'text-ink-3'}`}>{p.name}</span>
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+          <span className={`text-[13px] font-semibold leading-tight ${can ? 'text-ink' : 'text-ink-3'}`}>{p.name}</span>
           {can && <Badge tone="new">Nuevo</Badge>}
         </div>
-        <div className="flex min-w-0 items-center gap-1.5 text-[11.5px] text-ink-4">
-          <span className="truncate">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[11.5px] text-ink-4">
+          <span>
             {p.kind === 'bebida' ? 'Bebida' : 'Tapa'} · {money(p.price)}
             {seasonal}
           </span>

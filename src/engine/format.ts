@@ -82,6 +82,8 @@ export const moneyInt = (n: number) => `${fmt(n)} €`;
 export const rate = (n: number) => `${n >= 0 ? '+' : '−'}${fmt(Math.abs(n), true)} €/s`;
 export const pct = (n: number, digits = 0) => `${(n * 100).toFixed(digits).replace('.', ',')} %`;
 export const perMin = (n: number) => `${fmt(n, true)}/min`;
+/** Beneficio extra de una compra: «+0,035 €/s», con decimales finos para las cifras pequeñas. */
+export const rateFine = (n: number) => `+${fmtFine(n)} €/s`;
 
 export function duration(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));

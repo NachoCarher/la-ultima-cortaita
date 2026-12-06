@@ -46,6 +46,10 @@ export function floatText(x: number, y: number, text: string, variant: FloatVari
   el.className = 'pixel num';
   el.style.cssText = `position:absolute;left:${x}px;top:${y}px;transform:translate(-50%,-50%);font-size:${size}px;color:${FLOAT_COLOR[variant]};white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.75),0 0 6px rgba(0,0,0,.45);will-change:transform,opacity;`;
   getLayer().appendChild(el);
+  // que no se salga por los lados: el texto va centrado en x, así que se mueve x hasta que quepa
+  const half = el.offsetWidth / 2 + 8;
+  const vw = document.documentElement.clientWidth;
+  el.style.left = `${Math.min(Math.max(x, half), Math.max(half, vw - half))}px`;
   const drift = (Math.random() - 0.5) * 10;
   const anim = el.animate(
     [

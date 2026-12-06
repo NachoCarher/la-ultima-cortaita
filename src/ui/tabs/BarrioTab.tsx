@@ -129,7 +129,7 @@ function TwistPanel({ t }: { t: TwistId }) {
                     <PixelSprite name={p < 0 ? 'c_brote' : p < 0.5 ? 'c_brote' : c.sprite} size={32} muted={p < 0} />
                     <div className="min-w-0">
                       <div className="text-[12px] font-semibold text-ink">{c.name}</div>
-                      <div className="truncate text-[10.5px] text-ink-4">{km0 ? `Km 0 · ${duration(s.twist.km0Until[i] - s.time)}` : c.products.map((id) => PRODUCT_MAP[id].name).join(', ')}</div>
+                      <div className="text-[10.5px] leading-snug text-ink-4">{km0 ? `Km 0 · ${duration(s.twist.km0Until[i] - s.time)}` : c.products.map((id) => PRODUCT_MAP[id].name).join(', ')}</div>
                     </div>
                   </div>
                   {p >= 0 && !ready && <ProgressBar value={p} tone="olive" height={4} className="mt-1.5" />}

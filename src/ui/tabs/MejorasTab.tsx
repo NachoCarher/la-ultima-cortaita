@@ -41,7 +41,7 @@ export function MejorasTab() {
   return (
     <div className="@container">
       <div className="mb-2 flex items-center justify-between">
-        <p className="text-[12px] text-ink-3">El beneficio solo sube si mejoras lo que te limita. El numerito verde es el beneficio extra que te deja, en €/s.</p>
+        <p className="text-[12px] text-ink-3">El beneficio solo sube si mejoras lo que te limita. El «+… €/s» verde de cada botón es el beneficio extra que te deja cada segundo.</p>
         <BuyAmount />
       </div>
       <div className="grid grid-cols-1 gap-3 @3xl:grid-cols-2">

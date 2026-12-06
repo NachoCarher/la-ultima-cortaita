@@ -60,7 +60,7 @@ export function AjustesTab() {
         <div className="space-y-3">
           <Card title="Cómo se juega">
             <ul className="space-y-1.5 text-[12px] leading-snug text-ink-2">
-              <li>· El bar factura solo. Tú decides en qué se invierte. Los números verdes de los botones son el beneficio extra, en €/s.</li>
+              <li>· El bar factura solo. Tú decides en qué se invierte. El «+… €/s» verde de cada botón es el beneficio extra que deja cada segundo.</li>
               <li>· Mira el Cuello de botella (aforo, barra, cocina, sala o falta de gente) y mejora eso.</li>
               <li>· Cada cortaita que tiras a mano deja un dinerillo. Las de libro, más, y seguidas hacen racha: +1 % de ingresos cada una durante un minuto (hasta +25 %).</li>
               <li>· Tu cuota es lo que facturas (ajustado por tu reputación) frente a lo que factura Brunchify. Al 51 %, se va del barrio y queda liberado.</li>
