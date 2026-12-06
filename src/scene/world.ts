@@ -4,7 +4,7 @@ import { PARROQUIANO_MAP } from '../content/parroquianos';
 import { PRODUCT_MAP } from '../content/products';
 import type { Calendar } from '../engine/calendar';
 import { OPEN_HOUR, SERVICE_HOURS } from '../engine/calendar';
-import type { Flows, GameState, ProductId } from '../engine/types';
+import type { Flows, Franja, GameState, ProductId } from '../engine/types';
 import { bake, type Baked } from './bake';
 import { sceneBus } from './bus';
 import { AZULEJO, SP } from './pal';
@@ -70,6 +70,8 @@ export interface Look {
   navidad: boolean;
   invierno: boolean;
   derbi: boolean;
+  /** franja del día: cambia la calle que se ve por la puerta y la fuerza de las lámparas */
+  franja: Franja;
   parroquianos: string[];
 }
 
@@ -112,6 +114,7 @@ export function lookOf(s: GameState, cal: Calendar): Look {
     navidad: ev.includes('navidad'),
     invierno: ev.includes('invierno'),
     derbi: s.barrio === 6,
+    franja: cal.franja,
     parroquianos: shown,
   };
 }
@@ -359,26 +362,57 @@ function pizarraWall(ctx: Ctx, x: number, y: number, rnd: () => number) {
   ctx.globalAlpha = 1;
 }
 
+/** Fuerza de las lámparas por franja. De día, la de siempre (1,25); al caer la tarde y de noche, más: el bar nunca se oscurece. */
+const LAMP_STRENGTH: Record<Franja, number> = { desayuno: 1.25, mediodia: 1.25, tarde: 1.35, noche: 1.5 };
+
+/** La calle que se ve por la puerta en cada franja: alba, día, tarde y noche. */
+interface Street {
+  sky: string;
+  skyLow: string;
+  /** sol de 3×3 (de noche no hay: salen estrellas) */
+  sun?: { color: string; x: number; y: number };
+  wall: string;
+  wallDark: string;
+  window: string;
+  windowTop: string;
+  /** farola encendida */
+  lamp: boolean;
+}
+const STREET: Record<Franja, Street> = {
+  desayuno: { sky: '#8a7a9a', skyLow: '#d9a27e', sun: { color: '#ffd9a0', x: 3, y: 5 }, wall: '#b88446', wallDark: '#9a6c33', window: '#5a5e6a', windowTop: '#8a93a3', lamp: false },
+  mediodia: { sky: '#7fb0d6', skyLow: '#a9cde6', sun: { color: '#fff1c2', x: 20, y: 1 }, wall: '#d29a4e', wallDark: '#b07e3a', window: '#4a5868', windowTop: '#9fb4c8', lamp: false },
+  tarde: { sky: '#b8664a', skyLow: '#e39a55', sun: { color: '#ffc070', x: 22, y: 5 }, wall: '#b47a3c', wallDark: '#93642e', window: '#e0a850', windowTop: '#ffd890', lamp: true },
+  noche: { sky: '#232a40', skyLow: '#2c3350', wall: '#a8783a', wallDark: '#7d5a2c', window: '#f0c060', windowTop: '#ffe3a0', lamp: true },
+};
+
 function door(ctx: Ctx, L: Layout, look: Look) {
   const x = L.doorX;
   const top = 54;
   const w = 30;
   const hgt = WALL_BASE + 1 - top;
-  // ── La calle de noche ──
-  rect(ctx, x, top, w, hgt, '#232a40');
-  px(ctx, x + 6, top + 3, '#c9c3a8');
-  px(ctx, x + 21, top + 5, '#8f8b7a');
-  // fachada de enfrente, de albero, con su ventana enrejada iluminada
+  // ── La calle, según la hora ──
+  const calle = STREET[look.franja];
+  rect(ctx, x, top, w, hgt, calle.sky);
+  rect(ctx, x, top + 6, w, 3, calle.skyLow);
+  if (calle.sun) {
+    // el sol: bajo al alba y a la tarde, alto a mediodía
+    rect(ctx, x + calle.sun.x, top + calle.sun.y, 3, 3, calle.sun.color);
+  } else {
+    px(ctx, x + 6, top + 3, '#c9c3a8');
+    px(ctx, x + 21, top + 5, '#8f8b7a');
+    px(ctx, x + 14, top + 1, '#8f8b7a');
+  }
+  // fachada de enfrente, de albero, con su ventana enrejada
   const fy = top + 9;
-  rect(ctx, x, fy, w, hgt - 9, '#a8783a');
+  rect(ctx, x, fy, w, hgt - 9, calle.wall);
   rect(ctx, x, fy, w, 2, '#e9e1cf');
-  rect(ctx, x, fy + 2, w, 1, '#7d5a2c');
-  for (let yy = fy + 4; yy < WALL_BASE - 5; yy += 5) for (let xx = x + ((yy / 5) % 2 ? 0 : 3); xx < x + w; xx += 7) px(ctx, xx, yy, '#97692f');
+  rect(ctx, x, fy + 2, w, 1, calle.wallDark);
+  for (let yy = fy + 4; yy < WALL_BASE - 5; yy += 5) for (let xx = x + ((yy / 5) % 2 ? 0 : 3); xx < x + w; xx += 7) px(ctx, xx, yy, calle.wallDark);
   const wx = x + 8;
   const wy = fy + 6;
   rect(ctx, wx - 1, wy - 1, 14, 13, '#e9e1cf');
-  rect(ctx, wx, wy, 12, 11, '#f0c060');
-  rect(ctx, wx, wy, 12, 3, '#ffe3a0');
+  rect(ctx, wx, wy, 12, 11, calle.window);
+  rect(ctx, wx, wy, 12, 3, calle.windowTop);
   for (let k = 0; k < 4; k++) rect(ctx, wx + 1 + k * 3, wy, 1, 11, '#1a1410');
   rect(ctx, wx, wy + 5, 12, 1, '#1a1410');
   rect(ctx, wx - 1, wy + 11, 14, 1, '#1a1410');
@@ -390,6 +424,15 @@ function door(ctx: Ctx, L: Layout, look: Look) {
   rect(ctx, x, WALL_BASE - 4, w, 5, '#5a4a3c');
   rect(ctx, x, WALL_BASE - 4, w, 1, '#8a7560');
   for (let xx = x + 1; xx < x + w; xx += 3) px(ctx, xx, WALL_BASE - 2 + (xx % 2), '#4a3c30');
+  // farola en la esquina: encendida de tarde y de noche, con su charco de luz en la acera
+  const farolaX = x + w - 4;
+  rect(ctx, farolaX, fy + 3, 1, 4, '#2a2a2a');
+  rect(ctx, farolaX - 1, fy + 2, 3, 2, calle.lamp ? '#ffe3a0' : '#4a4a48');
+  if (calle.lamp) {
+    px(ctx, farolaX - 2, fy + 3, '#f0c060');
+    px(ctx, farolaX + 2, fy + 3, '#f0c060');
+    for (let xx = farolaX - 5; xx <= farolaX + 1; xx += 2) px(ctx, xx, WALL_BASE - 3, '#a8916a');
+  }
   if (look.terraza) {
     // sombrilla y velador en la terraza
     rect(ctx, x + 2, fy + 10, 15, 2, '#c4432f');
@@ -734,7 +777,9 @@ export class BarWorld {
 
   private ensure(snap: Snapshot) {
     const look = lookOf(snap.state, snap.cal);
-    const key = JSON.stringify({ ...look, parroquianos: undefined, W: this.W });
+    // la franja cambia la calle de la puerta y la luz: se repinta sin rehacer la disposición ni mover a nadie
+    const key = JSON.stringify({ ...look, parroquianos: undefined, franja: undefined, W: this.W });
+    const franjaChanged = !!this.look && this.look.franja !== look.franja;
     const pk = `${look.barrio}|${look.feria}|${look.invierno}|${look.derbi}|${look.semanaSanta}|${look.calor}`;
     if (pk !== this.poolKey) {
       this.poolKey = pk;
@@ -749,25 +794,33 @@ export class BarWorld {
       this.bgKey = key;
       const oldSpots = this.L?.spots;
       this.L = layout(this.W, look);
-      this.bg = this.paint((ctx) => drawBackground(ctx, this.L, look), true);
-      this.bar = this.paint((ctx) => drawBarra(ctx, this.L, look), true);
+      this.repaint(look);
       // los clientes que estaban sentados en sitios que ya no existen se van
       if (oldSpots) for (const a of this.actors) this.reseat(a);
       this.syncWaiters();
       this.syncRegulars(true);
-    } else if (regularsChanged) {
-      this.syncRegulars(false);
+    } else {
+      if (franjaChanged) this.repaint(look);
+      if (regularsChanged) this.syncRegulars(false);
     }
   }
 
-  private paint(draw: (ctx: Ctx) => void, lit: boolean) {
+  /** Fondo y barra horneados, con la luz de la franja. */
+  private repaint(look: Look) {
+    const strength = LAMP_STRENGTH[look.franja];
+    this.bg = this.paint((ctx) => drawBackground(ctx, this.L, look), strength);
+    this.bar = this.paint((ctx) => drawBarra(ctx, this.L, look), strength);
+  }
+
+  /** Pinta en un lienzo nuevo; con `lamps`, aplica la luz de las lámparas con esa fuerza. */
+  private paint(draw: (ctx: Ctx) => void, lamps?: number) {
     const c = document.createElement('canvas');
     c.width = this.W;
     c.height = H;
     const ctx = c.getContext('2d')!;
     ctx.imageSmoothingEnabled = false;
     draw(ctx);
-    if (lit) light(ctx, this.W, H, this.L.lamps, 1.25);
+    if (lamps) light(ctx, this.W, H, this.L.lamps, lamps);
     return c;
   }
 

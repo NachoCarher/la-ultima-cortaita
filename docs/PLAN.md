@@ -23,6 +23,9 @@ Proyecto personal, en español, para público sevillano y español. Se juega en 
 | Delta de compra (fase 1) | La unidad va dentro del botón: «+82 €/s». En escritorio, al pasar el ratón: «beneficio extra por segundo». |
 | «Liberado» (fase 1) | Sello dorado sobre la barra de cuota, no en la etiqueta. |
 | Carta de la Libreta (fase 1) | Nombre bajo cada sprite. Los no descubiertos salen apagados con «¿?», y con un toque dan una pista de dónde salen (barrio o temporada). |
+| Franja de calendario (fase 2) | Sale en toda pantalla sin columna lateral (< 1280 px). Lleva icono de la franja, jornada, quincena, el evento como chip y una tira de cielo en mini con la aguja. Al tocarla se abre el calendario completo en una hoja inferior. |
+| Cabecera (fase 2) | Por debajo de 1280 px, la segunda línea solo dice barrio y temporada; jornada, quincena, franja y evento van en la franja. |
+| Día y noche (fase 2) | Por la puerta se ve el cielo de cada franja (alba, día, tarde, noche con farola encendida) y las lámparas del bar brillan más de noche. El interior no se oscurece. |
 | Tipografía de cifras | Pixel (Silkscreen) solo en la Caja. El resto de cifras en Inter con `.num`. El pixel se queda para la Caja, los sellos («Nv 12», «Liberado») y los títulos decorativos. |
 | Calendario en móvil | Franja fina bajo los KPI. Al tocarla se abre el calendario completo. |
 | App móvil | PWA después de la fase 2. Sin envoltorio nativo por ahora: riesgo de rechazo en iOS por la guía 4.2 (ver evaluación). |
@@ -60,12 +63,12 @@ Además, los tooltips invisibles (`opacity-0`, `w-max`, posición absoluta) sigu
 | 3 | Cifras de los KPI mezclan pixel y letra normal | [KpiStrip.tsx](../src/ui/layout/KpiStrip.tsx): cifra en `.pixel`, unidad («/min») en Inter, estrellas aparte | 1 ✅ |
 | 4 | Descripciones de productos ilegibles en móvil | `line-clamp-1` + texto completo solo en `Tip` ([BarraTab.tsx](../src/ui/tabs/BarraTab.tsx)) | 1 ✅ |
 | 5 | Poca separación entre la cenefa de azulejos y lo que va debajo | `.cenefa` va absoluta a `-bottom-[9px]` y el `KpiStrip` empieza con `pt-2` | 1 ✅ |
-| 6 | En móvil no hay rastro de época, festivo, jornada ni día/noche | `CalendarCard` solo está en la columna lateral; el header esconde Jornada y quincena | 2 |
+| 6 | En móvil no hay rastro de época, festivo, jornada ni día/noche | `CalendarCard` solo está en la columna lateral; el header esconde Jornada y quincena | 2 ✅ |
 | 7 | «Liberado» no se lee en la tarjeta de cuota | La etiqueta del `Tile` lleva `truncate` y comparte línea con «Cuota en San Bernardo» | 1 ✅ |
 | 8 | Títulos y descripciones cortados (p. ej. Altramuces) | `truncate` en [UpgradeRow.tsx](../src/ui/tabs/UpgradeRow.tsx), botón fijo de 124 px | 1 ✅ |
 | 9 | Número verde «+82,2» en el botón sin explicar | Es `previewDelta`: el beneficio extra en €/s que daría la compra. Sale sin unidad ni etiqueta | 1 ✅ |
 | 10 | Parroquianos poco llamativos y poco personalizados | Se pintan como un cliente más ([world.ts](../src/scene/world.ts), `parroquianoCfg`) y no tienen frases propias (salvo el cuñao) | 4 y 5 |
-| 11 | No se ve la etiqueta de temporada en el header | Es la del evento (`EVENT_LABEL`, p. ej. «Temporada de caracoles»): la línea entera es `truncate` y se corta | 2 |
+| 11 | No se ve la etiqueta de temporada en el header | Es la del evento (`EVENT_LABEL`, p. ej. «Temporada de caracoles»): la línea entera es `truncate` y se corta | 2 ✅ |
 | 12 | El «+X €» de la cortaita se sale de pantalla con 4+ cifras | `floatText` ([fx.ts](../src/ui/kit/fx.ts)) centra el texto en el vaso, pegado al borde izquierdo, y no lo ajusta al viewport | 1 ✅ |
 | 13 | Criaderas y Solera mal explicadas | `blurb` sueltos en [criaderas.ts](../src/content/criaderas.ts), sin decir qué tienes ahora ni qué ganas con el siguiente nivel | 3 |
 | 14 | No está claro cómo mejorar la Sala | Mejoras tiene grupos para barra, cocina, aforo y clientela, pero no para sala: la sala son Camareros y PDA, en **Equipo** | 3 |
@@ -198,16 +201,24 @@ Hay que revisar también el teletipo y los toasts.
 
 ### Fase 2 · El calendario en móvil — notas 6, 11
 
-- [ ] **Franja de calendario compacta** bajo los KPI en móvil:
+- [x] **Franja de calendario compacta** bajo los KPI en móvil:
   - icono de día o noche según la franja;
   - «Jornada 12 · 2ª quincena de abril»;
   - evento activo como chip completo;
   - barra de progreso de la jornada.
-- [ ] Al tocarla se abre `CalendarCard` en una hoja inferior.
-- [ ] El chip del evento en el header nunca se trunca: si no cabe, pasa a la franja de calendario.
-- [ ] Ciclo día/noche en la cámara.
+- [x] Al tocarla se abre `CalendarCard` en una hoja inferior.
+- [x] El chip del evento en el header nunca se trunca: si no cabe, pasa a la franja de calendario.
+- [x] Ciclo día/noche en la cámara.
   - Hoy solo el reloj de pared sigue la hora. La calle que se ve por la puerta está siempre de noche (`door()` en [world.ts](../src/scene/world.ts)).
   - Hacer que el cielo, la luz y las farolas sigan la franja, para que se note también sin leer.
+
+> **Hecha** en la rama `fase-2-calendario-movil`. Comprobada a 375, 430 y 1024 px con la partida «Arenal», y la calle en las cuatro franjas.
+> Cambios sobre lo previsto:
+> - Por debajo de 1280 px, el evento ya no está en la cabecera: va en la franja, con todos los eventos (también verano e invierno, que cambian la carta). Desde 1280 px la línea de la cabecera pasa a dos renglones antes que cortar el chip.
+> - Por debajo de 400 px se esconde el logo de la cabecera para que el título quepa entero.
+> - La calle cambia de cielo, sol, fachada y ventana; la farola de la esquina se enciende de tarde (ya anochece) y de noche. Las lámparas del bar brillan como siempre de día y más de tarde y de noche. Al cambiar de franja solo se repinta el fondo: nadie se mueve de su sitio.
+> - La hoja del calendario deja la página de detrás inerte mientras está abierta (el foco no se escapa).
+> - Arreglo de la fase 1: el texto del globo ya no se suma al nombre de lo que lo abre en los lectores de pantalla.
 
 **Hecho cuando** en móvil, sin cambiar de pestaña, se ve en qué jornada, quincena, franja y evento estás.
 

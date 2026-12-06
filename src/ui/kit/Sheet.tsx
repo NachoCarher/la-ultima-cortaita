@@ -1,0 +1,53 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+
+/**
+ * Hoja que sube desde abajo (móvil y tableta). Se cierra con la ✕, tocando fuera o con Escape.
+ * Al abrirse, el foco entra en la hoja y la página de detrás queda inerte (ni foco ni toques);
+ * al cerrarse, vuelve a quien la abrió.
+ */
+export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const panel = useRef<HTMLDivElement>(null);
+  // el padre se repinta a menudo (bucle del juego): el efecto no depende de la identidad de onClose
+  const close = useRef(onClose);
+  close.current = onClose;
+
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    const root = document.getElementById('root');
+    root?.setAttribute('inert', '');
+    panel.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close.current();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      root?.removeAttribute('inert');
+      opener?.focus?.();
+    };
+  }, []);
+
+  return createPortal(
+    <div className="fixed inset-0 z-[65] flex items-end justify-center bg-black/50 backdrop-blur-[2px] animate-fade-in" onClick={onClose}>
+      <div
+        ref={panel}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+        className="card animate-rise max-h-[85vh] w-full max-w-[520px] overflow-y-auto rounded-b-none border-b-0 pb-[max(12px,env(safe-area-inset-bottom))] shadow-2xl shadow-black/60 outline-none"
+      >
+        <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
+          <h2 className="pixel text-[10px] uppercase leading-[16px] tracking-[0.06em] text-ink-3">{title}</h2>
+          <button onClick={onClose} aria-label="Cerrar" className="grid h-8 w-8 place-items-center rounded-[4px] text-ink-3 hover:bg-surface-3 hover:text-ink">
+            ✕
+          </button>
+        </div>
+        <div className="p-3">{children}</div>
+      </div>
+    </div>,
+    document.body,
+  );
+}

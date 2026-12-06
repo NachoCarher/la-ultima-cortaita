@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { BARRIOS } from '../../content/barrios';
-import { EVENT_EFFECT, EVENT_LABEL, FRANJAS } from '../../engine/calendar';
+import { datedEvents, EVENT_EFFECT, EVENT_LABEL, FRANJAS } from '../../engine/calendar';
 import { libreta } from '../../engine/completion';
 import { fmt, moneyCaja } from '../../engine/format';
 import { PixelSprite } from '../../sprites/PixelSprite';
@@ -11,6 +11,7 @@ import { AnimatedNumber } from '../kit/AnimatedNumber';
 import { cajaFloat } from '../kit/fx';
 import { ProgressBar } from '../kit/ProgressBar';
 import { Tip, TIP_MARK } from '../kit/Primitives';
+import { EVENT_CHIP } from '../panels/sky';
 import { barLevel } from '../level';
 import { azulejoUrl } from '../../scene/BarScene';
 
@@ -39,13 +40,14 @@ export function Header() {
 
   const barrio = BARRIOS[s.barrio];
   const franja = FRANJAS[cal.franjaIndex];
-  const mainEvent = cal.events.find((e) => e !== 'invierno' && e !== 'verano');
+  const mainEvent = datedEvents(cal)[0];
 
   return (
     // mb-[13px]: la cenefa cuelga 9 px bajo el header (8 + borde); 4 px más de aire antes de los KPI
     <header className="relative mb-[13px] flex shrink-0 items-center gap-3 border-b border-line px-3 py-2 md:px-4">
       <div className="flex min-w-0 items-center gap-2.5">
-        <PixelSprite name="logo" size={32} className="md:hidden" />
+        {/* por debajo de 400 px no cabe junto al título y la caja */}
+        <PixelSprite name="logo" size={32} className="hidden min-[400px]:block md:hidden" />
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <h1 className="truncate text-[14px] font-semibold sm:text-[15px] leading-[20px] tracking-tight text-ink">La Última Cortaita</h1>
@@ -66,31 +68,30 @@ export function Header() {
               </div>
             )}
           </div>
-          <div className="flex items-center gap-1.5 truncate text-[11.5px] text-ink-3">
+          <div className="flex flex-wrap items-center gap-x-1.5 text-[11.5px] text-ink-3">
             <span className="text-ink-2">{barrio.name}</span>
             {s.season > 0 && (
               <Tip tip={<>Brunchify contraataca: tras liberar El Salvador, Sevilla vuelve a empezar con reglas extra más duras.</>} side="bottom">
                 <span className="text-gold-2">· <span className={TIP_MARK}>Temporada {s.season + 1}</span></span>
               </Tip>
             )}
+            {/* sin columna lateral, el calendario va en su franja bajo los KPI (CalendarStrip) */}
             {hasFeature(s, 'calendario') && (
-              <>
-            <span className="text-ink-4">·</span>
-            <span className="hidden sm:inline">
-              <Tip tip={<>Cada jornada dura 30 minutos reales y cuenta como una quincena del calendario.</>} side="bottom">
-                <span className={TIP_MARK}>Jornada {cal.j + 1}</span>
-              </Tip>
-            </span>
-            <span className="hidden text-ink-4 sm:inline">·</span>
-            <span className="hidden lg:inline">{cal.label}</span>
-            <span className="hidden text-ink-4 lg:inline">·</span>
-            <span>{franja.label}</span>
-            {mainEvent && (
-              <Tip tip={<>{EVENT_LABEL[mainEvent]}: {EVENT_EFFECT[mainEvent]}.</>} side="bottom">
-                <span className="ml-1 rounded-[3px] bg-wood-2/60 px-1 text-[10.5px] text-beer">{EVENT_LABEL[mainEvent]}</span>
-              </Tip>
-            )}
-              </>
+              <span className="hidden flex-wrap items-center gap-x-1.5 xl:inline-flex">
+                <span className="text-ink-4">·</span>
+                <Tip tip={<>Cada jornada dura 30 minutos reales y cuenta como una quincena del calendario.</>} side="bottom">
+                  <span className={TIP_MARK}>Jornada {cal.j + 1}</span>
+                </Tip>
+                <span className="text-ink-4">·</span>
+                <span>{cal.label}</span>
+                <span className="text-ink-4">·</span>
+                <span>{franja.label}</span>
+                {mainEvent && (
+                  <Tip tip={<>{EVENT_LABEL[mainEvent]}: {EVENT_EFFECT[mainEvent]}.</>} side="bottom">
+                    <span className={`ml-1 ${EVENT_CHIP}`}>{EVENT_LABEL[mainEvent]}</span>
+                  </Tip>
+                )}
+              </span>
             )}
           </div>
         </div>
