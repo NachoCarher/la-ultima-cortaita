@@ -13,9 +13,12 @@ npm install --no-package-lock --registry=https://registry.npmjs.org/   # ver «O
 npm run dev          # http://localhost:5173
 npm test             # Vitest (tests/engine)
 npm run build        # tsc -b + vite build (también es la comprobación de tipos)
-npm run simulate     # simulador de balance; CAL=1 sugiere valores de rival por barrio
+npm run simulate     # simulador de balance; CAL=1 sugiere valores de rival por barrio; PERFIL=casual, RESUMEN=1
+npm run ritmo        # métricas de ritmo de los perfiles oficina y casual (pegar en cada PR)
 npx tsx scripts/growth.ts   # crecimiento dentro de una sola apertura
 ```
+
+**Partidas de prueba:** `?fixture=inicio|triana|arenal|temporada2` las carga en desarrollo; en la web publicada, `?debug` abre un panel que las carga guardando antes una copia de la partida. Se generan con el motor en [src/dev/fixtures.ts](src/dev/fixtures.ts). En desarrollo y con `?debug`, `window.__desbordes()` lista lo que se sale por los lados. La lista de comprobación de móvil está en [docs/PLAN.md](docs/PLAN.md).
 
 Antes de dar algo por terminado, ejecuta `npm test` y `npm run build`. No hay linter configurado. TypeScript está en modo `strict` con `noUnusedLocals` y `noUnusedParameters`.
 
@@ -65,6 +68,10 @@ tests/engine/ Tests del motor y de los sprites.
 - **Estilo**: los colores son tokens de Tailwind en `@theme` ([styles/index.css](src/styles/index.css)), con paleta de «madera de noche»: `bg`, `surface`, `ink`, `gold`, `olive`… Usa esos tokens y no hex sueltos. Las animaciones van con el kit propio ([ui/kit/fx.ts](src/ui/kit/fx.ts), Web Animations API), sin librerías nuevas. Respeta `prefers-reduced-motion`.
 - **Dependencias**: el proyecto tiene muy pocas a propósito (React y fuentes). No añadas ninguna sin preguntar.
 - **Diseño adaptable**: hay columna lateral fija a ≥1280 px, navegación inferior en móvil y soporte táctil ([ui/kit/touch.ts](src/ui/kit/touch.ts)).
+
+## Trabajo pendiente
+
+El plan de mejoras en curso (legibilidad en móvil, explicaciones, pixel art, eventos, freidora y balance de la Solera) está en [docs/PLAN.md](docs/PLAN.md). Está ordenado por fases e incluye las decisiones ya tomadas y la causa de cada incidencia. Antes de tocar algo de esa lista, léelo y marca la incidencia como hecha en el mismo commit.
 
 ## Idioma y tono
 

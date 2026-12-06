@@ -31,6 +31,51 @@ export function loadLocal(): GameState | null {
   }
 }
 
+// ── Copia de seguridad (antes de cargar una partida de prueba) ──
+export const BACKUP_KEY = 'luc.save.backup';
+/** Id de la partida de prueba cargada ahora mismo (si la hay). */
+export const FIXTURE_KEY = 'luc.fixture';
+
+/** Guarda la partida actual aparte. Si ya hay una de prueba cargada, no pisa la copia buena. */
+export function backupLocal(s: GameState): boolean {
+  try {
+    if (localStorage.getItem(FIXTURE_KEY) && localStorage.getItem(BACKUP_KEY)) return true;
+    localStorage.setItem(BACKUP_KEY, serialize(s));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function loadBackup(): GameState | null {
+  try {
+    const raw = localStorage.getItem(BACKUP_KEY);
+    return raw ? deserialize(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setFixtureMark(id: string | null) {
+  try {
+    if (id) localStorage.setItem(FIXTURE_KEY, id);
+    else {
+      localStorage.removeItem(FIXTURE_KEY);
+      localStorage.removeItem(BACKUP_KEY);
+    }
+  } catch {
+    /* nada */
+  }
+}
+
+export function fixtureMark(): string | null {
+  try {
+    return localStorage.getItem(FIXTURE_KEY);
+  } catch {
+    return null;
+  }
+}
+
 export function clearLocal() {
   try {
     localStorage.removeItem(SAVE_KEY);

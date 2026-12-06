@@ -6,7 +6,7 @@ import type { Mods } from '../engine/mods';
 import { simulateOffline, type OfflineReport } from '../engine/offline';
 import { startSeason, traspaso } from '../engine/prestige';
 import { counterRival } from '../engine/rival';
-import { clearLocal, exportSave, importSave, loadLocal, saveLocal } from '../engine/save';
+import { backupLocal, clearLocal, exportSave, importSave, loadBackup, loadLocal, saveLocal, setFixtureMark } from '../engine/save';
 import { revealFeatures } from '../engine/reveal';
 import { createInitialState } from '../engine/state';
 import { peek, tick } from '../engine/tick';
@@ -323,17 +323,42 @@ class GameStore {
 
   importCode(code: string) {
     const next = importSave(code);
+    // la partida importada pasa a ser la de verdad: la copia de antes de las pruebas ya no vale
+    setFixtureMark(null);
+    this.replaceState(next);
+  }
+
+  /** Cambia la partida entera (importar, reiniciar, partidas de prueba) y la guarda. */
+  private replaceState(next: GameState) {
     this.state = next;
+    this.offlineReport = null;
     this.save();
     this.commit();
   }
 
+  // ── Partidas de prueba (?debug) ──
+  /** Sustituye la partida por una de prueba, guardando antes una copia de la de verdad. */
+  loadFixture(id: string, next: GameState): boolean {
+    this.save();
+    if (!backupLocal(this.state)) return false;
+    setFixtureMark(id);
+    this.replaceState(next);
+    return true;
+  }
+
+  /** Vuelve a la partida de verdad que se guardó al cargar la primera de prueba. */
+  restoreBackup(): boolean {
+    const prev = loadBackup();
+    if (!prev) return false;
+    setFixtureMark(null);
+    this.replaceState(prev);
+    return true;
+  }
+
   reset() {
     clearLocal();
-    this.state = createInitialState();
-    this.offlineReport = null;
-    this.save();
-    this.commit();
+    setFixtureMark(null);
+    this.replaceState(createInitialState());
   }
 
   calendarNow() {
