@@ -78,7 +78,7 @@ export function DatosTab() {
             {sold.map(([id, v]) => (
               <div key={id} className="flex items-center gap-2">
                 <PixelSprite name={PRODUCT_MAP[id].sprite} size={16} />
-                <span className="w-[120px] truncate text-[12px] text-ink-2">{PRODUCT_MAP[id].name}</span>
+                <span className="w-[120px] shrink-0 text-[12px] leading-tight text-ink-2 max-sm:w-[96px]">{PRODUCT_MAP[id].name}</span>
                 <div className="flex-1">
                   <ProgressBar value={v / maxSold} tone="gold" height={5} />
                 </div>

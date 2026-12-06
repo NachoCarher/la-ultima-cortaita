@@ -6,7 +6,7 @@ import type { PourQuality } from '../../engine/types';
 import { game } from '../../store/game';
 import { TOUCH } from '../kit/touch';
 import { useGame } from '../../store/useGame';
-import { burstAt, cajaFloat, floatAt, flyChip, PALETTES } from '../kit/fx';
+import { burstAt, cajaFloat, floatText, flyChip, PALETTES } from '../kit/fx';
 import { sceneBus } from '../../scene/bus';
 
 const FILL_TIME = 1.35; // s hasta llenar el vaso
@@ -69,7 +69,9 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
       const el = glassRef.current;
       const txt = `+${fmt(res.amount, true)} €`;
       const perfect = res.quality === 'perfecta';
-      floatAt(el, txt, perfect ? 'gold' : 'money', { dy: -30, size: perfect ? 15 : 13, duration: 1800 });
+      // por encima del vaso, no tapando la espuma
+      const r = el?.getBoundingClientRect();
+      if (r) floatText(r.left + r.width / 2, r.top - 12, txt, perfect ? 'gold' : 'money', { size: perfect ? 15 : 13, duration: 1800 });
       if (perfect) burstAt(el, { count: 16, colors: PALETTES.espuma, up: 190 });
       // El dinero viaja a la caja y allí se apunta, con tiempo pa leerlo
       setTimeout(() => flyChip(el, '#kpi-caja', txt, () => cajaFloat(txt, perfect ? 'gold' : 'money')), 260);

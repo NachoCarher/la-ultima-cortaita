@@ -36,7 +36,7 @@ export const STEPS: Step[] = [
   {
     id: 'receta',
     goal: 'Mejora la receta de la cortaita',
-    say: 'Con lo que vayas haciendo, mejora la receta (botón «Mejorar» de la Cortaita): se cobra más y se pide más. Eso sí, también gasta más género. El numerito verde del botón es el beneficio extra que te deja, en €/s.',
+    say: 'Con lo que vayas haciendo, mejora la receta (botón «Mejorar» de la Cortaita): se cobra más y se pide más. Eso sí, también gasta más género. El «+… €/s» verde del botón es el beneficio extra que te deja cada segundo.',
     target: '[data-tuto="receta-cortaita"]',
     tab: 'barra',
     done: (s) => s.products.cortaita.recipe >= 1,
@@ -87,7 +87,7 @@ export const FINAL_SAY =
 /** Explicación de cada sección la primera vez que se abre (en boca de Manolo). */
 export const SECTION_TIPS: Partial<Record<TabId, string>> = {
   mejoras:
-    'Aquí se compra lo que hace crecer el bar: grifos (barra), fogones (cocina), mesas (aforo) y lo que trae gente (clientela). El numerito verde es el beneficio extra que te deja, en €/s. Compra lo que te frena, no lo más bonito.',
+    'Aquí se compra lo que hace crecer el bar: grifos (barra), fogones (cocina), mesas (aforo) y lo que trae gente (clientela). El «+… €/s» verde de cada botón es el beneficio extra que te deja cada segundo. Compra lo que te frena, no lo más bonito.',
   equipo:
     'Los camareros llevan las comandas a las mesas (eso es la sala), los cocineros sacan tapas y el camarero de barra echa una mano en el grifo. Más adelante podrás contratar un encargado que compra por ti.',
   barrio:

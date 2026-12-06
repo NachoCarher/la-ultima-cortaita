@@ -2,11 +2,13 @@ import { ACHIEVEMENTS } from '../../content/achievements';
 import { BARRIOS } from '../../content/barrios';
 import { PARROQUIANOS } from '../../content/parroquianos';
 import { PRODUCTS } from '../../content/products';
+import type { ProductDef } from '../../engine/types';
 import { libreta } from '../../engine/completion';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
 import { ProgressBar } from '../kit/ProgressBar';
-import { Card, Tip } from '../kit/Primitives';
+import { Card, Tip, TIP_MARK } from '../kit/Primitives';
+import { seasonText } from './BarraTab';
 
 export function LibretaTab() {
   const g = useGame();
@@ -66,7 +68,7 @@ export function LibretaTab() {
                     <PixelSprite name={p.sprite} size={32} />
                   </div>
                   <div className="min-w-0">
-                    <div className={`truncate text-[12.5px] font-semibold ${has ? 'text-ink' : 'text-ink-4'}`}>{has ? p.name : '¿Quién será?'}</div>
+                    <div className={`text-[12.5px] font-semibold leading-tight ${has ? 'text-ink' : 'text-ink-4'}`}>{has ? p.name : '¿Quién será?'}</div>
                     <div className="text-[11.5px] leading-snug text-ink-3">{has ? p.blurb : p.hint}</div>
                     {has && <div className="text-[11px] text-olive">{p.bonusText}</div>}
                   </div>
@@ -81,26 +83,29 @@ export function LibretaTab() {
               {BARRIOS.map((b, i) => {
                 const done = s.libreta.barrios[i];
                 return (
-                  <div key={b.id} className="flex items-center gap-2 text-[12px]">
-                    <span className={`h-[8px] w-[8px] rounded-[1px] ${done ? 'bg-gold' : i === s.barrio ? 'bg-olive' : 'bg-line-2'}`} />
-                    <span className={done ? 'text-ink' : 'text-ink-3'}>
-                      {i + 1}. {b.name}
+                  <div key={b.id} className="flex items-baseline gap-2 text-[12px]">
+                    <span className={`h-[8px] w-[8px] shrink-0 rounded-[1px] ${done ? 'bg-gold' : i === s.barrio ? 'bg-olive' : 'bg-line-2'}`} />
+                    <span className="min-w-0 leading-snug">
+                      <span className={done ? 'text-ink' : 'text-ink-3'}>
+                        {i + 1}. {b.name}
+                      </span>
+                      <span className="text-[11px] text-ink-4"> · {b.twist}</span>
                     </span>
-                    <span className="truncate text-[11px] text-ink-4">· {b.twist}</span>
                   </div>
                 );
               })}
             </div>
           </Card>
           <Card skin="comanda" title="Carta" right={<span className="num text-[11px] text-ink-3">{lib.products[0]}/20</span>}>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-x-1 gap-y-2">
               {PRODUCTS.filter((p) => !p.special).map((p) => {
                 const has = !!s.libreta.products[p.id];
                 return (
-                  <Tip key={p.id} tip={has ? <><b className="text-ink">{p.name}</b> · {p.blurb}</> : '¿?'}>
+                  <Tip key={p.id} tip={has ? p.blurb : cartaHint(p)} className="flex-col items-center gap-1">
                     <span className={`rounded-[5px] border p-1 ${has ? 'border-line bg-surface-2' : 'border-dashed border-line/70'}`}>
                       <PixelSprite name={p.sprite} size={32} muted={!has} />
                     </span>
+                    <span className={`text-center text-[10.5px] leading-tight ${TIP_MARK} ${has ? 'text-ink-2' : 'text-ink-4'}`}>{has ? p.name : '¿?'}</span>
                   </Tip>
                 );
               })}
@@ -114,7 +119,7 @@ export function LibretaTab() {
                   <div key={a.id} className="flex items-start gap-2 rounded-[5px] px-1.5 py-1">
                     <PixelSprite name="star" size={16} muted={!has} className="mt-0.5" />
                     <div className="min-w-0">
-                      <div className={`truncate text-[12px] font-medium ${has ? 'text-ink' : 'text-ink-3'}`}>{a.name}</div>
+                      <div className={`text-[12px] font-medium leading-tight ${has ? 'text-ink' : 'text-ink-3'}`}>{a.name}</div>
                       <div className="text-[11px] leading-snug text-ink-4">{a.blurb}</div>
                     </div>
                   </div>
@@ -126,4 +131,10 @@ export function LibretaTab() {
       </div>
     </div>
   );
+}
+
+/** Pista de un producto aún sin descubrir: de qué barrio llega y, si es de temporada, cuándo. */
+function cartaHint(p: ProductDef) {
+  const where = p.fromBarrio > 0 ? `Llega en ${BARRIOS[p.fromBarrio].name}` : 'Se pone en carta desde la Barra, cuando haya caja';
+  return p.seasonal ? `${where}. Se sirve ${seasonText(p.seasonal)}.` : `${where}.`;
 }

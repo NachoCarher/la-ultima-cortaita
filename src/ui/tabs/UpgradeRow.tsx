@@ -2,14 +2,15 @@ import { useRef } from 'react';
 import { UPGRADE_MAP } from '../../content/upgrades';
 import { previewDelta, upgradeBuyCount, upgradeCost, upgradeLevelCap } from '../../engine/actions';
 import { additiveAt, milestonesAt, nextMilestone } from '../../engine/costs';
-import { fmt, fmtFine, money } from '../../engine/format';
+import { fmt } from '../../engine/format';
 import { game } from '../../store/game';
 import { useGame } from '../../store/useGame';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { purchaseFeedback } from '../kit/feedback';
 import { PressButton } from '../kit/PressButton';
 import { ProgressBar } from '../kit/ProgressBar';
-import { Badge, Tip } from '../kit/Primitives';
+import { BUY_BUTTON, BuyLabel } from '../kit/BuyLabel';
+import { Badge, Tip, TIP_MARK } from '../kit/Primitives';
 
 const UNIT: Record<string, string> = {
   aforo: 'clientes/min',
@@ -68,20 +69,20 @@ export function UpgradeRow({ id, extra }: { id: string; extra?: string }) {
   const hire = id === 'encargado';
 
   return (
-    <div ref={rowRef} className="flex items-center gap-2.5 rounded-[6px] px-2 py-2 transition-colors hover:bg-surface-2/60">
+    <div ref={rowRef} className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-[6px] px-2 py-2 transition-colors hover:bg-surface-2/60">
       <div className="rounded-[5px] border border-line bg-surface-2 p-1">
         <PixelSprite name={u.sprite} size={32} muted={lvl === 0 && !can} />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
           <Tip tip={u.blurb} className="min-w-0">
-            <span className={`block truncate text-[13px] font-semibold ${lvl > 0 ? 'text-ink' : 'text-ink-2'}`}>{u.name}</span>
+            <span className={`text-[13px] font-semibold leading-tight ${TIP_MARK} ${lvl > 0 ? 'text-ink' : 'text-ink-2'}`}>{u.name}</span>
           </Tip>
           {lvl > 0 && !oneShot && <span className="pixel shrink-0 whitespace-nowrap text-[9px] text-gold-2">Nv {lvl}</span>}
           {oneShot && lvl > 0 && <Badge tone="olive">{hire ? 'Contratado' : 'Instalado'}</Badge>}
           {lvl === 0 && can && <Badge tone="new">Nuevo</Badge>}
         </div>
-        <div className="truncate text-[11.5px] text-ink-3">
+        <div className="text-[11.5px] leading-snug text-ink-3">
           {extra ?? (effectText(id, lvl) || u.blurb)}
           {lvl > 0 && totalText(id, lvl) && <span className="text-ink-4"> · total {totalText(id, lvl)}</span>}
         </div>
@@ -104,13 +105,9 @@ export function UpgradeRow({ id, extra }: { id: string; extra?: string }) {
             if (ok) purchaseFeedback(btn, rowRef.current, delta, { milestone: additive && milestonesAt(game.state.upgrades[id]) > before });
             return ok;
           }}
-          className="w-[124px] shrink-0 text-left"
+          className={BUY_BUTTON}
         >
-          <div className="flex items-center justify-between gap-1">
-            <span className="pixel text-[11px] leading-[15px]">{oneShot ? (hire ? 'Contratar' : 'Comprar') : lvl === 0 ? 'Comprar' : 'Mejorar'}{n > 1 ? ` ×${n}` : ''}</span>
-            {delta >= 0.0005 && <span className="num text-[10.5px] text-olive">+{fmtFine(delta)}</span>}
-          </div>
-          <div className={`num text-[11px] ${can ? 'text-gold' : 'text-ink-3'}`}>{money(cost)}</div>
+          <BuyLabel label={`${oneShot ? (hire ? 'Contratar' : 'Comprar') : lvl === 0 ? 'Comprar' : 'Mejorar'}${n > 1 ? ` ×${n}` : ''}`} delta={delta} cost={cost} can={can} />
         </PressButton>
       )}
     </div>

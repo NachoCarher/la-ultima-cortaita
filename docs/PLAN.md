@@ -19,6 +19,10 @@ Proyecto personal, en español, para público sevillano y español. Se juega en 
 | Ritmo | Se mide desde la fase 0 con el simulador (perfil casual incluido). Cada PR muestra cómo cambia. Los arreglos de balance van en la fase 8. |
 | Partidas de prueba | Se pueden cargar también en la web publicada, escondidas tras `?debug`. Avisan de que sustituyen tu partida y guardan antes una copia de seguridad. |
 | Tooltips | Lo esencial, siempre visible: nombres, efectos y lo que da cada compra. Lore y detalles, en un globo que se abre con un toque. |
+| Globo (fase 1) | Los textos que abren globo llevan un subrayado punteado discreto, como una abreviatura. En escritorio también se abren al pasar el ratón y con el foco del teclado. |
+| Delta de compra (fase 1) | La unidad va dentro del botón: «+82 €/s». En escritorio, al pasar el ratón: «beneficio extra por segundo». |
+| «Liberado» (fase 1) | Sello dorado sobre la barra de cuota, no en la etiqueta. |
+| Carta de la Libreta (fase 1) | Nombre bajo cada sprite. Los no descubiertos salen apagados con «¿?», y con un toque dan una pista de dónde salen (barrio o temporada). |
 | Tipografía de cifras | Pixel (Silkscreen) solo en la Caja. El resto de cifras en Inter con `.num`. El pixel se queda para la Caja, los sellos («Nv 12», «Liberado») y los títulos decorativos. |
 | Calendario en móvil | Franja fina bajo los KPI. Al tocarla se abre el calendario completo. |
 | App móvil | PWA después de la fase 2. Sin envoltorio nativo por ahora: riesgo de rechazo en iOS por la guía 4.2 (ver evaluación). |
@@ -149,6 +153,11 @@ Para cada fase que toque la interfaz:
 5. Header, KPI, grifo y navegación inferior sin solaparse con la isla dinámica ni con la barra de Safari.
 
 ### Fase 1 · Legibilidad en móvil (solo UI) — notas 2, 3, 4, 5, 7, 8, 9, 12, 16
+
+> **Hecha** en la rama `fase-1-legibilidad-movil`. Comprobada con la partida «Arenal» a 430, 375 y 1024 px: ninguna pestaña se desborda (antes, la Libreta medía 489 px en 406).
+> Cambios sobre lo previsto:
+> - En móvil, el botón de compra baja a su propia línea a todo lo ancho, con la acción, lo que da y el precio en una sola fila. El efecto queda bajo el nombre.
+> - El título «La Última Cortaita» y el chip del evento aún se cortan a 375 px. Es el header, y va con la fase 2 (nota 11).
 
 1. **Lo esencial, a la vista.**
    - Nombres sin `truncate` en móvil: hasta 2 líneas.

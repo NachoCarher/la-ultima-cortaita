@@ -45,21 +45,7 @@ export function Badge({ children, tone = 'muted', className = '' }: { children: 
   return <span className={`pixel inline-flex shrink-0 items-center whitespace-nowrap rounded-[3px] border px-1 py-px text-[9px] uppercase leading-none ${t} ${className}`}>{children}</span>;
 }
 
-export function Tip({ children, tip, className = '', side = 'top' }: { children: ReactNode; tip: ReactNode; className?: string; side?: 'top' | 'bottom' }) {
-  return (
-    <span className={`group/tip relative inline-flex ${className}`}>
-      {children}
-      <span
-        role="tooltip"
-        className={`pointer-events-none absolute left-1/2 z-50 w-max max-w-[240px] -translate-x-1/2 rounded-[5px] border border-line-2 bg-bg-2 px-2 py-1.5 text-[12px] leading-snug text-ink-2 opacity-0 shadow-xl shadow-black/40 transition-opacity duration-150 group-hover/tip:opacity-100 ${
-          side === 'top' ? 'bottom-[calc(100%+6px)]' : 'top-[calc(100%+6px)]'
-        }`}
-      >
-        {tip}
-      </span>
-    </span>
-  );
-}
+export { Tip, TIP_MARK } from './Tip';
 
 export function Segmented<T extends string | number>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (

@@ -21,7 +21,7 @@ export function RivalCard() {
         <PixelSprite name="aguacate" size={32} />
         <div className="min-w-0 flex-1">
           <div className="text-[13px] font-semibold text-ink">Brunchify</div>
-          <div className="truncate text-[11px] text-ink-3">“Brunch con propósito™” · CEO {CEO}</div>
+          <div className="text-[11px] leading-snug text-ink-3">“Brunch con propósito™” · CEO {CEO}</div>
         </div>
         <PixelSprite name="pelayo" size={32} />
       </div>
@@ -56,7 +56,7 @@ export function RivalCard() {
               <div className="mt-2 text-[10.5px] uppercase tracking-wider text-ink-3">Contraprogramar (anula la campaña)</div>
               <PressButton variant="olive" affordable={s.cash >= cost} onPress={() => g.counterRival()} particles className="mt-1 w-full text-left">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate">{active.counter}</span>
+                  <span className="min-w-0">{active.counter}</span>
                   <span className="num shrink-0 text-gold">{money(cost)}</span>
                 </div>
               </PressButton>
