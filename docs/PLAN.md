@@ -1,0 +1,321 @@
+# Plan de actuación: notas de prueba en móvil (diciembre 2026)
+
+Notas tomadas jugando, sobre todo en un iPhone 14 Pro Max (430×932 pt). Este documento las ordena, explica la causa de cada una en el código y las reparte en fases pequeñas que se pueden entregar una a una.
+
+Las decisiones salen de una sesión de preguntas (`/mattpocock-skills:grilling`) y de una evaluación con las skills de game-trend: [reports/2026-12-06-eval-la-ultima-cortaita.md](../reports/2026-12-06-eval-la-ultima-cortaita.md), con el perfil en [game-trend-profile.md](../game-trend-profile.md).
+
+Estado de cada incidencia: ☐ pendiente · ◐ en curso · ☑ hecha. Al cerrar una, márcala aquí en el mismo commit.
+
+## Objetivo
+
+Proyecto personal, en español, para público sevillano y español. Se juega en la web y, más adelante, instalado en el móvil como PWA. Lo que importa es que sea bueno y divertido, no las métricas ni el dinero. Según la evaluación, el mayor riesgo es el **ritmo**: muros de progreso y una Solera desbordada. No faltan contenidos.
+
+## Decisiones tomadas
+
+| Tema | Decisión |
+|---|---|
+| Integración | Una rama y un PR por fase. Nada llega a `main` sin revisión. Las fases que tocan el motor (6, 7 y 8) no se fusionan hasta probarlas en el móvil. |
+| Orden | 0 → 1 → 2 → 2b → 3 → 4 → 5 → 6 → 7 → 8. |
+| Ritmo | Se mide desde la fase 0 con el simulador (perfil casual incluido). Cada PR muestra cómo cambia. Los arreglos de balance van en la fase 8. |
+| Partidas de prueba | Se pueden cargar también en la web publicada, escondidas tras `?debug`. Avisan de que sustituyen tu partida y guardan antes una copia de seguridad. |
+| Tooltips | Lo esencial, siempre visible: nombres, efectos y lo que da cada compra. Lore y detalles, en un globo que se abre con un toque. |
+| Tipografía de cifras | Pixel (Silkscreen) solo en la Caja. El resto de cifras en Inter con `.num`. El pixel se queda para la Caja, los sellos («Nv 12», «Liberado») y los títulos decorativos. |
+| Calendario en móvil | Franja fina bajo los KPI. Al tocarla se abre el calendario completo. |
+| App móvil | PWA después de la fase 2. Sin envoltorio nativo por ahora: riesgo de rechazo en iOS por la guía 4.2 (ver evaluación). |
+| Sala | Camareros y PDA pasan a Mejoras → **Sala**. Se migra lo que el Encargado tenía marcado. |
+| Cuota y 51 % | Misma fórmula, contada como pulso «tú vs Brunchify», con lo que falta en €/s. El porcentaje pasa a detalle. |
+| Parroquianos | Rehechos para que sean icónicos y divertidos: caricatura exagerada, igual de altos que los clientes, sprite propio, sitio y objeto fijos, y nombre y frase al tocarlos. |
+| Tercio | Colores y forma de Cruzcampo (etiqueta roja y dorada, chapa), sin texto ni logotipo. |
+| Cuadro de La Macarena | Muralla el resto del año. En Cuaresma y Semana Santa, motivo cofrade. |
+| Jamones | De 2 a 6 según el nivel del bar, con dibujo nuevo. |
+| Compartir | Tarjeta pixel art para compartir al liberar un barrio (y desde la Libreta). |
+| Diálogos | Primero un borrador en un documento de Claude que editas. Cuando lo apruebes, se pasa al código. |
+| Freidora | Pasa a la Cocina en todos los barrios. |
+| Triana | Giro nuevo: **Noche de cante**. Mejoras de cuadro flamenco (cantaor, guitarrista, bailaora) que solo actúan de noche, ocupan aforo y suben la reputación y la demanda de bebida. |
+| Eventos | Tarjeta con 2 o 3 opciones al empezar el evento, que duran todo el evento. Incluye «no hacer nada» sin castigo. Si no eliges, el Encargado o el modo sin conexión cogen la más segura. Las opciones retocan los `Mods` existentes, sin mecánicas nuevas. |
+| Primeros eventos | Semana Santa, Feria y Navidad. |
+| Giros de barrio y eventos | En La Macarena (Semana Santa) y Los Remedios (Feria), el giro potencia el evento y añade una opción exclusiva. |
+| Solera | Al final de la temporada 1 se cuenta en **cientos**. Las partidas viejas se convierten de forma proporcional, conservan las criaderas y reciben un aviso al cargar. |
+
+## Causas de fondo
+
+Muchas notas de móvil comparten tres causas. Arreglarlas en la base resuelve varias de golpe.
+
+1. **Información esencial escondida en tooltips de ratón.** `Tip` ([Primitives.tsx](../src/ui/kit/Primitives.tsx)) solo se abre con `group-hover`, que en táctil no existe. Ahí viven las descripciones completas de productos y mejoras y los nombres de la carta en la Libreta.
+2. **Truncado agresivo.** Nombres y descripciones llevan `truncate` o `line-clamp-1` y, a 430 px, se cortan («Automatización de p…», «Temporada de…», «LIBE»).
+3. **Piezas que solo existen en escritorio.** La columna lateral (Calendario, Brunchify, Cuello de botella) solo se pinta a ≥1280 px ([App.tsx](../src/App.tsx)). En móvil, `CalendarCard` no aparece en ningún sitio y el header esconde Jornada y quincena con `hidden sm:inline` / `hidden lg:inline`.
+
+Además, los tooltips invisibles (`opacity-0`, `w-max`, posición absoluta) siguen ocupando sitio. Cerca del borde ensanchan la página. Es la sospechosa principal del desplazamiento lateral de la Libreta.
+
+## Inventario
+
+| # | Nota | Causa encontrada | Fase |
+|---|---|---|---|
+| 1 | La cafetera de la cámara no se parece a la de la mejora | Son dos dibujos distintos: `CAFETERA` en [props.ts](../src/scene/props.ts) y el sprite `cafetera` de [sprites.ts](../src/sprites/sprites.ts) | 4 |
+| 2 | La Libreta se desplaza en horizontal en móvil | Probablemente los `Tip` invisibles de la carta y de los parroquianos desbordan el ancho. Hay que confirmarlo con el detector de desbordes de la fase 0 | 1 |
+| 3 | Cifras de los KPI mezclan pixel y letra normal | [KpiStrip.tsx](../src/ui/layout/KpiStrip.tsx): cifra en `.pixel`, unidad («/min») en Inter, estrellas aparte | 1 |
+| 4 | Descripciones de productos ilegibles en móvil | `line-clamp-1` + texto completo solo en `Tip` ([BarraTab.tsx](../src/ui/tabs/BarraTab.tsx)) | 1 |
+| 5 | Poca separación entre la cenefa de azulejos y lo que va debajo | `.cenefa` va absoluta a `-bottom-[9px]` y el `KpiStrip` empieza con `pt-2` | 1 |
+| 6 | En móvil no hay rastro de época, festivo, jornada ni día/noche | `CalendarCard` solo está en la columna lateral; el header esconde Jornada y quincena | 2 |
+| 7 | «Liberado» no se lee en la tarjeta de cuota | La etiqueta del `Tile` lleva `truncate` y comparte línea con «Cuota en San Bernardo» | 1 |
+| 8 | Títulos y descripciones cortados (p. ej. Altramuces) | `truncate` en [UpgradeRow.tsx](../src/ui/tabs/UpgradeRow.tsx), botón fijo de 124 px | 1 |
+| 9 | Número verde «+82,2» en el botón sin explicar | Es `previewDelta`: el beneficio extra en €/s que daría la compra. Sale sin unidad ni etiqueta | 1 |
+| 10 | Parroquianos poco llamativos y poco personalizados | Se pintan como un cliente más ([world.ts](../src/scene/world.ts), `parroquianoCfg`) y no tienen frases propias (salvo el cuñao) | 4 y 5 |
+| 11 | No se ve la etiqueta de temporada en el header | Es la del evento (`EVENT_LABEL`, p. ej. «Temporada de caracoles»): la línea entera es `truncate` y se corta | 2 |
+| 12 | El «+X €» de la cortaita se sale de pantalla con 4+ cifras | `floatText` ([fx.ts](../src/ui/kit/fx.ts)) centra el texto en el vaso, pegado al borde izquierdo, y no lo ajusta al viewport | 1 |
+| 13 | Criaderas y Solera mal explicadas | `blurb` sueltos en [criaderas.ts](../src/content/criaderas.ts), sin decir qué tienes ahora ni qué ganas con el siguiente nivel | 3 |
+| 14 | No está claro cómo mejorar la Sala | Mejoras tiene grupos para barra, cocina, aforo y clientela, pero no para sala: la sala son Camareros y PDA, en **Equipo** | 3 |
+| 15 | El 51 % de cuota cuesta entenderlo | `shareTarget = atracción / (atracción + Brunchify)` se enseña como porcentaje sin contexto | 3 |
+| 16 | La carta de la Libreta no enseña nombres en móvil | Solo sprites; el nombre está en un `Tip` | 1 |
+| 17 | Pixel art: tercio a lo Cruzcampo, cortaita a medio vaso, croquetas flotando, cuadro de Semana Santa poco reconocible | Sprites `tercio`, `cortaita` y `croquetas` en [sprites.ts](../src/sprites/sprites.ts). El cuadro de La Macarena ([pictures.ts](../src/scene/pictures.ts)) es «el arco y la muralla», no un motivo cofrade | 4 |
+| 18 | La freidora no se entiende; plantear moverla | Giro de Triana en [twists.ts](../src/engine/twists.ts). Decisión: pasa a la Cocina | 6 |
+| 19 | Diálogos de NPC según época y barrio | [chatter.ts](../src/scene/chatter.ts) ya recibe algo de contexto (derbi, feria, navidad…), pero no el barrio ni la quincena | 5 |
+| 20 | ¿Son realistas las cifras de Solera? | Ver «Ritmo y Solera» más abajo | 0 (medir) y 8 (arreglar) |
+| 21 | El camarero sirve la cerveza a nadie | `onPour()` en [world.ts](../src/scene/world.ts): sin cliente en la barra, el vaso va a `barEnd` igualmente | 4 |
+| 22 | Jamones más realistas y más | `JAMON` es un sprite de 9 px de ancho y hay dos fijos | 4 |
+| 23 | Las recetas no se entienden | `recipeMult` = (1 + 0,15·nivel) × 1,6^hitos, más demanda y más coste. Solo se explica en un `Tip` | 3 |
+| 24 | Temporadas y eventos no influyen en el juego | Los efectos existen en `collectMods`, pero son multiplicadores invisibles: no hay nada que decidir | 7 |
+
+Añadidas tras la evaluación de game-trend:
+
+| # | Nota | Causa encontrada | Fase |
+|---|---|---|---|
+| 25 | Muros de progreso: hasta 6 h seguidas sin poder comprar nada estando conectado | Medido con `npm run simulate` (perfil de oficina) | 0 (medir) y 8 (arreglar) |
+| 26 | El juego no se puede instalar en el móvil ni jugar sin conexión | No hay manifest ni service worker | 2b |
+| 27 | No hay nada que compartir con los amigos | No existe ningún resultado compartible | 4 |
+
+## Ritmo y Solera
+
+`npm run simulate` con el jugador de oficina de serie (9 h al día con la pestaña abierta, mirando cada 20 min) da:
+
+- 34 traspasos y El Salvador liberado el día 43.
+- Solera total al final: **683.063**. Como cada punto suma un 2 % de ingresos, el bonus pasivo es ×13.662.
+- **Hueco máximo sin compras estando conectado: 6,0 h.**
+
+Ese perfil ya es optimista. La evaluación fija estos umbrales para seguir, iterar o replantear (estimaciones, salvo donde se cita fuente en el informe):
+
+| Métrica | Objetivo | Iterar | Replantear |
+|---|---|---|---|
+| Primer traspaso, perfil casual | ≤ 30 min | 30–60 min | > 60 min |
+| Hueco máximo sin compras, conectado | ≤ 1 h | 1–3 h | > 3 h |
+| Solera al final de la temporada 1 | cientos | miles | > 10.000 |
+| Amigos que vuelven al día siguiente sin pedírselo (3–5 personas) | la mayoría | la mitad | casi nadie |
+
+## Fases
+
+Cada fase es una rama y un PR. Van ordenadas de menos a más riesgo: primero lo que solo toca la UI, después los textos, el arte y, al final, los cambios de motor que exigen migrar partidas y rebalancear.
+
+### Fase 0 · Banco de pruebas y medición del ritmo
+
+Sin esto, cada arreglo de móvil se comprueba a ojo y con una partida recién empezada, donde casi nada está desbloqueado.
+
+- [ ] **Partidas de prueba**: 3 o 4 estados (inicio, Triana con freidora, Arenal, temporada 2) generados con el motor (`createInitialState` + `tick`), no a mano, para que no se queden viejos.
+  - En local: `?fixture=arenal`.
+  - En la web publicada: tras `?debug`, con aviso de que sustituyen tu partida y copia de seguridad antes.
+- [ ] **Detector de desbordes** solo en dev: marca en consola los elementos más anchos que el viewport.
+- [ ] **Lista de comprobación de móvil** en este documento: 430×932 (iPhone 14 Pro Max), 375×667 (iPhone SE), táctil activado (`pointer: coarse`), todas las pestañas con la partida «Arenal».
+- [ ] **Medición del ritmo** en `scripts/simulate.ts`:
+  - perfil casual (2 h al día abiertas, mira cada hora, traspasa menos) junto al de oficina;
+  - en el resumen, tiempo hasta el primer traspaso, hueco máximo sin compras y Solera al final de la temporada 1 de los dos perfiles.
+
+**Hecho cuando**:
+- Cualquier pestaña se revisa en el navegador a 430 y 375 px en menos de un minuto.
+- El simulador da las cuatro métricas de ritmo que se pegarán en cada PR desde ahora.
+
+### Fase 1 · Legibilidad en móvil (solo UI) — notas 2, 3, 4, 5, 7, 8, 9, 12, 16
+
+1. **Lo esencial, a la vista.**
+   - Nombres sin `truncate` en móvil: hasta 2 líneas.
+   - Efecto de cada mejora y lo que da cada compra, siempre visibles.
+   - Carta de la Libreta con el nombre bajo cada sprite (nota 16).
+2. **Globo con un toque para lo demás** (lore, chistes, detalle).
+   - Con `TOUCH`, un toque abre el globo y otro toque fuera lo cierra.
+   - Se pinta en un portal ajustado al viewport, para que no desborde la página (nota 2).
+   - Se abre también con el foco del teclado, por accesibilidad.
+   - Descripciones de producto completas con un toque, en vez de `line-clamp-1` (notas 4 y 8).
+3. **Fila de mejora a dos niveles en móvil.**
+   - Arriba: icono + nombre + nivel.
+   - Abajo: efecto + botón.
+   - El botón deja de tener ancho fijo y el nombre gana todo el ancho (nota 8).
+4. **Botón de compra con delta explicado.**
+   - «+82 €/s» con unidad y título «beneficio extra» (nota 9).
+   - Mismo formato en recetas y en el Encargado.
+5. **KPI coherentes.**
+   - Cifras en Inter `.num` con la unidad en el mismo cuerpo.
+   - La Caja sigue en pixel (nota 3).
+   - «Liberado» en una línea propia o como sello sobre la barra, no en la etiqueta truncada (nota 7).
+6. **Cenefa**: margen inferior del header igual a la altura de la cenefa + 4 px (nota 5).
+7. **Textos flotantes dentro de pantalla.**
+   - `floatText` ajusta la x para que el texto no se salga del viewport (nota 12).
+   - El «+X €» de la cortaita se ancla por encima del vaso, no en su centro.
+
+Usar `design:accessibility-review` sobre el resultado.
+
+**Hecho cuando**:
+- A 375 y 430 px ninguna pestaña tiene desplazamiento lateral.
+- Ningún nombre de producto, mejora, parroquiano o logro sale cortado.
+- Todo lo que había en tooltips se puede leer con el dedo.
+
+Hay que revisar también el teletipo y los toasts.
+
+### Fase 2 · El calendario en móvil — notas 6, 11
+
+- [ ] **Franja de calendario compacta** bajo los KPI en móvil:
+  - icono de día o noche según la franja;
+  - «Jornada 12 · 2ª quincena de abril»;
+  - evento activo como chip completo;
+  - barra de progreso de la jornada.
+- [ ] Al tocarla se abre `CalendarCard` en una hoja inferior.
+- [ ] El chip del evento en el header nunca se trunca: si no cabe, pasa a la franja de calendario.
+- [ ] Ciclo día/noche en la cámara.
+  - Hoy solo el reloj de pared sigue la hora. La calle que se ve por la puerta está siempre de noche (`door()` en [world.ts](../src/scene/world.ts)).
+  - Hacer que el cielo, la luz y las farolas sigan la franja, para que se note también sin leer.
+
+**Hecho cuando** en móvil, sin cambiar de pestaña, se ve en qué jornada, quincena, franja y evento estás.
+
+### Fase 2b · PWA instalable — nota 26
+
+- [ ] `manifest.webmanifest` con nombre, colores de la paleta e iconos pixel art (192, 512 y *maskable*).
+- [ ] *Service worker* que precachea el build para jugar sin conexión. La partida ya vive en `localStorage`.
+  - Que funcione con `base: './'` en GitHub Pages.
+  - Que una versión nueva se active sin dejar al jugador en una versión vieja: aviso «hay versión nueva» o recarga al volver.
+- [ ] Pantalla completa en el iPhone: `apple-mobile-web-app-*`, `viewport-fit=cover` y zonas seguras (`env(safe-area-inset-*)`) en el header y la navegación inferior.
+- [ ] En Ajustes, una nota corta de cómo instalarlo («Compartir → Añadir a pantalla de inicio»).
+- [ ] Sin dependencias nuevas: el *service worker* se escribe a mano o con lo que Vite ya ofrece. Si hiciera falta un plugin, se pregunta antes.
+
+**Hecho cuando** se instala en el iPhone desde Safari, abre a pantalla completa sin solaparse con la isla dinámica y carga en modo avión.
+
+### Fase 3 · Explicaciones — notas 13, 14, 15, 23
+
+Usar la skill `design:ux-copy` para redactar.
+
+- [ ] **Textos generados a partir de los datos.**
+  - Las descripciones de criaderas, mejoras y recetas se construyen a partir de los números de `content/` (como ya hace `effectText`), no a mano.
+  - Así no se desfasan cuando se rebalancea.
+  - Test que compruebe que cada criadera tiene descripción generada.
+- [ ] **Criaderas** (nota 13). Cada tarjeta dice:
+  - qué hace en una frase;
+  - qué tienes ahora («+50 % ingresos»);
+  - qué da el siguiente nivel;
+  - cuánto cuesta.
+  - Encima del árbol, explicar la Solera con un ejemplo con números de la partida: «Llevas X € esta apertura → traspasar ahora te da Y de Solera».
+- [ ] **Sala** (nota 14).
+  - Camareros y PDA pasan a la categoría `sala`, nuevo grupo de Mejoras. Equipo se queda con cocineros, barman, Encargado y automatización.
+  - Migración: si el Encargado tenía marcado «Equipo», marca también «Sala».
+  - El cuello de botella con «Sala» lleva un botón que salta a la mejora. Mismo trato para barra y cocina.
+  - Revisar el texto del tutorial que habla de la sala.
+- [ ] **Cuota como pulso** (nota 15).
+  - Barra a dos colores «Tu bar ↔ Brunchify» en la tarjeta de cuota y en Barrio.
+  - Texto principal: «Te faltan X €/s para ganarle a Brunchify en San Bernardo». Se calcula despejando `attraction` para que `shareTarget = 0,51`.
+  - El porcentaje pasa a detalle.
+  - Revisar el paso del tutorial y `FEATURE_INFO.barrio`.
+- [ ] **Recetas** (nota 23).
+  - Bloque fijo en cada producto: «Receta nivel N: precio ×A · se pide ×B · coste ×C».
+  - En el próximo hito: «al nivel 25, todo ×1,6».
+  - Explicación de una línea en la cabecera de la Carta.
+
+**Hecho cuando** una persona que no conoce el juego explica, sin ayuda, cómo se libera un barrio, qué hace una receta, cómo se mejora la sala y qué compra con la Solera. Probarlo con 2 o 3 personas.
+
+### Fase 4 · Escena, pixel art y compartir — notas 1, 10 (visual), 17, 21, 22, 27
+
+- [ ] **Cafetera**: una sola fuente de verdad. O la escena usa el sprite de la mejora, o se redibuja el sprite para que case con el de la escena (nota 1).
+- [ ] **Tercio**: botellín con la etiqueta roja y dorada y la chapa de Cruzcampo, sin texto ni logotipo (nota 17).
+- [ ] **Cortaita**: vaso de caña con la cerveza hasta la mitad y su espuma, para distinguirla del tercio y de la jarra (nota 17).
+- [ ] **Croquetas**: forma alargada con rebozado y sombra en el plato; que se apoyen en él (nota 17).
+- [ ] **Cuadro de La Macarena**: muralla el resto del año; en Cuaresma y Semana Santa, cuadro cofrade (paso de palio o nazareno con cirio) (nota 17).
+- [ ] **Jamones**: sprite nuevo con pezuña, grasa y marca de corte. De 2 a 6 según el nivel del bar (`barLevel`) (nota 22).
+- [ ] **Cortaita sin cliente**: si `onPour()` no encuentra a nadie en la barra, el camarero se la bebe con su propia animación (nota 21).
+- [ ] **Parroquianos rehechos** (nota 10, parte visual). Que sean icónicos y divertidos:
+  - caricatura exagerada, igual de altos que los clientes: silueta muy marcada (pelo, barriga, bufanda, capirote…) y colores más vivos que el resto;
+  - sprite propio para cada uno, no variaciones de `randomCfg`;
+  - sitio fijo con su objeto (el periódico de Manolo, la bufanda…) y alguna animación suya;
+  - al tocarlos, globo con su nombre y una frase suya (en la fase 5 se amplía el repertorio).
+- [ ] **Tarjeta para compartir** (nota 27).
+  - Al liberar un barrio y desde la Libreta.
+  - Imagen pixel art con el barrio, tu bar, la jornada y una frase sevillana.
+  - Se genera en un `canvas` reutilizando la escena.
+  - Se comparte con `navigator.share` si existe, o se descarga como PNG.
+
+Los sprites nuevos siguen pasando el test de sprites (16×16, paleta). Para los props de escena, comprobar a ×2 y ×3.
+
+### Fase 5 · Parroquianos con voz propia — notas 10 (diálogos), 19
+
+1. **Borrador en un documento de Claude.** Tú lo editas y lo apruebas antes de tocar código. Incluye:
+   - frases por barrio (Triana: cerámica y la otra orilla; Nervión: fútbol; Santa Cruz: guiris…);
+   - frases por evento (Cuaresma, Semana Santa, Feria, caracoles, verano, Velá, Navidad);
+   - el repertorio de cada parroquiano: frases propias y frases que cambian con el evento o el barrio («Er Manolo en Semana Santa»).
+2. Con el borrador aprobado:
+   - `ChatCtx` gana `barrio`, `quincena` y `evento`.
+   - Contenido en `content/dialogos.ts`, separado de la lógica de `chatter.ts`.
+   - Prioridad al elegir frase: parroquiano + evento > parroquiano > evento > barrio > genérica, con un poco de azar para no repetir.
+   - Test: todo parroquiano tiene al menos N frases, y todo evento y barrio tiene al menos una.
+
+### Fase 6 · La freidora pasa a la Cocina y Triana gana la Noche de cante — nota 18
+
+Cambio de motor. Requiere migración y rebalanceo.
+
+- [ ] **Freidora en la Cocina.**
+  - El desgaste del aceite deja de depender de `twistLevel(s, 'freidora')` y pasa a depender de tener la mejora `freidora` (nivel > 0), en todos los barrios.
+  - El ritmo de desgaste escala con los fritos servidos, no con el tiempo: «cuanto más fríes, antes se gasta».
+- [ ] **Panel del aceite** en Mejoras → Cocina:
+  - indicador de color del aceite;
+  - qué gana el jugador (fritos ×1,3 recién cambiado) y qué pierde (reputación con aceite quemado);
+  - aviso cuando toca cambiarlo.
+- [ ] `aceiteGranel` (criadera), el parroquiano `trianero` y el logro `aceite` siguen funcionando. Revisar sus condiciones.
+- [ ] **Noche de cante** (giro nuevo de Triana).
+  - Mejoras de cuadro flamenco con `onlyBarrio` Triana: cantaor, guitarrista y bailaora.
+  - Solo actúan en la franja de noche, ocupan aforo y suben la reputación y la demanda de bebida.
+  - Sprites nuevos y su reflejo en la cámara (tablao al fondo de noche).
+  - El Salvador (todos los giros en versión suave) lo recibe también.
+  - Actualizar `twistBlurb`, `BarrioIntro` y la Libreta.
+- [ ] Partidas guardadas: `twist.aceite` ya existe; comprobar que una partida a medias en Triana no se rompe. Test de migración.
+- [ ] `npm run simulate`: recalibrar el `rival` de Triana y los siguientes si cambian los días por barrio.
+
+### Fase 7 · Eventos con decisión — nota 24 (y refuerza la 19)
+
+Cambio de motor, guiado por datos. Primero Semana Santa, Feria y Navidad; si funcionan, el resto.
+
+- [ ] **`content/eventos.ts`**. Cada evento define:
+  - texto de entrada y de salida;
+  - productos de temporada;
+  - 2 o 3 opciones, incluida «no hacer nada» sin castigo.
+  - Las opciones **retocan `Mods` existentes** (tráfico, aforo, precios, demanda por producto…), sin mecánicas nuevas.
+  - Ejemplos a afinar:
+    - Semana Santa: «Abrir de madrugada» (más aforo y clientes de noche, más gasto en personal).
+    - Feria: «Montar caseta», que generaliza la caseta de Los Remedios.
+    - Navidad: «Cenas de empresa» (reservas que ocupan aforo a cambio de ingresos seguros).
+- [ ] **Giros de barrio**: en La Macarena (Semana Santa) y Los Remedios (Feria) el evento se amplifica y suma una opción exclusiva. Fuera del evento, el giro hace lo de hoy.
+- [ ] **Estado**: `GameState.eventos` con la opción elegida por evento y año. Valor inicial en `createInitialState` y test de migración. Todo determinista.
+- [ ] **Sin elegir**: el Encargado y el modo sin conexión cogen la opción más segura. El simulador hace lo mismo, para que el balance la incluya.
+- [ ] **UI**:
+  - tarjeta al empezar el evento, también en la franja de calendario de la fase 2;
+  - toast de entrada y salida;
+  - la carta marca los productos de temporada.
+  - Textos de efecto generados a partir de los números.
+
+### Fase 8 · Ritmo y Solera — notas 20 y 25
+
+Va al final porque las fases 6 y 7 cambian la economía. Se mide con las métricas de la fase 0 y los umbrales de «Ritmo y Solera».
+
+- [ ] **Muros de progreso**: bajar el hueco máximo sin compras de 6 h a ≤ 1 h, por ejemplo con mejoras intermedias más baratas o con picos en la curva de costes. Mantener que el juego activo (el grifo) rinda más que el pasivo.
+- [ ] **Primer traspaso** del perfil casual en ≤ 30 min.
+- [ ] **Solera en cientos** al final de la temporada 1. Opciones a medir:
+  - bonus pasivo decreciente (p. ej. 2 % por punto hasta 100 y luego raíz);
+  - divisor más alto en `soleraGain`;
+  - criaderas que escalen sin tope duro.
+- [ ] Recalibrar los `rival` de [barrios.ts](../src/content/barrios.ts) con `CAL=1 npm run simulate` para mantener unos 40 días (oficina). Apuntar aquí los días del perfil casual.
+- [ ] **Partidas viejas**: conversión proporcional de la Solera con la fórmula nueva, conservando los niveles de criaderas, con aviso al cargar. Test de migración y subida de `SAVE_VERSION`.
+- [ ] Prueba con 3 a 5 amigos: ¿vuelven al día siguiente sin pedírselo?
+
+## Cómo se trabaja cada fase
+
+1. Rama `fase-N-tema` desde `main` y PR en GitHub. No se fusiona sin tu revisión. Las fases 6, 7 y 8 no se fusionan hasta probarlas en el móvil.
+2. Al empezar la fase, `/mattpocock-skills:grilling` sobre lo que quede abierto, con preguntas interactivas.
+3. Commits pequeños, en español, uno por incidencia cuando se pueda, marcando ☑ en la tabla de este documento.
+4. Antes del PR:
+   - `npm test` y `npm run build`;
+   - lista de móvil de la fase 0 a 430 y 375 px, en el navegador integrado;
+   - métricas de ritmo del simulador (desde la fase 0);
+   - `/mattpocock-skills:code-review` sobre el diff.
+5. Cambios de `GameState`: campo en `types.ts`, valor en `createInitialState` y test de migración. Si cambia la forma de algo existente, subir `SAVE_VERSION`.
+6. Textos que describen efectos: generados a partir de los datos, o revisados en el mismo commit que el efecto.

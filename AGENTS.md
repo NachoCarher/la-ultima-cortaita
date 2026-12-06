@@ -66,6 +66,10 @@ tests/engine/ Tests del motor y de los sprites.
 - **Dependencias**: el proyecto tiene muy pocas a propósito (React y fuentes). No añadas ninguna sin preguntar.
 - **Diseño adaptable**: hay columna lateral fija a ≥1280 px, navegación inferior en móvil y soporte táctil ([ui/kit/touch.ts](src/ui/kit/touch.ts)).
 
+## Trabajo pendiente
+
+El plan de mejoras en curso (legibilidad en móvil, explicaciones, pixel art, eventos, freidora y balance de la Solera) está en [docs/PLAN.md](docs/PLAN.md). Está ordenado por fases e incluye las decisiones ya tomadas y la causa de cada incidencia. Antes de tocar algo de esa lista, léelo y marca la incidencia como hecha en el mismo commit.
+
 ## Idioma y tono
 
 - Código, comentarios, nombres de dominio, textos de UI y mensajes de commit van **en español**. Los identificadores mezclan español del dominio (`barrio`, `franja`, `cuota`, `traspaso`) con inglés técnico (`tick`, `flows`, `mods`).
