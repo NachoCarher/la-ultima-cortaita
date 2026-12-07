@@ -4,7 +4,7 @@ import { useGame } from '../../store/useGame';
 import { Card } from '../kit/Primitives';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { BuyAmount } from './BarraTab';
-import { visibleUpgrades } from './MejorasTab';
+import { visibleUpgrades } from './visibleUpgrades';
 import { UpgradeRow } from './UpgradeRow';
 
 const AUTO_LABEL: Record<AutoCat, string> = { ...CATEGORY_LABEL, recetas: 'Recetas y carta' };
@@ -18,7 +18,7 @@ export function EquipoTab() {
   return (
     <div className="@container">
       <div className="mb-2 flex items-center justify-between">
-        <p className="text-[12px] text-ink-3">Personal, automatización y el encargado, que compra por ti, mires o no.</p>
+        <p className="text-[12px] text-ink-3">Cocineros, camarero de barra, automatización y el encargado, que compra por ti, mires o no. Los camareros de sala están en Mejoras.</p>
         <BuyAmount />
       </div>
       <div className="grid grid-cols-1 gap-3 @3xl:grid-cols-2">

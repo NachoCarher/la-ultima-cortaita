@@ -1,8 +1,8 @@
 import { useRef } from 'react';
-import { UPGRADE_MAP } from '../../content/upgrades';
+import { MILESTONE_MULT, MILESTONES, UPGRADE_MAP } from '../../content/upgrades';
 import { previewDelta, upgradeBuyCount, upgradeCost, upgradeLevelCap } from '../../engine/actions';
 import { additiveAt, milestonesAt, nextMilestone } from '../../engine/costs';
-import { fmt } from '../../engine/format';
+import { fmt, mult } from '../../engine/format';
 import { game } from '../../store/game';
 import { useGame } from '../../store/useGame';
 import { PixelSprite } from '../../sprites/PixelSprite';
@@ -36,7 +36,7 @@ export function effectText(id: string, level: number): string {
   if (u.station && u.perLevel) return `+${fmt(additiveAt(Math.max(1, level), u.perLevel) / Math.max(1, level), true)} ${UNIT[u.station]} por nivel`;
   if (u.mult && u.mult.factor !== 1) {
     const f = u.mult.factor;
-    return f > 1 ? `×${fmt(f, true)} ${TARGET_LABEL[u.mult.target]} por nivel` : `−${Math.round((1 - f) * 100)} % ${TARGET_LABEL[u.mult.target]} por nivel`;
+    return f > 1 ? `${mult(f)} ${TARGET_LABEL[u.mult.target]} por nivel` : `−${Math.round((1 - f) * 100)} % ${TARGET_LABEL[u.mult.target]} por nivel`;
   }
   return '';
 }
@@ -45,7 +45,7 @@ export function totalText(id: string, level: number): string {
   const u = UPGRADE_MAP[id];
   if (!level) return '';
   if (u.station && u.perLevel) return `${fmt(additiveAt(level, u.perLevel), true)} ${UNIT[u.station]}`;
-  if (u.mult && u.mult.factor !== 1) return `×${fmt(Math.pow(u.mult.factor, level), true)}`;
+  if (u.mult && u.mult.factor !== 1) return mult(Math.pow(u.mult.factor, level));
   return '';
 }
 
@@ -63,12 +63,12 @@ export function UpgradeRow({ id, extra }: { id: string; extra?: string }) {
   const rowRef = useRef<HTMLDivElement>(null);
   const additive = !!(u.station && u.perLevel);
   const nextM = nextMilestone(lvl);
-  const prevM = [0, 10, 25, 50, 100, 150, 200, 300, 400, 500].filter((m) => m <= lvl).pop() ?? 0;
+  const prevM = MILESTONES.filter((m) => m <= lvl).pop() ?? 0;
   const oneShot = cap === 1;
   const hire = id === 'encargado';
 
   return (
-    <div ref={rowRef} className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-[6px] px-2 py-2 transition-colors hover:bg-surface-2/60">
+    <div ref={rowRef} data-up={id} className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-[6px] px-2 py-2 transition-colors hover:bg-surface-2/60">
       <div className="rounded-[5px] border border-line bg-surface-2 p-1">
         <PixelSprite name={u.sprite} size={32} muted={lvl === 0 && !can} />
       </div>
@@ -81,14 +81,15 @@ export function UpgradeRow({ id, extra }: { id: string; extra?: string }) {
           {oneShot && lvl > 0 && <Badge tone="olive">{hire ? 'Contratado' : 'Instalado'}</Badge>}
           {lvl === 0 && can && <Badge tone="new">Nuevo</Badge>}
         </div>
-        <div className="text-[11.5px] leading-snug text-ink-3">
+        {/* mt-1: el subrayado punteado del nombre va 3 px por debajo y necesita aire hasta el efecto */}
+        <div className="mt-1 text-[11.5px] leading-snug text-ink-3">
           {extra ?? (effectText(id, lvl) || u.blurb)}
           {lvl > 0 && totalText(id, lvl) && <span className="text-ink-4"> · total {totalText(id, lvl)}</span>}
         </div>
         {additive && lvl > 0 && (
           <div className="mt-1 flex items-center gap-2">
             <ProgressBar value={(lvl - prevM) / Math.max(1, nextM - prevM)} tone="gold" height={3} className="max-w-[160px]" />
-            <span className="shrink-0 whitespace-nowrap text-[10.5px] text-ink-4">aporte ×1,6 al nivel {nextM}</span>
+            <span className="shrink-0 whitespace-nowrap text-[10.5px] text-ink-4">aporte {mult(MILESTONE_MULT)} al nivel {nextM}</span>
           </div>
         )}
       </div>

@@ -1,45 +1,96 @@
+import { dec, fmt, mult, pct } from '../engine/format';
 import type { CriaderaDef } from '../engine/types';
 
 // Árbol permanente que se compra con Solera. Cada fila es una "criadera":
 // como en las bodegas de Jerez, lo viejo se mezcla con lo nuevo.
+//
+// `per` es el número que usa el motor (mods, prestige, twists…) y los textos se escriben a partir de él:
+// si se rebalancea una criadera, su explicación cambia sola. Según la criadera, `per` se suma por nivel
+// (barril: +0,25 de ingresos) o se multiplica por nivel (lata ×4, abono ×2, costalero ×0,92); cada uso del
+// motor lo dice. Es lo único de `content/` que tira de `engine/format`, que no importa nada (sin ciclos).
+
+/** Criadera con niveles: `per` por nivel, `does` dice qué hace y `effect(n)` lo que da con n niveles. */
+function leveled(c: Omit<CriaderaDef, 'blurb' | 'effect'>, does: (per: number) => string, effect: (n: number, per: number) => string): CriaderaDef {
+  return { ...c, blurb: does(c.per), effect: (n) => effect(n, c.per) };
+}
+
 export const CRIADERAS: CriaderaDef[] = [
   // 1ª criadera
-  { id: 'barril', tier: 1, name: 'Barril de la casa', cost: 1, growth: 1.6, maxLevel: 40,
-    blurb: '+25 % a todos los ingresos por nivel (2 niveles: +50 %).' },
-  { id: 'lata', tier: 1, name: 'La lata de las propinas', cost: 1, growth: 2, maxLevel: 12,
-    blurb: 'Empiezas cada traspaso con más caja (×4 por nivel).' },
-  { id: 'siesta', tier: 1, name: 'Siesta reparadora', cost: 2, growth: 1.8, maxLevel: 8,
-    blurb: '+1 h de progreso offline por nivel (máx. 16 h).' },
-  { id: 'pulso', tier: 1, name: 'Pulso de tirador', cost: 2, growth: 2, maxLevel: 6,
-    blurb: 'Franja de la cortaita de libro más ancha y +50 % de premio por tiro, por nivel.' },
+  leveled(
+    { id: 'barril', tier: 1, name: 'Barril de la casa', cost: 1, growth: 1.6, maxLevel: 40, per: 0.25 },
+    (p) => `+${pct(p)} a todos los ingresos por nivel.`,
+    (n, p) => `+${pct(p * n)} de ingresos`,
+  ),
+  leveled(
+    { id: 'lata', tier: 1, name: 'La lata de las propinas', cost: 1, growth: 2, maxLevel: 12, per: 4 },
+    (p) => `Empiezas cada traspaso con más caja: ×${fmt(p)} por nivel.`,
+    (n, p) => `caja inicial ${mult(Math.pow(p, n))}`,
+  ),
+  leveled(
+    { id: 'siesta', tier: 1, name: 'Siesta reparadora', cost: 2, growth: 1.8, maxLevel: 8, per: 1 },
+    (p) => `El bar sigue abierto ${fmt(p)} h más con la pestaña cerrada, por nivel.`,
+    (n, p) => `+${fmt(p * n)} h sin conexión`,
+  ),
+  leveled(
+    { id: 'pulso', tier: 1, name: 'Pulso de tirador', cost: 2, growth: 2, maxLevel: 6, per: 0.5 },
+    (p) => `Franja de la cortaita de libro más ancha y +${pct(p)} de premio por tiro, por nivel.`,
+    (n, p) => `+${pct(p * n)} de premio por tiro`,
+  ),
   // 2ª criadera
-  { id: 'recetario', tier: 2, name: 'Recetario de la abuela', cost: 8, growth: 2.2, maxLevel: 5,
-    blurb: 'Conservas un 10 % de los niveles de receta al traspasar, por nivel.' },
-  { id: 'carta', tier: 2, name: 'La carta de siempre', cost: 12, growth: 1, maxLevel: 1,
+  leveled(
+    { id: 'recetario', tier: 2, name: 'Recetario de la abuela', cost: 8, growth: 2.2, maxLevel: 5, per: 0.1 },
+    (p) => `Al traspasar conservas un ${pct(p)} de los niveles de receta, por nivel.`,
+    (n, p) => `conservas el ${pct(p * n)} de las recetas`,
+  ),
+  { id: 'carta', tier: 2, name: 'La carta de siempre', cost: 12, growth: 1, maxLevel: 1, per: 0,
     blurb: 'Los productos desbloqueados se quedan en la carta al traspasar.' },
-  { id: 'encargadoFijo', tier: 2, name: 'Encargado de toda la vida', cost: 15, growth: 1, maxLevel: 1,
+  { id: 'encargadoFijo', tier: 2, name: 'Encargado de toda la vida', cost: 15, growth: 1, maxLevel: 1, per: 0,
     blurb: 'El encargado viene contigo a cada barrio desde el primer día.' },
-  { id: 'aceiteGranel', tier: 2, name: 'Aceite a granel', cost: 10, growth: 1, maxLevel: 1,
+  { id: 'aceiteGranel', tier: 2, name: 'Aceite a granel', cost: 10, growth: 1, maxLevel: 1, per: 0,
     blurb: 'El aceite de la freidora se cambia solo cuando hace falta.' },
-  { id: 'gabinete', tier: 2, name: 'Gabinete de prensa', cost: 20, growth: 2.5, maxLevel: 4,
-    blurb: 'Las campañas de Brunchify pegan un 20 % menos por nivel. Desde el nivel 1 contraprograma solo al empezar la campaña, si hay caja.' },
+  leveled(
+    { id: 'gabinete', tier: 2, name: 'Gabinete de prensa', cost: 20, growth: 2.5, maxLevel: 4, per: 0.2 },
+    (p) => `Las campañas de Brunchify pegan un ${pct(p)} menos por nivel. Desde el nivel 1 contraprograma solo al empezar la campaña, si hay caja.`,
+    (n, p) => `campañas un ${pct(Math.min(1, p * n))} más flojas`,
+  ),
   // 3ª criadera
-  { id: 'fieles', tier: 3, name: 'Clientela fiel', cost: 40, growth: 1.7, maxLevel: 30,
-    blurb: '+20 % de clientes por nivel (2 niveles: +40 %).' },
-  { id: 'manoSanto', tier: 3, name: 'Mano de santo', cost: 40, growth: 1.7, maxLevel: 30,
-    blurb: '+15 % de capacidad de aforo, barra, cocina y sala por nivel (2 niveles: +30 %).' },
-  { id: 'fama', tier: 3, name: 'Fama de barrio', cost: 60, growth: 2, maxLevel: 8,
-    blurb: '+0,25 estrellas al objetivo de reputación por nivel.' },
-  { id: 'abono', tier: 3, name: 'Abono del abuelo', cost: 50, growth: 2, maxLevel: 3,
-    blurb: 'Los huertos crecen el doble de rápido por nivel.' },
-  { id: 'paellaBuena', tier: 3, name: 'Paella de verdad (de Valencia)', cost: 50, growth: 2, maxLevel: 3,
-    blurb: 'La paella resta un 30 % menos de autenticidad por nivel. El valenciano que la hace no habla con nadie.' },
+  leveled(
+    { id: 'fieles', tier: 3, name: 'Clientela fiel', cost: 40, growth: 1.7, maxLevel: 30, per: 0.2 },
+    (p) => `+${pct(p)} de clientes por nivel.`,
+    (n, p) => `+${pct(p * n)} de clientes`,
+  ),
+  leveled(
+    { id: 'manoSanto', tier: 3, name: 'Mano de santo', cost: 40, growth: 1.7, maxLevel: 30, per: 0.15 },
+    (p) => `+${pct(p)} de capacidad de aforo, barra, cocina y sala por nivel.`,
+    (n, p) => `+${pct(p * n)} de capacidad`,
+  ),
+  leveled(
+    { id: 'fama', tier: 3, name: 'Fama de barrio', cost: 60, growth: 2, maxLevel: 8, per: 0.25 },
+    (p) => `+${dec(p)} estrellas al objetivo de reputación por nivel.`,
+    (n, p) => `+${dec(p * n)} estrellas de objetivo`,
+  ),
+  leveled(
+    { id: 'abono', tier: 3, name: 'Abono del abuelo', cost: 50, growth: 2, maxLevel: 3, per: 2 },
+    (p) => `Los huertos crecen ${p === 2 ? 'el doble de rápido' : `${mult(p)} más rápido`} por nivel.`,
+    (n, p) => `los huertos tardan 1/${fmt(Math.pow(p, n))} del tiempo`,
+  ),
+  leveled(
+    { id: 'paellaBuena', tier: 3, name: 'Paella de verdad (de Valencia)', cost: 50, growth: 2, maxLevel: 3, per: 0.3 },
+    (p) => `La paella resta un ${pct(p)} menos de autenticidad por nivel. El valenciano que la hace no habla con nadie.`,
+    (n, p) => `la paella resta un ${pct(Math.min(1, p * n))} menos`,
+  ),
   // 4ª criadera
-  { id: 'bodega', tier: 4, name: 'Bodega en la Cartuja', cost: 250, growth: 1.9, maxLevel: 20,
-    blurb: '+20 % de Solera al traspasar por nivel.' },
-  { id: 'costalero', tier: 4, name: 'Manos de costalero', cost: 200, growth: 1.8, maxLevel: 20,
-    blurb: 'Mejoras, recetas y poner en carta, un 8 % más baratos por nivel.' },
-  { id: 'tirador', tier: 4, name: 'El tirador del abuelo', cost: 400, growth: 1, maxLevel: 1,
+  leveled(
+    { id: 'bodega', tier: 4, name: 'Bodega en la Cartuja', cost: 250, growth: 1.9, maxLevel: 20, per: 0.2 },
+    (p) => `+${pct(p)} de Solera al traspasar por nivel.`,
+    (n, p) => `+${pct(p * n)} de Solera al traspasar`,
+  ),
+  leveled(
+    { id: 'costalero', tier: 4, name: 'Manos de costalero', cost: 200, growth: 1.8, maxLevel: 20, per: 0.92 },
+    (p) => `Mejoras, recetas y poner en carta, un ${pct(1 - p)} más baratos por nivel (se acumula).`,
+    (n, p) => `un ${pct(1 - Math.pow(p, n))} más barato`,
+  ),
+  { id: 'tirador', tier: 4, name: 'El tirador del abuelo', cost: 400, growth: 1, maxLevel: 1, per: 0,
     blurb: 'El Grifo con temporizador tira cortaitas de libro, no solo buenas.' },
 ];
 

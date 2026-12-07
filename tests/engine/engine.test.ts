@@ -195,6 +195,16 @@ describe('guardado', () => {
     // Un guardado ya migrado no se vuelve a tocar
     expect(migrate(JSON.parse(serialize(m))).products.cortaita.recipe).toBe(40);
   });
+  it('v2 → v3: si el Encargado compraba en Equipo, ahora también en Sala', () => {
+    const old = JSON.parse(serialize(createInitialState(3)));
+    old.version = 2;
+    old.settings.autobuy = { equipo: true, barra: true };
+    expect(migrate(old).settings.autobuy.sala).toBe(true);
+    const other = JSON.parse(serialize(createInitialState(3)));
+    other.version = 2;
+    other.settings.autobuy = { barra: true };
+    expect(migrate(other).settings.autobuy.sala).toBeFalsy();
+  });
   it('las mejoras se pagan', () => {
     const s = createInitialState(1);
     s.cash = 100;

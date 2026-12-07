@@ -3,9 +3,10 @@ import { BARRIOS } from '../../content/barrios';
 import { PRODUCTS } from '../../content/products';
 import { recipeBuyCount, recipeCost, unlockCost, previewDelta } from '../../engine/actions';
 import { seasonText } from '../../engine/calendar';
-import { milestonesAt, nextMilestone, recipeMult } from '../../engine/costs';
+import { MILESTONE_MULT, MILESTONES } from '../../content/upgrades';
+import { milestonesAt, nextMilestone, recipeDemand, recipeMult } from '../../engine/costs';
 import { isAvailable, isOffered, unitPrice } from '../../engine/economy';
-import { fmt, money, rate } from '../../engine/format';
+import { fmt, money, mult, rate } from '../../engine/format';
 import { pricingEnabled } from '../../engine/mods';
 import { hasFeature } from '../../engine/reveal';
 import type { GameEvent, ProductDef } from '../../engine/types';
@@ -68,6 +69,9 @@ export function BarraTab({ showBottleneck }: { showBottleneck: boolean }) {
         bodyClass="p-2"
         skin="pizarra"
       >
+        <p className="mb-2 px-1 text-[11.5px] leading-snug text-ink-3">
+          Mejorar una receta sube el precio y lo que se pide, pero también lo que cuesta el género. En los niveles {MILESTONES.slice(0, 3).join(', ')}… precio y coste saltan {mult(MILESTONE_MULT)}.
+        </p>
         <div className="@container">
           <div className="grid grid-cols-1 gap-2 @2xl:grid-cols-2 @6xl:grid-cols-3">
             {unlocked.map((p) => (
@@ -116,7 +120,7 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
   const delta = special ? 0 : previewDelta(s, g.cal, g.flows, (d) => (d.products[p.id].recipe += n));
   const lvl = ps.recipe;
   const nextM = nextMilestone(lvl);
-  const prevM = [0, 10, 25, 50, 100, 150, 200, 300, 400, 500].filter((m) => m <= lvl).pop() ?? 0;
+  const prevM = MILESTONES.filter((m) => m <= lvl).pop() ?? 0;
   const mProgress = (lvl - prevM) / Math.max(1, nextM - prevM);
   const noKitchen = p.kind !== 'bebida' && g.flows.capacity.cocina <= 0;
 
@@ -146,7 +150,8 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
             <p className="text-[11.5px] leading-snug text-ink-3">Fuera de temporada: se sirve {seasonText(p.seasonal)}.</p>
           ) : (
             <Tip tip={p.blurb} className="block w-full">
-              <p className={`line-clamp-1 text-[11.5px] text-ink-3 ${TIP_MARK}`}>{p.blurb}</p>
+              {/* pb: que line-clamp no corte el subrayado punteado */}
+              <p className={`mt-1 line-clamp-1 pb-[3px] text-[11.5px] text-ink-3 ${TIP_MARK}`}>{p.blurb}</p>
             </Tip>
           )}
         </div>
@@ -178,18 +183,15 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
 
       {!special && (
         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-          <Tip
-            tip={<>Mejorar la receta: se cobra más y se pide un poco más, pero también gasta más género. En los niveles 10, 25, 50… pega un salto (×1,6).</>}
-            className="block min-w-0 flex-1"
-          >
-            <div className="w-full">
-              <div className="flex justify-between text-[10.5px] text-ink-4">
-                <span className={TIP_MARK}>Receta ×{fmt(recipeMult(lvl), true)}</span>
-                <span>×1,6 al nivel {nextM}</span>
-              </div>
-              <ProgressBar value={mProgress} tone="gold" height={3} className="mt-1" />
+          <div className="min-w-0 flex-1">
+            <div className="text-[10.5px] leading-snug text-ink-3">
+              <span className="text-ink-2">Receta nivel {lvl}:</span> precio {mult(recipeMult(lvl))} · se pide {mult(recipeDemand(lvl))} · coste {mult(recipeMult(lvl))}
             </div>
-          </Tip>
+            <ProgressBar value={mProgress} tone="gold" height={3} className="mt-1" />
+            <div className="mt-0.5 text-[10.5px] leading-snug text-ink-4">
+              Al nivel {nextM}: precio y coste {mult(MILESTONE_MULT)}
+            </div>
+          </div>
           <PressButton
             data-tuto={`receta-${p.id}`}
             affordable={can}

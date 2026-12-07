@@ -35,7 +35,16 @@ export function nextMilestone(level: number): number {
   return Math.floor(level / 100) * 100 + 100;
 }
 
-/** Multiplicador de una receta: lineal + saltos por hito. */
+/** Cuánto más se pide un producto por cada nivel de receta, y el tope de ese extra. */
+export const RECIPE_DEMAND_PER_LEVEL = 0.02;
+export const RECIPE_DEMAND_CAP = 2;
+
+/** Cuánto más se pide un producto por su receta (no salta en los hitos). */
+export function recipeDemand(level: number): number {
+  return 1 + Math.min(RECIPE_DEMAND_CAP, RECIPE_DEMAND_PER_LEVEL * level);
+}
+
+/** Multiplicador de una receta sobre el precio y el coste del género: lineal + saltos por hito. */
 export function recipeMult(level: number): number {
   return (1 + 0.15 * level) * Math.pow(MILESTONE_MULT, milestonesAt(level));
 }

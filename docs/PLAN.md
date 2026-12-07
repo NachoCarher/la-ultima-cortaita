@@ -47,6 +47,10 @@ Proyecto personal, en español, para público sevillano y español. Se juega en 
 | Eventos | Tarjeta con 2 o 3 opciones al empezar el evento, que duran todo el evento. Incluye «no hacer nada» sin castigo. Si no eliges, el Encargado o el modo sin conexión cogen la más segura. Las opciones retocan los `Mods` existentes, sin mecánicas nuevas. |
 | Primeros eventos | Semana Santa, Feria y Navidad. |
 | Giros de barrio y eventos | En La Macarena (Semana Santa) y Los Remedios (Feria), el giro potencia el evento y añade una opción exclusiva. |
+| Sala (fase 3) | El grupo Sala está en Mejoras desde el principio, junto a Barra, Cocina, Aforo y Clientela. El paso del tutorial pide contratar otro camarero ahí. |
+| Botón del cuello de botella (fase 3) | Lleva a la mejora que antes se amortiza para lo que frena (mismo criterio que el Encargado), baja hasta ella y la señala. Cuenta el grupo de Mejoras y, si la pestaña Equipo ya se ve, el personal de esa estación (camarero de barra, cocineros). Comprar sigue siendo cosa del jugador. |
+| Lo que falta de cuota (fase 3) | «Factura X €/s más para echar a Brunchify de {barrio}»: se habla de facturar, no de beneficio. |
+| Hitos de receta (fase 3) | Se dice lo que salta de verdad: «precio y coste ×1,6». Lo que se pide no salta en los hitos, y no se toca el motor. |
 | Solera | Al final de la temporada 1 se cuenta en **cientos**. Las partidas viejas se convierten de forma proporcional, conservan las criaderas y reciben un aviso al cargar. |
 
 ## Causas de fondo
@@ -75,9 +79,9 @@ Además, los tooltips invisibles (`opacity-0`, `w-max`, posición absoluta) sigu
 | 10 | Parroquianos poco llamativos y poco personalizados | Se pintan como un cliente más ([world.ts](../src/scene/world.ts), `parroquianoCfg`) y no tienen frases propias (salvo el cuñao) | 4 y 5 |
 | 11 | No se ve la etiqueta de temporada en el header | Es la del evento (`EVENT_LABEL`, p. ej. «Temporada de caracoles»): la línea entera es `truncate` y se corta | 2 ✅ |
 | 12 | El «+X €» de la cortaita se sale de pantalla con 4+ cifras | `floatText` ([fx.ts](../src/ui/kit/fx.ts)) centra el texto en el vaso, pegado al borde izquierdo, y no lo ajusta al viewport | 1 ✅ |
-| 13 | Criaderas y Solera mal explicadas | `blurb` sueltos en [criaderas.ts](../src/content/criaderas.ts), sin decir qué tienes ahora ni qué ganas con el siguiente nivel | 3 |
-| 14 | No está claro cómo mejorar la Sala | Mejoras tiene grupos para barra, cocina, aforo y clientela, pero no para sala: la sala son Camareros y PDA, en **Equipo** | 3 |
-| 15 | El 51 % de cuota cuesta entenderlo | `shareTarget = atracción / (atracción + Brunchify)` se enseña como porcentaje sin contexto | 3 |
+| 13 | Criaderas y Solera mal explicadas | `blurb` sueltos en [criaderas.ts](../src/content/criaderas.ts), sin decir qué tienes ahora ni qué ganas con el siguiente nivel | 3 ✅ |
+| 14 | No está claro cómo mejorar la Sala | Mejoras tiene grupos para barra, cocina, aforo y clientela, pero no para sala: la sala son Camareros y PDA, en **Equipo** | 3 ✅ |
+| 15 | El 51 % de cuota cuesta entenderlo | `shareTarget = atracción / (atracción + Brunchify)` se enseña como porcentaje sin contexto | 3 ✅ |
 | 16 | La carta de la Libreta no enseña nombres en móvil | Solo sprites; el nombre está en un `Tip` | 1 ✅ |
 | 17 | Pixel art: tercio a lo Cruzcampo, cortaita a medio vaso, croquetas flotando, cuadro de Semana Santa poco reconocible | Sprites `tercio`, `cortaita` y `croquetas` en [sprites.ts](../src/sprites/sprites.ts). El cuadro de La Macarena ([pictures.ts](../src/scene/pictures.ts)) es «el arco y la muralla», no un motivo cofrade | 4 |
 | 18 | La freidora no se entiende; plantear moverla | Giro de Triana en [twists.ts](../src/engine/twists.ts). Decisión: pasa a la Cocina | 6 |
@@ -85,7 +89,7 @@ Además, los tooltips invisibles (`opacity-0`, `w-max`, posición absoluta) sigu
 | 20 | ¿Son realistas las cifras de Solera? | Ver «Ritmo y Solera» más abajo | 0 (medir) y 8 (arreglar) |
 | 21 | El camarero sirve la cerveza a nadie | `onPour()` en [world.ts](../src/scene/world.ts): sin cliente en la barra, el vaso va a `barEnd` igualmente | 4 |
 | 22 | Jamones más realistas y más | `JAMON` es un sprite de 9 px de ancho y hay dos fijos | 4 |
-| 23 | Las recetas no se entienden | `recipeMult` = (1 + 0,15·nivel) × 1,6^hitos, más demanda y más coste. Solo se explica en un `Tip` | 3 |
+| 23 | Las recetas no se entienden | `recipeMult` = (1 + 0,15·nivel) × 1,6^hitos, más demanda y más coste. Solo se explica en un `Tip` | 3 ✅ |
 | 24 | Temporadas y eventos no influyen en el juego | Los efectos existen en `collectMods`, pero son multiplicadores invisibles: no hay nada que decidir | 7 |
 
 Añadidas tras la evaluación de game-trend:
@@ -252,30 +256,42 @@ Hay que revisar también el teletipo y los toasts.
 
 Usar la skill `design:ux-copy` para redactar.
 
-- [ ] **Textos generados a partir de los datos.**
+- [x] **Textos generados a partir de los datos.**
   - Las descripciones de criaderas, mejoras y recetas se construyen a partir de los números de `content/` (como ya hace `effectText`), no a mano.
   - Así no se desfasan cuando se rebalancea.
   - Test que compruebe que cada criadera tiene descripción generada.
-- [ ] **Criaderas** (nota 13). Cada tarjeta dice:
+- [x] **Criaderas** (nota 13). Cada tarjeta dice:
   - qué hace en una frase;
   - qué tienes ahora («+50 % ingresos»);
   - qué da el siguiente nivel;
   - cuánto cuesta.
   - Encima del árbol, explicar la Solera con un ejemplo con números de la partida: «Llevas X € esta apertura → traspasar ahora te da Y de Solera».
-- [ ] **Sala** (nota 14).
+- [x] **Sala** (nota 14).
   - Camareros y PDA pasan a la categoría `sala`, nuevo grupo de Mejoras. Equipo se queda con cocineros, barman, Encargado y automatización.
   - Migración: si el Encargado tenía marcado «Equipo», marca también «Sala».
   - El cuello de botella con «Sala» lleva un botón que salta a la mejora. Mismo trato para barra y cocina.
   - Revisar el texto del tutorial que habla de la sala.
-- [ ] **Cuota como pulso** (nota 15).
+- [x] **Cuota como pulso** (nota 15).
   - Barra a dos colores «Tu bar ↔ Brunchify» en la tarjeta de cuota y en Barrio.
   - Texto principal: «Te faltan X €/s para ganarle a Brunchify en San Bernardo». Se calcula despejando `attraction` para que `shareTarget = 0,51`.
   - El porcentaje pasa a detalle.
   - Revisar el paso del tutorial y `FEATURE_INFO.barrio`.
-- [ ] **Recetas** (nota 23).
+- [x] **Recetas** (nota 23).
   - Bloque fijo en cada producto: «Receta nivel N: precio ×A · se pide ×B · coste ×C».
   - En el próximo hito: «al nivel 25, todo ×1,6».
   - Explicación de una línea en la cabecera de la Carta.
+
+> **Hecha** en la rama `fase-3-explicaciones`, **a falta de probarla con 2 o 3 personas** («Hecho cuando»). Comprobada a 375, 430 y 1024 px con las partidas «Inicio», «Triana» y «Arenal», sin nada que se salga por los lados. El ritmo no cambia (ningún número del balance se ha tocado).
+> Cambios sobre lo previsto:
+> - Cada criadera lleva `per`, el número que usa el motor, y sus textos se escriben a partir de él. En «Pulso de tirador» solo el premio sale del dato; lo de la franja más ancha sigue siendo texto.
+> - El ejemplo de la Solera va dentro de la tarjeta de Criaderas: lo ganado en la apertura, la Solera que daría traspasar y cuánto falta para el siguiente punto.
+> - En el móvil, la tarjeta de los KPI («Contra Brunchify») enseña «+X €/s por facturar» y la barra. La frase completa y el detalle (tú, Brunchify, reputación) van en la tarjeta de Brunchify: en Barrio, o en la columna lateral desde 1280 px.
+> - El bloque de receta sustituye al globo que lo explicaba. Lo que se pide por la receta (`recipeDemand`) pasa a ser una función del motor para que el texto use la misma.
+> - Los multiplicadores se escriben sin ceros de relleno («×1,6», no «×1,60») con `mult` de format.ts.
+> - Arreglo: el paso del tutorial de contratar camareros se daba por hecho solo, porque se empieza con uno (tú). Ahora pide otro.
+> - La pestaña Equipo cambia el icono del camarero por el del cocinero.
+> - La cuota, el bonus de la Solera y el primer punto de Solera ya no van escritos a mano en los textos (tutorial, Ajustes, Barrio): salen de `SHARE_TO_WIN`, `SOLERA_BONUS` y `SOLERA_DIVISOR`.
+> - En la tarjeta «Contra Brunchify», el porcentaje nunca es la cifra grande: «+X €/s por facturar», «Ya basta» (la cuota sube sola) o el sello «Liberado».
 
 **Hecho cuando** una persona que no conoce el juego explica, sin ayuda, cómo se libera un barrio, qué hace una receta, cómo se mejora la sala y qué compra con la Solera. Probarlo con 2 o 3 personas.
 

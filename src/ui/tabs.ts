@@ -5,7 +5,7 @@ export type TabId = 'barra' | 'mejoras' | 'equipo' | 'barrio' | 'datos' | 'soler
 export const TABS: { id: TabId; label: string; sprite: string; hint: string; feature?: Feature }[] = [
   { id: 'barra', label: 'Carta', sprite: 'cortaita', hint: 'Productos, recetas y ventas' },
   { id: 'mejoras', label: 'Mejoras', sprite: 'grifo', hint: 'Equipamiento y capacidad', feature: 'mejoras' },
-  { id: 'equipo', label: 'Equipo', sprite: 'camarero', hint: 'Personal y automatización', feature: 'equipo' },
+  { id: 'equipo', label: 'Equipo', sprite: 'cocinero', hint: 'Personal y automatización', feature: 'equipo' },
   { id: 'barrio', label: 'Barrio', sprite: 'giralda', hint: 'Giro del barrio y Brunchify', feature: 'barrio' },
   { id: 'datos', label: 'Datos', sprite: 'chart', hint: 'Estadísticas y evolución', feature: 'datos' },
   { id: 'solera', label: 'Solera', sprite: 'bota', hint: 'Traspaso y criaderas', feature: 'solera' },

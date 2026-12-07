@@ -1,11 +1,12 @@
 import { CAMPAIGN_MAP, CEO } from '../../content/brunchify';
-import { duration, fmt, money, pct } from '../../engine/format';
+import { duration, fmt, money, mult, pct } from '../../engine/format';
+import { reputationFactor, SHARE_TO_WIN } from '../../engine/economy';
 import { counterCost, rivalEnabled } from '../../engine/rival';
 import { hasP } from '../../engine/util';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
 import { PressButton } from '../kit/PressButton';
-import { ProgressBar } from '../kit/ProgressBar';
+import { cuotaHeadline, cuotaState, TugBar } from './CuotaPulse';
 
 export function RivalCard() {
   const g = useGame();
@@ -15,6 +16,7 @@ export function RivalCard() {
   const cost = counterCost(f);
   const next = CAMPAIGN_MAP[s.rival.next];
   const seesNext = hasP(s, 'becario');
+  const cuota = cuotaState(s, f);
   return (
     <div className="space-y-2.5">
       <div className="flex items-center gap-2.5">
@@ -26,18 +28,17 @@ export function RivalCard() {
         <PixelSprite name="pelayo" size={32} />
       </div>
       <div>
-        <div className="flex justify-between text-[11.5px] text-ink-3">
-          <span>Tu cuota</span>
-          <span className="num text-ink-2">
-            {pct(s.share, 1)} <span className="text-ink-4">/ 51 %</span>
-          </span>
+        <p className={`text-[12.5px] font-semibold leading-snug ${cuota.liberated ? 'text-gold' : 'text-ink'}`}>{cuotaHeadline(s, f)}</p>
+        <div className="mt-1.5">
+          <TugBar share={s.share} liberated={cuota.liberated} height={8} labels />
         </div>
-        <ProgressBar value={s.share} marker={0.51} tone={s.liberated[s.barrio] ? 'gold' : 'olive'} height={6} className="mt-1" />
-        <div className="mt-1 flex justify-between text-[11px] text-ink-4">
-          <span>Tú: {fmt(f.attraction)} €/s</span>
-          <span>Ellos: {fmt(f.rivalStrength)} €/s</span>
+        <div className="mt-1 flex justify-between gap-2 text-[11px] text-ink-4">
+          <span className="num">Tú: {fmt(f.attraction, true)} €/s</span>
+          <span className="num">Brunchify: {fmt(f.rivalStrength, true)} €/s</span>
         </div>
-        <p className="mt-0.5 text-[10.5px] leading-snug text-ink-4">Lo tuyo es lo que facturas, ajustado por tu reputación (con 3 estrellas cuenta tal cual). Tu cuota es tu parte del total; al 51 %, Brunchify se va del barrio.</p>
+        <p className="mt-0.5 text-[10.5px] leading-snug text-ink-4">
+          Lo tuyo es lo que facturas ({fmt(f.revenue, true)} €/s) ajustado por la reputación: con 3 estrellas cuenta tal cual y con {s.reputation.toFixed(1).replace('.', ',')}, {mult(reputationFactor(s))}. Tu cuota tiende a tu parte del total; al {pct(SHARE_TO_WIN)}, Brunchify se va del barrio.
+        </p>
       </div>
       {rivalEnabled(s) &&
         (active ? (

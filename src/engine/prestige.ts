@@ -6,13 +6,20 @@ import { rand } from './rng';
 import { resetRival } from './rival';
 import { freshProducts, freshTwist, freshUpgrades, START_CASH } from './state';
 import type { GameEvent, GameState } from './types';
-import { crl } from './util';
+import { crl, crPer } from './util';
 
 export const SOLERA_DIVISOR = 1e6;
 
+const bodegaMult = (s: GameState) => 1 + crPer('bodega') * crl(s, 'bodega');
+
+/** Lo que hay que haber ganado en una apertura para que el traspaso dé `n` puntos de Solera. */
+export function earnedForSolera(s: GameState, n: number): number {
+  return SOLERA_DIVISOR * Math.pow(n / bodegaMult(s), 3);
+}
+
 export function soleraGain(s: GameState): number {
   const raw = Math.cbrt(Math.max(0, s.runEarned) / SOLERA_DIVISOR);
-  return Math.floor(raw * (1 + 0.2 * crl(s, 'bodega')));
+  return Math.floor(raw * bodegaMult(s));
 }
 
 /** ¿A qué barrio iría el siguiente traspaso? */
@@ -27,7 +34,7 @@ export function canTraspasar(s: GameState) {
 
 function resetRun(s: GameState, barrio: number) {
   const keepCarta = crl(s, 'carta') > 0;
-  const keepRecipe = 0.1 * crl(s, 'recetario');
+  const keepRecipe = crPer('recetario') * crl(s, 'recetario');
   const old = s.products;
   s.products = freshProducts();
   for (const id of PRODUCT_IDS) {
@@ -36,7 +43,7 @@ function resetRun(s: GameState, barrio: number) {
   }
   s.upgrades = freshUpgrades();
   if (crl(s, 'encargadoFijo') > 0) s.upgrades.encargado = 1;
-  s.cash = START_CASH * Math.pow(4, crl(s, 'lata'));
+  s.cash = START_CASH * Math.pow(crPer('lata'), crl(s, 'lata'));
   s.runEarned = 0;
   s.runTime = 0;
   s.barrio = barrio;

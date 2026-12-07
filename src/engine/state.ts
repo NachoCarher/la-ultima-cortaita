@@ -4,7 +4,7 @@ import { UPGRADES } from '../content/upgrades';
 import { JORNADA } from './calendar';
 import type { GameState, ProductId, ProductState, TwistState } from './types';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const START_CASH = 10;
 
 export function freshProducts(): Record<ProductId, ProductState> {
@@ -103,6 +103,7 @@ export function migrate(raw: unknown): GameState {
   const base = createInitialState();
   if (!raw || typeof raw !== 'object') return base;
   renameProducts(raw as Record<string, unknown>);
+  salaFromEquipo(raw as Record<string, unknown>);
   const hadTutorial = 'tutorial' in (raw as Record<string, unknown>);
   const merged = deepMerge(base, raw as Record<string, unknown>) as GameState;
   // Partidas de antes del tutorial: quien ya ha jugado un rato no lo necesita
@@ -144,6 +145,16 @@ function renameProducts(raw: Record<string, unknown>) {
   swap(get(get(hist, 'acc'), 'sold'));
   const jornadas = get(hist, 'jornadas');
   if (Array.isArray(jornadas)) for (const j of jornadas) swap(get(j, 'sold'));
+}
+
+/**
+ * v2 → v3: camareros y PDA pasan de Equipo a Sala (Mejoras). Si el Encargado podía comprar
+ * en Equipo, ahora también en Sala, para que siga comprando lo mismo que antes.
+ */
+function salaFromEquipo(raw: Record<string, unknown>) {
+  if (typeof raw.version === 'number' && raw.version >= 3) return;
+  const settings = raw.settings as { autobuy?: Record<string, boolean> } | undefined;
+  if (settings?.autobuy?.equipo) settings.autobuy.sala = true;
 }
 
 function deepMerge(base: unknown, over: unknown): unknown {

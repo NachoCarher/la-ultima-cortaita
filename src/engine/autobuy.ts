@@ -5,11 +5,11 @@ import { buyRecipe, buyUpgrade, isUpgradeOffered, previewDelta, recipeCost, unlo
 import type { Calendar } from './calendar';
 import { computeFlows, isOffered } from './economy';
 import { collectMods } from './mods';
-import type { GameEvent, GameState, ProductId, UpgradeCategory } from './types';
+import type { GameEvent, GameState, Limiter, ProductId, UpgradeCategory } from './types';
 import { crl } from './util';
 
 export type AutoCat = UpgradeCategory | 'recetas';
-export const AUTO_CATS: AutoCat[] = ['barra', 'cocina', 'aforo', 'clientela', 'equipo', 'recetas'];
+export const AUTO_CATS: AutoCat[] = ['barra', 'cocina', 'aforo', 'sala', 'clientela', 'equipo', 'recetas'];
 
 export function hasEncargado(s: GameState) {
   return (s.upgrades.encargado ?? 0) > 0 || crl(s, 'encargadoFijo') > 0;
@@ -68,6 +68,11 @@ export function bestCandidates(s: GameState, cal: Calendar, cats: Set<AutoCat>):
   return { list, profit: base.profit, util: base.utilization };
 }
 
+/** Segundos hasta poder pagarlo más segundos en recuperarlo: cuanto menos, antes se amortiza. */
+function paybackScore(c: Candidate, cash: number, profit: number) {
+  return Math.max(0, c.cost - cash) / Math.max(1e-6, profit) + c.cost / c.delta;
+}
+
 /**
  * Compra paso a paso eligiendo lo que antes se amortiza (tiempo hasta poder pagarlo + recuperación).
  * Si lo mejor aún no se puede pagar, espera (no malgasta en migajas).
@@ -76,13 +81,11 @@ export function autobuy(s: GameState, cal: Calendar, cats: Set<AutoCat>, events:
   let bought = 0;
   for (let step = 0; step < maxSteps; step++) {
     const { list, profit, util } = bestCandidates(s, cal, cats);
-    const income = Math.max(1e-6, profit);
     let best: Candidate | null = null;
     let bestScore = Infinity;
     for (const c of list) {
       if (c.delta <= 0) continue;
-      const wait = Math.max(0, c.cost - s.cash) / income;
-      const score = wait + c.cost / c.delta;
+      const score = paybackScore(c, s.cash, profit);
       if (score < bestScore) {
         bestScore = score;
         best = c;
@@ -116,4 +119,23 @@ export function autobuy(s: GameState, cal: Calendar, cats: Set<AutoCat>, events:
     bought++;
   }
   return bought;
+}
+
+/**
+ * La mejora que antes se amortiza para quitar el cuello de botella `limiter`, con el criterio del Encargado:
+ * las del grupo de Mejoras que se llama igual y el personal de esa estación (camarero de barra, cocineros).
+ * `only` limita a las que se ven en pantalla. Si ninguna mejora el beneficio, la más barata.
+ */
+export function bestUpgradeFor(s: GameState, cal: Calendar, limiter: Limiter, only: string[]): string | null {
+  const station = limiter === 'clientela' ? 'trafico' : limiter;
+  const helps = (id: string) => {
+    const u = UPGRADES.find((x) => x.id === id)!;
+    return u.category === limiter || u.station === station;
+  };
+  const { list, profit } = bestCandidates(s, cal, new Set<AutoCat>(AUTO_CATS));
+  const ups = list.filter((c) => c.kind === 'up' && only.includes(c.id) && helps(c.id));
+  if (!ups.length) return null;
+  const useful = ups.filter((c) => c.delta > 0);
+  if (useful.length) return useful.reduce((a, b) => (paybackScore(b, s.cash, profit) < paybackScore(a, s.cash, profit) ? b : a)).id;
+  return ups.reduce((a, b) => (b.cost < a.cost ? b : a)).id;
 }

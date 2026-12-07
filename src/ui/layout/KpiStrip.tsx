@@ -1,6 +1,6 @@
-import { BARRIOS } from '../../content/barrios';
-import { LIMITER_LABEL } from '../../engine/economy';
-import { fmt, pct, perMin, rate } from '../../engine/format';
+import { LIMITER_LABEL, SHARE_TO_WIN } from '../../engine/economy';
+import { fmt, pct, pctWhole, perMin, rate } from '../../engine/format';
+import { SOLERA_BONUS } from '../../engine/mods';
 import { hasFeature } from '../../engine/reveal';
 import { useGame } from '../../store/useGame';
 import { AnimatedNumber } from '../kit/AnimatedNumber';
@@ -8,6 +8,7 @@ import { Sparkline } from '../kit/Charts';
 import { ProgressBar } from '../kit/ProgressBar';
 import { Stars, Tip, TIP_MARK } from '../kit/Primitives';
 import type { ReactNode } from 'react';
+import { cuotaState, TugBar } from '../panels/CuotaPulse';
 
 const rateFmt = (n: number) => rate(n);
 /** Cifra de un KPI: Inter con números tabulares. El pixel queda para la Caja y los sellos. */
@@ -31,7 +32,8 @@ export function KpiStrip() {
   const samples = s.history.samples;
   const profitSeries = samples.slice(-40).map((x) => x.profit);
   const custSeries = samples.slice(-40).map((x) => x.customers);
-  const liberated = s.liberated[s.barrio];
+  const cuota = cuotaState(s, f);
+  const liberated = cuota.liberated;
 
   return (
     <div className="grid shrink-0 grid-cols-2 gap-1.5 px-3 pt-2 md:gap-2 md:pt-3 md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] md:px-4">
@@ -55,17 +57,31 @@ export function KpiStrip() {
       <Tile
         id="kpi-cuota"
         className="animate-rise"
-        label={<>Cuota en {BARRIOS[s.barrio].name}</>}
-        foot={<>Meta: 51 % · Brunchify factura {fmt(f.rivalStrength)} €/s</>}
+        label={<>Contra Brunchify</>}
+        foot={
+          <>
+            Cuota {pct(s.share, 1)} · se van al {pct(SHARE_TO_WIN)}
+          </>
+        }
       >
-        <span className={`${KPI_NUM} text-ink`}>{pct(s.share, 1)}</span>
-        <div className="relative mb-1 w-[46%]">
-          <ProgressBar value={s.share} marker={0.51} tone={liberated ? 'gold' : 'olive'} height={5} />
-          {liberated && (
-            <span className="pixel absolute bottom-[3px] left-1/2 -translate-x-1/2 -rotate-6 whitespace-nowrap rounded-[3px] border border-gold bg-bg-2/90 px-1 pb-px pt-[2px] text-[9px] leading-none text-gold shadow-md shadow-black/40">
-              Liberado
+        {/* lo principal es cuánto falta facturar; el porcentaje queda de detalle (pie y Barrio) */}
+        <div className="w-full min-w-0">
+          {liberated ? (
+            <span className="pixel inline-block -rotate-3 rounded-[3px] border border-gold px-1 pb-px pt-[2px] text-[11px] leading-[16px] text-gold md:text-[12px]">Liberado</span>
+          ) : cuota.gap > 0 ? (
+            <span className="flex min-w-0 items-baseline gap-1">
+              <span className={`${KPI_NUM} text-ink`}>{rate(cuota.gap)}</span>
+              <span className="truncate text-[10.5px] text-ink-3">por facturar</span>
+            </span>
+          ) : (
+            <span className="flex min-w-0 items-baseline gap-1">
+              <span className={`${KPI_NUM} text-olive`}>Ya basta</span>
+              <span className="truncate text-[10.5px] text-ink-3">la cuota sube sola</span>
             </span>
           )}
+          <div className="mb-0.5 mt-1">
+            <TugBar share={s.share} liberated={liberated} height={4} />
+          </div>
         </div>
       </Tile>
       )}
@@ -92,8 +108,8 @@ export function KpiStrip() {
       </Tile>
       )}
       {hasFeature(s, 'solera') && (
-      <Tile className="hidden 2xl:block" label="Solera" foot={<>+{Math.round(s.soleraTotal * 2)} % a todo lo que entra</>}>
-        <Tip tip="Solera criada en todos los traspasos. Cada punto suma un 2 % de ingresos, aunque la gastes.">
+      <Tile className="hidden 2xl:block" label="Solera" foot={<>+{pctWhole(s.soleraTotal * SOLERA_BONUS)} a todo lo que entra</>}>
+        <Tip tip={`Solera criada en todos los traspasos. Cada punto suma un ${pct(SOLERA_BONUS)} de ingresos, aunque la gastes.`}>
           <span className={`${KPI_NUM} ${TIP_MARK} text-gold`}>{fmt(s.soleraTotal)}</span>
         </Tip>
         <span className="mb-0.5 text-[11px] text-ink-3">{fmt(s.solera)} para gastar</span>

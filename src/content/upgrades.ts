@@ -41,17 +41,19 @@ export const UPGRADES: UpgradeDef[] = [
   { id: 'bocaABoca', name: 'Incremento de clientes', category: 'clientela', sprite: 'boca', mult: { target: 'trafico', factor: 1.4 }, base: 300_000, growth: 12, maxLevel: 30,
     blurb: 'Boca a boca: el algoritmo original. Sin cookies, con croquetas.' },
 
-  // ───── Equipo ─────
-  { id: 'camareros', name: 'Camareros', category: 'equipo', sprite: 'camarero', station: 'sala', perLevel: 8, base: 20, growth: 1.15,
+  // ───── Sala ─────
+  { id: 'camareros', name: 'Camareros', category: 'sala', sprite: 'camarero', station: 'sala', perLevel: 8, base: 20, growth: 1.15,
     blurb: 'Bandeja, bolígrafo en la oreja y memoria de elefante: nunca apuntan y nunca fallan.' },
+  { id: 'pda', name: 'Comandas en PDA', category: 'sala', sprite: 'pda', mult: { target: 'sala', factor: 1.4 }, base: 100_000, growth: 12, maxLevel: 30,
+    blurb: 'Transformación digital. Los camareros siguen sin apuntar nada, pero ahora con pantalla.' },
+
+  // ───── Equipo ─────
   { id: 'cocineros', name: 'Cocineros', category: 'equipo', sprite: 'cocinero', station: 'cocina', perLevel: 6, base: 35, growth: 1.15,
     blurb: 'Saben más de sofrito que de nóminas. Mejor.' },
   { id: 'barman', name: 'Camarero de barra', category: 'equipo', sprite: 'barman', station: 'barra', perLevel: 20, base: 1_500, growth: 1.16,
     blurb: 'Tira tres cortaitas a la vez y te cuenta la vida del Papa mientras.' },
   { id: 'friegaplatos', name: 'Friegaplatos', category: 'equipo', sprite: 'fregadero', mult: { target: 'todas', factor: 1.1 }, base: 40_000, growth: 4, maxLevel: 40,
     blurb: 'El verdadero motor del negocio. Sin vasos limpios no hay KPI que valga.' },
-  { id: 'pda', name: 'Comandas en PDA', category: 'equipo', sprite: 'pda', mult: { target: 'sala', factor: 1.4 }, base: 100_000, growth: 12, maxLevel: 30,
-    blurb: 'Transformación digital. Los camareros siguen sin apuntar nada, pero ahora con pantalla.' },
 
   // ───── De barrio ─────
   { id: 'cuadrilla', name: 'Cuadrilla de costaleros', category: 'equipo', sprite: 'costal', mult: { target: 'todas', factor: 1 }, base: 4_000, growth: 3, maxLevel: 12, onlyBarrio: [2, 10],
@@ -76,6 +78,7 @@ export const CATEGORY_LABEL: Record<UpgradeCategory, string> = {
   barra: 'Barra',
   cocina: 'Cocina',
   aforo: 'Aforo',
+  sala: 'Sala',
   clientela: 'Clientela',
   equipo: 'Equipo',
   automatizacion: 'Automatización',
