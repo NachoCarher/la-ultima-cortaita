@@ -94,7 +94,7 @@ export function createInitialState(seed = Date.now() % 2147483647): GameState {
       acc: { j: 0, revenue: 0, costs: 0, customers: 0, lost: 0, sold: {} },
       lastSampleAt: -Infinity,
     },
-    settings: { buyAmount: 1, autobuy: {}, botonGrifo: false },
+    settings: { buyAmount: 1, autobuy: {} },
     ending: { seen: false, pending: false },
     seenBarrioIntro: -1,
     ui: [],

@@ -3,6 +3,7 @@ import { useGame } from '../../store/useGame';
 import { tabHints } from '../hints';
 import { useState } from 'react';
 import { Sheet } from '../kit/Sheet';
+import { Grifo } from '../panels/Grifo';
 import { TABS, TABS_ABAJO, visibleTabs, type TabId } from '../tabs';
 
 export function Sidebar({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => void }) {
@@ -69,16 +70,18 @@ export function BottomNav({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => voi
   const masHint = restoHints.includes('alert') ? 'alert' : restoHints.find(Boolean);
   const dentro = resto.some((t) => t.id === tab);
   const item = 'press relative flex flex-1 flex-col items-center gap-0.5 rounded-[5px] py-1 text-[10.5px]';
+  const boton = (t: (typeof tabs)[number]) => (
+    <button key={t.id} data-tuto={`tab-${t.id}`} onClick={() => onTab(t.id)} className={`${item} ${t.id === tab ? 'bg-surface-2 text-ink' : 'text-ink-3'}`}>
+      <PixelSprite name={t.sprite} size={16} />
+      <span className="max-w-full truncate">{t.label}</span>
+      {dot(aviso(t), 'right-3 top-1')}
+    </button>
+  );
   const dot = (h: string | undefined, cls: string) => h && <span className={`absolute h-[5px] w-[5px] rounded-[1px] ${cls} ${h === 'alert' ? 'bg-gold' : 'bg-olive'}`} />;
   return (
     <nav className="flex shrink-0 justify-between border-t border-line bg-bg-2 px-1 pt-1 pb-[max(4px,env(safe-area-inset-bottom))] md:hidden">
-      {abajo.map((t) => (
-        <button key={t.id} data-tuto={`tab-${t.id}`} onClick={() => onTab(t.id)} className={`${item} ${t.id === tab ? 'bg-surface-2 text-ink' : 'text-ink-3'}`}>
-          <PixelSprite name={t.sprite} size={16} />
-          <span className="max-w-full truncate">{t.label}</span>
-          {dot(aviso(t), 'right-3 top-1')}
-        </button>
-      ))}
+      {/* el grifo, en medio: dos pestañas a cada lado (contando «Más») */}
+      {[...abajo.slice(0, 2).map(boton), <Grifo key="grifo" modo="barra" />, ...abajo.slice(2).map(boton)]}
       {resto.length > 0 && (
         <button
           data-tuto="tab-mas"
