@@ -248,7 +248,7 @@ export function Grifo({ modo }: { modo: keyof typeof VASO }) {
           {/* la racha, en una chapita centrada encima del botón: sin tapar el «Tirar» */}
           {s.pour.streak > 0 && (
             <span title={RACHA_TIP} className={`num absolute -top-[15px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border px-1.5 text-[9.5px] font-semibold leading-[14px] ${buffOn ? 'border-gold bg-gold-3 text-gold' : 'border-line-2 bg-surface-2 text-ink-2'}`}>
-              ×{s.pour.streak}
+              Racha {s.pour.streak}
               {buffOn && <> · +{Math.round(s.pour.buffPct * 100)} %</>}
             </span>
           )}

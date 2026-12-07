@@ -554,7 +554,7 @@ Tras mergear la fase 9, en el iPhone 13 seguía faltando sitio y tirar en el vas
 
 - [x] **Grifo en la barra** (nota 34): botón redondo «Tirar» en el centro de la barra de pestañas (Carta, Mejoras, Tirar, Barrio y Más) y sin franja del grifo en móvil.
   - Mientras se mantiene, sale un vaso grande encima, en un portal por encima de todo (también del foco del tutorial).
-  - La racha va en una chapita (×N) y el enfriamiento en un aro.
+  - La racha va en una chapita («Racha N · +X %») y el enfriamiento en un aro.
 - [x] Se quita lo de aprender a tirar en el vaso (`conBotonGrifo`, la opción de Ajustes y el aviso de Er Manolo). En tableta y escritorio vuelve el botón de siempre.
 - [x] **Cabecera en una línea** (nota 35).
 - [x] **Calendario dentro de los KPI desplegados (móvil)**: es una tarjeta más de la rejilla. Con un número impar de tarjetas ocupa el hueco de abajo a la derecha, y si no, va a lo ancho. Lleva la quincena en corto y sin jornada, y desaparece la franja aparte.
