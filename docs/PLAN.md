@@ -434,7 +434,7 @@ Cambio de motor, guiado por datos. Primero Semana Santa, Feria y Navidad; si fun
 > - Al traspasar, el bar nuevo vuelve a elegir: así, quien llega a La Macarena en plena Semana Santa puede coger el palco.
 > - «Montar caseta» es la caseta para todos los barrios. En Los Remedios se suma a la mejora Caseta de Feria, que sigue siendo lo de su giro.
 > - La opción exclusiva de La Macarena y Los Remedios sale también en El Salvador, a medias, como los giros.
-> - Sin columna lateral, la tarjeta sale arriba de cada pestaña hasta que eliges. La franja del calendario dice «Elige qué hacer» o lo elegido. Con columna lateral, va en la tarjeta del calendario.
+> - La tarjeta para elegir sale arriba de cada pestaña hasta que eliges, en el móvil y en escritorio (en escritorio, solo en la tarjeta del calendario costaba encontrarla). Después, lo elegido se resume en el calendario. La franja del calendario dice «Elige qué hacer» o lo elegido.
 > - La Navidad sigue dando +30 % de clientes, ahora contado como «compras de Navidad»: las cenas de empresa pasan a ser una opción.
 
 ### Fase 8 · Ritmo y Solera — notas 20 y 25

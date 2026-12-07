@@ -73,7 +73,7 @@ export function EventoPanel() {
   );
 }
 
-/** En pantallas sin columna lateral: la tarjeta sale arriba mientras no hayas elegido. */
+/** La tarjeta para elegir sale arriba de cada pestaña mientras no hayas elegido (en móvil y en escritorio). */
 export function EventoPendiente() {
   const g = useGame();
   if (!eventoActual(g.cal) || opcionElegida(g.state, g.cal)) return null;

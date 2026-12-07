@@ -50,7 +50,7 @@ function toToast(e: GameEvent): Omit<Toast, 'id'> | null {
     case 'evento': {
       const ev = EVENTO_MAP[e.id];
       return e.fase === 'entrada'
-        ? { sprite: ev.sprite, title: EVENT_LABEL[e.id], text: `${ev.entrada} Elige en el calendario.`, tone: 'gold' }
+        ? { sprite: ev.sprite, title: EVENT_LABEL[e.id], text: `${ev.entrada} Elige en la tarjeta de arriba.`, tone: 'gold' }
         : { sprite: ev.sprite, title: `Se acaba ${EVENT_LABEL[e.id]}`, text: ev.salida, tone: 'muted' };
     }
     case 'eventoOpcion': {
@@ -103,7 +103,7 @@ export function Toasts() {
     const id = ++seq;
     setItems((xs) => [...xs.slice(-2), { ...t, id }]);
     if (e.type === 'liberated') burst(window.innerWidth - 160, window.innerHeight - 120, { count: 24, colors: PALETTES.oro, up: 230, spread: 200 });
-    setTimeout(() => close(id), e.type === 'liberated' ? 7000 : e.type === 'feature' ? 6500 : 4200);
+    setTimeout(() => close(id), e.type === 'liberated' ? 7000 : e.type === 'feature' || e.type === 'evento' ? 6500 : 4200);
   });
   const close = (id: number) => setItems((xs) => xs.filter((x) => x.id !== id));
   return (

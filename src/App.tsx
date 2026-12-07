@@ -109,7 +109,7 @@ export default function App() {
             <div className="animate-fade-in">
               <BarrioIntro />
               {!wide && <Tutorial />}
-              {!wide && hasFeature(s, 'calendario') && <EventoPendiente />}
+              {hasFeature(s, 'calendario') && <EventoPendiente />}
               <SectionTip tab={tab} />
               {content}
             </div>
@@ -132,7 +132,7 @@ export default function App() {
               )}
               {hasFeature(s, 'calendario') && (
                 <Card title="Calendario" className="animate-rise">
-                  <CalendarCard />
+                  <CalendarCard soloElegida />
                 </Card>
               )}
             </aside>
