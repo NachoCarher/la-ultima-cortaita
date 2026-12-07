@@ -51,7 +51,7 @@ tests/engine/ Tests del motor y de los sprites.
 - **[economy.ts](src/engine/economy.ts)**: economía de flujo `clientes → aforo → barra|cocina → sala → caja`. Cada etapa usa un mínimo suave (`served(r)`, con `SOFT_P = 6`). Devuelve `Flows`: limitador, beneficio, `shareTarget` y `repTarget`.
 - **[mods.ts](src/engine/mods.ts)**: **todo** modificador (franja, calendario, giro del barrio, campaña de Brunchify, criaderas, Solera, logros, parroquianos, mutadores) se suma a un único objeto `Mods`. Si añades un efecto nuevo, va aquí o en `twistMods` ([twists.ts](src/engine/twists.ts)).
 - **[calendar.ts](src/engine/calendar.ts)**: 1 jornada = 1800 s reales = 1 quincena. Hay 4 franjas. La partida arranca en la 2ª quincena de septiembre. `EVENT_EFFECT` describe cada evento del calendario para la UI.
-- **[prestige.ts](src/engine/prestige.ts)**: traspaso y temporadas. La Solera es `floor(cbrt(runEarned / 1e6))`.
+- **[prestige.ts](src/engine/prestige.ts)**: traspaso y temporadas. **[solera.ts](src/engine/solera.ts)**: cuánta Solera da un traspaso (la raíz cúbica de lo ganado, sumada como «crianza» a la de antes) y cuánto multiplica: cada punto ×`soleraMult(1)`, compuesto; `SOLERA_DECADA` puntos son ×10. También decide cuándo compensa traspasar (`traspasoCompensa`), con los mismos umbrales que el bot del simulador.
 - **[reveal.ts](src/engine/reveal.ts)**: las secciones del dashboard se revelan poco a poco (`s.ui`). Las pestañas de [ui/tabs.ts](src/ui/tabs.ts) dependen de estas *features*.
 - **[unlocks.ts](src/engine/unlocks.ts)**: condiciones de parroquianos y logros, comprobadas cada segundo de juego.
 - **[autobuy.ts](src/engine/autobuy.ts)**: el Encargado. Es el mismo algoritmo que usa el simulador.

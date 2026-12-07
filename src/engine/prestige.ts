@@ -5,22 +5,11 @@ import { PRODUCT_IDS } from '../content/products';
 import { rand } from './rng';
 import { resetRival } from './rival';
 import { freshProducts, freshTwist, freshUpgrades, START_CASH } from './state';
+import { soleraGain } from './solera';
 import type { GameEvent, GameState } from './types';
 import { crl, crPer } from './util';
 
-export const SOLERA_DIVISOR = 1e6;
-
-const bodegaMult = (s: GameState) => 1 + crPer('bodega') * crl(s, 'bodega');
-
-/** Lo que hay que haber ganado en una apertura para que el traspaso dé `n` puntos de Solera. */
-export function earnedForSolera(s: GameState, n: number): number {
-  return SOLERA_DIVISOR * Math.pow(n / bodegaMult(s), 3);
-}
-
-export function soleraGain(s: GameState): number {
-  const raw = Math.cbrt(Math.max(0, s.runEarned) / SOLERA_DIVISOR);
-  return Math.floor(raw * bodegaMult(s));
-}
+export { earnedForSolera, soleraGain } from './solera';
 
 /** ¿A qué barrio iría el siguiente traspaso? */
 export function nextBarrio(s: GameState): number {
@@ -46,6 +35,7 @@ function resetRun(s: GameState, barrio: number) {
   s.cash = START_CASH * Math.pow(crPer('lata'), crl(s, 'lata'));
   s.runEarned = 0;
   s.runTime = 0;
+  s.ultimaCompra = 0;
   s.barrio = barrio;
   s.reputation = 3;
   s.share = 0;

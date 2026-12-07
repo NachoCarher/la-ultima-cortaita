@@ -55,6 +55,7 @@ export function buyUpgrade(s: GameState, id: string, n: number, events: GameEven
   s.cash -= cost;
   s.upgrades[id] = lvl + n;
   s.stats.purchases += n;
+  s.ultimaCompra = s.runTime;
   events.push({ type: 'purchase', id, levels: n, delta });
   if (milestonesAt(lvl + n) > milestonesAt(lvl)) events.push({ type: 'milestone', id, level: lvl + n });
   return true;
@@ -79,6 +80,7 @@ export function buyRecipe(s: GameState, id: ProductId, n: number, events: GameEv
   const lvl = p.recipe;
   p.recipe += n;
   s.stats.purchases += n;
+  s.ultimaCompra = s.runTime;
   events.push({ type: 'purchase', id: `receta:${id}`, levels: n, delta });
   if (milestonesAt(p.recipe) > milestonesAt(lvl)) events.push({ type: 'milestone', id: `receta:${id}`, level: p.recipe });
   return true;
@@ -97,6 +99,7 @@ export function unlockProduct(s: GameState, id: ProductId, events: GameEvent[]):
   s.cash -= cost;
   p.unlocked = true;
   s.libreta.products[id] = true;
+  s.ultimaCompra = s.runTime;
   events.push({ type: 'unlockProduct', id });
   return true;
 }

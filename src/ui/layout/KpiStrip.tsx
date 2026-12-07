@@ -1,6 +1,6 @@
 import { LIMITER_LABEL, SHARE_TO_WIN } from '../../engine/economy';
-import { fmt, pct, pctWhole, perMin, rate } from '../../engine/format';
-import { SOLERA_BONUS } from '../../engine/mods';
+import { fmt, mult, pct, perMin, rate } from '../../engine/format';
+import { SOLERA_POR_PUNTO, soleraMult } from '../../engine/solera';
 import { hasFeature } from '../../engine/reveal';
 import { useGame } from '../../store/useGame';
 import { AnimatedNumber } from '../kit/AnimatedNumber';
@@ -108,8 +108,8 @@ export function KpiStrip() {
       </Tile>
       )}
       {hasFeature(s, 'solera') && (
-      <Tile className="hidden 2xl:block" label="Solera" foot={<>+{pctWhole(s.soleraTotal * SOLERA_BONUS)} a todo lo que entra</>}>
-        <Tip tip={`Solera criada en todos los traspasos. Cada punto suma un ${pct(SOLERA_BONUS)} de ingresos, aunque la gastes.`}>
+      <Tile className="hidden 2xl:block" label="Solera" foot={<>{mult(soleraMult(s.soleraTotal))} a todo lo que entra</>}>
+        <Tip tip={`Solera criada en todos los traspasos. Cada punto multiplica los ingresos un ${pct(SOLERA_POR_PUNTO, 2)} más (compuesto), aunque la gastes.`}>
           <span className={`${KPI_NUM} ${TIP_MARK} text-gold`}>{fmt(s.soleraTotal)}</span>
         </Tip>
         <span className="mb-0.5 text-[11px] text-ink-3">{fmt(s.solera)} para gastar</span>

@@ -76,6 +76,8 @@ export function simulateOffline(s: GameState, away: number, capped = true, chunk
       if (e.type === 'achievement') rep.achievements.push(e.id);
     }
   }
+  // el atasco cuenta el rato que llevas mirando sin poder comprar: lo de fuera no cuenta (a la vuelta hay caja)
+  s.ultimaCompra = s.runTime;
   rep.earned = s.cash - startCash + spent;
   rep.customers = s.stats.customers - startCustomers;
   rep.lost = s.stats.lost - startLost;

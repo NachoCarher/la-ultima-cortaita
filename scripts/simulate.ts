@@ -7,7 +7,7 @@
 import { BARRIOS, LAST_BARRIO } from '../src/content/barrios';
 import { CRIADERAS } from '../src/content/criaderas';
 import { buyCriadera, buyUpgrade, changeAceite, chooseBando, criaderaCost, harvest, plant, setPrice, togglePaella, upgradeCost } from '../src/engine/actions';
-import { autobuy, AUTO_CATS } from '../src/engine/autobuy';
+import { autobuy, AUTO_CATS, bestCandidates } from '../src/engine/autobuy';
 import { calendar } from '../src/engine/calendar';
 import { elegirSegura } from '../src/engine/eventos';
 import { computeFlows } from '../src/engine/economy';
@@ -16,31 +16,36 @@ import { collectMods, pricingEnabled } from '../src/engine/mods';
 import { simulateOffline } from '../src/engine/offline';
 import { applyPour } from '../src/engine/pour';
 import { canTraspasar, soleraGain, traspaso } from '../src/engine/prestige';
+import { ATASCO_SIN_COMPRAR, CRIA_ATASCO, CRIA_MINIMA, CRIA_MUCHO, crianzaGanada } from '../src/engine/solera';
 import { counterRival } from '../src/engine/rival';
 import { createInitialState } from '../src/engine/state';
 import { peek, tick } from '../src/engine/tick';
 import { cropProgress, CROPS, twistLevel } from '../src/engine/twists';
-import type { GameEvent, GameState } from '../src/engine/types';
+import type { GameEvent, GameState, ProductId } from '../src/engine/types';
 
 const DAYS = Number(process.argv[2] ?? 70);
 // CAL=1: Brunchify invencible; se libera a la fuerza en los días objetivo y se anota la fuerza que debería tener.
 const CAL = !!process.env.CAL;
-const TARGET_DAYS = [0.03, 0.4, 1.7, 3.8, 6.5, 10, 14, 19, 25, 32, 40];
+const TARGET_DAYS = [0.012, 0.4, 1.7, 3.8, 6.5, 10, 14, 19, 25, 32, 40];
 const suggested: number[] = [];
 let runMaxAttraction = 0;
 const dailyMax: number[] = [];
+// RIVALES='[…]': prueba otros valores de rival sin tocar barrios.ts (para calibrar).
+if (process.env.RIVALES) (JSON.parse(process.env.RIVALES) as number[]).forEach((r, i) => (BARRIOS[i].rival = r));
 if (CAL) for (const b of BARRIOS) b.rival = 1e300;
 const PERFILES = {
   // atascoJugando: el «atascado» cuenta solo horas con la pestaña abierta. El de oficina cuenta
   // también la noche, como cuando se calibraron los barrios (unos 40 días hasta El Salvador).
-  oficina: { online: 9, checkMin: 20, atascoJugando: false },
-  casual: { online: 2, checkMin: 60, atascoJugando: true },
+  // primeraMin: cada cuánto mira en la primera sesión (la del tutorial, cuando se juega con más ganas).
+  oficina: { online: 9, checkMin: 20, primeraMin: 20, atascoJugando: false },
+  casual: { online: 2, checkMin: 60, primeraMin: 5, atascoJugando: true },
 } as const;
 const PERFIL = (process.env.PERFIL ?? 'oficina') as keyof typeof PERFILES;
 if (!PERFILES[PERFIL]) throw new Error(`Perfil desconocido: ${PERFIL} (oficina | casual)`);
 const RESUMEN = !!process.env.RESUMEN;
 const ONLINE_H = PERFILES[PERFIL].online;
 const CHECK_EVERY = PERFILES[PERFIL].checkMin * 60;
+const CHECK_PRIMERA = PERFILES[PERFIL].primeraMin * 60;
 const ATASCO_JUGANDO = PERFILES[PERFIL].atascoJugando;
 const DT = 10;
 
@@ -102,10 +107,13 @@ function botCheck() {
     const lib = s.liberated[s.barrio];
     const sinceLib = liberatedRunAt === null ? 0 : clock - liberatedRunAt;
     const stalledHours = s.runTime / 3600;
-    const stalled = (ATASCO_JUGANDO ? onlineSinceBuy : clock - lastBuyAt) > 4 * 3600;
+    const stalled = (ATASCO_JUGANDO ? onlineSinceBuy : clock - lastBuyAt) > ATASCO_SIN_COMPRAR;
+    // Se compara en «crianza» (lo que pesa en los ingresos), no en puntos: con la Solera en cientos,
+    // lo que da un traspaso siempre es poco al lado del total, pero multiplica igual que antes.
+    const { cria, total } = crianzaGanada(s, gain);
     if (
-      (lib && (gain >= Math.max(1, s.soleraTotal * 0.5) || sinceLib > 3 * 3600)) ||
-      (!lib && stalledHours > 2 && (gain >= Math.max(3, s.soleraTotal * 1.2) || (stalled && gain >= Math.max(3, s.soleraTotal * 0.3))))
+      (lib && ((gain >= 1 && cria >= total * 0.5) || sinceLib > 3 * 3600)) ||
+      (!lib && stalledHours > 2 && gain >= 1 && (cria >= Math.max(CRIA_MINIMA, total * CRIA_MUCHO) || (stalled && cria >= Math.max(CRIA_MINIMA, total * CRIA_ATASCO))))
     ) {
       log.push(`  ${day(clock)}  traspaso en ${BARRIOS[s.barrio].name}${lib ? '' : ' (sin liberar)'} → +${gain} solera (total ${s.soleraTotal + gain})`);
       traspaso(s, ev);
@@ -153,14 +161,21 @@ function onEvents(events: GameEvent[]) {
 const t0 = Date.now();
 outer: for (let d = 0; d < DAYS; d++) {
   // Jornada laboral
-  let sinceCheck = CHECK_EVERY;
+  const checkEvery = d === 0 ? CHECK_PRIMERA : CHECK_EVERY;
+  let sinceCheck = checkEvery;
   for (let t = 0; t < ONLINE_H * 3600; t += DT) {
-    if (sinceCheck >= CHECK_EVERY) {
+    if (sinceCheck >= checkEvery) {
+      const nuevoMax = onlineSinceBuy > maxOnlineGap;
       maxOnlineGap = Math.max(maxOnlineGap, onlineSinceBuy);
       botCheck();
       sinceCheck = 0;
-      if (onlineSinceBuy > maxOnlineGap && onlineSinceBuy > 3 * 3600 && process.env.GAP) {
+      if (nuevoMax && onlineSinceBuy > 3 * 3600 && process.env.GAP) {
         const f = peek(s).flows;
+        if (process.env.GAP === '2') {
+          const { list } = bestCandidates(s, calendar(s.time), cats);
+          const top = list.filter((c) => c.delta > 0).sort((x, y) => x.cost / x.delta - y.cost / y.delta).slice(0, 4);
+          console.log('  candidatos', top.map((c) => `${c.id} coste ${fmt(c.cost)} (+${fmt(c.delta)} €/s) nv ${s.upgrades[c.id] ?? s.products[c.id as ProductId]?.recipe}`).join(' | '));
+        }
         console.log('GAP', day(clock), BARRIOS[s.barrio].name, (onlineSinceBuy / 3600).toFixed(1), 'h jugadas', 'cash', fmt(s.cash), 'profit', fmt(f.profit), 'lim', f.limiter, 'util', JSON.stringify(Object.fromEntries(Object.entries(f.utilization).map(([k, v]) => [k, +v.toFixed(2)]))));
       }
     }
@@ -202,7 +217,7 @@ outer: for (let d = 0; d < DAYS; d++) {
 }
 
 if (!RESUMEN) console.log(log.join('\n'));
-console.log(`\n── Resumen · perfil ${PERFIL} (${ONLINE_H} h/día, mira cada ${CHECK_EVERY / 60} min) ──`);
+console.log(`\n── Resumen · perfil ${PERFIL} (${ONLINE_H} h/día, mira cada ${CHECK_EVERY / 60} min${CHECK_PRIMERA !== CHECK_EVERY ? `; la primera sesión, cada ${CHECK_PRIMERA / 60}` : ''}) ──`);
 BARRIOS.forEach((b, i) => console.log(`${String(i + 1).padStart(2)}. ${b.name.padEnd(14)} ${liberatedAt[i] === null ? '—' : day(liberatedAt[i]!)}`));
 console.log(`Traspasos: ${s.stats.traspasos} · Solera total: ${s.soleraTotal}`);
 

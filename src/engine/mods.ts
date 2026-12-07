@@ -2,12 +2,11 @@ import { PRODUCT_MAP } from '../content/products';
 import { FRANJAS, has, type Calendar } from './calendar';
 import { eventoMods } from './eventos';
 import { aceiteMods } from './freidora';
+import { soleraMult } from './solera';
 import { twistMods } from './twists';
 import { crl, crPer, hasP, mulP, mulPrice } from './util';
 import type { GameState, ProductId, ProductKind, Station } from './types';
 
-/** Cada punto de Solera criada suma esto a los ingresos, para siempre. */
-export const SOLERA_BONUS = 0.02;
 
 /** Todos los modificadores activos en un instante, de cualquier fuente. */
 export interface Mods {
@@ -59,7 +58,6 @@ const allStations = (m: Mods, f: number) => {
   m.station.cocina *= f;
   m.station.sala *= f;
 };
-
 
 /** Se pueden tocar los precios desde El Arenal en adelante. */
 export function pricingEnabled(s: GameState) {
@@ -147,8 +145,8 @@ export function collectMods(s: GameState, cal: Calendar): Mods {
   m.repBonus += crPer('fama') * crl(s, 'fama');
   m.pourBonus *= 1 + crPer('pulso') * crl(s, 'pulso');
 
-  // ── Solera acumulada: +2 % por punto ──
-  m.income *= 1 + SOLERA_BONUS * s.soleraTotal;
+  // ── Solera criada: cada punto multiplica (compuesto) ──
+  m.income *= soleraMult(s.soleraTotal);
 
   // ── Logros: +1 % cada uno ──
   m.income *= 1 + 0.01 * Object.keys(s.achievements).length;

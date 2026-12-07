@@ -2,9 +2,10 @@ import { BARRIOS } from '../content/barrios';
 import { PRODUCT_IDS, STARTING_PRODUCTS } from '../content/products';
 import { UPGRADES } from '../content/upgrades';
 import { JORNADA } from './calendar';
+import { soleraDesdeAntigua } from './solera';
 import type { GameState, ProductId, ProductState, TwistState } from './types';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 export const START_CASH = 10;
 
 export function freshProducts(): Record<ProductId, ProductState> {
@@ -59,6 +60,8 @@ export function createInitialState(seed = Date.now() % 2147483647): GameState {
     service: 1,
     solera: 0,
     soleraTotal: 0,
+    ultimaCompra: 0,
+    soleraConvertida: null,
     criaderas: {},
     parroquianos: {},
     achievements: {},
@@ -107,6 +110,7 @@ export function migrate(raw: unknown): GameState {
   renameProducts(raw as Record<string, unknown>);
   salaFromEquipo(raw as Record<string, unknown>);
   aceiteDeTriana(raw as Record<string, unknown>);
+  soleraNueva(raw as Record<string, unknown>);
   const hadTutorial = 'tutorial' in (raw as Record<string, unknown>);
   const merged = deepMerge(base, raw as Record<string, unknown>) as GameState;
   // Partidas de antes del tutorial: quien ya ha jugado un rato no lo necesita
@@ -168,6 +172,24 @@ function aceiteDeTriana(raw: Record<string, unknown>) {
   if (typeof raw.version === 'number' && raw.version >= 4) return;
   const stats = raw.stats as { aceiteChanges?: number; aceiteChangesTriana?: number } | undefined;
   if (stats && typeof stats.aceiteChanges === 'number') stats.aceiteChangesTriana = stats.aceiteChanges;
+}
+
+/**
+ * v4 → v5: la Solera se cuenta en puntos nuevos (cada uno multiplica los ingresos por `soleraMult(1)`, compuesto).
+ * El multiplicador de ingresos se queda igual; la Solera sin gastar baja en la misma proporción
+ * y las criaderas compradas se quedan como están. Er Manolo lo explica una vez.
+ */
+function soleraNueva(raw: Record<string, unknown>) {
+  if (typeof raw.version === 'number' && raw.version >= 5) return;
+  // el reloj del atasco empieza a contar al cargar, no desde el principio de la apertura
+  if (typeof raw.runTime === 'number') raw.ultimaCompra = raw.runTime;
+  const antes = raw.soleraTotal;
+  if (typeof antes !== 'number' || antes <= 0) return;
+  const despues = soleraDesdeAntigua(antes);
+  const sinGastar = typeof raw.solera === 'number' ? raw.solera : 0;
+  raw.soleraTotal = despues;
+  raw.solera = Math.min(despues, Math.floor((sinGastar * despues) / antes));
+  raw.soleraConvertida = { antes, despues };
 }
 
 function deepMerge(base: unknown, over: unknown): unknown {

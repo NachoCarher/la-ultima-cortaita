@@ -73,6 +73,14 @@ Proyecto personal, en español, para público sevillano y español. Se juega en 
 | Opciones (fase 7) | Semana Santa: «Abrir de madrugada», «Torrijas y vela» (segura) y, en La Macarena, «Palco en la carrera oficial». Feria: «Montar caseta», «Rebujito a jarras» (segura) y, en Los Remedios, «Caseta de sevillanas». Navidad: «Cenas de empresa» (segura) y «Lotería en la barra». Todas con «Lo de siempre». |
 | Producto de Navidad (fase 7) | Mantecados de Estepa. |
 | Solera | Al final de la temporada 1 se cuenta en **cientos**. Las partidas viejas se convierten de forma proporcional, conservan las criaderas y reciben un aviso al cargar. |
+| PRs de la fase 8 | Todo en un PR: hitos, primer barrio, Solera y migración van juntos porque se miden juntos. |
+| Muros (fase 8) | Hitos más seguidos: al nivel 10 y luego cada 25, ×1,4 cada uno (antes ×1,6 en 10, 25, 50, 100…). El Encargado se plantea comprar de golpe hasta el siguiente hito. |
+| Hueco que queda (fase 8) | Se cierra en la banda «iterar» (unas 2 h) y la pestaña Solera avisa cuando llevas 1 h sin comprar y traspasar ya se nota. |
+| Primer barrio (fase 8) | San Bernardo más corto: Brunchify factura 1 €/s. Traspasar un barrio liberado cría al menos 1 punto. |
+| Valor de la Solera (fase 8) | Cada punto pesa más: +3,12 % de ingresos, compuesto (75 puntos son ×10). Unos 550–600 al final de la temporada 1. |
+| Criaderas (fase 8) | Se abaratan a escala de la Solera nueva: cuestan de 1 a 5 puntos y suben más despacio. |
+| Aviso de la Solera nueva (fase 8) | Er Manolo lo cuenta una vez al cargar la partida. |
+| Primera sesión (fase 8) | El perfil casual mira cada 5 min el primer día (está jugando de verdad); después, cada hora. |
 
 ## Causas de fondo
 
@@ -107,7 +115,7 @@ Además, los tooltips invisibles (`opacity-0`, `w-max`, posición absoluta) sigu
 | 17 | Pixel art: tercio a lo Cruzcampo, cortaita a medio vaso, croquetas flotando, cuadro de Semana Santa poco reconocible | Sprites `tercio`, `cortaita` y `croquetas` en [sprites.ts](../src/sprites/sprites.ts). El cuadro de La Macarena ([pictures.ts](../src/scene/pictures.ts)) es «el arco y la muralla», no un motivo cofrade | 4 ✅ |
 | 18 | La freidora no se entiende; plantear moverla | Giro de Triana en [twists.ts](../src/engine/twists.ts). Decisión: pasa a la Cocina | 6 ✅ |
 | 19 | Diálogos de NPC según época y barrio | [chatter.ts](../src/scene/chatter.ts) ya recibe algo de contexto (derbi, feria, navidad…), pero no el barrio ni la quincena | 5 ✅ |
-| 20 | ¿Son realistas las cifras de Solera? | Ver «Ritmo y Solera» más abajo | 0 (medir) y 8 (arreglar) |
+| 20 | ¿Son realistas las cifras de Solera? | Ver «Ritmo y Solera» más abajo | 0 (medir) y 8 ✅ |
 | 21 | El camarero sirve la cerveza a nadie | `onPour()` en [world.ts](../src/scene/world.ts): sin cliente en la barra, el vaso va a `barEnd` igualmente | 4 ✅ |
 | 22 | Jamones más realistas y más | `JAMON` es un sprite de 9 px de ancho y hay dos fijos | 4 ✅ |
 | 23 | Las recetas no se entienden | `recipeMult` = (1 + 0,15·nivel) × 1,6^hitos, más demanda y más coste. Solo se explica en un `Tip` | 3 ✅ |
@@ -117,7 +125,7 @@ Añadidas tras la evaluación de game-trend:
 
 | # | Nota | Causa encontrada | Fase |
 |---|---|---|---|
-| 25 | Muros de progreso: hasta 6 h seguidas sin poder comprar nada estando conectado | Medido con `npm run simulate` (perfil de oficina) | 0 (medir) y 8 (arreglar) |
+| 25 | Muros de progreso: hasta 6 h seguidas sin poder comprar nada estando conectado | Medido con `npm run simulate` (perfil de oficina) | 0 (medir) y 8 (mejorada: de 6 h a unas 2 h, con aviso) |
 | 26 | El juego no se puede instalar en el móvil ni jugar sin conexión | No hay manifest ni service worker | 2b ✅ (falta probarla en un iPhone) |
 | 27 | No hay nada que compartir con los amigos | No existe ningún resultado compartible | 4 ✅ |
 
@@ -441,15 +449,36 @@ Cambio de motor, guiado por datos. Primero Semana Santa, Feria y Navidad; si fun
 
 Va al final porque las fases 6 y 7 cambian la economía. Se mide con las métricas de la fase 0 y los umbrales de «Ritmo y Solera».
 
-- [ ] **Muros de progreso**: bajar el hueco máximo sin compras de 6 h a ≤ 1 h, por ejemplo con mejoras intermedias más baratas o con picos en la curva de costes. Mantener que el juego activo (el grifo) rinda más que el pasivo.
-- [ ] **Primer traspaso** del perfil casual en ≤ 30 min.
-- [ ] **Solera en cientos** al final de la temporada 1. Opciones a medir:
+- [x] **Muros de progreso**: bajar el hueco máximo sin compras de 6 h a ≤ 1 h, por ejemplo con mejoras intermedias más baratas o con picos en la curva de costes. Mantener que el juego activo (el grifo) rinda más que el pasivo. *(Baja a unas 2 h, en la banda «iterar», con aviso de atasco.)*
+- [x] **Primer traspaso** del perfil casual en ≤ 30 min.
+- [x] **Solera en cientos** al final de la temporada 1. Opciones a medir:
   - bonus pasivo decreciente (p. ej. 2 % por punto hasta 100 y luego raíz);
   - divisor más alto en `soleraGain`;
   - criaderas que escalen sin tope duro.
-- [ ] Recalibrar los `rival` de [barrios.ts](../src/content/barrios.ts) con `CAL=1 npm run simulate` para mantener unos 40 días (oficina). Apuntar aquí los días del perfil casual.
-- [ ] **Partidas viejas**: conversión proporcional de la Solera con la fórmula nueva, conservando los niveles de criaderas, con aviso al cargar. Test de migración y subida de `SAVE_VERSION`.
+- [x] Recalibrar los `rival` de [barrios.ts](../src/content/barrios.ts) con `CAL=1 npm run simulate` para mantener unos 40 días (oficina). Apuntar aquí los días del perfil casual.
+- [x] **Partidas viejas**: conversión proporcional de la Solera con la fórmula nueva, conservando los niveles de criaderas, con aviso al cargar. Test de migración y subida de `SAVE_VERSION`.
 - [ ] Prueba con 3 a 5 amigos: ¿vuelven al día siguiente sin pedírselo?
+
+> **Hecha** en la rama `fase-8-ritmo-solera`, **a falta de probarla en un móvil de verdad** y de la prueba con amigos.
+> Cambios sobre lo previsto:
+> - **Solera nueva** ([engine/solera.ts](../src/engine/solera.ts)): cada punto multiplica los ingresos un 3,12 %, compuesto (75 puntos son ×10). Un traspaso suma la «crianza» de la apertura (la raíz cúbica de lo ganado) a la que ya pesa tu Solera, así que el poder crece como siempre, pero los puntos se cuentan en cientos y traspasar mil veces con poco no da nada. Traspasar un barrio liberado da al menos 1 punto.
+> - **Hitos**: al nivel 10 y luego cada 25, ×1,4 cada uno. El Encargado se plantea comprar de golpe hasta el siguiente hito: era lo que dejaba los muros de 6 h, ahorrando para mejoras que crecen ×12 por nivel.
+> - **Criaderas** abaratadas a la escala nueva: de 1 a 5 puntos, con crecimiento más suave.
+> - **San Bernardo**: Brunchify factura 1 €/s, y se libera en unos 23 min.
+> - **Aviso de atasco**: la pestaña Solera (y su punto en la navegación) avisa cuando llevas 1 h de apertura sin comprar nada y traspasar ya se nota, o cuando la apertura ha criado más de lo que pesa tu Solera. Usa los mismos umbrales que el bot del simulador. El rato sin conexión no cuenta.
+> - **Partidas viejas** (`SAVE_VERSION` 5): la Solera se convierte en proporción al camino de la temporada, en escala logarítmica. El final de la temporada 1 de antes (570.053) queda en el de ahora (546), porque los barrios se recalibraron con la Solera nueva y conservar el multiplicador viejo te dejaba unas 1.700 veces más flojo. La Solera sin gastar baja en la misma proporción, las criaderas se quedan y Er Manolo lo cuenta hasta que pulsas «Entendido».
+> - **Simulador**: el perfil casual mira cada 5 min en su primera sesión; `RIVALES=[…]` prueba rivales sin tocar barrios.ts; `GAP=1` y `GAP=2` explican el hueco más largo.
+>
+> Ritmo (`npm run ritmo`):
+>
+> | Métrica | Oficina | Casual |
+> |---|---|---|
+> | Primer traspaso | 1,0 h (antes, 3,7 h) | **25 min** (antes, 4,0 h) |
+> | Hueco máximo sin compras jugando | 2,3 h (antes, 6,3 h) | 2,0 h (antes, 6,0 h) |
+> | Final de la temporada 1 | día 38 · 344 h · 46 traspasos (antes, día 39) | día 88,75 · 178 h · 37 traspasos (antes, día 151) |
+> | Solera al final | **546** (antes, 570.053) | **544** (antes, 351.545) |
+>
+> Pendiente medido: el hueco sigue en la banda «iterar» (2–2,3 h). No se ha medido si el Encargado comprando hasta el hito sin conexión cambia la proporción entre grifo y juego pasivo: el premio del grifo escala con lo que facturas, así que no debería.
 
 ## Cómo se trabaja cada fase
 

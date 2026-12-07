@@ -3,8 +3,8 @@ import { BARRIOS, LAST_BARRIO } from '../../content/barrios';
 import { MUTATOR_MAP } from '../../content/brunchify';
 import { CRIADERAS, TIER_LABEL } from '../../content/criaderas';
 import { criaderaCost } from '../../engine/actions';
-import { duration, fmt, money, pct, pctWhole } from '../../engine/format';
-import { SOLERA_BONUS } from '../../engine/mods';
+import { duration, fmt, money, mult, pct } from '../../engine/format';
+import { SOLERA_DECADA, SOLERA_POR_PUNTO, soleraMult, traspasoCompensa } from '../../engine/solera';
 import { canTraspasar, earnedForSolera, nextBarrio, soleraGain } from '../../engine/prestige';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
@@ -21,10 +21,11 @@ export function SoleraTab() {
   const [armed, setArmed] = useState(false);
   const lib = s.liberated[s.barrio];
   const finale = s.barrio === LAST_BARRIO && lib;
-  const passiveNow = s.soleraTotal * SOLERA_BONUS;
-  const passiveAfter = (s.soleraTotal + gain) * SOLERA_BONUS;
+  const passiveNow = soleraMult(s.soleraTotal);
+  const passiveAfter = soleraMult(s.soleraTotal + gain);
   // Lo que hay que ganar en la apertura para criar el primer punto (la Bodega lo rebaja).
   const missing = Math.max(0, earnedForSolera(s, 1) - s.runEarned);
+  const compensa = traspasoCompensa(s);
 
   const doTraspaso = () => {
     const ok = finale ? g.startSeason() : g.traspaso();
@@ -62,16 +63,22 @@ export function SoleraTab() {
               </div>
               <div>
                 <div className="text-[11px] text-ink-3">Bonus ingresos</div>
-                <div className="num text-[14px] text-ink-2">+{pctWhole(passiveNow)}</div>
+                <div className="num text-[14px] text-ink-2">{mult(passiveNow)}</div>
               </div>
               <div>
                 <div className="text-[11px] text-ink-3">Tras traspasar</div>
-                <div className="num text-[14px] text-olive">+{pctWhole(passiveAfter)}</div>
+                <div className="num text-[14px] text-olive">{mult(passiveAfter)}</div>
               </div>
             </div>
             <div className="mt-2 text-[11.5px] text-ink-4">
-              Esta apertura (desde el último traspaso): {duration(s.runTime)} · ganado {fmt(s.runEarned)} €. Para criar el doble de Solera hay que ganar ocho veces más.
+              Esta apertura (desde el último traspaso): {duration(s.runTime)} · ganado {fmt(s.runEarned)} €. Cada punto de Solera cuesta algo más de ganar que el anterior.
             </div>
+            {!finale && (compensa === 'mucho' || compensa === 'atasco') && (
+              <p className="mt-2 rounded-[6px] border border-gold-2/50 bg-gold-3/10 px-2.5 py-2 text-[12px] leading-snug text-ink-2">
+                {compensa === 'atasco' ? 'Llevas un rato sin poder comprar nada.' : 'Esta apertura ya ha criado mucha Solera.'} Traspasar ahora multiplica tus ingresos{' '}
+                <span className="num text-gold">{mult(passiveAfter / passiveNow)}</span> para siempre: el bar nuevo arranca más rápido y recuperas lo de aquí en un rato.
+              </p>
+            )}
             {s.mutators.length > 0 && (
               <div className="mt-2 space-y-1">
                 <div className="text-[11.5px] font-semibold text-ink-2">Esta temporada, Brunchify juega con:</div>
@@ -110,7 +117,7 @@ export function SoleraTab() {
               </div>
             </div>
             <p className="mt-2 text-[11.5px] leading-snug text-ink-3">
-              Como en las bodegas de Jerez: lo viejo se mezcla con lo nuevo. Cada punto criado suma un {pct(SOLERA_BONUS)} de ingresos para siempre, aunque lo gastes en criaderas.
+              Como en las bodegas de Jerez: lo viejo se mezcla con lo nuevo. Cada punto criado multiplica tus ingresos un {pct(SOLERA_POR_PUNTO, 2)} más, para siempre y aunque lo gastes en criaderas. Se va componiendo: {fmt(SOLERA_DECADA)} puntos son ingresos {mult(soleraMult(SOLERA_DECADA))}.
             </p>
           </Card>
         </div>
@@ -188,7 +195,7 @@ function SoleraExample({ gain }: { gain: number }) {
       Llevas <span className="num text-ink-2">{money(s.runEarned)}</span> ganados en esta apertura.{' '}
       {gain > 0 ? (
         <>
-          Traspasar ahora te da <span className="num text-gold">{fmt(gain)} de Solera</span>: +{pctWhole(gain * SOLERA_BONUS)} de ingresos para siempre, o {fmt(gain)} para gastar aquí. El siguiente punto llega con{' '}
+          Traspasar ahora te da <span className="num text-gold">{fmt(gain)} de Solera</span>: ingresos {mult(soleraMult(gain))} para siempre, o {fmt(gain)} para gastar aquí. El siguiente punto llega con{' '}
           <span className="num text-ink-2">{money(next)}</span>.
         </>
       ) : (
