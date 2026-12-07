@@ -4,7 +4,7 @@ import { BARRIOS } from '../content/barrios';
 import { PRODUCTS } from '../content/products';
 import { UPGRADES } from '../content/upgrades';
 import type { Calendar } from './calendar';
-import { additiveAt, recipeMult } from './costs';
+import { additiveAt, recipeDemand, recipeMult } from './costs';
 import type { Mods } from './mods';
 import type { Flows, GameState, Limiter, ProductDef, ProductId, Station } from './types';
 
@@ -28,6 +28,24 @@ export const LIMITER_LABEL: Record<Limiter, string> = {
   cocina: 'Cocina',
   sala: 'Sala',
 };
+
+/** Cuánto pesa la reputación en la cuota: con 3 estrellas, lo facturado cuenta tal cual. */
+export const reputationFactor = (s: GameState) => s.reputation / 3;
+
+/** Cuota con la que Brunchify se va del barrio. */
+export const SHARE_TO_WIN = 0.51;
+
+/**
+ * Lo que falta facturar (€/s) para que la cuota tienda al 51 %, con la reputación de ahora.
+ * Sale de despejar `shareTarget = atracción / (atracción + Brunchify)` con atracción = facturación × reputación / 3.
+ * 0 si ya basta (la cuota sube sola hacia el objetivo).
+ */
+export function revenueToWin(s: GameState, f: Flows): number {
+  const repF = reputationFactor(s);
+  if (repF <= 0) return Infinity;
+  const attractionNeeded = (f.rivalStrength * SHARE_TO_WIN) / (1 - SHARE_TO_WIN);
+  return Math.max(0, attractionNeeded / repF - Math.max(0, f.revenue));
+}
 
 /** ¿Se sirve este producto ahora mismo? (barrio, temporada, carta) */
 export function isAvailable(s: GameState, p: ProductDef, cal: Calendar, m?: Mods): boolean {
@@ -105,7 +123,7 @@ export function computeFlows(s: GameState, m: Mods, cal: Calendar): Flows {
   let wTapas = 0;
   for (const p of avail) {
     const ps = s.products[p.id];
-    let w = p.demand * p.franjas[cal.franja] * (m.product[p.id] ?? 1) * m.kind[p.kind] * (1 + Math.min(2, 0.02 * ps.recipe));
+    let w = p.demand * p.franjas[cal.franja] * (m.product[p.id] ?? 1) * m.kind[p.kind] * recipeDemand(ps.recipe);
     if (p.fried) w *= m.fried;
     if (m.elasticity > 0 && ps.priceMult !== 1) w *= Math.pow(ps.priceMult, -m.elasticity);
     weights[p.id] = w;
@@ -191,7 +209,7 @@ export function computeFlows(s: GameState, m: Mods, cal: Calendar): Flows {
   }
 
   const rivalB = rivalStrength(s, m);
-  const attraction = Math.max(0, revenue) * (s.reputation / 3);
+  const attraction = Math.max(0, revenue) * reputationFactor(s);
   const shareTarget = attraction / (attraction + rivalB);
   const lostRatio = arrivals > 0 ? Math.max(0, lost) / arrivals : 0;
   const repTarget = Math.max(0, Math.min(5, 0.6 + 4.4 * Math.pow(serviceRatio, 1.5) - lostRatio * (m.lostPenalty - 1) * 2 + m.repBonus));

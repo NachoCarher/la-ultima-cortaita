@@ -1,5 +1,9 @@
 // Tutorial de arranque: las "comandas del aprendiz" que va dictando Er Manolo.
 // Cada paso se cumple jugando (no hay que pulsar "siguiente") y señala dónde hacerlo.
+import { SHARE_TO_WIN } from '../../engine/economy';
+import { money, pct } from '../../engine/format';
+import { SOLERA_BONUS } from '../../engine/mods';
+import { SOLERA_DIVISOR } from '../../engine/prestige';
 import type { Flows, GameState } from '../../engine/types';
 import type { TabId } from '../tabs';
 
@@ -65,17 +69,18 @@ export const STEPS: Step[] = [
     done: (s, f) => f.profit >= 0.3 || s.totalEarned >= 400,
   },
   {
-    id: 'equipo',
-    goal: 'Contrata a alguien en Equipo',
-    say: 'Tú solo no puedes con todo. En Equipo, los camareros llevan las comandas a las mesas y los cocineros sacan tapas. La pestaña sale en cuanto el bar haya ganado 90 €.',
+    id: 'sala',
+    goal: 'Contrata otro camarero en Mejoras → Sala',
+    say: 'Tú solo no puedes con todo. Lo que sale de la barra y la cocina hay que llevarlo a las mesas: eso es la sala. Ahora el único camarero eres tú: en Mejoras, apartado Sala, contrata otro.',
     target: '[data-tuto="up-camareros"]',
-    tab: 'equipo',
-    done: (s) => ['camareros', 'cocineros', 'barman', 'friegaplatos'].some((id) => (s.upgrades[id] ?? 0) >= 1),
+    tab: 'mejoras',
+    // se empieza con un camarero (tú): el paso pide uno más
+    done: (s) => (s.upgrades.camareros ?? 0) >= 2 || (s.upgrades.pda ?? 0) >= 1,
   },
   {
     id: 'cuota',
     goal: 'Quítale un 10 % de cuota a Brunchify',
-    say: 'Y lo importante: el Brunchify quiere cerrarnos. Tu cuota sale de lo que facturas y de tu reputación, frente a lo que factura Brunchify. Cuando te lleves el 51 % del negocio del barrio, se van. Empieza por el 10 %.',
+    say: `Y lo importante: el Brunchify quiere cerrarnos. Arriba, en «Contra Brunchify», ves cuánto te falta facturar para echarlos: cuenta lo que facturas y tu reputación, frente a lo que facturan ellos. Cuando te lleves el ${pct(SHARE_TO_WIN)} del negocio del barrio, se van. Empieza por el 10 %.`,
     target: '#kpi-cuota',
     done: (s) => s.share >= 0.1 || s.liberated[s.barrio],
   },
@@ -87,14 +92,14 @@ export const FINAL_SAY =
 /** Explicación de cada sección la primera vez que se abre (en boca de Manolo). */
 export const SECTION_TIPS: Partial<Record<TabId, string>> = {
   mejoras:
-    'Aquí se compra lo que hace crecer el bar: grifos (barra), fogones (cocina), mesas (aforo) y lo que trae gente (clientela). El «+… €/s» verde de cada botón es el beneficio extra que te deja cada segundo. Compra lo que te frena, no lo más bonito.',
+    'Aquí se compra lo que hace crecer el bar: grifos (barra), fogones (cocina), mesas (aforo), camareros (sala) y lo que trae gente (clientela). El «+… €/s» verde de cada botón es el beneficio extra que te deja cada segundo. Compra lo que te frena, no lo más bonito.',
   equipo:
-    'Los camareros llevan las comandas a las mesas (eso es la sala), los cocineros sacan tapas y el camarero de barra echa una mano en el grifo. Más adelante podrás contratar un encargado que compra por ti.',
+    'Aquí está el personal que no es de sala: los cocineros sacan tapas y el camarero de barra echa una mano en el grifo. Más adelante podrás contratar un encargado que compra por ti. Los camareros de sala están en Mejoras.',
   barrio:
-    'Este es el barrio, y aquí manda Brunchify. Llega al 51 % del negocio y se van con su aguacate a otra parte. Cada barrio tiene su giro: léelo bien, que cambia las reglas.',
+    `Este es el barrio, y aquí manda Brunchify. Llega al ${pct(SHARE_TO_WIN)} del negocio y se van con su aguacate a otra parte. Cada barrio tiene su giro: léelo bien, que cambia las reglas.`,
   datos: 'Las cuentas claras: de dónde sale el dinero, qué se vende más y cómo va la cosa jornada a jornada.',
   solera:
-    'El traspaso: vendes el bar y empiezas de cero, pero con Solera, que es la experiencia criada. Cada punto da +2 % de ingresos para siempre; el primero pide ganar 1 M € en una misma apertura (de traspaso a traspaso). Si has liberado el barrio, abres en el siguiente. En las criaderas gastas Solera en mejoras que no se pierden.',
+    `El traspaso: vendes el bar y empiezas de cero, pero con Solera, que es la experiencia criada. Cada punto da +${pct(SOLERA_BONUS)} de ingresos para siempre; el primero pide ganar ${money(SOLERA_DIVISOR)} en una misma apertura (de traspaso a traspaso). Si has liberado el barrio, abres en el siguiente. En las criaderas gastas Solera en mejoras que no se pierden.`,
   libreta:
     'La libreta del bar: barrios, carta, parroquianos y logros. Cada logro da +1 % de ingresos y cada parroquiano, su bonus. Las pistas te dicen cómo conseguir a los que faltan.',
 };

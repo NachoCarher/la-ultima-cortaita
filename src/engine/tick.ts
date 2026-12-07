@@ -2,7 +2,7 @@
 import { LAST_BARRIO } from '../content/barrios';
 import { CARTA_IDS } from '../content/products';
 import { calendar, type Calendar } from './calendar';
-import { computeFlows } from './economy';
+import { computeFlows, SHARE_TO_WIN } from './economy';
 import { collectMods, type Mods } from './mods';
 import { applyPour } from './pour';
 import { rivalTick } from './rival';
@@ -54,7 +54,7 @@ export function tick(s: GameState, dt: number): TickResult {
   s.share += (flows.shareTarget - s.share) * Math.min(1, dt / 20);
   s.service = flows.serviceRatio;
 
-  if (!s.liberated[s.barrio] && s.share >= 0.51) {
+  if (!s.liberated[s.barrio] && s.share >= SHARE_TO_WIN) {
     s.liberated[s.barrio] = true;
     s.libreta.barrios[s.barrio] = true;
     events.push({ type: 'liberated', barrio: s.barrio });

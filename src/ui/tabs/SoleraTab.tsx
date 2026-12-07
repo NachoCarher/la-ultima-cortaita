@@ -3,9 +3,9 @@ import { BARRIOS, LAST_BARRIO } from '../../content/barrios';
 import { MUTATOR_MAP } from '../../content/brunchify';
 import { CRIADERAS, TIER_LABEL } from '../../content/criaderas';
 import { criaderaCost } from '../../engine/actions';
-import { duration, fmt, money } from '../../engine/format';
-import { canTraspasar, nextBarrio, SOLERA_DIVISOR, soleraGain } from '../../engine/prestige';
-import { crl } from '../../engine/util';
+import { duration, fmt, money, pct, pctWhole } from '../../engine/format';
+import { SOLERA_BONUS } from '../../engine/mods';
+import { canTraspasar, earnedForSolera, nextBarrio, soleraGain } from '../../engine/prestige';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
 import { burst, floatAt, PALETTES } from '../kit/fx';
@@ -21,11 +21,10 @@ export function SoleraTab() {
   const [armed, setArmed] = useState(false);
   const lib = s.liberated[s.barrio];
   const finale = s.barrio === LAST_BARRIO && lib;
-  const passiveNow = s.soleraTotal * 2;
-  const passiveAfter = (s.soleraTotal + gain) * 2;
+  const passiveNow = s.soleraTotal * SOLERA_BONUS;
+  const passiveAfter = (s.soleraTotal + gain) * SOLERA_BONUS;
   // Lo que hay que ganar en la apertura para criar el primer punto (la Bodega lo rebaja).
-  const firstPoint = SOLERA_DIVISOR / Math.pow(1 + 0.2 * crl(s, 'bodega'), 3);
-  const missing = Math.max(0, firstPoint - s.runEarned);
+  const missing = Math.max(0, earnedForSolera(s, 1) - s.runEarned);
 
   const doTraspaso = () => {
     const ok = finale ? g.startSeason() : g.traspaso();
@@ -63,11 +62,11 @@ export function SoleraTab() {
               </div>
               <div>
                 <div className="text-[11px] text-ink-3">Bonus ingresos</div>
-                <div className="num text-[14px] text-ink-2">+{fmt(passiveNow)} %</div>
+                <div className="num text-[14px] text-ink-2">+{pctWhole(passiveNow)}</div>
               </div>
               <div>
                 <div className="text-[11px] text-ink-3">Tras traspasar</div>
-                <div className="num text-[14px] text-olive">+{fmt(passiveAfter)} %</div>
+                <div className="num text-[14px] text-olive">+{pctWhole(passiveAfter)}</div>
               </div>
             </div>
             <div className="mt-2 text-[11.5px] text-ink-4">
@@ -111,11 +110,12 @@ export function SoleraTab() {
               </div>
             </div>
             <p className="mt-2 text-[11.5px] leading-snug text-ink-3">
-              Como en las bodegas de Jerez: lo viejo se mezcla con lo nuevo. Cada punto criado suma un 2 % de ingresos para siempre, aunque lo gastes en criaderas.
+              Como en las bodegas de Jerez: lo viejo se mezcla con lo nuevo. Cada punto criado suma un {pct(SOLERA_BONUS)} de ingresos para siempre, aunque lo gastes en criaderas.
             </p>
           </Card>
         </div>
         <Card title="Criaderas" right={<span className="text-[11px] text-ink-3">Se pagan con Solera · para siempre</span>} bodyClass="p-2">
+          <SoleraExample gain={gain} />
           {[1, 2, 3, 4].map((tier) => (
             <div key={tier} className="mb-2 last:mb-0">
               <div className="mb-1 flex items-center gap-2 px-1 text-[11px] uppercase tracking-wider text-ink-4">
@@ -137,6 +137,20 @@ export function SoleraTab() {
                           {c.maxLevel === 1 && lvl > 0 && <Badge tone="gold">Hecho</Badge>}
                         </div>
                         <div className="text-[11.5px] leading-snug text-ink-3">{c.blurb}</div>
+                        {c.effect && (lvl > 0 || !maxed) && (
+                          <div className="mt-0.5 flex flex-wrap gap-x-3 text-[11px] leading-snug">
+                            {lvl > 0 && (
+                              <span className="text-ink-2">
+                                <span className="text-ink-4">Ahora:</span> {c.effect(lvl)}
+                              </span>
+                            )}
+                            {!maxed && (
+                              <span className="text-olive">
+                                <span className="text-ink-4">{lvl > 0 ? 'Siguiente nivel:' : 'Nivel 1:'}</span> {c.effect(lvl + 1)}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
                       {!maxed && (
                         <PressButton
@@ -162,5 +176,26 @@ export function SoleraTab() {
         </Card>
       </div>
     </div>
+  );
+}
+
+/** La Solera con los números de esta partida: lo ganado, lo que daría traspasar y cuánto falta para el siguiente punto. */
+function SoleraExample({ gain }: { gain: number }) {
+  const s = useGame().state;
+  const next = earnedForSolera(s, gain + 1);
+  return (
+    <p className="mb-2 rounded-[6px] border border-line bg-bg-2/60 px-2.5 py-2 text-[11.5px] leading-snug text-ink-3">
+      Llevas <span className="num text-ink-2">{money(s.runEarned)}</span> ganados en esta apertura.{' '}
+      {gain > 0 ? (
+        <>
+          Traspasar ahora te da <span className="num text-gold">{fmt(gain)} de Solera</span>: +{pctWhole(gain * SOLERA_BONUS)} de ingresos para siempre, o {fmt(gain)} para gastar aquí. El siguiente punto llega con{' '}
+          <span className="num text-ink-2">{money(next)}</span>.
+        </>
+      ) : (
+        <>
+          El primer punto de Solera llega con <span className="num text-ink-2">{money(next)}</span>.
+        </>
+      )}
+    </p>
   );
 }

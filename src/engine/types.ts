@@ -48,7 +48,7 @@ export interface ProductDef {
   blurb: string;
 }
 
-export type UpgradeCategory = 'barra' | 'cocina' | 'aforo' | 'clientela' | 'equipo' | 'automatizacion';
+export type UpgradeCategory = 'barra' | 'cocina' | 'aforo' | 'sala' | 'clientela' | 'equipo' | 'automatizacion';
 
 export interface UpgradeDef {
   id: string;
@@ -83,7 +83,12 @@ export interface BarrioDef {
 export interface CriaderaDef {
   id: string;
   name: string;
+  /** qué hace, en una frase (generada a partir de `per`) */
   blurb: string;
+  /** cuánto da por nivel, el número que usa el motor: se suma o se multiplica por nivel según la criadera (0 en las de un solo nivel) */
+  per: number;
+  /** lo que da con n niveles, para «Ahora» y «Siguiente nivel» (solo las que tienen niveles) */
+  effect?: (n: number) => string;
   cost: number; // solera por nivel (base)
   growth: number;
   maxLevel: number;

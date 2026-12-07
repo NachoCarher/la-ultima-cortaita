@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { game } from './store/game';
 import { useGame } from './store/useGame';
 import { Card } from './ui/kit/Primitives';
@@ -12,6 +12,7 @@ import { Ending } from './ui/overlays/Ending';
 import { OfflineReport } from './ui/overlays/OfflineReport';
 import { Toasts } from './ui/overlays/Toasts';
 import { AppNotices } from './ui/overlays/AppNotices';
+import { setTabNavigator } from './ui/nav';
 import { Bottleneck } from './ui/panels/Bottleneck';
 import { CalendarCard } from './ui/panels/CalendarCard';
 import { Grifo } from './ui/panels/Grifo';
@@ -74,6 +75,14 @@ export default function App() {
       /* nada */
     }
   };
+
+  // los paneles (cuello de botella) pueden mandar a otra pestaña
+  const setTabRef = useRef(setTab);
+  setTabRef.current = setTab;
+  useEffect(() => {
+    setTabNavigator((t) => setTabRef.current(t));
+    return () => setTabNavigator(null);
+  }, []);
 
   const content = {
     barra: <BarraTab showBottleneck={!wide} />,

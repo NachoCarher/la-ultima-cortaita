@@ -1,5 +1,4 @@
-import { CATEGORY_LABEL, UPGRADES } from '../../content/upgrades';
-import { isUpgradeOffered, upgradeCost } from '../../engine/actions';
+import { CATEGORY_LABEL } from '../../content/upgrades';
 import { fmt } from '../../engine/format';
 import { hasFeature } from '../../engine/reveal';
 import type { Station, UpgradeCategory } from '../../engine/types';
@@ -8,31 +7,15 @@ import { ProgressBar } from '../kit/ProgressBar';
 import { Card } from '../kit/Primitives';
 import { BuyAmount } from './BarraTab';
 import { UpgradeRow } from './UpgradeRow';
+import { visibleUpgrades } from './visibleUpgrades';
 
 const GROUPS: { cat: UpgradeCategory; station?: Station; sprite: string; unit: string; staff?: string }[] = [
   { cat: 'barra', station: 'barra', sprite: 'grifo', unit: 'bebidas/min', staff: 'El camarero de barra también suma aquí: está en Equipo.' },
   { cat: 'cocina', station: 'cocina', sprite: 'fogon', unit: 'tapas/min', staff: 'Los cocineros también suman aquí: están en Equipo.' },
   { cat: 'aforo', station: 'aforo', sprite: 'mesa', unit: 'clientes/min' },
+  { cat: 'sala', station: 'sala', sprite: 'camarero', unit: 'comandas/min' },
   { cat: 'clientela', sprite: 'pizarra', unit: 'clientes/min' },
 ];
-
-/** Mejoras visibles: las que tienes, las asequibles pronto y la siguiente por descubrir. */
-export function visibleUpgrades(cat: UpgradeCategory, s: ReturnType<typeof useGame>['state']) {
-  const list = UPGRADES.filter((u) => u.category === cat && isUpgradeOffered(s, u.id));
-  const out: string[] = [];
-  let hidden = 0;
-  let teaserShown = false;
-  for (const u of list) {
-    const lvl = s.upgrades[u.id] ?? 0;
-    const near = upgradeCost(s, u.id, 1) <= Math.max(s.cash, s.runEarned * 0.5, 50) * 4;
-    if (lvl > 0 || near) out.push(u.id);
-    else if (!teaserShown) {
-      out.push(u.id);
-      teaserShown = true;
-    } else hidden++;
-  }
-  return { ids: out, hidden };
-}
 
 export function MejorasTab() {
   const g = useGame();

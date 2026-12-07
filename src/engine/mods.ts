@@ -1,8 +1,11 @@
 import { PRODUCT_MAP } from '../content/products';
 import { FRANJAS, has, type Calendar } from './calendar';
 import { twistMods } from './twists';
-import { crl, hasP, mulP, mulPrice } from './util';
+import { crl, crPer, hasP, mulP, mulPrice } from './util';
 import type { GameState, ProductId, ProductKind, Station } from './types';
+
+/** Cada punto de Solera criada suma esto a los ingresos, para siempre. */
+export const SOLERA_BONUS = 0.02;
 
 /** Todos los modificadores activos en un instante, de cualquier fuente. */
 export interface Mods {
@@ -100,7 +103,7 @@ export function collectMods(s: GameState, cal: Calendar): Mods {
 
   // ── Campaña de Brunchify ──
   if (s.rival.active && !s.rival.countered) {
-    const k = Math.max(0, 1 - 0.2 * crl(s, 'gabinete')) * (s.barrio === 9 ? 1.3 : 1);
+    const k = Math.max(0, 1 - crPer('gabinete') * crl(s, 'gabinete')) * (s.barrio === 9 ? 1.3 : 1);
     const hit = (f: number) => 1 - (1 - f) * k;
     switch (s.rival.active) {
       case 'mimosas':
@@ -132,14 +135,14 @@ export function collectMods(s: GameState, cal: Calendar): Mods {
   }
 
   // ── Criaderas (Solera) ──
-  m.income *= 1 + 0.25 * crl(s, 'barril');
-  m.traffic *= 1 + 0.2 * crl(s, 'fieles');
-  allStations(m, 1 + 0.15 * crl(s, 'manoSanto'));
-  m.repBonus += 0.25 * crl(s, 'fama');
-  m.pourBonus *= 1 + 0.5 * crl(s, 'pulso');
+  m.income *= 1 + crPer('barril') * crl(s, 'barril');
+  m.traffic *= 1 + crPer('fieles') * crl(s, 'fieles');
+  allStations(m, 1 + crPer('manoSanto') * crl(s, 'manoSanto'));
+  m.repBonus += crPer('fama') * crl(s, 'fama');
+  m.pourBonus *= 1 + crPer('pulso') * crl(s, 'pulso');
 
   // ── Solera acumulada: +2 % por punto ──
-  m.income *= 1 + 0.02 * s.soleraTotal;
+  m.income *= 1 + SOLERA_BONUS * s.soleraTotal;
 
   // ── Logros: +1 % cada uno ──
   m.income *= 1 + 0.01 * Object.keys(s.achievements).length;

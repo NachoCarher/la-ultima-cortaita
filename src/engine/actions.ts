@@ -9,12 +9,12 @@ import { collectMods, type Mods } from './mods';
 import { applyPour, scorePour } from './pour';
 import { aceiteChangeCost, harvestCrop, plantCrop } from './twists';
 import type { Flows, GameEvent, GameState, ProductId } from './types';
-import { crl } from './util';
+import { crl, crPer } from './util';
 
 export const RECIPE_GROWTH = 1.18;
 
 export function costDiscount(s: GameState) {
-  return Math.pow(0.92, crl(s, 'costalero'));
+  return Math.pow(crPer('costalero'), crl(s, 'costalero'));
 }
 
 export function isUpgradeOffered(s: GameState, id: string) {

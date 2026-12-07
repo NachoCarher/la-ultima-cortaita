@@ -3,12 +3,12 @@ import { autobuy, AUTO_CATS, hasEncargado, type AutoCat } from './autobuy';
 import { calendar } from './calendar';
 import { tick } from './tick';
 import type { GameEvent, GameState } from './types';
-import { crl } from './util';
+import { crl, crPer } from './util';
 
 export const BASE_OFFLINE_H = 8;
 
 export function offlineCap(s: GameState) {
-  return (BASE_OFFLINE_H + crl(s, 'siesta')) * 3600;
+  return (BASE_OFFLINE_H + crPer('siesta') * crl(s, 'siesta')) * 3600;
 }
 
 export interface OfflineReport {

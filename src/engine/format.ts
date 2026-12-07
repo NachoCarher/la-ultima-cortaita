@@ -80,6 +80,17 @@ export function moneyCaja(n: number): string {
 }
 export const moneyInt = (n: number) => `${fmt(n)} €`;
 export const rate = (n: number) => `${n >= 0 ? '+' : '−'}${fmt(Math.abs(n), true)} €/s`;
+const factor2 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
+const factor1 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
+/** Multiplicador sin ceros de relleno: ×1,6 · ×1,24 · ×3 · ×26,2 · ×262. Desde 100, sin decimales y con la escala de `fmt`. */
+/** Número corto sin ceros de relleno: 0,25 · 1,5 · 2. */
+export const dec = (n: number) => factor2.format(n);
+/** Porcentaje entero, redondeado (no truncado) y con miles agrupados: +462 % · +1.366.126 %. */
+export const pctWhole = (x: number) => `${fmt(Math.round(x * 100))} %`;
+export const mult = (n: number) => {
+  const a = Math.abs(n);
+  return `×${a >= 100 ? fmt(n) : a >= 10 ? factor1.format(n) : factor2.format(n)}`;
+};
 export const pct = (n: number, digits = 0) => `${(n * 100).toFixed(digits).replace('.', ',')} %`;
 export const perMin = (n: number) => `${fmt(n, true)}/min`;
 /** Beneficio extra de una compra: «+0,035 €/s», con decimales finos para las cifras pequeñas. */

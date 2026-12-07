@@ -2,7 +2,7 @@
 import { has, JORNADA, type Calendar } from './calendar';
 import type { Mods } from './mods';
 import { rand } from './rng';
-import { crl, grantAchievement, grantParroquiano, hasP, mulP, mulPrice } from './util';
+import { crl, crPer, grantAchievement, grantParroquiano, hasP, mulP, mulPrice } from './util';
 import type { Flows, GameEvent, GameState, ProductId } from './types';
 
 export type TwistId = 'freidora' | 'semanaSanta' | 'huerto' | 'resenas' | 'guiris' | 'derbi' | 'feria' | 'precios' | 'sede';
@@ -40,7 +40,7 @@ export const CROPS: { id: string; name: string; products: ProductId[]; sprite: s
 ];
 
 export function cropGrowTime(s: GameState) {
-  return JORNADA / Math.pow(2, crl(s, 'abono'));
+  return JORNADA / Math.pow(crPer('abono'), crl(s, 'abono'));
 }
 
 export function cropProgress(s: GameState, i: number) {
@@ -185,7 +185,7 @@ export function twistTick(s: GameState, dt: number, flows: Flows, events: GameEv
     const total = Object.values(flows.served).reduce((a, b) => a + (b ?? 0), 0);
     const paella = flows.served.paella ?? 0;
     if (t.paella && total > 0) {
-      const drain = (paella / total) * 0.004 * (1 - 0.3 * crl(s, 'paellaBuena'));
+      const drain = (paella / total) * 0.004 * (1 - crPer('paellaBuena') * crl(s, 'paellaBuena'));
       t.autenticidad = Math.max(0, t.autenticidad - drain * dt);
       s.stats.paellasSold += (paella / 60) * dt;
     } else {

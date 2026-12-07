@@ -1,6 +1,7 @@
 import { BARRIOS } from '../../content/barrios';
 import { PRODUCT_MAP } from '../../content/products';
 import { JORNADA } from '../../engine/calendar';
+import { SHARE_TO_WIN } from '../../engine/economy';
 import { duration, money, pct } from '../../engine/format';
 import { activeTwists, aceiteChangeCost, cropGrowTime, cropProgress, CROPS, isDerbiDay, type TwistId } from '../../engine/twists';
 import { hasP } from '../../engine/util';
@@ -46,7 +47,7 @@ export function BarrioTab({ showRival }: { showRival: boolean }) {
           {twists.length === 0 && (
             <Card title="Cómo se gana un barrio">
               <p className="text-[12.5px] leading-relaxed text-ink-2">
-                Cuando tu bar se lleve más del <span className="text-gold">51 %</span> del negocio del barrio, Brunchify hace las maletas. La cuota sale de lo que facturas y de tu reputación.
+                Cuando tu bar se lleve más del <span className="text-gold">{pct(SHARE_TO_WIN)}</span> del negocio del barrio, Brunchify hace las maletas. La cuota sale de lo que facturas y de tu reputación.
                 Luego podrás <span className="text-ink">traspasar</span> el bar y abrir en el siguiente barrio, con la Solera que hayas criado.
               </p>
             </Card>
