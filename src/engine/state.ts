@@ -84,6 +84,7 @@ export function createInitialState(seed = Date.now() % 2147483647): GameState {
     pour: { streak: 0, readyAt: 0, buffUntil: 0, buffPct: 0, autoAt: 0 },
     rival: { active: null, activeUntil: 0, countered: false, nextAt: JORNADA * 1.5, next: 'mimosas' },
     twist: freshTwist(),
+    eventos: {},
     history: {
       samples: [],
       jornadas: [],

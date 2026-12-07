@@ -51,6 +51,7 @@ function resetRun(s: GameState, barrio: number) {
   s.share = 0;
   s.service = 1;
   s.twist = freshTwist(s.twist.bando);
+  s.eventos = {}; // bar nuevo: lo que hace en el evento se elige otra vez
   s.pour.streak = 0;
   s.pour.buffUntil = 0;
   resetRival(s);

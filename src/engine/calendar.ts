@@ -32,6 +32,8 @@ export function hourPos(h: number): number {
 export const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 export type CalEvent = 'cuaresma' | 'semanaSanta' | 'feria' | 'caracoles' | 'verano' | 'agosto' | 'vela' | 'navidad' | 'invierno';
+/** Eventos en los que el bar elige qué hacer (content/eventos.ts). */
+export type DecisionEvent = Extract<CalEvent, 'semanaSanta' | 'feria' | 'navidad'>;
 
 export const EVENT_LABEL: Record<CalEvent, string> = {
   cuaresma: 'Cuaresma',
@@ -54,7 +56,7 @@ export const EVENT_EFFECT: Record<CalEvent, string> = {
   verano: 'tinto ×2,5 y papas aliñás ×1,6; menos carrillada y café',
   agosto: '−15 % de clientes (media Sevilla en la playa), tercio ×1,4',
   vela: 'en Triana, +30 % de clientes y de fritos',
-  navidad: '+30 % de clientes (cenas de empresa)',
+  navidad: '+30 % de clientes (compras de Navidad)',
   invierno: 'carrillada ×1,6 y espinacas ×1,3; el tinto, casi nada',
 };
 

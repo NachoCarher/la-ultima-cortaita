@@ -16,6 +16,7 @@ import { AppNotices } from './ui/overlays/AppNotices';
 import { setTabNavigator } from './ui/nav';
 import { Bottleneck } from './ui/panels/Bottleneck';
 import { CalendarCard } from './ui/panels/CalendarCard';
+import { EventoPendiente } from './ui/panels/EventoPanel';
 import { Grifo } from './ui/panels/Grifo';
 import { RivalCard } from './ui/panels/RivalCard';
 import { hasFeature } from './engine/reveal';
@@ -108,6 +109,7 @@ export default function App() {
             <div className="animate-fade-in">
               <BarrioIntro />
               {!wide && <Tutorial />}
+              {!wide && hasFeature(s, 'calendario') && <EventoPendiente />}
               <SectionTip tab={tab} />
               {content}
             </div>

@@ -67,6 +67,11 @@ Proyecto personal, en español, para público sevillano y español. Se juega en 
 | Cuadro flamenco (fase 6) | Cada artista da una cosa: cantaor, reputación; guitarrista, bebida; bailaora, clientes. Solo de noche y ocupan aforo. |
 | Curro (fase 6) | Sale con 10 cambios de aceite hechos en Triana. |
 | Aceite sin conexión (fase 6) | Se gasta, pero no baja de «sucio», que es el nuevo nombre de «cansado». |
+| Opción segura (fase 7) | Cada evento marca una: la que cogen el Encargado, el modo sin conexión y el simulador. |
+| Plazo para elegir (fase 7) | Todo el evento. Una vez elegida, no se cambia hasta el año siguiente. |
+| Efecto de siempre (fase 7) | Se queda, y la opción suma encima. |
+| Opciones (fase 7) | Semana Santa: «Abrir de madrugada», «Torrijas y vela» (segura) y, en La Macarena, «Palco en la carrera oficial». Feria: «Montar caseta», «Rebujito a jarras» (segura) y, en Los Remedios, «Caseta de sevillanas». Navidad: «Cenas de empresa» (segura) y «Lotería en la barra». Todas con «Lo de siempre». |
+| Producto de Navidad (fase 7) | Mantecados de Estepa. |
 | Solera | Al final de la temporada 1 se cuenta en **cientos**. Las partidas viejas se convierten de forma proporcional, conservan las criaderas y reciben un aviso al cargar. |
 
 ## Causas de fondo
@@ -106,7 +111,7 @@ Además, los tooltips invisibles (`opacity-0`, `w-max`, posición absoluta) sigu
 | 21 | El camarero sirve la cerveza a nadie | `onPour()` en [world.ts](../src/scene/world.ts): sin cliente en la barra, el vaso va a `barEnd` igualmente | 4 ✅ |
 | 22 | Jamones más realistas y más | `JAMON` es un sprite de 9 px de ancho y hay dos fijos | 4 ✅ |
 | 23 | Las recetas no se entienden | `recipeMult` = (1 + 0,15·nivel) × 1,6^hitos, más demanda y más coste. Solo se explica en un `Tip` | 3 ✅ |
-| 24 | Temporadas y eventos no influyen en el juego | Los efectos existen en `collectMods`, pero son multiplicadores invisibles: no hay nada que decidir | 7 |
+| 24 | Temporadas y eventos no influyen en el juego | Los efectos existen en `collectMods`, pero son multiplicadores invisibles: no hay nada que decidir | 7 ✅ |
 
 Añadidas tras la evaluación de game-trend:
 
@@ -177,7 +182,7 @@ Para cada fase que toque la interfaz:
    - el panel de pruebas dice «Nada se sale por los lados» (o `window.__desbordes()` en la consola devuelve `[]`);
    - ningún nombre, cifra o etiqueta sale cortado con «…»;
    - lo esencial se lee sin pasar el ratón.
-4. Repetir con `?fixture=triana` (giro con panel propio) y `?fixture=temporada2` (mutadores, Navidad de noche).
+4. Repetir con `?fixture=triana` (giro con panel propio), `?fixture=macarena` (Semana Santa sin elegir: tarjeta del evento) y `?fixture=temporada2` (mutadores, Navidad de noche).
 5. Header, KPI, grifo y navegación inferior sin solaparse con la isla dinámica ni con la barra de Safari.
 
 ### Fase 1 · Legibilidad en móvil (solo UI) — notas 2, 3, 4, 5, 7, 8, 9, 12, 16
@@ -383,7 +388,7 @@ Cambio de motor. Requiere migración y rebalanceo.
 - [x] Partidas guardadas: `twist.aceite` ya existe; comprobar que una partida a medias en Triana no se rompe. Test de migración.
 - [x] `npm run simulate`: recalibrar el `rival` de Triana y los siguientes si cambian los días por barrio.
 
-> **Hecha** en la rama `fase-6-freidora-cante`, **a falta de probarla en un móvil de verdad**: es una fase de motor y no se mergea hasta entonces. Comprobada con la partida «Triana con cante» a 375 px y en escritorio, sin nada que se salga por los lados.
+> **Hecha** en la rama `fase-6-freidora-cante` y probada en un móvil de verdad antes de mergearla. Comprobada con la partida «Triana con cante» a 375 px y en escritorio, sin nada que se salga por los lados.
 > Cambios sobre lo previsto:
 > - El aceite vive en [engine/freidora.ts](../src/engine/freidora.ts), fuera de los giros. Sus tramos (nuevo, aguanta, sucio, quemado) están en `ACEITE_TRAMOS`, y el panel lee de ahí sus textos.
 > - El desgaste va por la parte de fritos entre las tapas servidas. Con un 35 % (Triana con freidora) dura 40 minutos; con el 50 % de El Arenal, unos 28. Por mucho que se fría, nunca dura menos de 20. Con un número de fritos absoluto, en los barrios grandes se quemaría en segundos.
@@ -401,7 +406,7 @@ Cambio de motor. Requiere migración y rebalanceo.
 
 Cambio de motor, guiado por datos. Primero Semana Santa, Feria y Navidad; si funcionan, el resto.
 
-- [ ] **`content/eventos.ts`**. Cada evento define:
+- [x] **`content/eventos.ts`**. Cada evento define:
   - texto de entrada y de salida;
   - productos de temporada;
   - 2 o 3 opciones, incluida «no hacer nada» sin castigo.
@@ -410,14 +415,27 @@ Cambio de motor, guiado por datos. Primero Semana Santa, Feria y Navidad; si fun
     - Semana Santa: «Abrir de madrugada» (más aforo y clientes de noche, más gasto en personal).
     - Feria: «Montar caseta», que generaliza la caseta de Los Remedios.
     - Navidad: «Cenas de empresa» (reservas que ocupan aforo a cambio de ingresos seguros).
-- [ ] **Giros de barrio**: en La Macarena (Semana Santa) y Los Remedios (Feria) el evento se amplifica y suma una opción exclusiva. Fuera del evento, el giro hace lo de hoy.
-- [ ] **Estado**: `GameState.eventos` con la opción elegida por evento y año. Valor inicial en `createInitialState` y test de migración. Todo determinista.
-- [ ] **Sin elegir**: el Encargado y el modo sin conexión cogen la opción más segura. El simulador hace lo mismo, para que el balance la incluya.
-- [ ] **UI**:
+- [x] **Giros de barrio**: en La Macarena (Semana Santa) y Los Remedios (Feria) el evento se amplifica y suma una opción exclusiva. Fuera del evento, el giro hace lo de hoy.
+- [x] **Estado**: `GameState.eventos` con la opción elegida por evento y año. Valor inicial en `createInitialState` y test de migración. Todo determinista.
+- [x] **Sin elegir**: el Encargado y el modo sin conexión cogen la opción más segura. El simulador hace lo mismo, para que el balance la incluya.
+- [x] **UI**:
   - tarjeta al empezar el evento, también en la franja de calendario de la fase 2;
   - toast de entrada y salida;
   - la carta marca los productos de temporada.
   - Textos de efecto generados a partir de los números.
+
+> **Hecha** en la rama `fase-7-eventos-decision`, **a falta de probarla en un móvil de verdad**: es una fase de motor y no se mergea hasta entonces. Comprobada con la partida nueva «La Macarena en Semana Santa» (`?fixture=macarena`) a 375 px, sin nada que se salga por los lados.
+> Cambios sobre lo previsto:
+> - Los eventos y sus opciones están en [content/eventos.ts](../src/content/eventos.ts), sin ninguna cifra escrita en los textos. La lógica y los textos de efecto, en [engine/eventos.ts](../src/engine/eventos.ts).
+> - Las opciones suman encima de lo que el evento ya daba. «Lo de siempre» deja solo eso.
+> - Navidad estrena producto de temporada: **mantecados de Estepa**, todo diciembre y desde el primer barrio. El logro «De tó» ahora pide los 21 productos.
+> - Con el Encargado, si no has elegido, él coge la segura al empezar el mediodía (12:30 en el reloj de barra); si lo contratas más tarde, la coge en cuanto llega. Sin él, puedes elegir durante toda la jornada del evento.
+> - Sin conexión, se coge la segura solo si el evento empieza con el bar cerrado. Si te fuiste a mitad de evento sin elegir (o recargas la página), a la vuelta aún eliges tú.
+> - Al traspasar, el bar nuevo vuelve a elegir: así, quien llega a La Macarena en plena Semana Santa puede coger el palco.
+> - «Montar caseta» es la caseta para todos los barrios. En Los Remedios se suma a la mejora Caseta de Feria, que sigue siendo lo de su giro.
+> - La opción exclusiva de La Macarena y Los Remedios sale también en El Salvador, a medias, como los giros.
+> - Sin columna lateral, la tarjeta sale arriba de cada pestaña hasta que eliges. La franja del calendario dice «Elige qué hacer» o lo elegido. Con columna lateral, va en la tarjeta del calendario.
+> - La Navidad sigue dando +30 % de clientes, ahora contado como «compras de Navidad»: las cenas de empresa pasan a ser una opción.
 
 ### Fase 8 · Ritmo y Solera — notas 20 y 25
 

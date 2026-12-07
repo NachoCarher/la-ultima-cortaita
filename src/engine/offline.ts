@@ -3,6 +3,7 @@ import { autobuy, AUTO_CATS, type AutoCat } from './autobuy';
 import { calendar } from './calendar';
 import { tick } from './tick';
 import type { GameEvent, GameState } from './types';
+import { elegirSegura, eventoActual } from './eventos';
 import { aceiteSinConexion } from './freidora';
 import { crl, crPer, hasEncargado } from './util';
 
@@ -49,6 +50,8 @@ export function simulateOffline(s: GameState, away: number, capped = true, chunk
   let spent = 0;
   let left = simulated;
   let sinceBuy = 0;
+  // si te fuiste a mitad de un evento sin elegir, a la vuelta aún puedes elegir; si empieza mientras estás fuera, se queda la segura
+  const eventoAlIrte = eventoActual(calendar(s.time));
   const cats = new Set<AutoCat>(AUTO_CATS.filter((c) => s.settings.autobuy[c]));
   while (left > 0) {
     const dt = Math.min(chunk, left);
@@ -56,6 +59,8 @@ export function simulateOffline(s: GameState, away: number, capped = true, chunk
     const aceite = s.twist.aceite;
     const { events } = tick(s, dt);
     aceiteSinConexion(s, aceite);
+    const cal = calendar(s.time);
+    if (eventoActual(cal) !== eventoAlIrte) elegirSegura(s, cal, 'sinConexion');
     sinceBuy += dt;
     if (sinceBuy >= 300 && hasEncargado(s) && cats.size) {
       sinceBuy = 0;

@@ -111,6 +111,27 @@ export const FIXTURES: Fixture[] = [
     },
   },
   {
+    id: 'macarena',
+    name: 'La Macarena en Semana Santa',
+    blurb: 'Tercer barrio, primera hora de la Semana Santa y sin elegir aún qué hace el bar (con el palco exclusivo).',
+    build: () => {
+      const s = base();
+      liberarHasta(s, 2);
+      s.soleraTotal = 20;
+      s.solera = 5;
+      s.criaderas = { barril: 3, lata: 2 };
+      situar(s, 6, 0.08);
+      parroquianos(s, 6);
+      logros(s, ['primeraCana', 'cash1k', 'liberado1', 'traspaso1']);
+      crecer(s, 4e6, 1000);
+      reposar(s, 600);
+      // al reposar, el Encargado ya habría elegido: se deja la decisión sin tomar, que es lo que se quiere probar
+      s.eventos = {};
+      s.cash = 54_321;
+      return s;
+    },
+  },
+  {
     id: 'arenal',
     name: 'El Arenal en Feria',
     blurb: 'Noveno barrio, precios libres, carta casi entera y mucha Solera; Feria de Abril a mediodía.',

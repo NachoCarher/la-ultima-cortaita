@@ -2,6 +2,7 @@ import { clockAt, EVENT_EFFECT, EVENT_LABEL, FRANJAS, hourPos, JORNADA } from '.
 import { duration } from '../../engine/format';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
+import { EventoPanel } from './EventoPanel';
 import { EVENT_CHIP, SKY } from './sky';
 
 
@@ -97,6 +98,7 @@ export function CalendarCard() {
           ))}
         </ul>
       )}
+      <EventoPanel />
     </div>
   );
 }

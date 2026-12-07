@@ -13,7 +13,7 @@ export const FEATURE_INFO: Record<Feature, { title: string; text: string }> = {
   equipo: { title: 'Equipo', text: 'Cocineros, camarero de barra y, más adelante, un encargado que compra por ti.' },
   barrio: { title: 'Barrio y Brunchify', text: `Arriba ves cuánto te falta facturar para echar a Brunchify. Tu cuota es lo que facturas (con tu reputación) frente a lo que facturan ellos. Al ${pct(SHARE_TO_WIN)}, liberas el barrio.` },
   reputacion: { title: 'Reputación', text: 'Si nadie se queda sin servir, sube la reputación: viene más gente y ganas cuota.' },
-  calendario: { title: 'Calendario', text: 'Cada jornada dura 30 min reales y cuenta como una quincena. Desayuno, mediodía, tarde y noche cambian lo que se pide.' },
+  calendario: { title: 'Calendario', text: 'Cada jornada dura 30 min reales y cuenta como una quincena. Desayuno, mediodía, tarde y noche cambian lo que se pide. En Semana Santa, Feria y Navidad eliges qué hace el bar.' },
   datos: { title: 'Datos', text: 'Gráficas, cuenta de resultados y qué se vende más.' },
   libreta: { title: 'La libreta', text: 'Barrios, carta, parroquianos y logros. Complétala entera.' },
   solera: { title: 'Solera', text: 'Traspasa el bar para criar Solera: bonus para siempre y, con el barrio liberado, el siguiente.' },

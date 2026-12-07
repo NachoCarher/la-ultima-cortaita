@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { ACHIEVEMENT_MAP } from '../../content/achievements';
 import { BARRIOS } from '../../content/barrios';
 import { CAMPAIGN_MAP } from '../../content/brunchify';
+import { EVENTO_MAP } from '../../content/eventos';
+import { EVENT_LABEL } from '../../engine/calendar';
+import { efectoTexto } from '../../engine/eventos';
 import { PARROQUIANO_MAP } from '../../content/parroquianos';
 import { fmt } from '../../engine/format';
 import { FEATURE_INFO, type Feature } from '../../engine/reveal';
@@ -43,6 +46,18 @@ function toToast(e: GameEvent): Omit<Toast, 'id'> | null {
       const info = FEATURE_INFO[e.id as Feature];
       const sprite = TABS.find((t) => t.feature === e.id)?.sprite ?? 'star';
       return info ? { sprite, title: `Nueva sección · ${info.title}`, text: info.text, tone: 'olive' } : null;
+    }
+    case 'evento': {
+      const ev = EVENTO_MAP[e.id];
+      return e.fase === 'entrada'
+        ? { sprite: ev.sprite, title: EVENT_LABEL[e.id], text: `${ev.entrada} Elige en el calendario.`, tone: 'gold' }
+        : { sprite: ev.sprite, title: `Se acaba ${EVENT_LABEL[e.id]}`, text: ev.salida, tone: 'muted' };
+    }
+    case 'eventoOpcion': {
+      if (e.quien !== 'encargado') return null;
+      const ev = EVENTO_MAP[e.id];
+      const o = ev.opciones.find((x) => x.id === e.opcion);
+      return o ? { sprite: ev.sprite, title: `El Encargado elige «${o.nombre}»`, text: `Para ${EVENT_LABEL[e.id]}. ${efectoTexto(o)}`, tone: 'olive' } : null;
     }
     case 'traspaso':
       return { sprite: 'bota', title: 'Bar traspasado', text: `+${fmt(e.solera)} de Solera criada. A empezar con más arte.`, tone: 'gold' };

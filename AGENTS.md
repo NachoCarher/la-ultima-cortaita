@@ -19,7 +19,7 @@ npx tsx scripts/growth.ts   # crecimiento dentro de una sola apertura
 npm run icons        # regenera los iconos de la app instalable (public/*.png) a partir del sprite logo
 ```
 
-**Partidas de prueba:** `?fixture=inicio|triana|arenal|temporada2` las carga en desarrollo; en la web publicada, `?debug` abre un panel que las carga guardando antes una copia de la partida. Se generan con el motor en [src/dev/fixtures.ts](src/dev/fixtures.ts). En desarrollo y con `?debug`, `window.__desbordes()` lista lo que se sale por los lados. La lista de comprobación de móvil está en [docs/PLAN.md](docs/PLAN.md).
+**Partidas de prueba:** `?fixture=inicio|triana|macarena|arenal|temporada2` las carga en desarrollo; en la web publicada, `?debug` abre un panel que las carga guardando antes una copia de la partida. Se generan con el motor en [src/dev/fixtures.ts](src/dev/fixtures.ts). En desarrollo y con `?debug`, `window.__desbordes()` lista lo que se sale por los lados. La lista de comprobación de móvil está en [docs/PLAN.md](docs/PLAN.md).
 
 Antes de dar algo por terminado, ejecuta `npm test` y `npm run build`. No hay linter configurado. TypeScript está en modo `strict` con `noUnusedLocals` y `noUnusedParameters`.
 
