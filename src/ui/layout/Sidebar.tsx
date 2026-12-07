@@ -69,6 +69,7 @@ export function BottomNav({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => voi
   const restoHints = resto.map(aviso);
   const masHint = restoHints.includes('alert') ? 'alert' : restoHints.find(Boolean);
   const dentro = resto.some((t) => t.id === tab);
+  const mitad = Math.floor((abajo.length + (resto.length > 0 ? 1 : 0)) / 2);
   const item = 'press relative flex flex-1 flex-col items-center gap-0.5 rounded-[5px] py-1 text-[10.5px]';
   const boton = (t: (typeof tabs)[number]) => (
     <button key={t.id} data-tuto={`tab-${t.id}`} onClick={() => onTab(t.id)} className={`${item} ${t.id === tab ? 'bg-surface-2 text-ink' : 'text-ink-3'}`}>
@@ -80,8 +81,10 @@ export function BottomNav({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => voi
   const dot = (h: string | undefined, cls: string) => h && <span className={`absolute h-[5px] w-[5px] rounded-[1px] ${cls} ${h === 'alert' ? 'bg-gold' : 'bg-olive'}`} />;
   return (
     <nav className="flex shrink-0 justify-between border-t border-line bg-bg-2 px-1 pt-1 pb-[max(4px,env(safe-area-inset-bottom))] md:hidden">
-      {/* el grifo, en medio: dos pestañas a cada lado (contando «Más») */}
-      {[...abajo.slice(0, 2).map(boton), <Grifo key="grifo" modo="barra" />, ...abajo.slice(2).map(boton)]}
+      {/* el grifo, en medio: tantas a cada lado como se pueda, contando «Más» */}
+      {abajo.slice(0, mitad).map(boton)}
+      <Grifo modo="barra" />
+      {abajo.slice(mitad).map(boton)}
       {resto.length > 0 && (
         <button
           data-tuto="tab-mas"

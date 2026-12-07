@@ -169,7 +169,8 @@ export default function App() {
             </div>
           </footer>
         )}
-        <BottomNav tab={tab} onTab={setTab} />
+        {/* solo en móvil: lleva su propio grifo, y no puede haber dos (la barra espaciadora tiraría dos veces) */}
+        {movil && <BottomNav tab={tab} onTab={setTab} />}
       </div>
       <Toasts />
       <AppNotices />

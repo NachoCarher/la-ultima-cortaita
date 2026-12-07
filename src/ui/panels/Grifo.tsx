@@ -1,5 +1,5 @@
 // Tirar una cortaita: mantén pulsado (o la barra espaciadora) y suelta con dos deos de espuma.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { fmt } from '../../engine/format';
 import { perfectHalfWidth, POUR_COOLDOWN, POUR_GOOD as GOOD, POUR_TARGET } from '../../engine/pour';
@@ -41,6 +41,8 @@ export function Grifo({ modo }: { modo: keyof typeof VASO }) {
   const raf = useRef(0);
   const glassRef = useRef<HTMLDivElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
+  // dónde está el botón de la barra al empezar a tirar: el vaso grande sale justo encima
+  const [centro, setCentro] = useState<{ x: number; top: number } | null>(null);
   const fillRef = useRef(0);
   const [, force] = useState(0);
 
@@ -121,6 +123,13 @@ export function Grifo({ modo }: { modo: keyof typeof VASO }) {
     };
   }, [begin, release]);
 
+  const tirando = fill > 0;
+  useLayoutEffect(() => {
+    if (modo !== 'barra') return;
+    const r = tirando ? boton.current?.getBoundingClientRect() : null;
+    setCentro(r ? { x: r.left + r.width / 2, top: r.top } : null);
+  }, [modo, tirando]);
+
   // refresco suave del enfriamiento del vaso
   useEffect(() => {
     if (ready) return;
@@ -200,13 +209,11 @@ export function Grifo({ modo }: { modo: keyof typeof VASO }) {
   // Móvil: botón redondo en el centro de la barra de pestañas. Mientras se mantiene, el vaso sale
   // en grande encima de la barra, donde el dedo no lo tapa.
   if (modo === 'barra') {
-    const r = boton.current?.getBoundingClientRect();
-    const centro = { x: r ? r.left + r.width / 2 : 0, top: r?.top ?? 0 };
     return (
       <div className="relative flex flex-1 justify-center">
         {/* en un portal y por encima de todo: que no lo tape ni el foco del tutorial */}
         {fill > 0 &&
-          boton.current &&
+          centro &&
           createPortal(
             <div
               className="pointer-events-none fixed z-[70] flex -translate-x-1/2 items-end gap-4 rounded-[8px] border border-gold-2/60 bg-surface px-4 pb-3 pt-4 shadow-2xl shadow-black/60"
@@ -232,7 +239,7 @@ export function Grifo({ modo }: { modo: keyof typeof VASO }) {
         >
           {/* el vaso vuelve del lavavajillas: el aro se va llenando */}
           {!ready && (
-            <span aria-hidden className="absolute -inset-[2px] rounded-full" style={{ background: `conic-gradient(var(--color-olive) ${enfriado * 360}deg, transparent 0)`, mask: 'radial-gradient(circle, transparent 26px, #000 27px)' }} />
+            <span aria-hidden className="absolute -inset-[2px] rounded-full" style={{ background: `conic-gradient(var(--color-olive) ${enfriado * 360}deg, transparent 0)`, mask: 'radial-gradient(circle, transparent 26px, black 27px)' }} />
           )}
           <span className={`flex flex-col items-center ${ready ? '' : 'opacity-50'}`}>
             <PixelSprite name="cortaita" size={24} />
@@ -241,6 +248,7 @@ export function Grifo({ modo }: { modo: keyof typeof VASO }) {
           {s.pour.streak > 0 && (
             <span title={RACHA_TIP} className={`num absolute -right-1.5 -top-1 rounded-full border px-1.5 text-[10px] font-semibold leading-[16px] ${buffOn ? 'border-gold bg-gold-3 text-gold' : 'border-line-2 bg-surface-2 text-ink-2'}`}>
               ×{s.pour.streak}
+              {buffOn && <> · +{Math.round(s.pour.buffPct * 100)} %</>}
             </span>
           )}
         </button>
