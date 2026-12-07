@@ -422,10 +422,35 @@ input[type='range'].slider::-moz-range-thumb {
   100% { transform: rotate(-8deg) scale(1); opacity: 0; }
 }
 
+/* el «¡Clavá!» de la tirada: grande, dorado y en medio del vaso */
+.sello-grande {
+  position: relative;
+  font-size: 26px;
+  padding: 7px 11px 6px;
+  border-width: 3px;
+  color: var(--color-gold);
+  border-color: var(--color-gold);
+  text-shadow: 0 0 6px rgb(236 199 108 / 0.6);
+  box-shadow: 0 0 24px 4px rgb(236 199 108 / 0.35);
+}
+/* el «¡Crash!» del vaso roto, encima de la punta de la barra */
+.sello-crash {
+  z-index: 3;
+  font-size: 20px;
+  padding: 5px 9px 4px;
+  border-width: 3px;
+  background: var(--color-surface);
+  color: color-mix(in srgb, var(--color-bad) 70%, var(--color-ink));
+  border-color: var(--color-bad);
+  text-shadow: none;
+  box-shadow: 0 0 24px 4px rgb(184 106 79 / 0.35);
+}
+
 /* ── Señalado del tutorial ── */
+/* el marco va por dentro: por fuera pisaba lo de alrededor (p. ej. la barra de arriba de la sección) */
 [data-spot] {
   outline: 2px dashed var(--color-gold);
-  outline-offset: 3px;
+  outline-offset: -2px;
   animation: tuto-pulse 1.3s ease-in-out infinite;
 }
 @keyframes tuto-pulse {

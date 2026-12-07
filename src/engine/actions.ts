@@ -6,7 +6,7 @@ import type { Calendar } from './calendar';
 import { maxAffordable, milestonesAt, seriesCost } from './costs';
 import { computeFlows, isOffered } from './economy';
 import { collectMods, type Mods } from './mods';
-import { applyPour, scorePour } from './pour';
+import { applyPour, deslizaActivo, scoreSlide, scorePour } from './pour';
 import { harvestCrop, plantCrop } from './twists';
 import type { Flows, GameEvent, GameState, ProductId } from './types';
 import { crl, crPer } from './util';
@@ -127,11 +127,19 @@ export function chooseBando(s: GameState, b: 'betis' | 'sevilla') {
 }
 
 // ───── Cortaita (grifo) ─────
-export function pourAction(s: GameState, fill: number, flows: Flows, m: Mods, events: GameEvent[]) {
+/** Deslizamiento de la cortaita: dónde se frenó (null si no se frenó) y dónde estaba el cliente, de 0 a 1. */
+export interface Deslizada {
+  stop: number | null;
+  cliente: number;
+}
+
+export function pourAction(s: GameState, fill: number, flows: Flows, m: Mods, events: GameEvent[], desliz: Deslizada | null = null) {
   if (s.time < s.pour.readyAt) return null;
   const q = scorePour(s, fill);
-  applyPour(s, flows, m, q, true, events);
-  return q;
+  // la primera cortaita (la del tutorial) llega sola
+  const slide = deslizaActivo(s) && desliz ? scoreSlide(s, desliz.stop, desliz.cliente) : 'normal';
+  applyPour(s, flows, m, q, true, events, slide);
+  return { quality: q, slide };
 }
 
 // ───── Criaderas ─────

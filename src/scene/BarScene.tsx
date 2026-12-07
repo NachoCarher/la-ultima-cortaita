@@ -74,7 +74,7 @@ export function BarScene() {
     world.reduced = reduced;
   }, [world, reduced]);
 
-  useEffect(() => game.onEvent((e) => e.type === 'pour' && world.onPour()), [world]);
+  useEffect(() => game.onEvent((e) => e.type === 'pour' && world.onPour(e.slide)), [world]);
 
   // Bucle a 15 fps (1 fps con movimiento reducido); se para con la pestaña oculta
   useEffect(() => {

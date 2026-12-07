@@ -7,6 +7,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'racha10', name: 'Mano de tirador', blurb: 'Racha de 10 cortaitas de libro.' },
   { id: 'racha25', name: 'El grifo te habla', blurb: 'Racha de 25 cortaitas de libro.' },
   { id: 'tendinitis', name: 'Tendinitis de tirador', blurb: 'Tira 500 cortaitas a mano.' },
+  { id: 'mantequilla', name: 'Manos de mantequilla', blurb: 'Se te caen 25 cortaitas de la barra.' },
   { id: 'cash1k', name: 'La cuenta en tiza', blurb: 'Junta 1.000 € en caja.' },
   { id: 'cash1M', name: 'Millonario de barra', blurb: 'Junta 1 millón en caja.' },
   { id: 'cash1B', name: 'Mil millones sin franquiciar', blurb: 'Junta mil millones en caja.' },

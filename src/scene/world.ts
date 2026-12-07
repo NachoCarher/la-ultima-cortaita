@@ -8,7 +8,7 @@ import { barLevel } from '../engine/level';
 import { BARRIOS } from '../content/barrios';
 import { REPERTORIO } from '../content/dialogos';
 import { cuadroLevels, isDerbiDay, twistLevel } from '../engine/twists';
-import type { Flows, Franja, GameState, ProductId } from '../engine/types';
+import type { Flows, Franja, GameState, ProductId, SlideQuality } from '../engine/types';
 import { bake, type Baked } from './bake';
 import { sceneBus } from './bus';
 import { AZULEJO, SP } from './pal';
@@ -791,6 +791,8 @@ interface Slide {
   x: number;
   to: number;
   actor?: number;
+  /** se cae por la punta de la barra */
+  rota?: boolean;
 }
 
 /** Parte de los bocadillos que se llevan los parroquianos cuando hay alguno en la barra. */
@@ -1149,6 +1151,13 @@ export class BarWorld {
     for (const s of this.slides) {
       const d = s.to - s.x;
       s.x += Math.sign(d) * Math.min(Math.abs(d), 150 * dt);
+      if (Math.abs(s.to - s.x) < 0.5 && s.rota) {
+        // por la punta de la barra y al suelo: cristales
+        s.rota = false;
+        if (!this.reduced)
+          for (let i = 0; i < 9; i++)
+            this.particles.push({ x: s.x + 2, y: BAR_TOP - 2, vx: (this.rnd() - 0.2) * 30, vy: -10 - this.rnd() * 14, life: 0, max: 0.8, color: i % 3 ? '#c7d8d3' : '#d9a441' });
+      }
       if (Math.abs(s.to - s.x) < 0.5 && s.actor) {
         const a = this.actors.find((x) => x.id === s.actor);
         if (a) {
@@ -1159,7 +1168,8 @@ export class BarWorld {
         s.actor = undefined;
       }
     }
-    this.slides = this.slides.filter((s) => Math.abs(s.to - s.x) >= 0.5 || s.actor !== undefined);
+    this.slides = this.slides.filter((s) => Math.abs(s.to - s.x) >= 0.5 || s.actor !== undefined || s.rota);
+    this.publicarBarra();
 
     // ── Charla de barra ──
     this.chatter(dt, snap);
@@ -1230,13 +1240,37 @@ export class BarWorld {
     for (let i = 0; i < 5; i++) this.particles.push({ x, y, vx: (this.rnd() - 0.5) * 16, vy: -8 - this.rnd() * 8, life: 0, max: 0.6, color: '#8d8f86' });
   }
 
-  /** Has soltado el grifo: la cortaita sale disparada hacia un cliente de la barra. */
-  onPour() {
+  private enBarra() {
+    return this.actors.filter((a) => a.phase === 'stay' && a.spot?.kind === 'barra' && a.spot.x > GRIFO_X);
+  }
+
+  /** Le cuenta al grifo quién está en la barra y a qué distancia, para la tira de deslizar. */
+  private publicarBarra() {
+    const L = this.L;
+    if (!L) return;
+    const span = Math.max(1, L.barEnd - GRIFO_X);
+    sceneBus.barra = this.enBarra().map((a) => ({
+      id: a.id,
+      frac: Math.min(0.92, Math.max(0.3, 0.3 + (0.62 * (a.x - GRIFO_X)) / span)),
+      cfg: a.cfg,
+      regular: a.regular,
+    }));
+    sceneBus.barraAt = performance.now();
+  }
+
+  /** Cortaita servida: corre por la barra hasta el cliente al que la deslizaste (o se cae por la punta). */
+  onPour(slide: SlideQuality = 'normal') {
     this.registerOpen = 0.5;
     const L = this.L;
     if (!L) return;
-    const at = this.actors.filter((a) => a.phase === 'stay' && a.spot?.kind === 'barra' && a.spot.x > GRIFO_X);
-    const who = at[Math.floor(this.rnd() * at.length)];
+    const at = this.enBarra();
+    const want = sceneBus.destino;
+    sceneBus.destino = null;
+    if (slide === 'rota') {
+      this.slides.push({ x: GRIFO_X + 4, to: L.barEnd - 3, rota: true });
+      return;
+    }
+    const who = at.find((a) => a.id === want) ?? at[Math.floor(this.rnd() * at.length)];
     // sin nadie en la barra, la cortaita no se tira: se la bebe el camarero
     if (who) this.slides.push({ x: GRIFO_X + 4, to: who.x + (who.face ? 0 : 8), actor: who.id });
     // con movimiento reducido no hay brazo ni vaso: solo el corazón de después

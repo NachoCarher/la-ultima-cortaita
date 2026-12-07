@@ -33,7 +33,7 @@ export const CRIADERAS: CriaderaDef[] = [
   ),
   leveled(
     { id: 'pulso', tier: 1, name: 'Pulso de tirador', cost: 1, growth: 1.3, maxLevel: 6, per: 0.5 },
-    (p) => `Franja de la cortaita de libro más ancha y +${pct(p)} de premio por tiro, por nivel.`,
+    (p) => `Franjas de libro y de propina más anchas y +${pct(p)} de premio por tiro, por nivel.`,
     (n, p) => `+${pct(p * n)} de premio por tiro`,
   ),
   // 2ª criadera

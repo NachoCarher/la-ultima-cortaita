@@ -150,6 +150,8 @@ Añadidas tras la prueba con un amigo en un iPhone 13 (Safari sin instalar, 390�
 | 33 | Instalada: arriba se ve difuminado y abajo queda un hueco vacío | Barra de estado `black-translucent`, y la navegación solo reserva `env(safe-area-inset-bottom)` sin taparlo del todo. Sin conexión al iPhone desde aquí: se comprueba en el móvil | 9 ✅ |
 | 34 | Tirar en el vaso no gana sitio y se juega peor (tras mergear la fase 9) | La franja del grifo sigue midiendo 65 px, porque la marca el vaso (52 px) y no el botón. Además, al mantener el vaso, el dedo tapa la espuma | 9b ✅ |
 | 35 | La cabecera ocupa mucho en móvil | Título, barrio y caja en dos líneas, más la cenefa: 67 px | 9b ✅ |
+| 36 | El vaso que sale al tirar es pequeño, clavarla es fácil y celebrarlo sabe a poco; falta algo que hacer después de tirar | El vaso emergente mide 78×112 px, la franja de libro está siempre al 82 % (±3,5 %) y el vaso se llena a ritmo constante: se tira de memoria. La cortaita ya resbala por la barra hasta un cliente, pero solo como dibujo | 10 ✅ |
+| 37 | El marco de puntos que señala algo pisa la barra de arriba de la sección | `[data-spot]` usa `outline-offset: 3px`, que se sale del elemento | 10 ✅ |
 
 ## Ritmo y Solera
 
@@ -569,6 +571,33 @@ Tras mergear la fase 9, en el iPhone 13 seguía faltando sitio y tirar en el vas
 > | Cabecera | 46 px |
 > | Línea de KPI | 53 px |
 > | Barra con el grifo | 50 px |
+
+### Fase 10 · Tirar y deslizar — notas 36 y 37
+
+Decidido con `/grilling` el 2026-12-07.
+
+- [x] **Vaso grande** (nota 36): al tirar se oscurece el fondo y el vaso ocupa el 56 % del alto (hasta 440 px), igual en el móvil y en el ordenador; así cabe debajo la tira de la barra a 390×664.
+- [x] **Tirada más difícil**:
+  - la franja de libro sale en cada tirada a una altura distinta (del 65 al 90 %), elegida por el motor con `rand(s)`;
+  - el vaso se llena a ritmo desigual: acelera al final;
+  - el margen de libro baja de ±3,5 % a ±2,5 % (la criadera «pulso» lo sigue ensanchando).
+- [x] **Deslizar hasta el cliente**:
+  - al soltar, el vaso baja a una tira de barra en la misma ventana y hace una sola pasada que se va frenando (de 1 a 1,5 s); se toca, o se pulsa la barra espaciadora, para pararlo;
+  - el cliente es uno de los que están en la barra de la escena (cada uno a su distancia); sin nadie, Er Manolo en la punta;
+  - tres zonas: delante del cliente, propina (×1,5); un poco antes, lo normal; pasado o sin tocar, se cae, se rompe, no se cobra y se pierde la racha;
+  - la criadera «pulso» ensancha también la zona de propina.
+- [x] **Celebración**: al clavarla rebosa espuma (más con más racha) y sale el sello «¡Clavá!». Al romperla, cristales, un sello que va cambiando («¡Crash!», «¡Cataplán!», «¡Al suelo!»…) encima de la punta de la barra, un temblor corto y, una de cada tres veces, una frase de Er Manolo debajo de la barra.
+- [x] **Vasos rotos**: contador en las estadísticas y logro «Manos de mantequilla» a los 25.
+- [x] **Tutorial**: la primera cortaita le llega sola a Er Manolo («ahora pásamela que estoy seco»); desde ahí van siempre el deslizamiento, la franja que cambia y el ritmo desigual.
+- [x] El **Tirador automático** ni rompe ni deja propina.
+- [x] **Simulador**: de cada 6 tiradas, el bot hace 3 con propina, 2 normales y 1 rota.
+- [x] El marco de puntos del resaltado va por dentro del elemento (nota 37).
+- [ ] Prueba en un iPhone real antes de mergear.
+
+> **Hecha** en la rama `fase-10-tirada-y-deslizar`, a falta del iPhone.
+> - Todo el gesto vive en [tirada.ts](../src/ui/panels/tirada.ts) (llenar, soltar, frenar) y [VentanaTirada.tsx](../src/ui/panels/VentanaTirada.tsx) (la ventana). El botón de tirar, en sus tres sitios, solo abre y cierra el grifo, y la barra espaciadora la escucha la ventana (una sola vez).
+> - La cámara apunta en `sceneBus.barra` quién está en la barra y a qué distancia, y la cortaita va en la escena al mismo cliente. Si la cámara no está pintada (otra pestaña), el cliente sale a una distancia al azar.
+> - Sin nadie en la barra, en la ventana se le desliza a Er Manolo; en la cámara se la sigue bebiendo el camarero, porque Er Manolo no siempre está en la escena.
 
 ## Cómo se trabaja cada fase
 
