@@ -1,8 +1,10 @@
 // Personas de la escena, de perfil (12×24), generadas por capas con la misma
 // configuración que los retratos: así Manolo es Manolo en la Libreta y en la barra.
+import type { ParroquianoDef } from '../engine/types';
 import { PALETTE } from '../sprites/palette';
 import { PORTRAIT_CFG, portrait, type PortraitCfg } from '../sprites/portraits';
 import { bake, Grid, type Baked } from './bake';
+import { REGULAR_LOOK } from './regulars';
 
 export type Pose = 'stand' | 'walk' | 'hold' | 'drink' | 'sit' | 'sitDrink' | 'tray' | 'trayWalk';
 
@@ -72,6 +74,12 @@ const LEGS: Record<'stand' | 'walk' | 'sit', string[]> = {
 };
 
 function buildProfile(cfg: PersonCfg, pose: Pose): string[] {
+  const out = colorize(buildGrid(cfg, pose), cfg).rows();
+  return pose === 'sit' || pose === 'sitDrink' ? ['............', '............', '............', ...out] : out;
+}
+
+/** El perfil con marcadores (pelo, piel, camisa…) todavía sin colorear. */
+function buildGrid(cfg: PersonCfg, pose: Pose): Grid {
   const legs = pose === 'walk' || pose === 'trayWalk' ? LEGS.walk : pose === 'sit' || pose === 'sitDrink' ? LEGS.sit : LEGS.stand;
   const g = new Grid([...HEAD, ...TORSO, ...legs]);
 
@@ -276,7 +284,11 @@ function buildProfile(cfg: PersonCfg, pose: Pose): string[] {
     g.row(8, 10, 'TT');
   }
 
-  // ── Marcadores → colores ──
+  return g;
+}
+
+/** Marcadores → colores de PALETTE. */
+function colorize(g: Grid, cfg: PersonCfg): Grid {
   const skin = cfg.skin ?? 'p';
   const pants = cfg.pants ?? 'U';
   const map: Record<string, string> = {
@@ -291,8 +303,7 @@ function buildProfile(cfg: PersonCfg, pose: Pose): string[] {
     '-': dk(pants),
     '!': pants === 'x' || pants === 'N' ? 'W' : 'x',
   };
-  const out = g.map((ch) => map[ch] ?? ch).rows();
-  return pose === 'sit' || pose === 'sitDrink' ? ['............', '............', '............', ...out] : out;
+  return g.map((ch) => map[ch] ?? ch);
 }
 
 function cfgKey(cfg: PersonCfg) {
@@ -317,10 +328,23 @@ export function frontSprite(id: string, blink = false): Baked {
   return bake(`f:${id}:${blink ? 1 : 0}`, rows, PALETTE);
 }
 
-export function parroquianoCfg(sprite: string): PersonCfg | null {
-  const c = PORTRAIT_CFG[sprite];
+/** El parroquiano de la barra: su retrato de la Libreta con los colores de su caricatura. */
+export function parroquianoCfg(def: ParroquianoDef): PersonCfg | null {
+  const c = PORTRAIT_CFG[def.sprite];
   if (!c) return null;
-  return { ...c, pants: PARROQUIANO_PANTS[sprite] ?? 'U' };
+  return { ...c, pants: PARROQUIANO_PANTS[def.sprite] ?? 'U', ...REGULAR_LOOK[def.id]?.cfg };
+}
+
+/**
+ * Parroquiano de perfil (16×24, dos columnas más a cada lado que un cliente): el perfil de pie, o
+ * bebiendo, con su caricatura encima (regulars.ts). `frame` 1 es su animación.
+ */
+export function regularSprite(id: string, cfg: PersonCfg, pose: Pose, flip: boolean, frame: 0 | 1): Baked {
+  const drinking = pose === 'drink' || pose === 'sitDrink';
+  const key = `r:${id}:${cfgKey(cfg)}:${drinking ? 1 : 0}:${frame}`;
+  const g = new Grid(buildGrid(cfg, drinking ? 'drink' : 'stand').rows().map((r) => `..${r}..`));
+  REGULAR_LOOK[id]?.draw(g, { frame, drinking });
+  return bake(key, colorize(g, cfg).rows(), PALETTE, flip);
 }
 
 const PARROQUIANO_PANTS: Record<string, string> = {

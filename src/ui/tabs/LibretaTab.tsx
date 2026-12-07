@@ -7,7 +7,9 @@ import { seasonText } from '../../engine/calendar';
 import { libreta } from '../../engine/completion';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
+import { PressButton } from '../kit/PressButton';
 import { ProgressBar } from '../kit/ProgressBar';
+import { openShare } from '../share/ShareSheet';
 import { Card, Tip, TIP_MARK } from '../kit/Primitives';
 
 export function LibretaTab() {
@@ -38,6 +40,12 @@ export function LibretaTab() {
               {lib.done}/{lib.total} entradas
             </div>
           </div>
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-[6px] border border-line px-2.5 py-2">
+          <p className="min-w-0 text-[12px] leading-snug text-ink-3">Una tarjeta con tu bar en {BARRIOS[s.barrio].name} para mandar a los amigos.</p>
+          <PressButton variant="gold" className="shrink-0" onPress={() => openShare({ barrio: s.barrio, j: g.cal.j, liberated: !!s.liberated[s.barrio] })}>
+            Compartir
+          </PressButton>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2 @xl:grid-cols-4">
           {[

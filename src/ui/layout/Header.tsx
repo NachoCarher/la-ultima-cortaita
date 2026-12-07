@@ -12,7 +12,7 @@ import { cajaFloat } from '../kit/fx';
 import { ProgressBar } from '../kit/ProgressBar';
 import { Tip, TIP_MARK } from '../kit/Primitives';
 import { EVENT_CHIP } from '../panels/sky';
-import { barLevel } from '../level';
+import { barLevel } from '../../engine/level';
 import { azulejoUrl } from '../../scene/BarScene';
 
 const moneyFmt = (n: number) => moneyCaja(n);

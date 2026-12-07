@@ -1,25 +1,31 @@
 // Objetos de la taberna en texto (paleta SP). Lo rectangular se pinta por código en world.ts;
-// aquí solo lo que necesita mano: jamones, lámparas, caja registradora, cafetera, mobiliario y cuadros.
+// aquí solo lo que necesita mano: jamones, lámparas, caja registradora, mobiliario y cuadros.
+// La cafetera es el sprite `cafetera` de sprites.ts, el mismo que el de la mejora.
 
+// Pata de jamón entera, sin empezar, colgada por la pezuña: caña fina con su uve de grasa y la maza
+// abultada hacia un lado, que acaba casi plana en la cadera. Luz por delante y sombra por detrás; las
+// motas son la curación.
 export const JAMON = [
-  '....k....',
-  '....o....',
-  '...kxk...',
-  '...kxk...',
-  '...knk...',
-  '...kok...',
-  '..konnk..',
-  '..konnk..',
-  '.koonnNk.',
-  '.koonnNk.',
-  'kooonnNNk',
-  'kooonnNNk',
-  'koooonNNk',
-  'kmoonnNNk',
-  '.kmonnNk.',
-  '.kmmrRNk.',
-  '..kmrRk..',
-  '...kkk...',
+  '.......k...',
+  '.......m...',
+  '......kxxk.',
+  '......kSxk.',
+  '......kNNk.',
+  '......kmmk.',
+  '......kmMk.',
+  '.....kdmMk.',
+  '.....kvomNk',
+  '....kvoowNk',
+  '...kvyoonNk',
+  '..kvdoowoNk',
+  '.kvyoowonNk',
+  'kvdoowoonNk',
+  'kvooojownNk',
+  'kdoowoownNk',
+  'kvoooowonNk',
+  'kdooowwnNNk',
+  '.kwooonNNk.',
+  '..kkkkkkk..',
 ];
 
 export const LAMP = ['..kkk..', '.kjGjk.', 'kGYYYGk', 'kjjjjjk', '.kiiik.', '..kik..'];
@@ -47,21 +53,6 @@ export const REGISTER = [
   'kjjjjjjjjjjjjk',
 ];
 export const REGISTER_DRAWER = ['kGYYYYYYYYYYGk', 'kGGGGGkkGGGGGk', 'kjjjjjjjjjjjjk', '.kkkkkkkkkkkk.'];
-
-export const CAFETERA = [
-  '...kkkkkkkkkk...',
-  '..kGYYYYYYYYGk..',
-  '.kkkkkkkkkkkkkk.',
-  '.kllllllllllllk.',
-  '.ksssSkkkSssssk.',
-  '.ksssSkGkSssssk.',
-  '.kSSSSkkkSSSSSk.',
-  '.kSkkSSSSSSkkSk.',
-  '.kSkVkSSSSkVkSk.',
-  '.kSSSSSSSSSSSSk.',
-  '.kkkkkkkkkkkkkk.',
-  '..kk........kk..',
-];
 
 export const BARREL = [
   '..kkkkkk..',

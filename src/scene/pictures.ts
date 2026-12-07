@@ -132,7 +132,7 @@ export const BARRIO_PICTURES: string[][] = [
     'bbbbBbbbbbbbbBbbbbbbbb',
     'bbbbbbbbbbbbbbbbbbbbbb',
   ],
-  // La Macarena: el arco y la muralla
+  // La Macarena: el arco y la muralla (en Cuaresma y Semana Santa, NAZARENO)
   [
     'BBBBBBBBBBhBBBBBBBBBBB',
     'BBBBBBBBBhhhBBBBBBBBBB',
@@ -253,3 +253,23 @@ export const BARRIO_PICTURES: string[][] = [
 
 export const PIC_W = W;
 export const PIC_H = Hh;
+
+/** La Macarena en Cuaresma y Semana Santa: un nazareno con su cirio. */
+export const NAZARENO = [
+  'KKKKKKKKKKKkKKKKKjKKKK',
+  'KKKKKKKKKKkukKKKjjjKKK',
+  'KKKKKKKKKKkukKKjKYKjKK',
+  'KKKKKKKKKkuuukKjKiKjKK',
+  'KKKKKKKKKkuUukKKjhjKKK',
+  'KKKKKKKKkukukukKKhKKKK',
+  'KKKKKKKKkuuuuukKKmKKKK',
+  'KKKKKKKkuuuuuuukKhKKKK',
+  'KKKKKKkuuuuuuuuukhKKKK',
+  'KKKKKKkuuuuuuuuupmKKKK',
+  'KKKKKKkuuuUuuuuuphKKKK',
+  'KKKKKkooooooooookhKKKK',
+  'KKKKKkuuuuUuuuuukmKKKK',
+  'KKKKkuuuuuUuuuuukhKKKK',
+  'KKKKkuuuuuUuuuuukhKKKK',
+  'MMMMkkkkkkkkkkkkkMMMMM',
+];
