@@ -1,24 +1,26 @@
 // Tirar una cortaita: mantén pulsado (o la barra espaciadora) y suelta con dos deos de espuma.
+// Mientras se aprende hay un botón; tras unas cuantas de libro se tira manteniendo el propio vaso.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fmt } from '../../engine/format';
-import { perfectHalfWidth, POUR_COOLDOWN, POUR_GOOD as GOOD, POUR_TARGET } from '../../engine/pour';
+import { conBotonGrifo, perfectHalfWidth, VASO_VISTO, POUR_COOLDOWN, POUR_GOOD as GOOD, POUR_TARGET } from '../../engine/pour';
 import type { PourQuality } from '../../engine/types';
 import { game } from '../../store/game';
 import { TOUCH } from '../kit/touch';
 import { useGame } from '../../store/useGame';
-import { burstAt, cajaFloat, floatText, flyChip, PALETTES } from '../kit/fx';
+import { burstAt, cajaFloat, floatText, flyChip, PALETTES, type FloatVariant } from '../kit/fx';
 import { sceneBus } from '../../scene/bus';
+import { PixelSprite } from '../../sprites/PixelSprite';
 
 const FILL_TIME = 1.35; // s hasta llenar el vaso
 const MAX_FILL = 1.12;
 /** grosor visual de la espuma (fracción del vaso) */
 const FOAM = 0.11;
 
-const VERDICT: Record<PourQuality, { text: string; cls: string }> = {
-  perfecta: { text: '¡De libro!', cls: 'text-gold' },
-  buena: { text: 'Buena, pero no de libro', cls: 'text-ink-2' },
-  corta: { text: 'Le falta espuma', cls: 'text-ink-3' },
-  pasada: { text: 'Pa’l cuñao', cls: 'text-bad' },
+const VERDICT: Record<PourQuality, { text: string; cls: string; float: FloatVariant }> = {
+  perfecta: { text: '¡De libro!', cls: 'text-gold', float: 'gold' },
+  buena: { text: 'Buena, pero no de libro', cls: 'text-ink-2', float: 'muted' },
+  corta: { text: 'Le falta espuma', cls: 'text-ink-3', float: 'muted' },
+  pasada: { text: 'Pa’l cuñao', cls: 'text-bad', float: 'bad' },
 };
 
 const RACHA_TIP = 'Racha: cortaitas de libro seguidas. Cada una te da +1 % de ingresos durante un minuto (hasta +25 %). Una buena no la rompe; si te quedas corto o te pasas, se acaba.';
@@ -71,7 +73,11 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
       const perfect = res.quality === 'perfecta';
       // por encima del vaso, no tapando la espuma
       const r = el?.getBoundingClientRect();
-      if (r) floatText(r.left + r.width / 2, r.top - 12, txt, perfect ? 'gold' : 'money', { size: perfect ? 15 : 13, duration: 1800 });
+      if (r) {
+        floatText(r.left + r.width / 2, r.top - 12, txt, perfect ? 'gold' : 'money', { size: perfect ? 15 : 13, duration: 1800 });
+        // el veredicto flota encima del dinero: no ocupa sitio en la fila, que así no cambia de tamaño
+        floatText(r.left + r.width / 2, r.top - 32, VERDICT[res.quality].text, VERDICT[res.quality].float, { size: 11, duration: 1800 });
+      }
       if (perfect) burstAt(el, { count: 16, colors: PALETTES.espuma, up: 190 });
       // El dinero viaja a la caja y allí se apunta, con tiempo pa leerlo
       setTimeout(() => flyChip(el, '#kpi-caja', txt, () => cajaFloat(txt, perfect ? 'gold' : 'money')), 260);
@@ -125,12 +131,39 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
   const inZone = holding.current && Math.abs(fill - POUR_TARGET) <= half;
   const pct = (v: number) => `${v * 100}%`;
 
+  const boton = conBotonGrifo(s);
+  // El vaso siempre tira; el botón solo está mientras se aprende (o si se pide en Ajustes)
+  const pointer = {
+    onPointerDown: (e: React.PointerEvent) => {
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      begin();
+    },
+    onPointerUp: release,
+    onPointerCancel: release,
+    onPointerLeave: () => holding.current && release(),
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+  };
+  const estado = ready ? (holding.current ? 'Tirando…' : boton ? 'Mantén pa’ tirar' : 'Mantén el vaso pa’ tirar') : 'Vaso al lavavajillas…';
+  const pista = ready ? `Suelta con dos deos de espuma${TOUCH ? '' : ' · tecla espacio'}` : `${cooldownLeft.toFixed(1).replace('.', ',')} s`;
+  const racha = (
+    <span className="text-ink-3" title={RACHA_TIP}>
+      Racha <span className="num text-ink-2">{s.pour.streak}</span>
+      {buffOn && <span className="text-gold"> · +{Math.round(s.pour.buffPct * 100)} %</span>}
+    </span>
+  );
+  const aviso = !boton && !s.uiSeen.includes(VASO_VISTO);
+
   // Todo (líquido, espuma y marcas) vive en la misma caja interior: lo que ves es lo que puntúa.
   const glass = (
     <div
       ref={glassRef}
-      className={`relative select-none ${compact ? 'h-[52px] w-[38px]' : 'h-[88px] w-[62px]'}`}
-      style={{ touchAction: 'none' }}
+      data-tuto={boton ? undefined : 'grifo'}
+      role="button"
+      aria-label={ready ? 'Vaso: mantén pulsado para tirar una cortaita y suelta con dos deos de espuma' : 'Vaso en el lavavajillas'}
+      aria-disabled={!ready}
+      {...pointer}
+      className={`relative shrink-0 cursor-pointer select-none ${compact ? 'h-[52px] w-[38px]' : 'h-[88px] w-[62px]'} ${ready ? '' : 'opacity-60'}`}
+      style={{ touchAction: 'none', WebkitTouchCallout: 'none' }}
     >
       {/* vaso */}
       <div className="absolute inset-0 overflow-hidden rounded-b-[6px] border-2 border-t-0 border-[#d6d0bf]/70 bg-[#e9e3d1]/[0.06]" style={{ clipPath: 'polygon(0 0, 100% 0, 88% 100%, 12% 100%)' }}>
@@ -172,20 +205,14 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
   const button = (
     <button
       data-tuto="grifo"
-      onPointerDown={(e) => {
-        (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
-        begin();
-      }}
-      onPointerUp={release}
-      onPointerCancel={release}
-      onPointerLeave={() => holding.current && release()}
+      {...pointer}
       disabled={!ready && !holding.current}
       className={`press press-3d relative w-full overflow-hidden rounded-[6px] border px-3 py-2 text-left disabled:cursor-default ${
         holding.current ? 'border-gold-2 bg-gold-3/50' : 'border-line-2 bg-surface-3 hover:border-gold-2/60'
       }`}
     >
-      <div className="text-[12.5px] font-semibold text-ink">{ready ? (holding.current ? 'Tirando…' : 'Mantén pa’ tirar') : 'Vaso al lavavajillas…'}</div>
-      <div className="text-[11px] text-ink-3">{ready ? (TOUCH ? 'Suelta con dos deos de espuma' : 'Suelta con dos deos de espuma · tecla espacio') : `${cooldownLeft.toFixed(1).replace('.', ',')} s`}</div>
+      <div className="text-[12.5px] font-semibold text-ink">{estado}</div>
+      <div className="text-[11px] text-ink-3">{pista}</div>
       {!ready && (
         <div className="absolute inset-x-0 bottom-0 h-[2px] bg-line">
           <div className="h-full bg-olive" style={{ width: `${(1 - cooldownLeft / POUR_COOLDOWN) * 100}%` }} />
@@ -194,15 +221,32 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
     </button>
   );
 
+  // Sin botón: el estado en texto, junto al vaso, con el enfriamiento en una rayita
+  const leyenda = aviso ? (
+    <div className="flex min-w-0 flex-1 items-center gap-2 rounded-[6px] border border-gold-2/60 bg-surface-3 px-2 py-1">
+      <PixelSprite name="p_manolo" size={24} className="shrink-0" />
+      <p className="min-w-0 flex-1 text-[11.5px] leading-snug text-ink-2">Ya sabes tirar, niño: ahora mantén el vaso.</p>
+      <button type="button" onClick={() => game.markSeen(VASO_VISTO)} className="press pixel shrink-0 rounded-[5px] border border-gold-2/70 bg-gold-3/60 px-2 py-1 text-[10px] text-gold">
+        Entendido
+      </button>
+    </div>
+  ) : (
+    <div className="relative min-w-0 flex-1 pb-1.5">
+      <div className="text-[12.5px] font-semibold leading-tight text-ink">{estado}</div>
+      <div className="text-[11px] leading-tight text-ink-3">{pista}</div>
+      <div className="absolute inset-x-0 bottom-0 h-[2px] bg-line">
+        <div className="h-full bg-olive" style={{ width: `${ready ? 100 : (1 - cooldownLeft / POUR_COOLDOWN) * 100}%` }} />
+      </div>
+    </div>
+  );
+
   if (compact) {
     return (
       <div className="flex min-w-0 flex-1 items-center gap-3 md:flex-none">
         {glass}
-        <div className="min-w-0 flex-1 md:w-[190px] md:flex-none">{button}</div>
-        <div className="min-w-0 shrink-0 text-[11px] leading-tight">
-          {verdict && <div className={`font-semibold ${VERDICT[verdict].cls}`}>{VERDICT[verdict].text}</div>}
-          <div className="text-ink-3" title={RACHA_TIP}>Racha {s.pour.streak}{buffOn && <span className="text-gold"> · +{Math.round(s.pour.buffPct * 100)} %</span>}</div>
-        </div>
+        {boton ? <div className="min-w-0 flex-1 md:w-[190px] md:flex-none">{button}</div> : <div className="flex min-w-0 flex-1 md:w-[190px] md:flex-none">{leyenda}</div>}
+        {/* ancho fijo: que la fila no baile cuando cambia la racha */}
+        <div className="w-[58px] shrink-0 text-right text-[11px] leading-tight">{racha}</div>
       </div>
     );
   }
@@ -211,13 +255,10 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
     <div className="flex items-center gap-4">
       <div className="pl-1 pt-1">{glass}</div>
       <div className="min-w-0 flex-1 space-y-2">
-        {button}
+        {boton ? button : leyenda}
         <div className="flex items-center justify-between text-[11.5px]">
           <span className={`font-semibold transition-opacity ${verdict ? `opacity-100 ${VERDICT[verdict].cls}` : 'opacity-0'}`}>{verdict ? VERDICT[verdict].text : '·'}</span>
-          <span className="text-ink-3" title={RACHA_TIP}>
-            Racha <span className="num text-ink-2">{s.pour.streak}</span>
-            {buffOn && <span className="text-gold"> · +{Math.round(s.pour.buffPct * 100)} % ingresos</span>}
-          </span>
+          {racha}
         </div>
       </div>
     </div>

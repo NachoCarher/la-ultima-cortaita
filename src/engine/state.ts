@@ -5,7 +5,7 @@ import { JORNADA } from './calendar';
 import { soleraDesdeAntigua } from './solera';
 import type { GameState, ProductId, ProductState, TwistState } from './types';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 export const START_CASH = 10;
 
 export function freshProducts(): Record<ProductId, ProductState> {
@@ -94,7 +94,7 @@ export function createInitialState(seed = Date.now() % 2147483647): GameState {
       acc: { j: 0, revenue: 0, costs: 0, customers: 0, lost: 0, sold: {} },
       lastSampleAt: -Infinity,
     },
-    settings: { buyAmount: 1, autobuy: {} },
+    settings: { buyAmount: 1, autobuy: {}, botonGrifo: false },
     ending: { seen: false, pending: false },
     seenBarrioIntro: -1,
     ui: [],
@@ -111,6 +111,7 @@ export function migrate(raw: unknown): GameState {
   salaFromEquipo(raw as Record<string, unknown>);
   aceiteDeTriana(raw as Record<string, unknown>);
   soleraNueva(raw as Record<string, unknown>);
+  seccionesVistas(raw as Record<string, unknown>);
   const hadTutorial = 'tutorial' in (raw as Record<string, unknown>);
   const merged = deepMerge(base, raw as Record<string, unknown>) as GameState;
   // Partidas de antes del tutorial: quien ya ha jugado un rato no lo necesita
@@ -203,4 +204,16 @@ function deepMerge(base: unknown, over: unknown): unknown {
     return out;
   }
   return over === undefined || (typeof over !== typeof base && base !== null && base !== -Infinity) ? base : over;
+}
+
+/**
+ * v5 → v6: las secciones nuevas pasan de aviso de unos segundos a tarjeta fija hasta que se ven.
+ * Lo que ya estaba abierto se avisó en su día con el aviso viejo: se da por visto, para no soltar
+ * de golpe una tarjeta por cada sección que el jugador ya conoce.
+ */
+function seccionesVistas(raw: Record<string, unknown>) {
+  if (typeof raw.version === 'number' && raw.version >= 6) return;
+  if (!Array.isArray(raw.ui)) return;
+  const seen = Array.isArray(raw.uiSeen) ? (raw.uiSeen as unknown[]) : [];
+  raw.uiSeen = [...seen, ...raw.ui.filter((f) => !seen.includes(f))];
 }

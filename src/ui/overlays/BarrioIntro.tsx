@@ -12,7 +12,7 @@ export function BarrioIntro() {
   if (s.seenBarrioIntro === key) return null;
   const b = BARRIOS[s.barrio];
   return (
-    <div className="card animate-rise mb-3 flex items-start gap-3 border-gold-2/50 px-3 py-2.5">
+    <div data-tuto="intro" className="card animate-rise mb-3 flex items-start gap-3 border-gold-2/50 px-3 py-2.5">
       <PixelSprite name="giralda" size={32} />
       <div className="min-w-0 flex-1">
         <div className="text-[13px] font-semibold text-ink">

@@ -17,13 +17,15 @@ export interface Step {
   /** elemento a señalar (selector CSS); si no está a la vista, se señala la pestaña */
   target: string;
   tab?: TabId;
+  /** comanda de esperar (no de tocar): sin foco, se señala y ya */
+  espera?: boolean;
   done: (s: GameState, f: Flows) => boolean;
 }
 
 export const STEPS: Step[] = [
   {
     id: 'tirar',
-    goal: 'Tira tu primera cortaita',
+    goal: 'En el grifo, tira tu primera cortaita',
     say: '¡Bienvenío, niño! Yo soy Er Manolo, de esta esquina desde el 82. Lo primero: mantén pulsado el botón «Mantén pa’ tirar» (o la barra espaciadora) y suelta cuando la espuma llegue a la franja dorada del vaso.',
     sayTouch: '¡Bienvenío, niño! Yo soy Er Manolo, de esta esquina desde el 82. Lo primero: mantén el dedo en el botón «Mantén pa’ tirar» y suéltalo cuando la espuma llegue a la franja dorada del vaso.',
     target: '[data-tuto="grifo"]',
@@ -38,7 +40,7 @@ export const STEPS: Step[] = [
   },
   {
     id: 'receta',
-    goal: 'Mejora la receta de la cortaita',
+    goal: 'En la Carta, mejora la receta de la cortaita',
     say: 'Con lo que vayas haciendo, mejora la receta (botón «Mejorar» de la Cortaita): se cobra más y se pide más. Eso sí, también gasta más género. El «+… €/s» verde del botón es el beneficio extra que te deja cada segundo.',
     target: '[data-tuto="receta-cortaita"]',
     tab: 'barra',
@@ -46,7 +48,7 @@ export const STEPS: Step[] = [
   },
   {
     id: 'carta',
-    goal: 'Pon la Tostá en la carta',
+    goal: 'En la Carta, pon la Tostá',
     say: 'Una cortaita sin tapa es como Sevilla sin Giralda. Pon la Tostá de manteca colorá en la carta.',
     target: '[data-tuto="carta-tosta"]',
     tab: 'barra',
@@ -54,7 +56,7 @@ export const STEPS: Step[] = [
   },
   {
     id: 'fogones',
-    goal: 'Compra unos fogones',
+    goal: 'En Mejoras → Cocina, compra unos fogones',
     say: '¡Ojú! Sin fogones no sale ni una tapa. Vete a Mejoras, apartado Cocina, y compra unos.',
     target: '[data-tuto="up-fogones"]',
     tab: 'mejoras',
@@ -62,9 +64,10 @@ export const STEPS: Step[] = [
   },
   {
     id: 'cuello',
-    goal: 'Llega a +0,30 €/s de beneficio',
+    goal: 'Llega a +0,30 €/s de Beneficio (arriba)',
     say: 'Mira el Cuello de botella: el bar va al ritmo de lo que más se ahoga. Mejora eso y no otra cosa, que lo demás es tirar el dinero. El Beneficio, arriba del todo, tiene que llegar a 0,30 €/s.',
     target: '[data-tuto="cuello"]',
+    espera: true,
     done: (s, f) => f.profit >= 0.3 || s.totalEarned >= 400,
   },
   {
@@ -78,9 +81,10 @@ export const STEPS: Step[] = [
   },
   {
     id: 'cuota',
-    goal: 'Quítale un 10 % de cuota a Brunchify',
+    goal: 'Quítale a Brunchify un 10 % de cuota (arriba)',
     say: `Y lo importante: el Brunchify quiere cerrarnos. Arriba, en «Contra Brunchify», ves cuánto te falta facturar para echarlos: cuenta lo que facturas y tu reputación, frente a lo que facturan ellos. Cuando te lleves el ${pct(SHARE_TO_WIN)} del negocio del barrio, se van. Empieza por el 10 %.`,
-    target: '#kpi-cuota',
+    target: '[data-kpi="cuota"]',
+    espera: true,
     done: (s) => s.share >= 0.1 || s.liberated[s.barrio],
   },
 ];

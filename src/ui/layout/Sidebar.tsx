@@ -1,7 +1,9 @@
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
 import { tabHints } from '../hints';
-import { visibleTabs, type TabId } from '../tabs';
+import { useState } from 'react';
+import { Sheet } from '../kit/Sheet';
+import { TABS, TABS_ABAJO, visibleTabs, type TabId } from '../tabs';
 
 export function Sidebar({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => void }) {
   const g = useGame();
@@ -55,20 +57,71 @@ export function Sidebar({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => void 
 export function BottomNav({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => void }) {
   const g = useGame();
   const hints = tabHints(g.state);
+  const [mas, setMas] = useState(false);
+  const tabs = visibleTabs(g.state.ui);
+  const abajo = tabs.filter((t) => TABS_ABAJO.includes(t.id));
+  const resto = tabs.filter((t) => !TABS_ABAJO.includes(t.id));
+  const fresh = (t: (typeof tabs)[number]) => !!t.feature && !g.state.uiSeen.includes(t.feature);
+  // el punto de «Más» es el más urgente de lo que lleva dentro
+  const restoHints = resto.map((t) => (fresh(t) ? 'alert' : hints[t.id]));
+  const masHint = restoHints.includes('alert') ? 'alert' : restoHints.find(Boolean);
+  const dentro = resto.some((t) => t.id === tab);
+  const item = 'press relative flex flex-1 flex-col items-center gap-0.5 rounded-[5px] py-1 text-[10.5px]';
+  const dot = (h: string | undefined, cls: string) => h && <span className={`absolute h-[5px] w-[5px] rounded-[1px] ${cls} ${h === 'alert' ? 'bg-gold' : 'bg-olive'}`} />;
   return (
     <nav className="flex shrink-0 justify-between border-t border-line bg-bg-2 px-1 pt-1 pb-[max(4px,env(safe-area-inset-bottom))] md:hidden">
-      {visibleTabs(g.state.ui).map((t) => (
-        <button
-          key={t.id}
-          data-tuto={`tab-${t.id}`}
-          onClick={() => onTab(t.id)}
-          className={`press relative flex flex-1 flex-col items-center gap-0.5 rounded-[5px] py-1 text-[10px] ${t.id === tab ? 'bg-surface-2 text-ink' : 'text-ink-3'}`}
-        >
+      {abajo.map((t) => (
+        <button key={t.id} data-tuto={`tab-${t.id}`} onClick={() => onTab(t.id)} className={`${item} ${t.id === tab ? 'bg-surface-2 text-ink' : 'text-ink-3'}`}>
           <PixelSprite name={t.sprite} size={16} />
           <span className="max-w-full truncate">{t.label}</span>
-          {hints[t.id] && <span className={`absolute right-2 top-1 h-[5px] w-[5px] rounded-[1px] ${hints[t.id] === 'alert' ? 'bg-gold' : 'bg-olive'}`} />}
+          {dot(fresh(t) ? 'alert' : hints[t.id], 'right-3 top-1')}
         </button>
       ))}
+      {resto.length > 0 && (
+        <button
+          data-tuto="tab-mas"
+          onClick={() => setMas(true)}
+          aria-haspopup="dialog"
+          aria-label={`Más: ${resto.map((t) => t.label).join(', ')}`}
+          className={`${item} ${dentro ? 'bg-surface-2 text-ink' : 'text-ink-3'}`}
+        >
+          <span aria-hidden className="pixel flex h-4 items-center text-[13px] leading-none">≡</span>
+          <span className="max-w-full truncate">{dentro ? TABS.find((t) => t.id === tab)?.label : 'Más'}</span>
+          {dot(masHint, 'right-3 top-1')}
+        </button>
+      )}
+      {mas && (
+        <Sheet title="Más" lado="derecha" onClose={() => setMas(false)}>
+          <ul className="space-y-1">
+            {resto.map((t) => {
+              const h = fresh(t) ? 'alert' : hints[t.id];
+              return (
+                <li key={t.id}>
+                  <button
+                    data-tuto={`tab-${t.id}`}
+                    onClick={() => {
+                      setMas(false);
+                      onTab(t.id);
+                    }}
+                    className={`press flex w-full items-center gap-3 rounded-[6px] px-2.5 py-2.5 text-left ${t.id === tab ? 'bg-surface-2 text-ink' : 'text-ink-2'}`}
+                  >
+                    <PixelSprite name={t.sprite} size={24} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13.5px] font-semibold">{t.label}</span>
+                      <span className="block text-[11.5px] leading-snug text-ink-3">{t.hint}</span>
+                    </span>
+                    {fresh(t) ? (
+                      <span className="pixel rounded-[3px] border border-gold/70 px-1 text-[9px] uppercase text-gold">Nuevo</span>
+                    ) : (
+                      h && <span className={`h-[6px] w-[6px] rounded-[1px] ${h === 'alert' ? 'bg-gold' : 'bg-olive'}`} />
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </Sheet>
+      )}
     </nav>
   );
 }

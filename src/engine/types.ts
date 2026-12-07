@@ -222,6 +222,8 @@ export interface Stats {
 export interface Settings {
   buyAmount: 1 | 10 | 'max';
   autobuy: Partial<Record<UpgradeCategory | 'recetas', boolean>>;
+  /** quiere el botón «Mantén pa’ tirar» aunque ya sepa tirar en el vaso */
+  botonGrifo: boolean;
 }
 
 export interface GameState {

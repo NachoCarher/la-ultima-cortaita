@@ -7,9 +7,7 @@ import { EVENT_LABEL } from '../../engine/calendar';
 import { efectoTexto } from '../../engine/eventos';
 import { PARROQUIANO_MAP } from '../../content/parroquianos';
 import { fmt } from '../../engine/format';
-import { FEATURE_INFO, type Feature } from '../../engine/reveal';
 import type { GameEvent } from '../../engine/types';
-import { TABS } from '../tabs';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGameEvent } from '../../store/useGame';
 import { burst, confetti, PALETTES, shake, stamp } from '../kit/fx';
@@ -42,11 +40,7 @@ function toToast(e: GameEvent): Omit<Toast, 'id'> | null {
     }
     case 'derbi':
       return { sprite: 'tele', title: e.won ? '¡Derbi ganado!' : 'Derbi perdido', text: e.won ? 'El barrio, de celebración.' : 'Luto en la barra. O manque pierda.', tone: e.won ? 'olive' : 'muted' };
-    case 'feature': {
-      const info = FEATURE_INFO[e.id as Feature];
-      const sprite = TABS.find((t) => t.feature === e.id)?.sprite ?? 'star';
-      return info ? { sprite, title: `Nueva sección · ${info.title}`, text: info.text, tone: 'olive' } : null;
-    }
+    // las secciones nuevas no van aquí: Er Manolo las presenta en una tarjeta fija (SeccionNueva)
     case 'evento': {
       const ev = EVENTO_MAP[e.id];
       return e.fase === 'entrada'
@@ -103,7 +97,7 @@ export function Toasts() {
     const id = ++seq;
     setItems((xs) => [...xs.slice(-2), { ...t, id }]);
     if (e.type === 'liberated') burst(window.innerWidth - 160, window.innerHeight - 120, { count: 24, colors: PALETTES.oro, up: 230, spread: 200 });
-    setTimeout(() => close(id), e.type === 'liberated' ? 7000 : e.type === 'feature' || e.type === 'evento' ? 6500 : 4200);
+    setTimeout(() => close(id), e.type === 'liberated' ? 7000 : e.type === 'evento' ? 6500 : 4200);
   });
   const close = (id: number) => setItems((xs) => xs.filter((x) => x.id !== id));
   return (

@@ -109,7 +109,7 @@ describe('Solera (fase 8)', () => {
 
 describe('migración a la Solera nueva (v5)', () => {
   it('convierte la Solera antigua en proporción a la temporada, sin dejar a nadie más flojo, y avisa una vez', () => {
-    expect(SAVE_VERSION).toBe(5);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(5);
     const antes = 570_053;
     const despues = soleraDesdeAntigua(antes);
     // el final de la temporada 1 de antes queda en el de ahora (546 puntos, medido con el simulador)
@@ -121,7 +121,7 @@ describe('migración a la Solera nueva (v5)', () => {
     delete old.ultimaCompra;
     delete old.soleraConvertida;
     const s = deserialize(JSON.stringify(old));
-    expect(s.version).toBe(5);
+    expect(s.version).toBe(SAVE_VERSION);
     expect(s.soleraTotal).toBe(despues);
     expect(s.solera).toBe(Math.floor(despues / 2));
     expect(s.criaderas.barril).toBe(4);
