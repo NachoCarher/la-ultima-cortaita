@@ -11,6 +11,7 @@ import { BarrioIntro } from './ui/overlays/BarrioIntro';
 import { Ending } from './ui/overlays/Ending';
 import { OfflineReport } from './ui/overlays/OfflineReport';
 import { Toasts } from './ui/overlays/Toasts';
+import { ShareSheet } from './ui/share/ShareSheet';
 import { AppNotices } from './ui/overlays/AppNotices';
 import { setTabNavigator } from './ui/nav';
 import { Bottleneck } from './ui/panels/Bottleneck';
@@ -145,6 +146,7 @@ export default function App() {
       </div>
       <Toasts />
       <AppNotices />
+      <ShareSheet />
       <OfflineReport />
       <Ending onGoSolera={() => setTab('solera')} />
     </div>

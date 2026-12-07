@@ -1,12 +1,14 @@
 // CÁM 1 · BARRA: la ventana de TabernaOS que enseña el bar en directo.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BARRIOS } from '../content/barrios';
+import { PARROQUIANO_MAP } from '../content/parroquianos';
 import { clockAt } from '../engine/calendar';
 import { game } from '../store/game';
 import { useGame } from '../store/useGame';
+import { Tip } from '../ui/kit/Primitives';
 import { AZULEJO } from './pal';
 import { mix } from './world';
-import { BarWorld, H } from './world';
+import { BarWorld, H, PERSON_Y } from './world';
 
 const FPS = 15;
 
@@ -24,6 +26,11 @@ function useReducedMotion() {
 
 /** Azulejo de 8×8 como imagen de fondo (para el marco de la cámara). */
 export function azulejoUrl(barrio: number) {
+  return `url("${azulejoDataUri(barrio)}")`;
+}
+
+/** El mismo azulejo como data URI de SVG (la tarjeta para compartir lo pinta en un canvas). */
+export function azulejoDataUri(barrio: number) {
   const pal = AZULEJO[barrio] ?? AZULEJO[0];
   const T = ['31000013', '11022011', '00211200', '02133120', '02133120', '00211200', '11022011', '31000013'];
   // en el marco, más apagado que en la pared: que no le robe protagonismo a la escena
@@ -32,7 +39,7 @@ export function azulejoUrl(barrio: number) {
   let rects = '';
   T.forEach((r, y) => [...r].forEach((c, x) => (rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col[c]}"/>`)));
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" shape-rendering="crispEdges">${rects}<rect x="0" y="0" width="8" height="1" fill="#000" opacity=".12"/><rect x="0" y="0" width="1" height="8" fill="#000" opacity=".12"/></svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
 export function BarScene() {
@@ -45,6 +52,8 @@ export function BarScene() {
   const [dims, setDims] = useState({ W: 300, scale: 3, crop: 0 });
   const [bubbles, setBubbles] = useState<ReturnType<BarWorld['speechBubbles']>>([]);
   const speechVer = useRef(-1);
+  const [regulars, setRegulars] = useState<ReturnType<BarWorld['regularSpots']>>([]);
+  const regularsVer = useRef(-1);
 
   // Tamaño: escala entera (×3 en grande, ×2 en compacto) y ancho nativo según el hueco
   useEffect(() => {
@@ -96,6 +105,10 @@ export function BarScene() {
         speechVer.current = world.speechVersion;
         setBubbles(world.speechBubbles());
       }
+      if (world.regularsVersion !== regularsVer.current) {
+        regularsVer.current = world.regularsVersion;
+        setRegulars(world.regularSpots());
+      }
     };
     const start = () => {
       cancelAnimationFrame(raf);
@@ -145,6 +158,26 @@ export function BarScene() {
               background: `radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(10,6,4,.45) 100%), repeating-linear-gradient(0deg, rgba(0,0,0,.07) 0 1px, transparent 1px ${scale}px)`,
             }}
           />
+          {/* los parroquianos se tocan: globo con su nombre y lo que dicen */}
+          {regulars.map((r) => {
+            const p = PARROQUIANO_MAP[r.id];
+            if (!p) return null;
+            return (
+              <div key={r.id} className="absolute" style={{ left: r.x * scale, top: (PERSON_Y - dims.crop) * scale, width: 16 * scale, height: 24 * scale }}>
+                <Tip
+                  tip={
+                    <>
+                      <span className="block font-semibold text-ink">{p.name}</span>
+                      <span className="italic">{p.frase}</span>
+                    </>
+                  }
+                  className="h-full w-full cursor-pointer"
+                >
+                  <span className="sr-only">{p.name}</span>
+                </Tip>
+              </div>
+            );
+          })}
           {/* lo que se dice en la barra */}
           {bubbles.map((b) => {
             const half = 96;

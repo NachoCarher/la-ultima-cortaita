@@ -39,7 +39,7 @@ Proyecto personal, en español, para público sevillano y español. Se juega en 
 | Parroquianos | Rehechos para que sean icónicos y divertidos: caricatura exagerada, igual de altos que los clientes, sprite propio, sitio y objeto fijos, y nombre y frase al tocarlos. |
 | Tercio | Colores y forma de Cruzcampo (etiqueta roja y dorada, chapa), sin texto ni logotipo. |
 | Cuadro de La Macarena | Muralla el resto del año. En Cuaresma y Semana Santa, motivo cofrade. |
-| Jamones | De 2 a 6 según el nivel del bar, con dibujo nuevo. |
+| Jamones | De 2 a 6 según el nivel del bar, con dibujo nuevo: enteros y sin empezar. |
 | Compartir | Tarjeta pixel art para compartir al liberar un barrio (y desde la Libreta). |
 | Diálogos | Primero un borrador en un documento de Claude que editas. Cuando lo apruebes, se pasa al código. |
 | Freidora | Pasa a la Cocina en todos los barrios. |
@@ -51,6 +51,13 @@ Proyecto personal, en español, para público sevillano y español. Se juega en 
 | Botón del cuello de botella (fase 3) | Lleva a la mejora que antes se amortiza para lo que frena (mismo criterio que el Encargado), baja hasta ella y la señala. Cuenta el grupo de Mejoras y, si la pestaña Equipo ya se ve, el personal de esa estación (camarero de barra, cocineros). Comprar sigue siendo cosa del jugador. |
 | Lo que falta de cuota (fase 3) | «Factura X €/s más para echar a Brunchify de {barrio}»: se habla de facturar, no de beneficio. |
 | Hitos de receta (fase 3) | Se dice lo que salta de verdad: «precio y coste ×1,6». Lo que se pide no salta en los hitos, y no se toca el motor. |
+| Parroquianos (fase 4) | Salen del generador de personas, pero cada uno con sus rasgos propios encima: silueta exagerada, colores vivos, su objeto y su animación. Nada de variaciones al azar. |
+| Globo del parroquiano (fase 4) | Al tocarlo, el mismo globo de la web que los «?», pegado encima de él, con su nombre y una frase. |
+| Tarjeta para compartir (fase 4) | Cuadrada, 1080×1080, con la cabecera de la cámara («Cám 1 · En directo»). Arriba la escena del bar; debajo, barrio, jornada (con quincena, nivel del bar y temporada) y una frase sevillana, y al pie el nombre del juego y el beneficio por segundo. |
+| Cuándo sale la tarjeta (fase 4) | Al liberar un barrio, tras el confeti, se abre una hoja con la tarjeta y «Compartir» / «Ahora no». La Libreta abre la misma hoja con el barrio actual. |
+| Texto al compartir (fase 4) | Frase con barrio y jornada y el enlace al juego. La URL no va en la imagen. |
+| Cuadro cofrade (fase 4) | Nazareno con cirio. |
+| Cafetera (fase 4) | Se queda el dibujo de la cámara: vive en `sprites.ts` y lo usan la escena y la mejora. |
 | Solera | Al final de la temporada 1 se cuenta en **cientos**. Las partidas viejas se convierten de forma proporcional, conservan las criaderas y reciben un aviso al cargar. |
 
 ## Causas de fondo
@@ -67,7 +74,7 @@ Además, los tooltips invisibles (`opacity-0`, `w-max`, posición absoluta) sigu
 
 | # | Nota | Causa encontrada | Fase |
 |---|---|---|---|
-| 1 | La cafetera de la cámara no se parece a la de la mejora | Son dos dibujos distintos: `CAFETERA` en [props.ts](../src/scene/props.ts) y el sprite `cafetera` de [sprites.ts](../src/sprites/sprites.ts) | 4 |
+| 1 | La cafetera de la cámara no se parece a la de la mejora | Son dos dibujos distintos: `CAFETERA` en [props.ts](../src/scene/props.ts) y el sprite `cafetera` de [sprites.ts](../src/sprites/sprites.ts) | 4 ✅ |
 | 2 | La Libreta se desplaza en horizontal en móvil | **Confirmado con el detector de la fase 0:** los `Tip` invisibles de la carta de la Libreta ensanchan el `<main>` (489 px de contenido en 406 px, a 430 de ancho). En Mejoras y Equipo hay tooltips que se salen unos px por la izquierda, sin provocar desplazamiento | 1 ✅ |
 | 3 | Cifras de los KPI mezclan pixel y letra normal | [KpiStrip.tsx](../src/ui/layout/KpiStrip.tsx): cifra en `.pixel`, unidad («/min») en Inter, estrellas aparte | 1 ✅ |
 | 4 | Descripciones de productos ilegibles en móvil | `line-clamp-1` + texto completo solo en `Tip` ([BarraTab.tsx](../src/ui/tabs/BarraTab.tsx)) | 1 ✅ |
@@ -76,19 +83,19 @@ Además, los tooltips invisibles (`opacity-0`, `w-max`, posición absoluta) sigu
 | 7 | «Liberado» no se lee en la tarjeta de cuota | La etiqueta del `Tile` lleva `truncate` y comparte línea con «Cuota en San Bernardo» | 1 ✅ |
 | 8 | Títulos y descripciones cortados (p. ej. Altramuces) | `truncate` en [UpgradeRow.tsx](../src/ui/tabs/UpgradeRow.tsx), botón fijo de 124 px | 1 ✅ |
 | 9 | Número verde «+82,2» en el botón sin explicar | Es `previewDelta`: el beneficio extra en €/s que daría la compra. Sale sin unidad ni etiqueta | 1 ✅ |
-| 10 | Parroquianos poco llamativos y poco personalizados | Se pintan como un cliente más ([world.ts](../src/scene/world.ts), `parroquianoCfg`) y no tienen frases propias (salvo el cuñao) | 4 y 5 |
+| 10 | Parroquianos poco llamativos y poco personalizados | Se pintan como un cliente más ([world.ts](../src/scene/world.ts), `parroquianoCfg`) y no tienen frases propias (salvo el cuñao) | 4 ✅ (lo visual) y 5 |
 | 11 | No se ve la etiqueta de temporada en el header | Es la del evento (`EVENT_LABEL`, p. ej. «Temporada de caracoles»): la línea entera es `truncate` y se corta | 2 ✅ |
 | 12 | El «+X €» de la cortaita se sale de pantalla con 4+ cifras | `floatText` ([fx.ts](../src/ui/kit/fx.ts)) centra el texto en el vaso, pegado al borde izquierdo, y no lo ajusta al viewport | 1 ✅ |
 | 13 | Criaderas y Solera mal explicadas | `blurb` sueltos en [criaderas.ts](../src/content/criaderas.ts), sin decir qué tienes ahora ni qué ganas con el siguiente nivel | 3 ✅ |
 | 14 | No está claro cómo mejorar la Sala | Mejoras tiene grupos para barra, cocina, aforo y clientela, pero no para sala: la sala son Camareros y PDA, en **Equipo** | 3 ✅ |
 | 15 | El 51 % de cuota cuesta entenderlo | `shareTarget = atracción / (atracción + Brunchify)` se enseña como porcentaje sin contexto | 3 ✅ |
 | 16 | La carta de la Libreta no enseña nombres en móvil | Solo sprites; el nombre está en un `Tip` | 1 ✅ |
-| 17 | Pixel art: tercio a lo Cruzcampo, cortaita a medio vaso, croquetas flotando, cuadro de Semana Santa poco reconocible | Sprites `tercio`, `cortaita` y `croquetas` en [sprites.ts](../src/sprites/sprites.ts). El cuadro de La Macarena ([pictures.ts](../src/scene/pictures.ts)) es «el arco y la muralla», no un motivo cofrade | 4 |
+| 17 | Pixel art: tercio a lo Cruzcampo, cortaita a medio vaso, croquetas flotando, cuadro de Semana Santa poco reconocible | Sprites `tercio`, `cortaita` y `croquetas` en [sprites.ts](../src/sprites/sprites.ts). El cuadro de La Macarena ([pictures.ts](../src/scene/pictures.ts)) es «el arco y la muralla», no un motivo cofrade | 4 ✅ |
 | 18 | La freidora no se entiende; plantear moverla | Giro de Triana en [twists.ts](../src/engine/twists.ts). Decisión: pasa a la Cocina | 6 |
 | 19 | Diálogos de NPC según época y barrio | [chatter.ts](../src/scene/chatter.ts) ya recibe algo de contexto (derbi, feria, navidad…), pero no el barrio ni la quincena | 5 |
 | 20 | ¿Son realistas las cifras de Solera? | Ver «Ritmo y Solera» más abajo | 0 (medir) y 8 (arreglar) |
-| 21 | El camarero sirve la cerveza a nadie | `onPour()` en [world.ts](../src/scene/world.ts): sin cliente en la barra, el vaso va a `barEnd` igualmente | 4 |
-| 22 | Jamones más realistas y más | `JAMON` es un sprite de 9 px de ancho y hay dos fijos | 4 |
+| 21 | El camarero sirve la cerveza a nadie | `onPour()` en [world.ts](../src/scene/world.ts): sin cliente en la barra, el vaso va a `barEnd` igualmente | 4 ✅ |
+| 22 | Jamones más realistas y más | `JAMON` es un sprite de 9 px de ancho y hay dos fijos | 4 ✅ |
 | 23 | Las recetas no se entienden | `recipeMult` = (1 + 0,15·nivel) × 1,6^hitos, más demanda y más coste. Solo se explica en un `Tip` | 3 ✅ |
 | 24 | Temporadas y eventos no influyen en el juego | Los efectos existen en `collectMods`, pero son multiplicadores invisibles: no hay nada que decidir | 7 |
 
@@ -98,7 +105,7 @@ Añadidas tras la evaluación de game-trend:
 |---|---|---|---|
 | 25 | Muros de progreso: hasta 6 h seguidas sin poder comprar nada estando conectado | Medido con `npm run simulate` (perfil de oficina) | 0 (medir) y 8 (arreglar) |
 | 26 | El juego no se puede instalar en el móvil ni jugar sin conexión | No hay manifest ni service worker | 2b ✅ (falta probarla en un iPhone) |
-| 27 | No hay nada que compartir con los amigos | No existe ningún resultado compartible | 4 |
+| 27 | No hay nada que compartir con los amigos | No existe ningún resultado compartible | 4 ✅ |
 
 ## Ritmo y Solera
 
@@ -297,25 +304,32 @@ Usar la skill `design:ux-copy` para redactar.
 
 ### Fase 4 · Escena, pixel art y compartir — notas 1, 10 (visual), 17, 21, 22, 27
 
-- [ ] **Cafetera**: una sola fuente de verdad. O la escena usa el sprite de la mejora, o se redibuja el sprite para que case con el de la escena (nota 1).
-- [ ] **Tercio**: botellín con la etiqueta roja y dorada y la chapa de Cruzcampo, sin texto ni logotipo (nota 17).
-- [ ] **Cortaita**: vaso de caña con la cerveza hasta la mitad y su espuma, para distinguirla del tercio y de la jarra (nota 17).
-- [ ] **Croquetas**: forma alargada con rebozado y sombra en el plato; que se apoyen en él (nota 17).
-- [ ] **Cuadro de La Macarena**: muralla el resto del año; en Cuaresma y Semana Santa, cuadro cofrade (paso de palio o nazareno con cirio) (nota 17).
-- [ ] **Jamones**: sprite nuevo con pezuña, grasa y marca de corte. De 2 a 6 según el nivel del bar (`barLevel`) (nota 22).
-- [ ] **Cortaita sin cliente**: si `onPour()` no encuentra a nadie en la barra, el camarero se la bebe con su propia animación (nota 21).
-- [ ] **Parroquianos rehechos** (nota 10, parte visual). Que sean icónicos y divertidos:
+- [x] **Cafetera**: una sola fuente de verdad. O la escena usa el sprite de la mejora, o se redibuja el sprite para que case con el de la escena (nota 1).
+- [x] **Tercio**: botellín con la etiqueta roja y dorada y la chapa de Cruzcampo, sin texto ni logotipo (nota 17).
+- [x] **Cortaita**: vaso de caña con la cerveza hasta la mitad y su espuma, para distinguirla del tercio y de la jarra (nota 17).
+- [x] **Croquetas**: forma alargada con rebozado y sombra en el plato; que se apoyen en él (nota 17).
+- [x] **Cuadro de La Macarena**: muralla el resto del año; en Cuaresma y Semana Santa, cuadro cofrade (paso de palio o nazareno con cirio) (nota 17).
+- [x] **Jamones**: sprite nuevo con pezuña y su uve de grasa, enteros y sin empezar (nada de jamones cortados colgando). De 2 a 6 según el nivel del bar (`barLevel`) (nota 22).
+- [x] **Cortaita sin cliente**: si `onPour()` no encuentra a nadie en la barra, el camarero se la bebe con su propia animación (nota 21).
+- [x] **Parroquianos rehechos** (nota 10, parte visual). Que sean icónicos y divertidos:
   - caricatura exagerada, igual de altos que los clientes: silueta muy marcada (pelo, barriga, bufanda, capirote…) y colores más vivos que el resto;
-  - sprite propio para cada uno, no variaciones de `randomCfg`;
+  - sprite propio para cada uno, no variaciones de `randomCfg`: el generador con su caricatura encima ([regulars.ts](../src/scene/regulars.ts));
   - sitio fijo con su objeto (el periódico de Manolo, la bufanda…) y alguna animación suya;
   - al tocarlos, globo con su nombre y una frase suya (en la fase 5 se amplía el repertorio).
-- [ ] **Tarjeta para compartir** (nota 27).
+- [x] **Tarjeta para compartir** (nota 27).
   - Al liberar un barrio y desde la Libreta.
   - Imagen pixel art con el barrio, tu bar, la jornada y una frase sevillana.
   - Se genera en un `canvas` reutilizando la escena.
   - Se comparte con `navigator.share` si existe, o se descarga como PNG.
 
 Los sprites nuevos siguen pasando el test de sprites (16×16, paleta). Para los props de escena, comprobar a ×2 y ×3.
+
+> **Hecha** en la rama `fase-4-escena`, **a falta de compartir desde un móvil de verdad** (el navegador de escritorio descarga la imagen). Comprobada a ×2 (375 px) y ×3 (escritorio) con la partida «Arenal», sin nada que se salga por los lados. El ritmo no cambia.
+> - Parroquianos: el generador de personas con su caricatura encima ([regulars.ts](../src/scene/regulars.ts)), en una rejilla de 16×24. Cada uno tiene su objeto, su animación (quieta con movimiento reducido) y una `frase` en [parroquianos.ts](../src/content/parroquianos.ts) que sale al tocarlo.
+> - Jamones: patas enteras, sin empezar, con caña, uve de grasa, maza abultada, sombra y motas de curación. Con seis y la barra del móvil se solapan un poco.
+> - El camarero se bebe la cortaita si no hay nadie en la barra (con movimiento reducido, solo el corazón).
+> - Tarjeta: el PNG se prepara al pintarla para que `navigator.share` vaya pegado al toque (Safari). Si el navegador no comparte imágenes, la descarga e intenta copiar el texto con el enlace, y solo dice que lo ha copiado si es verdad.
+> - `barLevel` pasa de `src/ui/` a [engine/level.ts](../src/engine/level.ts): lo usan la cabecera y la escena.
 
 ### Fase 5 · Parroquianos con voz propia — notas 10 (diálogos), 19
 

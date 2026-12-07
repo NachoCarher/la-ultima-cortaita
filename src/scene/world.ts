@@ -4,18 +4,23 @@ import { PARROQUIANO_MAP } from '../content/parroquianos';
 import { PRODUCT_MAP } from '../content/products';
 import type { Calendar } from '../engine/calendar';
 import { OPEN_HOUR, SERVICE_HOURS } from '../engine/calendar';
+import { barLevel } from '../engine/level';
+import { BARRIOS } from '../content/barrios';
 import type { Flows, Franja, GameState, ProductId } from '../engine/types';
 import { bake, type Baked } from './bake';
 import { sceneBus } from './bus';
 import { AZULEJO, SP } from './pal';
-import { frontSprite, parroquianoCfg, personSprite, randomCfg, staffSprite, type Kind, type PersonCfg, type Pose, type StaffPose } from './people';
+import { frontSprite, parroquianoCfg, personSprite, randomCfg, regularSprite, staffSprite, type Kind, type PersonCfg, type Pose, type StaffPose } from './people';
 import { angryLine, pickLine } from './chatter';
-import { BARRIO_PICTURES } from './pictures';
+import { regularFrame } from './regulars';
+import { BARRIO_PICTURES, NAZARENO } from './pictures';
+import { PALETTE } from '../sprites/palette';
+import { SPRITES } from '../sprites/sprites';
 import * as A from './props';
 
 export const H = 100;
 const FEET = 97; // fila de los pies (fila 23 del sprite)
-const PERSON_Y = FEET - 23;
+export const PERSON_Y = FEET - 23;
 const BAR_TOP = 88;
 const BACK_TOP = 72;
 const ZOCALO_TOP = 66;
@@ -23,6 +28,7 @@ const WALL_BASE = 90;
 const STAFF_Y = BAR_TOP - 21;
 const MEDALLON = ['.YGG.', 'YzhzG', 'GhhhG', 'GzhzG', '.jjj.'];
 const GRIFO_X = 42;
+const MACARENA = BARRIOS.findIndex((b) => b.id === 'macarena');
 const WALK = 22; // px/s
 
 // ───────── Utilidades ─────────
@@ -43,6 +49,11 @@ function hash(s: string) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return h >>> 0;
+}
+
+/** Jamones colgados en la barra: dos al abrir y uno más cada cinco niveles del bar, hasta seis. */
+export function jamonesFor(level: number) {
+  return Math.max(2, Math.min(6, 2 + Math.floor((level - 1) / 5)));
 }
 
 // ───────── Lo que se ve, derivado del estado ─────────
@@ -70,6 +81,8 @@ export interface Look {
   navidad: boolean;
   invierno: boolean;
   derbi: boolean;
+  /** jamones colgados: de 2 a 6 según el nivel del bar */
+  jamones: number;
   /** franja del día: cambia la calle que se ve por la puerta y la fuerza de las lámparas */
   franja: Franja;
   parroquianos: string[];
@@ -114,6 +127,7 @@ export function lookOf(s: GameState, cal: Calendar): Look {
     navidad: ev.includes('navidad'),
     invierno: ev.includes('invierno'),
     derbi: s.barrio === 6,
+    jamones: jamonesFor(barLevel(s.totalEarned).level),
     franja: cal.franja,
     parroquianos: shown,
   };
@@ -606,12 +620,18 @@ function drawBackground(ctx: Ctx, L: Layout, look: Look) {
     rect(ctx, fx + 1, BACK_TOP + 3, 22, 1, '#7fb6c4');
     rect(ctx, fx + 21, BACK_TOP + 5, 1, 5, SP.l);
   }
-  if (look.cafetera) spr(ctx, sp('cafetera', A.CAFETERA), L.cafetera, BACK_TOP - 12);
+  // la misma cafetera que la de la mejora (sprite de 16×16 con dos filas libres arriba y abajo)
+  if (look.cafetera) spr(ctx, bake('ui:cafetera', SPRITES.cafetera, PALETTE), L.cafetera, BACK_TOP - 14);
   spr(ctx, sp('register', A.REGISTER), L.register, BACK_TOP - 12);
-  // jamones colgados de la barra de techo
-  rect(ctx, L.barEnd - 56, 15, 30, 1, SP.S);
-  spr(ctx, sp('jamon', A.JAMON), L.barEnd - 52, 16);
-  spr(ctx, sp('jamon', A.JAMON), L.barEnd - 40, 17);
+  // jamones colgados de la barra de techo, entre las dos lámparas de la barra (más nivel, más jamones)
+  const hams = look.jamones;
+  // con la barra más estrecha (móvil) y seis jamones, se solapan unos píxeles: se ven apretados en la barra de techo, como en las tabernas
+  const hamFirstMin = 35; // a la derecha de la lámpara de la entrada (x 30, 7 px de ancho)
+  const hamLast = L.barEnd - 50; // el de más a la derecha (11 px) no pisa la lámpara del fondo
+  const hamStep = hams > 1 ? Math.min(12, Math.floor((hamLast - hamFirstMin) / (hams - 1))) : 0;
+  const hamFirst = hamLast - hamStep * (hams - 1);
+  rect(ctx, hamFirst - 2, 15, hamStep * (hams - 1) + 14, 1, SP.S);
+  for (let i = 0; i < hams; i++) spr(ctx, sp('jamon', A.JAMON), hamFirst + i * hamStep, 16 + (i % 2));
   if (look.tele) {
     const tx = L.tele;
     // soporte al techo
@@ -637,7 +657,7 @@ function drawBackground(ctx: Ctx, L: Layout, look: Look) {
     if (it.kind === 'clock') spr(ctx, sp('clock', A.CLOCK), it.x, it.y);
     else if (it.kind === 'pizarra') pizarraWall(ctx, it.x, it.y, rnd);
     else if (it.kind === 'cartel') spr(ctx, sp('sscartel', A.SS_CARTEL), it.x, it.y);
-    else frame(ctx, it.x, it.y, BARRIO_PICTURES[look.barrio] ?? BARRIO_PICTURES[0]);
+    else frame(ctx, it.x, it.y, look.barrio === MACARENA && look.semanaSanta ? NAZARENO : (BARRIO_PICTURES[look.barrio] ?? BARRIO_PICTURES[0]));
   }
   door(ctx, L, look);
   // pilastra del borde
@@ -765,6 +785,10 @@ export class BarWorld {
   blinkAt = 2;
   arrivedOnce = false;
   speakIn = 4;
+  /** el camarero se bebe la cortaita que nadie ha recogido */
+  sip: { from: number; until: number } | null = null;
+  /** cambia cada vez que entran o salen parroquianos (la capa HTML que los hace tocables lo vigila) */
+  regularsVersion = 0;
   /** cambia cada vez que alguien empieza o deja de hablar (la capa HTML de bocadillos lo vigila) */
   speechVersion = 0;
 
@@ -855,7 +879,7 @@ export class BarWorld {
     for (const id of want) {
       if (this.actors.some((a) => a.regular === id)) continue;
       const def = PARROQUIANO_MAP[id];
-      const cfg = def && parroquianoCfg(def.sprite);
+      const cfg = def && parroquianoCfg(def);
       if (!cfg) continue;
       // sitio fijo: el primero, la esquina; los demás, por su nombre
       const order = id === want[0] ? [0] : [];
@@ -883,6 +907,12 @@ export class BarWorld {
       spot.taken = a.id;
       this.actors.push(a);
     }
+    this.regularsVersion++;
+  }
+
+  /** Parroquianos en su sitio: id y columna izquierda de su sprite de 16 px, en coordenadas de la escena. */
+  regularSpots() {
+    return this.actors.filter((a) => a.regular && a.phase === 'stay').map((a) => ({ id: a.regular!, x: Math.round(a.x - 2) }));
   }
 
   private leave(a: Actor, instant = false) {
@@ -1157,7 +1187,10 @@ export class BarWorld {
     if (!L) return;
     const at = this.actors.filter((a) => a.phase === 'stay' && a.spot?.kind === 'barra' && a.spot.x > GRIFO_X);
     const who = at[Math.floor(this.rnd() * at.length)];
-    this.slides.push({ x: GRIFO_X + 4, to: who ? who.x + (who.face ? 0 : 8) : L.barEnd - 8, actor: who?.id });
+    // sin nadie en la barra, la cortaita no se tira: se la bebe el camarero
+    if (who) this.slides.push({ x: GRIFO_X + 4, to: who.x + (who.face ? 0 : 8), actor: who.id });
+    // con movimiento reducido no hay brazo ni vaso: solo el corazón de después
+    else this.sip = this.reduced ? { from: this.time, until: this.time } : { from: this.time, until: this.time + 1.8 };
     if (!this.reduced) for (let i = 0; i < 4; i++) this.particles.push({ x: L.register + 7, y: BACK_TOP - 12, vx: (this.rnd() - 0.5) * 20, vy: -14 - this.rnd() * 10, life: 0, max: 0.7, color: '#ecc76c' });
   }
 
@@ -1215,9 +1248,11 @@ export class BarWorld {
 
     // ── Personal detrás de la barra ──
     const holding = sceneBus.holding;
+    const sip = this.sip;
     for (const st of L.staff) {
       let pose: StaffPose = 'idle';
-      if (st.id === 'camarero' && holding) pose = 'pour';
+      const sipping = st.id === 'camarero' && !holding && !!sip && this.time < sip.until;
+      if (st.id === 'camarero' && (holding || sipping)) pose = 'pour'; // brazo libre: lo pinta la escena
       else if (st.id !== 'encargado' && !this.reduced) {
         // sacan brillo a los vasos a ratos
         const cyc = (this.time + (st.id === 'barman' ? 3 : 0)) % 8;
@@ -1225,6 +1260,12 @@ export class BarWorld {
       }
       const blink = this.time > this.blinkAt && st.id !== 'encargado';
       spr(ctx, staffSprite(st.id, pose, blink), st.x, STAFF_Y);
+      if (sipping && sip) this.drawSip(ctx, st.x, (this.time - sip.from) / (sip.until - sip.from));
+      // y luego, tan a gusto
+      else if (st.id === 'camarero' && sip && this.time < sip.until + 1.2) {
+        spr(ctx, sp('bubble', A.BUBBLE), st.x + 11, STAFF_Y - 6);
+        spr(ctx, sp('icon:heart', A.ICONS.heart), st.x + 13, STAFF_Y - 5);
+      }
     }
     // grifo
     this.drawGrifo(ctx, holding);
@@ -1250,7 +1291,11 @@ export class BarWorld {
       if (a.x > this.W + 10) continue;
       let pose = a.pose;
       if (pose === 'walk' && !this.reduced && Math.floor(a.x / 3) % 2) pose = 'stand';
-      spr(ctx, personSprite(a.cfg, pose, a.face), a.x, PERSON_Y + bob(a));
+      if (a.regular) {
+        // parroquiano: dos columnas más a cada lado, y su animación a su ritmo
+        const frame = this.reduced ? 0 : regularFrame(a.regular, this.time, (hash(a.regular) % 97) / 10);
+        spr(ctx, regularSprite(a.regular, a.cfg, pose, a.face, frame), a.x - 2, PERSON_Y + bob(a));
+      } else spr(ctx, personSprite(a.cfg, pose, a.face), a.x, PERSON_Y + bob(a));
     }
     for (const w of this.waiters) {
       const moving = Math.abs(w.target - w.x) > 0.5 && w.pause <= 0;
@@ -1422,6 +1467,34 @@ export class BarWorld {
       rect(ctx, x + 3, BAR_TOP - 5, 1, 5, SP.a);
       px(ctx, x, BAR_TOP - 4, SP.i);
     }
+  }
+
+  /** El camarero, vaso a la boca: el brazo sube del hombro a la barbilla y la cerveza baja (t de 0 a 1). */
+  private drawSip(ctx: Ctx, x: number, t: number) {
+    const sx = x + 12;
+    const sy = STAFF_Y + 14;
+    const ex = x + 14;
+    const ey = STAFF_Y + 12;
+    const hx = x + 10;
+    const hy = STAFF_Y + 11;
+    // la manga de la camisa blanca del camarero, en su paleta de persona
+    line(ctx, sx, sy, ex, ey, PALETTE.h);
+    line(ctx, sx + 1, sy, ex + 1, ey, PALETTE.h);
+    line(ctx, ex, ey, hx + 1, hy, PALETTE.h);
+    line(ctx, ex + 1, ey + 1, hx + 2, hy + 1, PALETTE.b);
+    const gx = x + 9;
+    const gTop = STAFF_Y + 6;
+    const gh = 5;
+    const beer = Math.max(0, Math.round((gh - 1) * (1 - Math.min(1, t))));
+    rect(ctx, gx, gTop, 1, gh, SP.l);
+    rect(ctx, gx + 3, gTop, 1, gh, SP.s);
+    rect(ctx, gx, gTop + gh, 4, 1, SP.l);
+    if (beer > 0) {
+      rect(ctx, gx + 1, gTop + gh - beer, 2, beer, SP.A);
+      rect(ctx, gx + 1, gTop + gh - beer, 2, 1, SP.f);
+    }
+    rect(ctx, hx, hy, 2, 2, SP.p);
+    px(ctx, hx + 1, hy + 1, SP.P);
   }
 
   /** Tele con el partido: gradas, vallas, césped rayado, jugadores y el marcador. */

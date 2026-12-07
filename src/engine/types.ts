@@ -102,6 +102,8 @@ export interface ParroquianoDef {
   sprite: string;
   bonusText: string;
   hint: string; // pista de desbloqueo
+  /** lo que dice al tocarlo en la barra */
+  frase: string;
 }
 
 export interface AchievementDef {
