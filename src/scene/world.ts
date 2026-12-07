@@ -7,7 +7,7 @@ import { OPEN_HOUR, SERVICE_HOURS } from '../engine/calendar';
 import { barLevel } from '../engine/level';
 import { BARRIOS } from '../content/barrios';
 import { REPERTORIO } from '../content/dialogos';
-import { isDerbiDay, twistLevel } from '../engine/twists';
+import { cuadroLevels, isDerbiDay, twistLevel } from '../engine/twists';
 import type { Flows, Franja, GameState, ProductId } from '../engine/types';
 import { bake, type Baked } from './bake';
 import { sceneBus } from './bus';
@@ -83,11 +83,20 @@ export interface Look {
   navidad: boolean;
   invierno: boolean;
   derbi: boolean;
+  /** el cuadro flamenco que actúa ahora en el tablao (Noche de cante, solo de noche): sprites */
+  cuadro: string[];
   /** jamones colgados: de 2 a 6 según el nivel del bar */
   jamones: number;
   /** franja del día: cambia la calle que se ve por la puerta y la fuerza de las lámparas */
   franja: Franja;
   parroquianos: string[];
+}
+
+/** Quién sale al tablao: de noche, donde está la Noche de cante, los artistas contratados. */
+function cuadroEnEscena(s: GameState, cal: Calendar): string[] {
+  if (cal.franja !== 'noche' || !twistLevel(s, 'cante')) return [];
+  const c = cuadroLevels(s);
+  return [c.guitarrista && 'guitarra', c.cantaor && 'cantaor', c.bailaora && 'bailaora'].filter((x): x is string => !!x);
 }
 
 export function lookOf(s: GameState, cal: Calendar): Look {
@@ -122,13 +131,14 @@ export function lookOf(s: GameState, cal: Calendar): Look {
     altramuces: (u.altramuces ?? 0) > 0,
     tele: (u.tele ?? 0) > 0,
     terraza: (u.terraza ?? 0) > 0,
-    feria: ev.includes('feria') || (ev.includes('vela') && twistLevel(s, 'freidora') > 0),
+    feria: ev.includes('feria') || (ev.includes('vela') && twistLevel(s, 'cante') > 0),
     semanaSanta: ev.includes('semanaSanta') || ev.includes('cuaresma'),
     caracoles: ev.includes('caracoles'),
     calor: ev.includes('verano') || ev.includes('agosto'),
     navidad: ev.includes('navidad'),
     invierno: ev.includes('invierno'),
     derbi: twistLevel(s, 'derbi') > 0 && isDerbiDay(cal),
+    cuadro: cuadroEnEscena(s, cal),
     jamones: jamonesFor(barLevel(s.totalEarned).level),
     franja: cal.franja,
     parroquianos: shown,
@@ -156,7 +166,8 @@ interface Layout {
   staff: { id: string; x: number }[];
   register: number;
   cafetera: number;
-  wall: { kind: 'clock' | 'pizarra' | 'pic' | 'cartel'; x: number; y: number }[];
+  /** en el tablao, `n` es cuántos artistas caben */
+  wall: { kind: 'clock' | 'pizarra' | 'pic' | 'cartel' | 'tablao'; x: number; y: number; n?: number }[];
   tele: number;
 }
 
@@ -200,18 +211,23 @@ function layout(W: number, L: Look): Layout {
   // pizarra y cuadro repartidos en la pared de la sala
   const wx0 = barEnd + 10;
   const wallEnd = doorX - 8;
-  const items: { kind: 'pizarra' | 'pic'; w: number; y: number }[] = [
+  // de noche, con cuadro flamenco, el cuadro de la pared deja sitio al tablao
+  const items: { kind: 'pizarra' | 'pic' | 'tablao'; w: number; y: number }[] = [
     { kind: 'pizarra', w: 26, y: 27 },
-    { kind: 'pic', w: 30, y: 26 },
+    L.cuadro.length ? { kind: 'tablao', w: tablaoW(L.cuadro.length), y: TABLAO_Y } : { kind: 'pic', w: 30, y: 26 },
   ];
   const free = wallEnd - wx0 - items.reduce((a, i) => a + i.w, 0);
   if (free >= 4) {
     const gap = Math.floor(free / (items.length + 1));
     let wx = wx0 + gap;
     for (const it of items) {
-      wall.push({ kind: it.kind, x: wx, y: it.y });
+      wall.push({ kind: it.kind, x: wx, y: it.y, n: it.kind === 'tablao' ? L.cuadro.length : undefined });
       wx += it.w + gap;
     }
+  } else if (L.cuadro.length && wallEnd - wx0 >= tablaoW(1)) {
+    // no cabe todo: de noche manda el tablao (con los artistas que quepan)
+    const n = Math.min(L.cuadro.length, Math.floor((wallEnd - wx0 - 7) / 15));
+    wall.push({ kind: 'tablao', x: wx0 + Math.floor((wallEnd - wx0 - tablaoW(n)) / 2), y: TABLAO_Y, n });
   } else wall.push({ kind: 'pizarra', x: wx0 + Math.max(0, Math.floor((wallEnd - wx0 - 26) / 2)), y: 27 });
   return {
     W,
@@ -324,6 +340,25 @@ function bottles(ctx: Ctx, x0: number, x1: number, base: number, rnd: () => numb
     if (rnd() < 0.7) rect(ctx, x, top + 3 + Math.floor((h - 3) / 2), w, 2, rnd() < 0.5 ? SP.h : SP.m);
     x += w + (rnd() < 0.3 ? 2 : 1);
   }
+}
+
+// ───────── Tablao (Noche de cante) ─────────
+const TABLAO_Y = 34;
+const tablaoW = (n: number) => n * 15 + 7;
+
+/** Telón granate, los artistas del cuadro y las tablas del escenario. */
+function tablao(ctx: Ctx, x: number, y: number, cuadro: string[]) {
+  const w = tablaoW(cuadro.length);
+  const h = ZOCALO_TOP - 2 - y;
+  rect(ctx, x, y, w, h, SP.k);
+  rect(ctx, x + 1, y + 1, w - 2, h - 5, SP.R);
+  for (let cx = x + 3; cx < x + w - 2; cx += 4) rect(ctx, cx, y + 1, 1, h - 5, SP.r);
+  rect(ctx, x + 1, y + 1, w - 2, 2, SP.z);
+  cuadro.forEach((id, i) => spr(ctx, bake(`ui:${id}`, SPRITES[id], PALETTE), x + 3 + i * 15, y + h - 20));
+  // las tablas
+  rect(ctx, x - 1, y + h - 4, w + 2, 3, SP.w);
+  rect(ctx, x - 1, y + h - 4, w + 2, 1, SP.y);
+  rect(ctx, x - 1, y + h - 1, w + 2, 1, SP.W);
 }
 
 /** Cuadro con marco dorado: 4 px de marco alrededor de la pintura. */
@@ -659,6 +694,7 @@ function drawBackground(ctx: Ctx, L: Layout, look: Look) {
     if (it.kind === 'clock') spr(ctx, sp('clock', A.CLOCK), it.x, it.y);
     else if (it.kind === 'pizarra') pizarraWall(ctx, it.x, it.y, rnd);
     else if (it.kind === 'cartel') spr(ctx, sp('sscartel', A.SS_CARTEL), it.x, it.y);
+    else if (it.kind === 'tablao') tablao(ctx, it.x, it.y, look.cuadro.slice(0, it.n));
     else frame(ctx, it.x, it.y, look.barrio === MACARENA && look.semanaSanta ? NAZARENO : (BARRIO_PICTURES[look.barrio] ?? BARRIO_PICTURES[0]));
   }
   door(ctx, L, look);

@@ -1,5 +1,6 @@
 import { PRODUCT_MAP } from '../content/products';
 import { FRANJAS, has, type Calendar } from './calendar';
+import { aceiteMods } from './freidora';
 import { twistMods } from './twists';
 import { crl, crPer, hasP, mulP, mulPrice } from './util';
 import type { GameState, ProductId, ProductKind, Station } from './types';
@@ -98,7 +99,8 @@ export function collectMods(s: GameState, cal: Calendar): Mods {
   }
   if (has(cal, 'navidad')) m.traffic *= 1.3; // cenas de empresa
 
-  // ── Giro del barrio ──
+  // ── Freidora (Cocina) y giro del barrio ──
+  aceiteMods(s, m);
   twistMods(s, cal, m);
 
   // ── Campaña de Brunchify ──

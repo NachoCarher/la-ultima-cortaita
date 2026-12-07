@@ -24,7 +24,7 @@ export function checkUnlocks(s: GameState, flows: Flows, cal: Calendar, events: 
   if (st.bestStreak >= 10) P(s, 'cunao', events);
   if (carta >= 10) P(s, 'loDeSiempre', events);
   if (st.lost >= 2000) P(s, 'taxista', events);
-  if (st.aceiteChanges >= 10) P(s, 'trianero', events);
+  if (st.aceiteChangesTriana >= 10) P(s, 'trianero', events);
   if (twistLevel(s, 'semanaSanta') && has(cal, 'semanaSanta')) P(s, 'maricarmen', events);
   if (twistLevel(s, 'semanaSanta') && (s.upgrades.camareros ?? 0) >= 25) P(s, 'costalero', events);
   if (st.harvests >= 5) P(s, 'abuelo', events);

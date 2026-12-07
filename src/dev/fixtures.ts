@@ -88,8 +88,8 @@ export const FIXTURES: Fixture[] = [
   },
   {
     id: 'triana',
-    name: 'Triana con freidora',
-    blurb: 'Segundo barrio, freidora y pescaíto; temporada de caracoles, de noche.',
+    name: 'Triana con cante',
+    blurb: 'Segundo barrio, freidora con el aceite sucio y cuadro flamenco; temporada de caracoles, de noche.',
     build: () => {
       const s = base();
       liberarHasta(s, 1);
@@ -102,6 +102,7 @@ export const FIXTURES: Fixture[] = [
       // la freidora, aunque el Encargado aún no la vea rentable: es lo que se quiere probar
       s.cash = 1e5;
       buyUpgrade(s, 'freidora', 8, []);
+      for (const id of ['cantaor', 'guitarrista', 'bailaora']) buyUpgrade(s, id, 1, []);
       crecer(s, 3e6, 800);
       s.twist.aceite = 0.4;
       reposar(s, 600);

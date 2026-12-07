@@ -19,11 +19,11 @@ export interface ChatCtx {
 }
 
 /**
- * Lo que pasa ahora en la barra, con las mismas reglas que el motor: la Velá cuenta donde está la freidora de
+ * Lo que pasa ahora en la barra, con las mismas reglas que el motor: la Velá cuenta donde está el giro de
  * Triana y el derbi, los días de partido allí donde está el giro del derbi (también en El Salvador).
  */
 export function momentosAhora(s: GameState, cal: Calendar): Momento[] {
-  const m: Momento[] = cal.events.filter((e) => e !== 'vela' || twistLevel(s, 'freidora') > 0);
+  const m: Momento[] = cal.events.filter((e) => e !== 'vela' || twistLevel(s, 'cante') > 0);
   if (twistLevel(s, 'derbi') > 0 && isDerbiDay(cal)) m.push('derbi');
   return m;
 }

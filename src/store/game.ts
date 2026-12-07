@@ -1,5 +1,5 @@
 // Store externo: motor + bucle + persistencia. React solo se suscribe.
-import { autobuy, AUTO_CATS, hasEncargado, type AutoCat } from '../engine/autobuy';
+import { autobuy, AUTO_CATS, type AutoCat } from '../engine/autobuy';
 import * as A from '../engine/actions';
 import { calendar, type Calendar } from '../engine/calendar';
 import type { Mods } from '../engine/mods';
@@ -11,6 +11,7 @@ import { revealFeatures } from '../engine/reveal';
 import { createInitialState } from '../engine/state';
 import { peek, tick } from '../engine/tick';
 import type { Flows, GameEvent, GameState, ProductId, PourQuality } from '../engine/types';
+import { hasEncargado } from '../engine/util';
 
 const TICK_MS = 100;
 const NOTIFY_MS = 200;

@@ -156,7 +156,7 @@ export interface CropState {
 }
 
 export interface TwistState {
-  aceite: number; // 0..1 (Triana)
+  aceite: number; // 0..1, el de la freidora (en cualquier barrio con freidora)
   crops: CropState[]; // Miraflores
   km0Until: number[]; // por cultivo
   autenticidad: number; // 0..1 (Santa Cruz)
@@ -207,6 +207,8 @@ export interface Stats {
   purchases: number;
   countered: number;
   aceiteChanges: number;
+  /** cambios de aceite hechos en Triana (Curro) */
+  aceiteChangesTriana: number;
   harvests: number;
   derbisWon: number;
   paellasSold: number;

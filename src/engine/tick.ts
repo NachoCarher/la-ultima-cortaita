@@ -6,6 +6,7 @@ import { computeFlows, SHARE_TO_WIN } from './economy';
 import { collectMods, type Mods } from './mods';
 import { applyPour } from './pour';
 import { rivalTick } from './rival';
+import { aceiteTick } from './freidora';
 import { twistJornadaEnd, twistTick } from './twists';
 import type { Flows, GameEvent, GameState } from './types';
 import { checkUnlocks } from './unlocks';
@@ -66,6 +67,7 @@ export function tick(s: GameState, dt: number): TickResult {
   }
 
   // ── Giros, rival y cortaita automática ──
+  aceiteTick(s, dt, flows);
   twistTick(s, dt, flows, events);
   rivalTick(s, flows, events);
   if ((s.upgrades.tiradorAuto ?? 0) > 0 && s.time >= s.pour.autoAt) {

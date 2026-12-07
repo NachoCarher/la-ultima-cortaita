@@ -62,6 +62,11 @@ Proyecto personal, en español, para público sevillano y español. Se juega en 
 | Globo del parroquiano (fase 5) | La frase del momento: su variante del evento o del barrio si la tiene; si no, la de siempre. |
 | Repetición (fase 5) | No se repite ninguna de las 8 últimas frases de la barra. |
 | Quién habla (fase 5) | Si hay parroquianos en la barra, uno de cada tres bocadillos es suyo. |
+| Quién cambia el aceite (fase 6) | El Encargado, si lleva la Cocina, al bajar del 30 %; antes, a mano o con «Aceite a granel». |
+| Desgaste del aceite (fase 6) | Por lo que se fríe: unos 40 minutos en Triana; quien fríe el doble lo gasta el doble de rápido. |
+| Cuadro flamenco (fase 6) | Cada artista da una cosa: cantaor, reputación; guitarrista, bebida; bailaora, clientes. Solo de noche y ocupan aforo. |
+| Curro (fase 6) | Sale con 10 cambios de aceite hechos en Triana. |
+| Aceite sin conexión (fase 6) | Se gasta, pero no baja de «sucio», que es el nuevo nombre de «cansado». |
 | Solera | Al final de la temporada 1 se cuenta en **cientos**. Las partidas viejas se convierten de forma proporcional, conservan las criaderas y reciben un aviso al cargar. |
 
 ## Causas de fondo
@@ -95,7 +100,7 @@ Además, los tooltips invisibles (`opacity-0`, `w-max`, posición absoluta) sigu
 | 15 | El 51 % de cuota cuesta entenderlo | `shareTarget = atracción / (atracción + Brunchify)` se enseña como porcentaje sin contexto | 3 ✅ |
 | 16 | La carta de la Libreta no enseña nombres en móvil | Solo sprites; el nombre está en un `Tip` | 1 ✅ |
 | 17 | Pixel art: tercio a lo Cruzcampo, cortaita a medio vaso, croquetas flotando, cuadro de Semana Santa poco reconocible | Sprites `tercio`, `cortaita` y `croquetas` en [sprites.ts](../src/sprites/sprites.ts). El cuadro de La Macarena ([pictures.ts](../src/scene/pictures.ts)) es «el arco y la muralla», no un motivo cofrade | 4 ✅ |
-| 18 | La freidora no se entiende; plantear moverla | Giro de Triana en [twists.ts](../src/engine/twists.ts). Decisión: pasa a la Cocina | 6 |
+| 18 | La freidora no se entiende; plantear moverla | Giro de Triana en [twists.ts](../src/engine/twists.ts). Decisión: pasa a la Cocina | 6 ✅ |
 | 19 | Diálogos de NPC según época y barrio | [chatter.ts](../src/scene/chatter.ts) ya recibe algo de contexto (derbi, feria, navidad…), pero no el barrio ni la quincena | 5 ✅ |
 | 20 | ¿Son realistas las cifras de Solera? | Ver «Ritmo y Solera» más abajo | 0 (medir) y 8 (arreglar) |
 | 21 | El camarero sirve la cerveza a nadie | `onPour()` en [world.ts](../src/scene/world.ts): sin cliente en la barra, el vaso va a `barEnd` igualmente | 4 ✅ |
@@ -361,22 +366,36 @@ Los sprites nuevos siguen pasando el test de sprites (16×16, paleta). Para los 
 
 Cambio de motor. Requiere migración y rebalanceo.
 
-- [ ] **Freidora en la Cocina.**
+- [x] **Freidora en la Cocina.**
   - El desgaste del aceite deja de depender de `twistLevel(s, 'freidora')` y pasa a depender de tener la mejora `freidora` (nivel > 0), en todos los barrios.
   - El ritmo de desgaste escala con los fritos servidos, no con el tiempo: «cuanto más fríes, antes se gasta».
-- [ ] **Panel del aceite** en Mejoras → Cocina:
+- [x] **Panel del aceite** en Mejoras → Cocina:
   - indicador de color del aceite;
   - qué gana el jugador (fritos ×1,3 recién cambiado) y qué pierde (reputación con aceite quemado);
   - aviso cuando toca cambiarlo.
-- [ ] `aceiteGranel` (criadera), el parroquiano `trianero` y el logro `aceite` siguen funcionando. Revisar sus condiciones.
-- [ ] **Noche de cante** (giro nuevo de Triana).
+- [x] `aceiteGranel` (criadera), el parroquiano `trianero` y el logro `aceite` siguen funcionando. Revisar sus condiciones.
+- [x] **Noche de cante** (giro nuevo de Triana).
   - Mejoras de cuadro flamenco con `onlyBarrio` Triana: cantaor, guitarrista y bailaora.
   - Solo actúan en la franja de noche, ocupan aforo y suben la reputación y la demanda de bebida.
   - Sprites nuevos y su reflejo en la cámara (tablao al fondo de noche).
   - El Salvador (todos los giros en versión suave) lo recibe también.
   - Actualizar `twistBlurb`, `BarrioIntro` y la Libreta.
-- [ ] Partidas guardadas: `twist.aceite` ya existe; comprobar que una partida a medias en Triana no se rompe. Test de migración.
-- [ ] `npm run simulate`: recalibrar el `rival` de Triana y los siguientes si cambian los días por barrio.
+- [x] Partidas guardadas: `twist.aceite` ya existe; comprobar que una partida a medias en Triana no se rompe. Test de migración.
+- [x] `npm run simulate`: recalibrar el `rival` de Triana y los siguientes si cambian los días por barrio.
+
+> **Hecha** en la rama `fase-6-freidora-cante`, **a falta de probarla en un móvil de verdad**: es una fase de motor y no se mergea hasta entonces. Comprobada con la partida «Triana con cante» a 375 px y en escritorio, sin nada que se salga por los lados.
+> Cambios sobre lo previsto:
+> - El aceite vive en [engine/freidora.ts](../src/engine/freidora.ts), fuera de los giros. Sus tramos (nuevo, aguanta, sucio, quemado) están en `ACEITE_TRAMOS`, y el panel lee de ahí sus textos.
+> - El desgaste va por la parte de fritos entre las tapas servidas. Con un 35 % (Triana con freidora) dura 40 minutos; con el 50 % de El Arenal, unos 28. Por mucho que se fría, nunca dura menos de 20. Con un número de fritos absoluto, en los barrios grandes se quemaría en segundos.
+> - Lo cambian solos el aceite a granel o el Encargado, si lleva la Cocina, al bajar del 30 %. También sin conexión.
+> - Sin conexión el aceite se gasta, pero no baja de «sucio» (el tramo que antes se llamaba «cansado»): con la freidora desde San Bernardo, quien cierra el juego sin Encargado no se encuentra el bar hundido. Si ya estaba quemado al irse, se queda así.
+> - El aviso de «toca cambiarlo» pasa de la pestaña Barrio a Mejoras, y solo sale si nadie lo cambia por ti.
+> - Curro sale con 10 cambios hechos en Triana (`stats.aceiteChangesTriana`). La migración v3 → v4 da por hechos en Triana los cambios de antes, porque solo se podía cambiar allí.
+> - El cuadro flamenco son tres mejoras de Equipo: cantaor (reputación), guitarrista (demanda de bebida) y bailaora (clientes). Solo actúan de noche, y cada nivel ocupa un 1,5 % del aforo, con un tope del 40 %. Los números están en `CANTE` ([upgrades.ts](../src/content/upgrades.ts)) y los textos salen de ellos.
+> - La Velá pasa al giro nuevo de Triana: sigue dando +30 % de clientes y de fritos en Triana y, a medias, en El Salvador.
+> - En la cámara, de noche, el cuadro de la pared deja sitio a un tablao con telón y los artistas contratados. Si la pared no da para todo, manda el tablao.
+> - Ritmo: Triana no cambia (día 0,71). El perfil oficina llega a El Salvador el día 39 (antes, el 43,4) y el casual, el 145,75 (antes, el 147,75). La Solera final del perfil oficina baja de 683.063 a 571.262, porque son menos días. Queda dentro del objetivo de unos 40 días (con `CAL=1` el simulador cuadra justo en el día 40), así que no se toca ningún `rival`.
+
 
 ### Fase 7 · Eventos con decisión — nota 24 (y refuerza la 19)
 

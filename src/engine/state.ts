@@ -4,7 +4,7 @@ import { UPGRADES } from '../content/upgrades';
 import { JORNADA } from './calendar';
 import type { GameState, ProductId, ProductState, TwistState } from './types';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export const START_CASH = 10;
 
 export function freshProducts(): Record<ProductId, ProductState> {
@@ -74,6 +74,7 @@ export function createInitialState(seed = Date.now() % 2147483647): GameState {
       purchases: 0,
       countered: 0,
       aceiteChanges: 0,
+      aceiteChangesTriana: 0,
       harvests: 0,
       derbisWon: 0,
       paellasSold: 0,
@@ -104,6 +105,7 @@ export function migrate(raw: unknown): GameState {
   if (!raw || typeof raw !== 'object') return base;
   renameProducts(raw as Record<string, unknown>);
   salaFromEquipo(raw as Record<string, unknown>);
+  aceiteDeTriana(raw as Record<string, unknown>);
   const hadTutorial = 'tutorial' in (raw as Record<string, unknown>);
   const merged = deepMerge(base, raw as Record<string, unknown>) as GameState;
   // Partidas de antes del tutorial: quien ya ha jugado un rato no lo necesita
@@ -155,6 +157,16 @@ function salaFromEquipo(raw: Record<string, unknown>) {
   if (typeof raw.version === 'number' && raw.version >= 3) return;
   const settings = raw.settings as { autobuy?: Record<string, boolean> } | undefined;
   if (settings?.autobuy?.equipo) settings.autobuy.sala = true;
+}
+
+/**
+ * v3 → v4: la freidora pasa a la Cocina de todos los barrios. Hasta ahora solo se cambiaba el aceite
+ * en Triana, así que los cambios hechos cuentan como cambios en Triana (Curro).
+ */
+function aceiteDeTriana(raw: Record<string, unknown>) {
+  if (typeof raw.version === 'number' && raw.version >= 4) return;
+  const stats = raw.stats as { aceiteChanges?: number; aceiteChangesTriana?: number } | undefined;
+  if (stats && typeof stats.aceiteChanges === 'number') stats.aceiteChangesTriana = stats.aceiteChanges;
 }
 
 function deepMerge(base: unknown, over: unknown): unknown {
