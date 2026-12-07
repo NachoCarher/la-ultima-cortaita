@@ -93,7 +93,7 @@ export const FIXTURES: Fixture[] = [
     build: () => {
       const s = base();
       liberarHasta(s, 1);
-      s.soleraTotal = 6;
+      s.soleraTotal = 7;
       s.solera = 2;
       s.criaderas = { barril: 2, lata: 1 };
       situar(s, 9, 0.8);
@@ -117,7 +117,7 @@ export const FIXTURES: Fixture[] = [
     build: () => {
       const s = base();
       liberarHasta(s, 2);
-      s.soleraTotal = 20;
+      s.soleraTotal = 21;
       s.solera = 5;
       s.criaderas = { barril: 3, lata: 2 };
       situar(s, 6, 0.08);
@@ -138,8 +138,8 @@ export const FIXTURES: Fixture[] = [
     build: () => {
       const s = base();
       liberarHasta(s, 8);
-      s.soleraTotal = 6_000;
-      s.solera = 140;
+      s.soleraTotal = 312;
+      s.solera = 30;
       s.criaderas = { barril: 12, lata: 6, siesta: 4, pulso: 3, recetario: 2, carta: 1, encargadoFijo: 1, aceiteGranel: 1, gabinete: 1, fieles: 6, manoSanto: 6, fama: 2 };
       situar(s, 7, 0.3, 1);
       s.twist.bando = 'betis';
@@ -162,8 +162,8 @@ export const FIXTURES: Fixture[] = [
       s.mutators = ['metro', 'calor'];
       s.libreta.barrios = BARRIOS.map(() => true);
       for (const p of PRODUCTS) if (!p.special) s.libreta.products[p.id] = true;
-      s.soleraTotal = 680_000;
-      s.solera = 2_500;
+      s.soleraTotal = 620;
+      s.solera = 40;
       s.criaderas = { barril: 30, lata: 10, siesta: 8, pulso: 6, recetario: 5, carta: 1, encargadoFijo: 1, aceiteGranel: 1, gabinete: 4, fieles: 20, manoSanto: 20, fama: 6, bodega: 10, costalero: 10, tirador: 1 };
       s.stats.traspasos = 34;
       situar(s, 23, 0.85, 2);

@@ -1,8 +1,9 @@
 // El Encargado: compra por ti con criterio de retorno (lo mismo que usa el simulador).
 import { PRODUCTS } from '../content/products';
-import { UPGRADES } from '../content/upgrades';
+import { MILESTONE_STEP, UPGRADES } from '../content/upgrades';
 import { buyRecipe, buyUpgrade, isUpgradeOffered, previewDelta, recipeCost, unlockCost, unlockProduct, upgradeCost, upgradeLevelCap } from './actions';
 import type { Calendar } from './calendar';
+import { nextMilestone } from './costs';
 import { computeFlows, isOffered } from './economy';
 import { collectMods } from './mods';
 import type { GameEvent, GameState, Limiter, ProductId, UpgradeCategory } from './types';
@@ -10,7 +11,11 @@ import type { GameEvent, GameState, Limiter, ProductId, UpgradeCategory } from '
 export type AutoCat = UpgradeCategory | 'recetas';
 export const AUTO_CATS: AutoCat[] = ['barra', 'cocina', 'aforo', 'sala', 'clientela', 'equipo', 'recetas'];
 
-type Candidate = { kind: 'up' | 'recipe' | 'unlock' | 'bundle'; id: string; cost: number; delta: number; ids?: string[] };
+/** `n`: niveles de una vez (hasta el siguiente hito); si no, uno. */
+type Candidate = { kind: 'up' | 'recipe' | 'unlock' | 'bundle'; id: string; cost: number; delta: number; ids?: string[]; n?: number };
+
+/** Hasta cuántos niveles se miran de golpe para llegar a un hito. */
+const HASTA_HITO = MILESTONE_STEP;
 
 export function bestCandidates(s: GameState, cal: Calendar, cats: Set<AutoCat>): { list: Candidate[]; profit: number; util: Record<string, number> } {
   const m = collectMods(s, cal);
@@ -23,6 +28,14 @@ export function bestCandidates(s: GameState, cal: Calendar, cats: Set<AutoCat>):
     const cost = upgradeCost(s, u.id, 1);
     const delta = previewDelta(s, cal, base, (d) => (d.upgrades[u.id] = (d.upgrades[u.id] ?? 0) + 1));
     list.push({ kind: 'up', id: u.id, cost, delta });
+    // Las que suman por nivel saltan en cada hito: comprar hasta el siguiente puede compensar más que uno suelto.
+    const lvl = s.upgrades[u.id] ?? 0;
+    const n = Math.min(nextMilestone(lvl) - lvl, upgradeLevelCap(u.id) - lvl);
+    if (u.perLevel && n > 1 && n <= HASTA_HITO) {
+      const costN = upgradeCost(s, u.id, n);
+      const deltaN = previewDelta(s, cal, base, (d) => (d.upgrades[u.id] = (d.upgrades[u.id] ?? 0) + n));
+      list.push({ kind: 'up', id: u.id, cost: costN, delta: deltaN, n });
+    }
   }
   // Lote: si varias estaciones están saturadas a la vez, comprar una sola no mueve nada.
   const saturated = (['aforo', 'barra', 'cocina', 'sala'] as const).filter((st) => (base.utilization[st] ?? 0) >= 0.97);
@@ -51,6 +64,11 @@ export function bestCandidates(s: GameState, cal: Calendar, cats: Set<AutoCat>):
         const cost = recipeCost(s, p.id, 1);
         const delta = previewDelta(s, cal, base, (d) => (d.products[p.id].recipe += 1));
         list.push({ kind: 'recipe', id: p.id, cost, delta });
+        const n = nextMilestone(ps.recipe) - ps.recipe;
+        if (n > 1 && n <= HASTA_HITO) {
+          const deltaN = previewDelta(s, cal, base, (d) => (d.products[p.id].recipe += n));
+          list.push({ kind: 'recipe', id: p.id, cost: recipeCost(s, p.id, n), delta: deltaN, n });
+        }
       } else if (isOffered(s, p)) {
         const cost = unlockCost(s, p.id);
         // Desbloquear añade variedad (más comandas) aunque ahora no se sirva por temporada
@@ -105,9 +123,9 @@ export function autobuy(s: GameState, cal: Calendar, cats: Set<AutoCat>, events:
       best.kind === 'bundle'
         ? best.ids!.every((id) => buyUpgrade(s, id, 1, events, 0))
         : best.kind === 'up'
-        ? buyUpgrade(s, best.id, 1, events, best.delta)
+        ? buyUpgrade(s, best.id, best.n ?? 1, events, best.delta)
         : best.kind === 'recipe'
-          ? buyRecipe(s, best.id as ProductId, 1, events, best.delta)
+          ? buyRecipe(s, best.id as ProductId, best.n ?? 1, events, best.delta)
           : unlockProduct(s, best.id as ProductId, events);
     if (!ok) break;
     events.push({ type: 'autobuy', id: best.id });

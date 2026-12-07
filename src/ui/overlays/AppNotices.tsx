@@ -1,4 +1,6 @@
 import { BARRIOS } from '../../content/barrios';
+import { fmt, mult, pct } from '../../engine/format';
+import { SOLERA_POR_PUNTO, soleraMult, soleraMultAntigua } from '../../engine/solera';
 import { applyUpdate, installHowTo, IOS_SAVE_NOTE, isIOS, isStandalone, promptInstall, usePwa } from '../../pwa/register';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
@@ -29,6 +31,26 @@ export function AppNotices() {
           <PressButton variant="gold" onPress={applyUpdate}>
             Actualizar
           </PressButton>
+        </div>
+      )}
+      {s.soleraConvertida && (
+        <div className="card animate-rise pointer-events-auto flex items-start gap-2.5 border-gold-2/60 px-3 py-2.5 shadow-2xl shadow-black/50">
+          <div className="rounded-[4px] border border-line bg-surface-2 p-0.5">
+            <PixelSprite name="p_manolo" size={32} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[12.5px] font-semibold text-ink">Er Manolo: «Te he trasegado la Solera»</div>
+            <p className="text-[11.5px] leading-snug text-ink-3">
+              Ahora cada punto pesa más: suma un {pct(SOLERA_POR_PUNTO, 2)} a los ingresos, compuesto. Tus <span className="num text-ink-2">{fmt(s.soleraConvertida.antes)}</span> de Solera
+              son ahora <span className="num text-gold">{fmt(s.soleraConvertida.despues)}</span>: ingresos {mult(soleraMult(s.soleraConvertida.despues))}, antes{' '}
+              {mult(soleraMultAntigua(s.soleraConvertida.antes))}. Brunchify también viene más fuerte, así que estás donde estabas. Las criaderas que tenías se quedan.
+            </p>
+            <div className="mt-1.5 flex gap-2">
+              <PressButton variant="ghost" onPress={() => g.cerrarSoleraConvertida()}>
+                Entendido
+              </PressButton>
+            </div>
+          </div>
         </div>
       )}
       {suggestInstall && (

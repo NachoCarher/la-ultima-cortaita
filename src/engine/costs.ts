@@ -1,4 +1,4 @@
-import { MILESTONE_MULT, MILESTONES } from '../content/upgrades';
+import { MILESTONE_MULT, MILESTONE_STEP, MILESTONES } from '../content/upgrades';
 
 /** Coste de comprar n niveles a partir de `level` con curva geométrica. */
 export function seriesCost(base: number, growth: number, level: number, n: number): number {
@@ -26,13 +26,14 @@ export function maxAffordable(base: number, growth: number, level: number, cash:
 export function milestonesAt(level: number): number {
   let m = 0;
   for (const t of MILESTONES) if (level >= t) m++;
-  if (level >= 1100) m += Math.floor((level - 1000) / 100);
+  const last = MILESTONES[MILESTONES.length - 1];
+  if (level >= last + MILESTONE_STEP) m += Math.floor((level - last) / MILESTONE_STEP);
   return m;
 }
 
 export function nextMilestone(level: number): number {
   for (const t of MILESTONES) if (level < t) return t;
-  return Math.floor(level / 100) * 100 + 100;
+  return Math.floor(level / MILESTONE_STEP) * MILESTONE_STEP + MILESTONE_STEP;
 }
 
 /** Cuánto más se pide un producto por cada nivel de receta, y el tope de ese extra. */

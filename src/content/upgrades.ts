@@ -111,5 +111,7 @@ export const CATEGORY_LABEL: Record<UpgradeCategory, string> = {
 };
 
 /** Niveles en los que una mejora (o receta) multiplica su aporte por MILESTONE_MULT. */
-export const MILESTONE_MULT = 1.6;
-export const MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
+export const MILESTONE_MULT = 1.4;
+/** Cada cuántos niveles hay hito (desde el 25; el primero, al 10). */
+export const MILESTONE_STEP = 25;
+export const MILESTONES = [10, ...Array.from({ length: 40 }, (_, i) => MILESTONE_STEP * (i + 1))];

@@ -321,6 +321,12 @@ class GameStore {
     this.notify();
   }
 
+  cerrarSoleraConvertida() {
+    this.state.soleraConvertida = null;
+    this.save();
+    this.notify();
+  }
+
   dismissOffline() {
     this.offlineReport = null;
     this.notify();

@@ -2,8 +2,7 @@
 // Cada paso se cumple jugando (no hay que pulsar "siguiente") y señala dónde hacerlo.
 import { SHARE_TO_WIN } from '../../engine/economy';
 import { money, pct } from '../../engine/format';
-import { SOLERA_BONUS } from '../../engine/mods';
-import { SOLERA_DIVISOR } from '../../engine/prestige';
+import { PRIMERA_SOLERA, SOLERA_POR_PUNTO } from '../../engine/solera';
 import type { Flows, GameState } from '../../engine/types';
 import type { TabId } from '../tabs';
 
@@ -99,7 +98,7 @@ export const SECTION_TIPS: Partial<Record<TabId, string>> = {
     `Este es el barrio, y aquí manda Brunchify. Llega al ${pct(SHARE_TO_WIN)} del negocio y se van con su aguacate a otra parte. Cada barrio tiene su giro: léelo bien, que cambia las reglas.`,
   datos: 'Las cuentas claras: de dónde sale el dinero, qué se vende más y cómo va la cosa jornada a jornada.',
   solera:
-    `El traspaso: vendes el bar y empiezas de cero, pero con Solera, que es la experiencia criada. Cada punto da +${pct(SOLERA_BONUS)} de ingresos para siempre; el primero pide ganar ${money(SOLERA_DIVISOR)} en una misma apertura (de traspaso a traspaso). Si has liberado el barrio, abres en el siguiente. En las criaderas gastas Solera en mejoras que no se pierden.`,
+    `El traspaso: vendes el bar y empiezas de cero, pero con Solera, que es la experiencia criada. Cada punto multiplica los ingresos un ${pct(SOLERA_POR_PUNTO, 2)} más, para siempre; el primero pide ganar ${money(PRIMERA_SOLERA)} en una misma apertura (de traspaso a traspaso). Si has liberado el barrio, abres en el siguiente. En las criaderas gastas Solera en mejoras que no se pierden.`,
   libreta:
     'La libreta del bar: barrios, carta, parroquianos y logros. Cada logro da +1 % de ingresos y cada parroquiano, su bonus. Las pistas te dicen cómo conseguir a los que faltan.',
 };

@@ -244,6 +244,10 @@ export interface GameState {
   service: number; // % de servicio de la última lectura (0..1)
   solera: number;
   soleraTotal: number;
+  /** runTime de la última compra (mejora, receta o producto): para avisar cuando el bar se atasca */
+  ultimaCompra: number;
+  /** partidas de antes de la fase 8: cuánta Solera había y en cuánta se ha convertido (Er Manolo lo cuenta una vez) */
+  soleraConvertida: { antes: number; despues: number } | null;
   criaderas: Record<string, number>;
   parroquianos: Record<string, number>; // id → tiempo de desbloqueo
   achievements: Record<string, number>;
