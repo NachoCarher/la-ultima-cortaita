@@ -6,12 +6,14 @@ import type { Calendar } from '../engine/calendar';
 import { OPEN_HOUR, SERVICE_HOURS } from '../engine/calendar';
 import { barLevel } from '../engine/level';
 import { BARRIOS } from '../content/barrios';
+import { REPERTORIO } from '../content/dialogos';
+import { isDerbiDay, twistLevel } from '../engine/twists';
 import type { Flows, Franja, GameState, ProductId } from '../engine/types';
 import { bake, type Baked } from './bake';
 import { sceneBus } from './bus';
 import { AZULEJO, SP } from './pal';
 import { frontSprite, parroquianoCfg, personSprite, randomCfg, regularSprite, staffSprite, type Kind, type PersonCfg, type Pose, type StaffPose } from './people';
-import { angryLine, pickLine } from './chatter';
+import { angryLine, chatCtx, NO_REPETIR, pickLine } from './chatter';
 import { regularFrame } from './regulars';
 import { BARRIO_PICTURES, NAZARENO } from './pictures';
 import { PALETTE } from '../sprites/palette';
@@ -120,13 +122,13 @@ export function lookOf(s: GameState, cal: Calendar): Look {
     altramuces: (u.altramuces ?? 0) > 0,
     tele: (u.tele ?? 0) > 0,
     terraza: (u.terraza ?? 0) > 0,
-    feria: ev.includes('feria') || ev.includes('vela'),
+    feria: ev.includes('feria') || (ev.includes('vela') && twistLevel(s, 'freidora') > 0),
     semanaSanta: ev.includes('semanaSanta') || ev.includes('cuaresma'),
     caracoles: ev.includes('caracoles'),
     calor: ev.includes('verano') || ev.includes('agosto'),
     navidad: ev.includes('navidad'),
     invierno: ev.includes('invierno'),
-    derbi: s.barrio === 6,
+    derbi: twistLevel(s, 'derbi') > 0 && isDerbiDay(cal),
     jamones: jamonesFor(barLevel(s.totalEarned).level),
     franja: cal.franja,
     parroquianos: shown,
@@ -755,6 +757,9 @@ interface Slide {
   actor?: number;
 }
 
+/** Parte de los bocadillos que se llevan los parroquianos cuando hay alguno en la barra. */
+const REGULAR_SHARE = 1 / 3;
+
 export interface Snapshot {
   state: GameState;
   flows: Flows;
@@ -785,6 +790,8 @@ export class BarWorld {
   blinkAt = 2;
   arrivedOnce = false;
   speakIn = 4;
+  /** últimas frases dichas en la barra, para no repetirlas */
+  private recentLines: string[] = [];
   /** el camarero se bebe la cortaita que nadie ha recogido */
   sip: { from: number; until: number } | null = null;
   /** cambia cada vez que entran o salen parroquianos (la capa HTML que los hace tocables lo vigila) */
@@ -1058,7 +1065,11 @@ export class BarWorld {
         if (!a.bubble && a.waitTotal > 0.6) a.bubble = { icon: 'wait', until: this.time + a.stay };
         if (a.waitTotal > a.stay) {
           a.bubble = { icon: 'bang', until: this.time + 1.4 };
-          if (this.rnd() < 0.5) this.say(a, angryLine(this.rnd), 2.6);
+          if (this.rnd() < 0.5) {
+            const line = angryLine(this.rnd, this.recentLines);
+            this.remember(line);
+            this.say(a, line, 2.6);
+          }
           this.puff(a.x + 6, PERSON_Y + 2);
           a.queueIdx = undefined;
           this.leave(a);
@@ -1137,6 +1148,11 @@ export class BarWorld {
     this.speechVersion++;
   }
 
+  /** Apunta lo que se acaba de decir para no repetirlo pronto. */
+  private remember(line: string) {
+    this.recentLines = [line, ...this.recentLines].slice(0, NO_REPETIR);
+  }
+
   private chatter(dt: number, snap: Snapshot) {
     for (const a of this.actors)
       if (a.speech && (a.speech.until < this.time || (a.phase === 'out' && a.x > this.W - 4))) {
@@ -1149,18 +1165,16 @@ export class BarWorld {
     if (this.actors.filter((a) => a.speech).length >= 2) return;
     const who = this.actors.filter((a) => a.phase === 'stay' && !a.speech && a.x > 4 && a.x < this.W - 16);
     if (!who.length) return;
-    const a = who[Math.floor(this.rnd() * who.length)];
-    const look = this.look;
+    // los parroquianos se oyen un poco más: uno de cada tres bocadillos, si hay alguno en la barra
+    const regs = who.filter((x) => x.regular);
+    const rest = who.filter((x) => !x.regular);
+    const pool = regs.length && (!rest.length || this.rnd() < REGULAR_SHARE) ? regs : rest;
+    const a = pool[Math.floor(this.rnd() * pool.length)];
     const slow = snap.flows.serviceRatio < 0.8 && snap.flows.limiter !== 'clientela';
-    const kind: Kind | undefined = a.regular === 'cunao' ? 'cunao' : a.regular === 'costalero' ? 'costalero' : a.regular === 'torero' ? 'torero' : a.regular === 'parroco' ? 'cura' : a.regular === 'kevin' ? 'guiri' : a.regular === 'reme' ? 'abuela' : a.cfg.kind;
-    this.say(
-      a,
-      pickLine(
-        kind,
-        { derbi: look.derbi, feria: look.feria, semanaSanta: look.semanaSanta, calor: look.calor, navidad: look.navidad, invierno: look.invierno, caracoles: look.caracoles, slow, morning: snap.cal.franjaIndex === 0 },
-        this.rnd,
-      ),
-    );
+    const kind: Kind | undefined = (a.regular && REPERTORIO[a.regular]?.tipo) || a.cfg.kind;
+    const line = pickLine({ regular: a.regular, kind }, chatCtx(snap.state, snap.cal, { slow, morning: snap.cal.franjaIndex === 0 }), this.rnd, this.recentLines);
+    this.remember(line);
+    this.say(a, line);
   }
 
   /** Bocadillos de texto activos, en coordenadas de la escena (centro de la cabeza). */

@@ -58,6 +58,10 @@ Proyecto personal, en español, para público sevillano y español. Se juega en 
 | Texto al compartir (fase 4) | Frase con barrio y jornada y el enlace al juego. La URL no va en la imagen. |
 | Cuadro cofrade (fase 4) | Nazareno con cirio. |
 | Cafetera (fase 4) | Se queda el dibujo de la cámara: vive en `sprites.ts` y lo usan la escena y la mejora. |
+| Diálogos (fase 5) | Los del documento aprobado, con los retoques del usuario. |
+| Globo del parroquiano (fase 5) | La frase del momento: su variante del evento o del barrio si la tiene; si no, la de siempre. |
+| Repetición (fase 5) | No se repite ninguna de las 8 últimas frases de la barra. |
+| Quién habla (fase 5) | Si hay parroquianos en la barra, uno de cada tres bocadillos es suyo. |
 | Solera | Al final de la temporada 1 se cuenta en **cientos**. Las partidas viejas se convierten de forma proporcional, conservan las criaderas y reciben un aviso al cargar. |
 
 ## Causas de fondo
@@ -83,7 +87,7 @@ Además, los tooltips invisibles (`opacity-0`, `w-max`, posición absoluta) sigu
 | 7 | «Liberado» no se lee en la tarjeta de cuota | La etiqueta del `Tile` lleva `truncate` y comparte línea con «Cuota en San Bernardo» | 1 ✅ |
 | 8 | Títulos y descripciones cortados (p. ej. Altramuces) | `truncate` en [UpgradeRow.tsx](../src/ui/tabs/UpgradeRow.tsx), botón fijo de 124 px | 1 ✅ |
 | 9 | Número verde «+82,2» en el botón sin explicar | Es `previewDelta`: el beneficio extra en €/s que daría la compra. Sale sin unidad ni etiqueta | 1 ✅ |
-| 10 | Parroquianos poco llamativos y poco personalizados | Se pintan como un cliente más ([world.ts](../src/scene/world.ts), `parroquianoCfg`) y no tienen frases propias (salvo el cuñao) | 4 ✅ (lo visual) y 5 |
+| 10 | Parroquianos poco llamativos y poco personalizados | Se pintan como un cliente más ([world.ts](../src/scene/world.ts), `parroquianoCfg`) y no tienen frases propias (salvo el cuñao) | 4 ✅ (lo visual) y 5 ✅ |
 | 11 | No se ve la etiqueta de temporada en el header | Es la del evento (`EVENT_LABEL`, p. ej. «Temporada de caracoles»): la línea entera es `truncate` y se corta | 2 ✅ |
 | 12 | El «+X €» de la cortaita se sale de pantalla con 4+ cifras | `floatText` ([fx.ts](../src/ui/kit/fx.ts)) centra el texto en el vaso, pegado al borde izquierdo, y no lo ajusta al viewport | 1 ✅ |
 | 13 | Criaderas y Solera mal explicadas | `blurb` sueltos en [criaderas.ts](../src/content/criaderas.ts), sin decir qué tienes ahora ni qué ganas con el siguiente nivel | 3 ✅ |
@@ -92,7 +96,7 @@ Además, los tooltips invisibles (`opacity-0`, `w-max`, posición absoluta) sigu
 | 16 | La carta de la Libreta no enseña nombres en móvil | Solo sprites; el nombre está en un `Tip` | 1 ✅ |
 | 17 | Pixel art: tercio a lo Cruzcampo, cortaita a medio vaso, croquetas flotando, cuadro de Semana Santa poco reconocible | Sprites `tercio`, `cortaita` y `croquetas` en [sprites.ts](../src/sprites/sprites.ts). El cuadro de La Macarena ([pictures.ts](../src/scene/pictures.ts)) es «el arco y la muralla», no un motivo cofrade | 4 ✅ |
 | 18 | La freidora no se entiende; plantear moverla | Giro de Triana en [twists.ts](../src/engine/twists.ts). Decisión: pasa a la Cocina | 6 |
-| 19 | Diálogos de NPC según época y barrio | [chatter.ts](../src/scene/chatter.ts) ya recibe algo de contexto (derbi, feria, navidad…), pero no el barrio ni la quincena | 5 |
+| 19 | Diálogos de NPC según época y barrio | [chatter.ts](../src/scene/chatter.ts) ya recibe algo de contexto (derbi, feria, navidad…), pero no el barrio ni la quincena | 5 ✅ |
 | 20 | ¿Son realistas las cifras de Solera? | Ver «Ritmo y Solera» más abajo | 0 (medir) y 8 (arreglar) |
 | 21 | El camarero sirve la cerveza a nadie | `onPour()` en [world.ts](../src/scene/world.ts): sin cliente en la barra, el vaso va a `barEnd` igualmente | 4 ✅ |
 | 22 | Jamones más realistas y más | `JAMON` es un sprite de 9 px de ancho y hay dos fijos | 4 ✅ |
@@ -342,6 +346,16 @@ Los sprites nuevos siguen pasando el test de sprites (16×16, paleta). Para los 
    - Contenido en `content/dialogos.ts`, separado de la lógica de `chatter.ts`.
    - Prioridad al elegir frase: parroquiano + evento > parroquiano > evento > barrio > genérica, con un poco de azar para no repetir.
    - Test: todo parroquiano tiene al menos N frases, y todo evento y barrio tiene al menos una.
+
+> **Hecha** en la rama `fase-5-parroquianos`. El borrador de los diálogos se aprobó en un documento de Claude, con tus retoques, y pasó tal cual a [content/dialogos.ts](../src/content/dialogos.ts). El ritmo no cambia (la escena no toca el motor).
+> Cambios sobre lo previsto:
+> - `ChatCtx` lleva `barrio` (id), `quincena` y `evento` (la lista de lo que pasa ahora). `chatCtx` usa las reglas del motor: la Velá cuenta donde está la freidora (Triana y El Salvador) y el derbi, solo los días de partido donde está su giro (Nervión y El Salvador). La escena usa las mismas: las guirnaldas de la Velá ya no salen fuera de Triana y el ambiente de derbi, solo el día del partido.
+> - Las variantes de un parroquiano se dan por evento, por barrio o «fuera de» un barrio (Curro fuera de Triana).
+> - Al tocar a un parroquiano, el globo enseña su variante del momento si la tiene; si le tocan varias (Navidad e invierno), cambia cada jornada. Si no tiene, sale su frase de siempre.
+> - No se repite ninguna de las 8 últimas frases de la barra, tampoco las de quien se va enfadado. Si un montón se queda sin frases nuevas, se pasa al siguiente.
+> - La prioridad es un reparto con azar: un parroquiano tira de lo suyo 3 de cada 4 veces y, si tiene variante del momento, la mitad de esas es la variante. Un cliente de paso oye el evento (30 %), el barrio (12 %), su tipo de cliente o una genérica.
+> - Si hay parroquianos en la barra, uno de cada tres bocadillos es suyo.
+> - Cómo habla cada parroquiano cuando no tira de lo suyo (`tipo` en el repertorio): el Pirri, como bético; Er Bufanda, como sevillista, y los demás como antes.
 
 ### Fase 6 · La freidora pasa a la Cocina y Triana gana la Noche de cante — nota 18
 

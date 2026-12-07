@@ -1,104 +1,95 @@
-// Lo que se oye en la barra: frases por tipo de personaje, por evento y chistes de cuñao.
-// Las que empiezan por ♪ se pintan como canción.
+// Elige lo que se oye en la barra. Las frases viven en content/dialogos.ts.
+import { BARRIOS } from '../content/barrios';
+import { CHISTES_CUNAO, ENFADADOS, GENERICAS, LENTO, MANANA, POR_BARRIO, POR_MOMENTO, POR_TIPO, REPERTORIO, type Cuando, type Momento } from '../content/dialogos';
+import { PARROQUIANO_MAP } from '../content/parroquianos';
+import type { Calendar } from '../engine/calendar';
+import { isDerbiDay, twistLevel } from '../engine/twists';
+import type { GameState } from '../engine/types';
 import type { Kind } from './people';
 
 export interface ChatCtx {
-  derbi: boolean;
-  feria: boolean;
-  semanaSanta: boolean;
-  calor: boolean;
-  navidad: boolean;
-  invierno: boolean;
-  caracoles: boolean;
+  /** id del barrio donde está el bar */
+  barrio: string;
+  /** quincena del año (0..23) */
+  quincena: number;
+  /** lo que pasa ahora: eventos de la quincena (la Velá, solo en Triana) y el derbi en Nervión */
+  evento: Momento[];
   slow: boolean;
   morning: boolean;
 }
 
-const GENERIC = [
-  '¡Miarma, ponme una cortaita, cojone!',
-  '¡Quillo, otra cortaita!',
-  'Ponme unos altramuces, anda.',
-  '¿La última? ¡La penúltima!',
-  'Ojú, qué arte tiene el niño tirando.',
-  'Esta espuma es de libro, de libro.',
-  'En el Brunchify esto no te lo ponen.',
-  'Me voy, que mañana curro… bueno, otra.',
-  '¿Esto lo apunto o lo pago? Apúntalo.',
-  'La tostá de manteca colorá, gloria bendita.',
-  '¡Illo, sube la tele!',
-  'Aquí se está mejor que en ningún sitio.',
-  'Pa’ mí, la cortaita bien fresquita.',
-  '¿Tú conoces al primo del Manolo?',
-  'Esto antes era otra cosa… y mejor.',
-  'Er que no se tome una cortaita aquí, no es de Sevilla.',
-  '¡Ponle otra a mi compadre, que invito yo!',
-  '♪ Algo se muere en el alma cuando un amigo se va… ♪',
-  '[canta una sevillana] ♪ Ay, ay, ay… ♪',
-];
-
-const CUNAO = [
-  '¿Qué le dice una cortaita a otra? ¡Qué espumosa estás!',
-  '—Camarero, hay una mosca en mi cortaita. —Tranquilo, no se bebe mucho.',
-  '¿Por qué las focas miran pa’ arriba? ¡Porque ahí están los focos!',
-  '¿Qué hace una abeja en el gimnasio? ¡Zum-ba!',
-  '¿Cómo se dice pañuelo en japonés? Saka-moko.',
-  'Van dos y se cae el del medio.',
-  '¿Qué le dice un jaguar a otro? Jaguar you?',
-  '¿Sabes por qué el mar es salado? Porque los peces no saben cocinar.',
-  'Yo esto lo monto en mi garaje y te hago la competencia.',
-  'Mi primo tiene un bar y saca el doble, te lo digo yo.',
-  'El secreto de la espuma es el vaso mojao. Apréndetelo.',
-  'Déjame el grifo, que tú no le das con arte.',
-  'Con la crisis yo ya avisé. Yo es que lo veo venir todo.',
-  '¿Aguacate en la tostá? ¡Es broma, hombre, que te veo la cara!',
-  'Esto con un buen Excel lo petas, niño.',
-  '¿Qué le dice el 0 al 8? ¡Bonito cinturón!',
-  'Yo de joven tiraba cortaitas con los ojos cerraos.',
-];
-
-const BY_KIND: Partial<Record<Kind, string[]>> = {
-  betico: ['¡Viva er Beti manque pierda!', '¡Musho Beti!', 'Este año sí que sí, ya verás.', '♪ Betis, Betis, Betis… ♪'],
-  sevillista: ['¡Vamos mi Sevilla!', '♪ Dicen que nunca se rinde… ♪', '¿Cuántas UEFAs tenéis vosotros? Pues eso.', 'Siete Europas, illo, siete.'],
-  flamenca: ['♪ Sevilla tiene un color especial… ♪', '[canta una sevillana] ♪ Que se mueran los feos… ♪', '¡Olé, olé y olé!', 'Ponme un rebujito, que me ahogo.'],
-  guiri: ['One cortaita, please!', '¿Paella? ¿No paella?', 'Very typical, very nice!', 'Olé! Is correct?', 'Where is the flamenco?'],
-  abuela: ['Niño, abrígate, que refresca.', 'En mis tiempos esto costaba una peseta.', 'Ay, qué guapo está el camarero.', 'Mi nieto también estudia mucho, ¿sabes?'],
-  jubilado: ['Esa obra la están haciendo mal.', 'Yo a tu edad ya tenía tres niños.', 'Ponme un sol y sombra… o una cortaita.', 'Como esto, en ningún sitio.'],
-  cura: ['Que Dios bendiga esta espuma.', 'Una cortaita no es pecado.', 'El domingo te quiero ver en misa, ¿eh?'],
-  albanil: ['Ponme un carajillo pa’ arrancar.', 'Diez minutitos y pa’ la obra.', 'Eso te lo arreglo yo en un rato.'],
-  costalero: ['¡A esta es! ¡Al cielo con ella!', 'Tengo el cuello hecho polvo, ponme otra.', '¡Valientes! ¡Vámonos de frente!'],
-  senorito: ['Apúntalo a mi cuenta, que ya pasa mi padre.', 'En la caseta de mi primo se está mejor.', 'Pónmela en copa, por favor.'],
-  ejecutivo: ['Tengo una call en cinco minutos…', 'Esto lo pongo como gasto de empresa.', 'Hay que sinergizar esta espuma.'],
-  moderno: ['¿Tenéis leche de avena?', 'Esta cortaita tiene notas de cereal.', 'Le hago una foto pa’ las redes y me la bebo.', 'Lo vintage está muy de moda, ¿eh?'],
-  rockero: ['¡Ponme lo más fuerte que tengas!', 'Esto es más rock que el Brunchify.', '¡Viva Triana y viva el rock!'],
-  torero: ['Vengo de la Maestranza, ponme algo.', '¡Qué faena, compadre!', 'La cortaita, con temple.'],
-  periodista: ['¿Me da una declaración sobre el Brunchify?', 'Esto es noticia: la mejor cortaita de Sevilla.'],
-};
-
-const EVENT: { when: (c: ChatCtx) => boolean; lines: string[] }[] = [
-  { when: (c) => c.derbi, lines: ['¡Hoy hay derbi, quillo!', 'Como perdamos hoy no salgo de casa en un mes.', '¡Que empiece ya er partío!'] },
-  { when: (c) => c.feria, lines: ['¡Rebujito pa’ tos!', '¿Mañana vamos a la caseta?', 'Llevo tres días sin dormir y no me arrepiento.'] },
-  { when: (c) => c.semanaSanta, lines: ['¿A qué hora pasa la Macarena?', 'Llevo seis horas esperando un paso.', 'Esta noche no se duerme en Sevilla.'] },
-  { when: (c) => c.calor, lines: ['¡Qué caló, por Dió!', 'Cuarenta y cinco grados a la sombra… y sin sombra.', 'Ponla fresquita, que me derrito.'] },
-  { when: (c) => c.navidad, lines: ['¿Ya habéis puesto el belén?', 'Este año me toca la lotería, lo sé.', '♪ Los peces en el río… ♪'] },
-  { when: (c) => c.invierno, lines: ['¡Qué frío, quillo! Diez grados.', 'Hoy toca abrigo de los gordos.'] },
-  { when: (c) => c.caracoles, lines: ['¿Hay caracoles? ¡Ponme una tapita!', 'Los caracoles, con mucho caldito.'] },
-  { when: (c) => c.slow, lines: ['¿Me atiendes o me voy al Brunchify?', 'Llevo aquí más que la Giralda.', 'Illo, que se me seca la garganta.'] },
-  { when: (c) => c.morning, lines: ['Un café y una tostá, que entro a las nueve.', 'Mitad y mitad, con la leche calentita.'] },
-];
-
-const ANGRY = ['¡Me voy al Brunchify!', '¡Esto es más lento que un paso en la Campana!', 'Pa’ esperar, me quedo en mi casa.', '¡Ni una cortaita me ponen!'];
-
-/** Elige qué dice alguien. */
-export function pickLine(kind: Kind | undefined, ctx: ChatCtx, rnd: () => number): string {
-  const r = rnd();
-  const pick = <T,>(a: T[]): T => a[Math.floor(rnd() * a.length)];
-  const ev = EVENT.filter((e) => e.when(ctx));
-  const own = kind ? BY_KIND[kind] : undefined;
-  if (kind === 'cunao') return r < 0.75 ? pick(CUNAO) : pick(GENERIC);
-  if (ev.length && r < 0.3) return pick(pick(ev.map((e) => e.lines)));
-  if (own && r < 0.75) return pick(own);
-  if (r < 0.87) return pick(GENERIC);
-  return pick(CUNAO);
+/**
+ * Lo que pasa ahora en la barra, con las mismas reglas que el motor: la Velá cuenta donde está la freidora de
+ * Triana y el derbi, los días de partido allí donde está el giro del derbi (también en El Salvador).
+ */
+export function momentosAhora(s: GameState, cal: Calendar): Momento[] {
+  const m: Momento[] = cal.events.filter((e) => e !== 'vela' || twistLevel(s, 'freidora') > 0);
+  if (twistLevel(s, 'derbi') > 0 && isDerbiDay(cal)) m.push('derbi');
+  return m;
 }
 
-export const angryLine = (rnd: () => number) => ANGRY[Math.floor(rnd() * ANGRY.length)];
+/** El contexto de la barra: barrio, quincena y lo que pasa ahora. */
+export function chatCtx(s: GameState, cal: Calendar, extra: { slow?: boolean; morning?: boolean } = {}): ChatCtx {
+  return { barrio: BARRIOS[s.barrio].id, quincena: cal.q, evento: momentosAhora(s, cal), slow: !!extra.slow, morning: !!extra.morning };
+}
+
+const cumple = (c: Cuando, ctx: ChatCtx) =>
+  'evento' in c ? ctx.evento.includes(c.evento) : 'barrio' in c ? ctx.barrio === c.barrio : ctx.barrio !== c.fueraDe;
+
+/** Las variantes de un parroquiano que tocan ahora (por evento o por barrio). */
+export function variantesAhora(id: string, ctx: ChatCtx): string[] {
+  return (REPERTORIO[id]?.variantes ?? []).filter((v) => cumple(v.cuando, ctx)).map((v) => v.frase);
+}
+
+/**
+ * Lo que dice un parroquiano al tocarlo: su variante del momento o, si no tiene, su frase de siempre.
+ * Si le tocan varias a la vez (Navidad e invierno), cambia de una a otra cada jornada.
+ */
+export function fraseDelMomento(id: string, ctx: ChatCtx, jornada: number): string {
+  const ahora = variantesAhora(id, ctx);
+  return ahora.length ? ahora[jornada % ahora.length] : (PARROQUIANO_MAP[id]?.frase ?? '');
+}
+
+/** Cuántas frases recientes no se repiten en la barra. */
+export const NO_REPETIR = 8;
+
+export interface Hablante {
+  /** id del parroquiano, si lo es */
+  regular?: string;
+  kind?: Kind;
+}
+
+/**
+ * Elige qué dice alguien. Prioridad: parroquiano + evento o barrio > parroquiano > evento > barrio > genérica,
+ * con algo de azar y sin repetir las últimas frases de la barra (`recent`).
+ */
+export function pickLine(who: Hablante, ctx: ChatCtx, rnd: () => number, recent: readonly string[] = []): string {
+  /** una frase del montón que no se haya dicho hace poco (o nada, y se pasa al siguiente montón) */
+  const fresh = (a: readonly string[]) => {
+    const f = a.filter((l) => !recent.includes(l));
+    return f.length ? f[Math.floor(rnd() * f.length)] : undefined;
+  };
+  const rep = who.regular ? REPERTORIO[who.regular] : undefined;
+  if (who.regular && rep && rnd() < 0.75) {
+    const ahora = variantesAhora(who.regular, ctx);
+    const line = (ahora.length && rnd() < 0.5 ? fresh(ahora) : undefined) ?? fresh([PARROQUIANO_MAP[who.regular]?.frase ?? '', ...rep.propias].filter(Boolean));
+    if (line) return line;
+  }
+  const r = rnd();
+  const momento = [...ctx.evento.flatMap((e) => POR_MOMENTO[e]), ...(ctx.slow ? LENTO : []), ...(ctx.morning ? MANANA : [])];
+  const barrio = POR_BARRIO[ctx.barrio] ?? [];
+  const own = (who.kind && POR_TIPO[who.kind]) || [];
+  let line: string | undefined;
+  if (momento.length && r < 0.3) line = fresh(momento);
+  else if (barrio.length && r < 0.42) line = fresh(barrio);
+  else if (own.length && r < 0.75) line = fresh(own);
+  else line = fresh(r < 0.9 ? GENERICAS : CHISTES_CUNAO);
+  return line ?? fresh(GENERICAS) ?? GENERICAS[Math.floor(rnd() * GENERICAS.length)];
+}
+
+/** Lo que suelta quien se va sin que le sirvan (tampoco repite lo que se acaba de oír). */
+export function angryLine(rnd: () => number, recent: readonly string[] = []): string {
+  const fresh = ENFADADOS.filter((l) => !recent.includes(l));
+  const from = fresh.length ? fresh : ENFADADOS;
+  return from[Math.floor(rnd() * from.length)];
+}
