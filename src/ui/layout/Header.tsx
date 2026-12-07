@@ -43,8 +43,9 @@ export function Header() {
   const mainEvent = datedEvents(cal)[0];
 
   return (
-    // mb-[13px]: la cenefa cuelga 9 px bajo el header (8 + borde); 4 px más de aire antes de los KPI
-    <header className="relative mb-[13px] flex shrink-0 items-center gap-3 border-b border-line px-3 py-2 md:px-4">
+    // mb-[13px]: la cenefa cuelga 9 px bajo el header (8 + borde); 4 px más de aire antes de los KPI.
+    // pt con safe-area: instalada en el iPhone, la app ocupa también la zona de la isla dinámica
+    <header className="relative mb-[13px] flex shrink-0 items-center gap-3 border-b border-line px-3 pb-2 pt-[max(8px,env(safe-area-inset-top))] md:px-4">
       <div className="flex min-w-0 items-center gap-2.5">
         {/* por debajo de 400 px no cabe junto al título y la caja */}
         <PixelSprite name="logo" size={32} className="hidden min-[400px]:block md:hidden" />
