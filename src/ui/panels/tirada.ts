@@ -114,7 +114,7 @@ function frenar(stop: number | null) {
   if (!res) return set({ fase: 'quieto', fill: 0, pos: 0 });
   set({ fase: 'final', pos: stop ?? 1, res });
   // si habla Er Manolo, que dé tiempo a leerlo (se puede cortar tirando otra)
-  cerrar(hablaManolo(st) ? 3200 : res.slide === 'rota' ? 1300 : 1000);
+  cerrar(hablaManolo(st) ? 2200 : res.slide === 'rota' ? 1300 : 1000);
 }
 
 /** Pulsar: abre el grifo, o frena el vaso si va corriendo por la barra. */

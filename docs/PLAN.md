@@ -586,7 +586,7 @@ Decidido con `/grilling` el 2026-12-07.
   - el cliente es uno de los que están en la barra de la escena (cada uno a su distancia); sin nadie, Er Manolo en la punta;
   - tres zonas: delante del cliente, propina (×1,5); un poco antes, lo normal; pasado o sin tocar, se cae, se rompe, no se cobra y la racha se queda a la mitad (al principio era a cero, pero alargaba la partida: ver el ritmo abajo);
   - la criadera «pulso» ensancha también la zona de propina.
-- [x] **Celebración**: al clavarla rebosa espuma (más con más racha) y sale el sello «¡Clavá!». Al romperla, cristales, un sello que va cambiando («¡Crash!», «¡Cataplán!», «¡Al suelo!»…) encima de la punta de la barra, un temblor corto y, una de cada tres veces, una frase de Er Manolo debajo de la barra (la ventana aguanta 3 s para leerla; pulsar otra vez la cierra y tira la siguiente).
+- [x] **Celebración**: al clavarla rebosa espuma (más con más racha) y sale el sello «¡Clavá!». Al romperla, cristales, un sello que va cambiando («¡Crash!», «¡Cataplán!», «¡Al suelo!»…) encima de la punta de la barra, un temblor corto y, una de cada tres veces, una frase de Er Manolo debajo de la barra (la ventana aguanta 2,2 s para leerla; pulsar otra vez la cierra y tira la siguiente).
 - [x] **Vasos rotos**: contador en las estadísticas y logro «Manos de mantequilla» a los 25.
 - [x] **Tutorial**: la primera cortaita le llega sola a Er Manolo («ahora pásamela que estoy seco»); desde ahí van siempre el deslizamiento, la franja que cambia y el ritmo desigual.
 - [x] El **Tirador automático** ni rompe ni deja propina.
