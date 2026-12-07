@@ -81,7 +81,8 @@ export function UpgradeRow({ id, extra }: { id: string; extra?: string }) {
           {oneShot && lvl > 0 && <Badge tone="olive">{hire ? 'Contratado' : 'Instalado'}</Badge>}
           {lvl === 0 && can && <Badge tone="new">Nuevo</Badge>}
         </div>
-        <div className="text-[11.5px] leading-snug text-ink-3">
+        {/* mt-1: el subrayado punteado del nombre va 3 px por debajo y necesita aire hasta el efecto */}
+        <div className="mt-1 text-[11.5px] leading-snug text-ink-3">
           {extra ?? (effectText(id, lvl) || u.blurb)}
           {lvl > 0 && totalText(id, lvl) && <span className="text-ink-4"> · total {totalText(id, lvl)}</span>}
         </div>

@@ -150,7 +150,8 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
             <p className="text-[11.5px] leading-snug text-ink-3">Fuera de temporada: se sirve {seasonText(p.seasonal)}.</p>
           ) : (
             <Tip tip={p.blurb} className="block w-full">
-              <p className={`line-clamp-1 text-[11.5px] text-ink-3 ${TIP_MARK}`}>{p.blurb}</p>
+              {/* pb: que line-clamp no corte el subrayado punteado */}
+              <p className={`mt-1 line-clamp-1 pb-[3px] text-[11.5px] text-ink-3 ${TIP_MARK}`}>{p.blurb}</p>
             </Tip>
           )}
         </div>

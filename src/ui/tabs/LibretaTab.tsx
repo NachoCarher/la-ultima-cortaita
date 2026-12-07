@@ -101,11 +101,11 @@ export function LibretaTab() {
               {PRODUCTS.filter((p) => !p.special).map((p) => {
                 const has = !!s.libreta.products[p.id];
                 return (
-                  <Tip key={p.id} tip={has ? p.blurb : cartaHint(p)} className="flex-col items-center gap-1">
+                  <Tip key={p.id} tip={has ? p.blurb : cartaHint(p)} className="flex-col items-center gap-1.5">
                     <span className={`rounded-[5px] border p-1 ${has ? 'border-line bg-surface-2' : 'border-dashed border-line/70'}`}>
                       <PixelSprite name={p.sprite} size={32} muted={!has} />
                     </span>
-                    <span className={`text-center text-[10.5px] leading-tight ${TIP_MARK} ${has ? 'text-ink-2' : 'text-ink-4'}`}>{has ? p.name : '¿?'}</span>
+                    <span className={`text-center text-[10.5px] leading-snug ${TIP_MARK} ${has ? 'text-ink-2' : 'text-ink-4'}`}>{has ? p.name : '¿?'}</span>
                   </Tip>
                 );
               })}
