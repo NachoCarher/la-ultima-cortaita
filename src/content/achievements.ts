@@ -1,4 +1,5 @@
 import type { AchievementDef } from '../engine/types';
+import { CARTA_IDS } from './products';
 
 // Las condiciones viven en engine/unlocks.ts (mismo id). Cada logro da +1 % de ingresos.
 export const ACHIEVEMENTS: AchievementDef[] = [
@@ -13,7 +14,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'profit100', name: 'Rentable', blurb: 'Gana 100 €/s de beneficio.' },
   { id: 'profit1M', name: 'OKR cumplío', blurb: 'Gana 1 millón €/s de beneficio.' },
   { id: 'carta10', name: 'Carta de verdad', blurb: '10 productos en la carta a la vez.' },
-  { id: 'carta20', name: 'De tó', blurb: 'Apunta los 20 productos en la Libreta.' },
+  { id: 'carta20', name: 'De tó', blurb: `Apunta los ${CARTA_IDS.length} productos en la Libreta.` },
   { id: 'receta100', name: 'Receta de la abuela', blurb: 'Lleva una receta al nivel 100.' },
   { id: 'liberado1', name: 'Primera reconquista', blurb: 'Libera tu primer barrio.' },
   { id: 'liberado6', name: 'Media Sevilla', blurb: 'Libera 6 barrios.' },

@@ -1,4 +1,6 @@
 // Tipos centrales del motor. Nada de React aquí.
+import type { DecisionEvent } from './calendar';
+import type { QuienElige } from './eventos';
 
 export type Franja = 'desayuno' | 'mediodia' | 'tarde' | 'noche';
 export type Station = 'aforo' | 'barra' | 'cocina' | 'sala';
@@ -26,6 +28,7 @@ export type ProductId =
   | 'tortillitas'
   | 'torrijas'
   | 'caracoles'
+  | 'mantecados'
   | 'paella';
 
 export type FranjaWeights = Record<Franja, number>;
@@ -249,6 +252,8 @@ export interface GameState {
   pour: PourState;
   rival: RivalState;
   twist: TwistState;
+  /** opción elegida en cada evento con decisión, y en qué año (solo cuenta la del año en curso) */
+  eventos: Partial<Record<DecisionEvent, { year: number; opcion: string }>>;
   history: { samples: Sample[]; jornadas: JornadaSummary[]; acc: JornadaAcc; lastSampleAt: number };
   settings: Settings;
   ending: { seen: boolean; pending: boolean };
@@ -277,7 +282,9 @@ export type GameEvent =
   | { type: 'traspaso'; solera: number }
   | { type: 'ending' }
   | { type: 'autobuy'; id: string }
-  | { type: 'feature'; id: string };
+  | { type: 'feature'; id: string }
+  | { type: 'evento'; id: DecisionEvent; fase: 'entrada' | 'salida' }
+  | { type: 'eventoOpcion'; id: DecisionEvent; opcion: string; quien: QuienElige };
 
 export type PourQuality = 'perfecta' | 'buena' | 'corta' | 'pasada';
 

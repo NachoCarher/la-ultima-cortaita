@@ -2,12 +2,15 @@ import { clockAt, EVENT_EFFECT, EVENT_LABEL, FRANJAS, hourPos, JORNADA } from '.
 import { duration } from '../../engine/format';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
+import { opcionElegida } from '../../engine/eventos';
+import { EventoPanel } from './EventoPanel';
 import { EVENT_CHIP, SKY } from './sky';
 
 
 const HOURS = [8, 12, 16, 20];
 
-export function CalendarCard() {
+/** `soloElegida`: en la columna lateral, la tarjeta para elegir ya sale arriba del contenido; aquí solo lo elegido. */
+export function CalendarCard({ soloElegida = false }: { soloElegida?: boolean }) {
   const g = useGame();
   const cal = g.cal;
   const left = (1 - cal.progress) * JORNADA;
@@ -97,6 +100,7 @@ export function CalendarCard() {
           ))}
         </ul>
       )}
+      {(!soloElegida || opcionElegida(g.state, cal)) && <EventoPanel />}
     </div>
   );
 }

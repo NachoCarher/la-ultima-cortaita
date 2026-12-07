@@ -7,6 +7,7 @@ import { MILESTONE_MULT, MILESTONES } from '../../content/upgrades';
 import { milestonesAt, nextMilestone, recipeDemand, recipeMult } from '../../engine/costs';
 import { isAvailable, isOffered, unitPrice } from '../../engine/economy';
 import { fmt, money, mult, rate } from '../../engine/format';
+import { deTemporada } from '../../engine/eventos';
 import { pricingEnabled } from '../../engine/mods';
 import { hasFeature } from '../../engine/reveal';
 import type { GameEvent, ProductDef } from '../../engine/types';
@@ -142,6 +143,7 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
             {!special && lvl > 0 && <span className="pixel shrink-0 whitespace-nowrap text-[9px] text-gold-2">Nv {lvl}</span>}
             {special && <Badge tone="bad">Guiris</Badge>}
             {!available && <Badge>Fuera de temporada</Badge>}
+            {available && deTemporada(g.cal, p.id) && <Badge tone="gold">De temporada</Badge>}
             {noKitchen && <SinCocina />}
           </div>
           {noKitchen ? (
@@ -274,6 +276,7 @@ function LockedCard({ p }: { p: ProductDef }) {
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
           <span className={`text-[13px] font-semibold leading-tight ${can ? 'text-ink' : 'text-ink-3'}`}>{p.name}</span>
           {can && <Badge tone="new">Nuevo</Badge>}
+          {deTemporada(g.cal, p.id) && <Badge tone="gold">De temporada</Badge>}
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[11.5px] text-ink-4">
           <span>

@@ -106,6 +106,11 @@ export const PRODUCTS: ProductDef[] = [
     franjas: f(0.8, 0.4, 2.2, 0.6), unlockCost: 60_000, fromBarrio: 2, recipeBase: 180_000, sprite: 'torrijas',
     blurb: 'Pan, leche, miel y fe. Fuera de Cuaresma es pecao.',
   },
+  {
+    id: 'mantecados', name: 'Mantecados de Estepa', kind: 'tapa', price: 2.5, unitCost: 0.6, demand: 6, seasonal: [22, 23],
+    franjas: f(1.6, 0.6, 1.8, 0.5), unlockCost: 2_000, fromBarrio: 0, recipeBase: 6_000, sprite: 'mantecados',
+    blurb: 'Con su papelito y apretaditos antes de abrirlos, como manda Estepa. Se deshacen en la boca y en la camisa.',
+  },
   // ───── Especial: solo con guiris y si la pones en carta ─────
   {
     id: 'paella', name: 'Paella de sobre', kind: 'tapa', price: 12, unitCost: 2, demand: 14, special: true,
@@ -115,7 +120,7 @@ export const PRODUCTS: ProductDef[] = [
 ];
 
 export const PRODUCT_IDS = PRODUCTS.map((p) => p.id);
-/** Los 20 productos de la carta (los de la Libreta). */
+/** Los productos de la carta (los de la Libreta). */
 export const CARTA_IDS = PRODUCTS.filter((p) => !p.special).map((p) => p.id);
 export const PRODUCT_MAP = Object.fromEntries(PRODUCTS.map((p) => [p.id, p])) as Record<ProductId, ProductDef>;
 export const STARTING_PRODUCTS: ProductId[] = ['cortaita', 'cafe'];

@@ -9,6 +9,7 @@ import { CRIADERAS } from '../src/content/criaderas';
 import { buyCriadera, buyUpgrade, changeAceite, chooseBando, criaderaCost, harvest, plant, setPrice, togglePaella, upgradeCost } from '../src/engine/actions';
 import { autobuy, AUTO_CATS } from '../src/engine/autobuy';
 import { calendar } from '../src/engine/calendar';
+import { elegirSegura } from '../src/engine/eventos';
 import { computeFlows } from '../src/engine/economy';
 import { fmt } from '../src/engine/format';
 import { collectMods, pricingEnabled } from '../src/engine/mods';
@@ -75,6 +76,7 @@ function botCheck() {
   }
   // Giros
   if (s.twist.aceite < 0.5) changeAceite(s, flows);
+  elegirSegura(s, cal, 'tu');
   if (twistLevel(s, 'huerto')) CROPS.forEach((_, i) => (cropProgress(s, i) >= 1 ? harvest(s, i, ev) : plant(s, i)));
   if (twistLevel(s, 'guiris')) {
     if (!s.twist.paella && s.twist.autenticidad > 0.75) togglePaella(s);

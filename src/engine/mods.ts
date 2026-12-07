@@ -1,5 +1,6 @@
 import { PRODUCT_MAP } from '../content/products';
 import { FRANJAS, has, type Calendar } from './calendar';
+import { eventoMods } from './eventos';
 import { aceiteMods } from './freidora';
 import { twistMods } from './twists';
 import { crl, crPer, hasP, mulP, mulPrice } from './util';
@@ -97,7 +98,10 @@ export function collectMods(s: GameState, cal: Calendar): Mods {
     mulP(m, 'espinacas', 1.3);
     mulP(m, 'tinto', 0.4);
   }
-  if (has(cal, 'navidad')) m.traffic *= 1.3; // cenas de empresa
+  if (has(cal, 'navidad')) m.traffic *= 1.3; // compras de Navidad
+
+  // ── Lo que el bar eligió hacer en el evento ──
+  eventoMods(s, cal, m);
 
   // ── Freidora (Cocina) y giro del barrio ──
   aceiteMods(s, m);

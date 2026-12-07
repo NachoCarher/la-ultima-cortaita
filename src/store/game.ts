@@ -2,6 +2,7 @@
 import { autobuy, AUTO_CATS, type AutoCat } from '../engine/autobuy';
 import * as A from '../engine/actions';
 import { calendar, type Calendar } from '../engine/calendar';
+import { elegirOpcion } from '../engine/eventos';
 import type { Mods } from '../engine/mods';
 import { simulateOffline, type OfflineReport } from '../engine/offline';
 import { startSeason, traspaso } from '../engine/prestige';
@@ -213,6 +214,14 @@ class GameStore {
   changeAceite() {
     const ok = A.changeAceite(this.state, this.flows);
     if (ok) this.commit();
+    return ok;
+  }
+
+  /** Elige qué hace el bar en el evento de ahora (Semana Santa, Feria, Navidad). */
+  elegirOpcionEvento(id: string) {
+    const ev: GameEvent[] = [];
+    const ok = elegirOpcion(this.state, this.cal, id, 'tu', ev);
+    if (ok) this.commit(ev);
     return ok;
   }
 

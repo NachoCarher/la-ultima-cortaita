@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { EVENT_LABEL, FRANJAS } from '../../engine/calendar';
+import { eventoActual, opcionElegida } from '../../engine/eventos';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
 import { Sheet } from '../kit/Sheet';
@@ -17,13 +18,15 @@ export function CalendarStrip() {
   const p = cal.progress;
   // todos los eventos, también verano e invierno: en el móvil no hay otro sitio donde verlos
   const events = cal.events;
+  const evento = eventoActual(cal);
+  const elegida = opcionElegida(g.state, cal);
 
   return (
     <div className="shrink-0 px-3 pt-1.5 md:px-4">
       <button
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        aria-label={`Calendario: ${FRANJAS[cal.franjaIndex].label}, jornada ${cal.j + 1}, ${cal.label}${events.length ? `, ${events.map((e) => EVENT_LABEL[e]).join(', ')}` : ''}. Abrir el calendario completo.`}
+        aria-label={`Calendario: ${FRANJAS[cal.franjaIndex].label}, jornada ${cal.j + 1}, ${cal.label}${events.length ? `, ${events.map((e) => EVENT_LABEL[e]).join(', ')}` : ''}${evento ? (elegida ? `, el bar ha elegido ${elegida.opcion.nombre}` : ', elige qué hace el bar') : ''}. Abrir el calendario completo.`}
         className="card press block w-full rounded-[7px] px-2.5 py-1.5 text-left"
       >
         <span className="flex items-center gap-2">
@@ -39,6 +42,12 @@ export function CalendarStrip() {
                 {EVENT_LABEL[e]}
               </span>
             ))}
+            {evento &&
+              (elegida ? (
+                <span className="whitespace-nowrap text-[10.5px] text-olive">{elegida.opcion.nombre}</span>
+              ) : (
+                <span className="whitespace-nowrap rounded-[3px] bg-gold/20 px-1 text-[10.5px] font-semibold text-gold">Elige qué hacer</span>
+              ))}
           </span>
           <span aria-hidden className="shrink-0 text-[14px] leading-none text-ink-3">›</span>
         </span>

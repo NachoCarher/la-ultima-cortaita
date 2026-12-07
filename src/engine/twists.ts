@@ -20,6 +20,9 @@ const BY_BARRIO: Record<number, TwistId> = {
   9: 'sede',
 };
 
+/** El barrio de un giro (La Macarena para Semana Santa…). */
+export const barrioDelGiro = (t: TwistId) => Number(Object.keys(BY_BARRIO).find((k) => BY_BARRIO[Number(k)] === t));
+
 /** Intensidad de un giro en el barrio actual: 1 en su barrio, 0,5 en El Salvador. */
 export function twistLevel(s: GameState, t: TwistId): number {
   if (s.barrio === 10) return 0.5;
