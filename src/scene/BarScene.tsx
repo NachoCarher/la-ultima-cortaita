@@ -6,6 +6,7 @@ import { clockAt } from '../engine/calendar';
 import { game } from '../store/game';
 import { useGame } from '../store/useGame';
 import { Tip } from '../ui/kit/Primitives';
+import { chatCtx, fraseDelMomento } from './chatter';
 import { AZULEJO } from './pal';
 import { mix } from './world';
 import { BarWorld, H, PERSON_Y } from './world';
@@ -45,6 +46,8 @@ export function azulejoDataUri(barrio: number) {
 export function BarScene() {
   const g = useGame();
   const s = g.state;
+  // lo que pasa en la barra solo cambia con el barrio y la jornada
+  const ctxAhora = useMemo(() => chatCtx(s, g.cal), [s.barrio, g.cal.j]);
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const world = useMemo(() => new BarWorld(), []);
@@ -158,17 +161,18 @@ export function BarScene() {
               background: `radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(10,6,4,.45) 100%), repeating-linear-gradient(0deg, rgba(0,0,0,.07) 0 1px, transparent 1px ${scale}px)`,
             }}
           />
-          {/* los parroquianos se tocan: globo con su nombre y lo que dicen */}
+          {/* los parroquianos se tocan: globo con su nombre y lo que dicen ahora (su variante del evento o del barrio) */}
           {regulars.map((r) => {
             const p = PARROQUIANO_MAP[r.id];
             if (!p) return null;
+            const frase = fraseDelMomento(r.id, ctxAhora, g.cal.j);
             return (
               <div key={r.id} className="absolute" style={{ left: r.x * scale, top: (PERSON_Y - dims.crop) * scale, width: 16 * scale, height: 24 * scale }}>
                 <Tip
                   tip={
                     <>
                       <span className="block font-semibold text-ink">{p.name}</span>
-                      <span className="italic">{p.frase}</span>
+                      <span className="italic">{frase}</span>
                     </>
                   }
                   className="h-full w-full cursor-pointer"
