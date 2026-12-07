@@ -21,7 +21,7 @@ import { counterRival } from '../src/engine/rival';
 import { createInitialState } from '../src/engine/state';
 import { peek, tick } from '../src/engine/tick';
 import { cropProgress, CROPS, twistLevel } from '../src/engine/twists';
-import type { GameEvent, GameState, ProductId } from '../src/engine/types';
+import type { GameEvent, GameState, ProductId, SlideQuality } from '../src/engine/types';
 
 const DAYS = Number(process.argv[2] ?? 70);
 // CAL=1: Brunchify invencible; se libera a la fuerza en los días objetivo y se anota la fuerza que debería tener.
@@ -72,8 +72,10 @@ function botCheck() {
   const cal = calendar(s.time);
   let { flows, mods } = peek(s);
 
-  // Unas cañas a mano (70 % de libro)
-  for (let i = 0; i < 6; i++) applyPour(s, flows, mods, i % 3 === 2 ? 'buena' : 'perfecta', true, ev);
+  // Unas cortaitas a mano (2 de cada 3 de libro), deslizadas como un jugador normal:
+  // 3 con propina, 2 normales y 1 que se cae
+  const DESLIZ: SlideQuality[] = ['propina', 'normal', 'propina', 'normal', 'propina', 'rota'];
+  for (let i = 0; i < 6; i++) applyPour(s, flows, mods, i % 3 === 2 ? 'buena' : 'perfecta', true, ev, DESLIZ[i]);
 
   // Únicos: encargado y grifo automático
   for (const id of ['encargado', 'tiradorAuto']) {

@@ -146,7 +146,8 @@ let last = 0;
 function ensureCanvas() {
   if (canvas) return;
   canvas = document.createElement('canvas');
-  canvas.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:59;';
+  // por encima de la ventana del vaso (z 70), por debajo de los números flotantes (z 75)
+  canvas.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:74;';
   document.body.appendChild(canvas);
   ctx = canvas.getContext('2d');
   const resize = () => {
@@ -188,25 +189,37 @@ export const PALETTES = {
   espuma: ['#f6f0e0', '#ece4d0', '#e3c06a', '#d9a441'],
   oro: ['#e3c06a', '#c9a24a', '#f3ecd9', '#a8863a'],
   oliva: ['#b5c77a', '#8a9a55', '#ece4d0', '#c9a24a'],
+  /** cristales de un vaso roto */
+  cristal: ['#e9f1ee', '#c7d8d3', '#9fb7b1', '#f6f0e0', '#d9a441'],
 };
 
-/** Ráfaga discreta de píxeles cuadrados con gravedad. */
-export function burst(x: number, y: number, opts: { count?: number; colors?: string[]; spread?: number; up?: number } = {}) {
+/**
+ * Ráfaga discreta de píxeles cuadrados con gravedad.
+ * `width`: ancho de la boca de donde salen (px); `size`: píxeles más gordos (×); `life`: duran más (×).
+ */
+export function burst(
+  x: number,
+  y: number,
+  opts: { count?: number; colors?: string[]; spread?: number; up?: number; width?: number; size?: number; life?: number } = {},
+) {
   if (typeof document === 'undefined' || reduced()) return;
   ensureCanvas();
   const n = opts.count ?? 14;
   const colors = opts.colors ?? PALETTES.espuma;
   const spread = opts.spread ?? 110;
   const up = opts.up ?? 170;
+  const width = opts.width ?? 6;
+  const big = opts.size ?? 1;
+  const life = opts.life ?? 1;
   for (let i = 0; i < n; i++) {
     parts.push({
-      x: x + (Math.random() - 0.5) * 6,
+      x: x + (Math.random() - 0.5) * width,
       y: y + (Math.random() - 0.5) * 4,
       vx: (Math.random() - 0.5) * spread,
       vy: -up * (0.45 + Math.random() * 0.7),
       life: 0,
-      max: 0.55 + Math.random() * 0.4,
-      size: Math.random() < 0.3 ? 3 : 2,
+      max: (0.55 + Math.random() * 0.4) * life,
+      size: Math.round((Math.random() < 0.3 ? 3 : 2) * big),
       color: colors[(Math.random() * colors.length) | 0],
     });
   }

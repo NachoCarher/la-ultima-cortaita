@@ -11,7 +11,7 @@ import { backupLocal, clearLocal, exportSave, importSave, loadBackup, loadLocal,
 import { revealFeatures } from '../engine/reveal';
 import { createInitialState } from '../engine/state';
 import { peek, tick } from '../engine/tick';
-import type { Flows, GameEvent, GameState, ProductId, PourQuality } from '../engine/types';
+import type { Flows, GameEvent, GameState, ProductId, PourQuality, SlideQuality } from '../engine/types';
 import { hasEncargado } from '../engine/util';
 
 const TICK_MS = 100;
@@ -192,13 +192,13 @@ class GameStore {
     this.commit();
   }
 
-  pour(fill: number): { quality: PourQuality; amount: number } | null {
+  pour(fill: number, desliz: A.Deslizada | null = null): { quality: PourQuality; slide: SlideQuality; amount: number } | null {
     const ev: GameEvent[] = [];
-    const q = A.pourAction(this.state, fill, this.flows, this.mods, ev);
-    if (!q) return null;
+    const r = A.pourAction(this.state, fill, this.flows, this.mods, ev, desliz);
+    if (!r) return null;
     this.commit(ev);
     const e = ev.find((x) => x.type === 'pour');
-    return { quality: q, amount: e && e.type === 'pour' ? e.amount : 0 };
+    return { ...r, amount: e && e.type === 'pour' ? e.amount : 0 };
   }
 
   setBuyAmount(a: GameState['settings']['buyAmount']) {

@@ -144,6 +144,8 @@ export interface PourState {
   buffUntil: number; // tiempo de juego (s)
   buffPct: number;
   autoAt: number; // próximo tiro automático
+  /** altura de la franja de libro de la próxima tirada (0 a 1): cambia en cada tirada */
+  target: number;
 }
 
 export interface RivalState {
@@ -202,6 +204,10 @@ export interface JornadaAcc {
 export interface Stats {
   pours: number;
   perfectPours: number;
+  /** cortaitas que se cayeron de la barra al deslizarlas */
+  vasosRotos: number;
+  /** cortaitas que llegaron justo delante del cliente */
+  propinas: number;
   bestStreak: number;
   customers: number;
   lost: number;
@@ -274,7 +280,7 @@ export type GameEvent =
   | { type: 'unlockProduct'; id: ProductId }
   | { type: 'purchase'; id: string; levels: number; delta: number }
   | { type: 'milestone'; id: string; level: number }
-  | { type: 'pour'; quality: PourQuality; amount: number; streak: number }
+  | { type: 'pour'; quality: PourQuality; amount: number; streak: number; slide: SlideQuality }
   | { type: 'liberated'; barrio: number }
   | { type: 'parroquiano'; id: string }
   | { type: 'achievement'; id: string }
@@ -291,6 +297,8 @@ export type GameEvent =
   | { type: 'eventoOpcion'; id: DecisionEvent; opcion: string; quien: QuienElige };
 
 export type PourQuality = 'perfecta' | 'buena' | 'corta' | 'pasada';
+/** Cómo llega la cortaita al cliente al deslizarla por la barra. */
+export type SlideQuality = 'propina' | 'normal' | 'rota';
 
 // ───────── Resultado del cálculo de flujos ─────────
 

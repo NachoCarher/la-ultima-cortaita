@@ -1,0 +1,157 @@
+// El mando de la tirada: llenar el vaso, soltar y frenarlo en la barra.
+// Un solo sitio para el botón (en cualquiera de sus tres sitios), la barra espaciadora y la ventana grande.
+import { useSyncExternalStore } from 'react';
+import { deslizaActivo, llenadoAt, perfectHalfWidth, scorePour, SLIDE_TIME, slideAt } from '../../engine/pour';
+import type { PourQuality, SlideQuality } from '../../engine/types';
+import { sceneBus } from '../../scene/bus';
+import type { PersonCfg } from '../../scene/people';
+import { PORTRAIT_CFG } from '../../sprites/portraits';
+import { game } from '../../store/game';
+
+export type Fase = 'quieto' | 'llenando' | 'deslizando' | 'final';
+
+/** A quién se le desliza: un cliente de la barra (o Er Manolo en la punta, si no hay nadie). */
+export interface Cliente {
+  frac: number;
+  cfg: PersonCfg;
+  regular?: string;
+  manolo?: boolean;
+  /** id en la escena, para que la cámara se la lleve al mismo */
+  id?: number;
+}
+
+export interface Tirada {
+  fase: Fase;
+  /** nivel del vaso */
+  fill: number;
+  /** dónde va el vaso en la barra, de 0 a 1 (más de 1: cayéndose) */
+  pos: number;
+  /** la franja de esta tirada */
+  target: number;
+  half: number;
+  /** con deslizamiento (desde la 2ª cortaita) */
+  desliza: boolean;
+  cliente: Cliente | null;
+  /** cómo salió la tirada, en cuanto se suelta */
+  pour: PourQuality | null;
+  /** lo que dio el motor al acabar */
+  res: { quality: PourQuality; slide: SlideQuality; amount: number } | null;
+  /** cuenta las tiradas: la ventana lo usa para lanzar los efectos una vez */
+  n: number;
+}
+
+const MANOLO: Cliente = { frac: 0.9, cfg: { ...PORTRAIT_CFG.p_manolo, pants: 'U' }, manolo: true };
+/** tras la cámara: si no se ha apuntado nadie en este rato, la cámara no está pintada */
+const FRESCO_MS = 1500;
+
+let st: Tirada = { fase: 'quieto', fill: 0, pos: 0, target: 0.82, half: 0.03, desliza: false, cliente: null, pour: null, res: null, n: 0 };
+const subs = new Set<() => void>();
+function set(p: Partial<Tirada>) {
+  st = { ...st, ...p };
+  subs.forEach((f) => f());
+}
+
+export function useTirada() {
+  return useSyncExternalStore(
+    (f) => {
+      subs.add(f);
+      return () => subs.delete(f);
+    },
+    () => st,
+  );
+}
+
+let raf = 0;
+let t0 = 0;
+let cerrarT: ReturnType<typeof setTimeout> | undefined;
+
+function elegirCliente(): Cliente {
+  const fresco = performance.now() - sceneBus.barraAt < FRESCO_MS;
+  if (fresco) {
+    const b = sceneBus.barra;
+    if (!b.length) return MANOLO;
+    const c = b[Math.floor(Math.random() * b.length)];
+    return { frac: c.frac, cfg: c.cfg, regular: c.regular, id: c.id };
+  }
+  // sin cámara (otra pestaña): un cliente de la barra cualquiera, a una distancia cualquiera
+  const b = sceneBus.barra;
+  const c = b.length ? b[Math.floor(Math.random() * b.length)] : null;
+  return c ? { frac: 0.3 + Math.random() * 0.62, cfg: c.cfg, regular: c.regular } : { ...MANOLO, frac: 0.3 + Math.random() * 0.62 };
+}
+
+function llenar(t: number) {
+  if (st.fase !== 'llenando') return;
+  const f = llenadoAt((t - t0) / 1000, st.desliza);
+  sceneBus.fill = f;
+  set({ fill: f });
+  raf = requestAnimationFrame(llenar);
+}
+
+function correr(t: number) {
+  if (st.fase !== 'deslizando') return;
+  const sec = (t - t0) / 1000;
+  if (sec >= SLIDE_TIME) return frenar(null);
+  set({ pos: slideAt(sec) });
+  raf = requestAnimationFrame(correr);
+}
+
+/** Er Manolo comenta el vaso roto una de cada tres veces (que no canse). */
+export function hablaManolo(x: Pick<Tirada, 'fase' | 'res' | 'n'>) {
+  return x.fase === 'final' && x.res?.slide === 'rota' && x.n % 3 === 0;
+}
+
+function cerrar(ms: number) {
+  clearTimeout(cerrarT);
+  cerrarT = setTimeout(() => set({ fase: 'quieto', fill: 0, pos: 0, cliente: null }), ms);
+}
+
+/** Frena el vaso donde va (o no lo frenó nadie: `null`) y cobra. */
+function frenar(stop: number | null) {
+  cancelAnimationFrame(raf);
+  const c = st.cliente;
+  sceneBus.destino = c?.id ?? null;
+  const res = game.pour(st.fill, c ? { stop, cliente: c.frac } : null);
+  if (!res) return set({ fase: 'quieto', fill: 0, pos: 0 });
+  set({ fase: 'final', pos: stop ?? 1, res });
+  // si habla Er Manolo, que dé tiempo a leerlo (se puede cortar tirando otra)
+  cerrar(hablaManolo(st) ? 2200 : res.slide === 'rota' ? 1300 : 1000);
+}
+
+/** Pulsar: abre el grifo, o frena el vaso si va corriendo por la barra. */
+export function apretar() {
+  if (st.fase === 'deslizando') return frenar(st.pos);
+  // con el resultado aún en pantalla, pulsar otra vez lo cierra y empieza la siguiente
+  if (st.fase === 'final') {
+    clearTimeout(cerrarT);
+    set({ fase: 'quieto', fill: 0, pos: 0, cliente: null });
+  }
+  if (st.fase !== 'quieto') return;
+  const s = game.state;
+  if (s.time < s.pour.readyAt) return;
+  clearTimeout(cerrarT);
+  const desliza = deslizaActivo(s);
+  t0 = performance.now();
+  sceneBus.holding = true;
+  set({ fase: 'llenando', fill: 0, pos: 0, target: s.pour.target, half: perfectHalfWidth(s), desliza, cliente: desliza ? elegirCliente() : null, pour: null, res: null, n: st.n + 1 });
+  raf = requestAnimationFrame(llenar);
+}
+
+/** Soltar: cierra el grifo. La primera cortaita se cobra ya; las demás salen por la barra. */
+export function soltar() {
+  if (st.fase !== 'llenando') return;
+  cancelAnimationFrame(raf);
+  sceneBus.holding = false;
+  sceneBus.fill = 0;
+  const pour = scorePour(game.state, st.fill);
+  if (!st.desliza) {
+    const res = game.pour(st.fill);
+    if (!res) return set({ fase: 'quieto', fill: 0 });
+    set({ fase: 'final', pour, res });
+    return cerrar(1000);
+  }
+  t0 = performance.now();
+  set({ fase: 'deslizando', pour, pos: 0 });
+  raf = requestAnimationFrame(correr);
+}
+
+export const tiradaActual = () => st;

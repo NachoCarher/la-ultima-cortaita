@@ -6,7 +6,10 @@ import { offlineCap } from '../../engine/offline';
 import { useGame } from '../../store/useGame';
 import { PressButton } from '../kit/PressButton';
 import { Card } from '../kit/Primitives';
+import { TIP_MULT } from '../../engine/pour';
 import { installHowTo, IOS_SAVE_NOTE, isIOS, isStandalone, promptInstall, usePwa } from '../../pwa/register';
+
+const fmtMult = (x: number) => x.toString().replace('.', ',');
 
 export function AjustesTab() {
   const g = useGame();
@@ -67,7 +70,7 @@ export function AjustesTab() {
             <ul className="space-y-1.5 text-[12px] leading-snug text-ink-2">
               <li>· El bar factura solo. Tú decides en qué se invierte. El «+… €/s» verde de cada botón es el beneficio extra que deja cada segundo.</li>
               <li>· Mira el Cuello de botella (aforo, barra, cocina, sala o falta de gente) y mejora eso.</li>
-              <li>· Cada cortaita que tiras a mano deja un dinerillo. Las de libro, más, y seguidas hacen racha: +1 % de ingresos cada una durante un minuto (hasta +25 %).</li>
+              <li>· Cada cortaita que tiras a mano deja un dinerillo. Las de libro, más, y seguidas hacen racha: +1 % de ingresos cada una durante un minuto (hasta +25 %). Después se desliza por la barra: frenada justo delante del cliente deja propina (×{fmtMult(TIP_MULT)}); si te pasas, se cae, no cobras y la racha se queda a la mitad.</li>
               <li>· Tu cuota es lo que facturas (ajustado por tu reputación) frente a lo que factura Brunchify. Al {pct(SHARE_TO_WIN)}, se va del barrio y queda liberado. Arriba, en «Contra Brunchify», ves cuánto te falta facturar.</li>
               <li>· Traspasa (pestaña Solera) para criar Solera: cada punto multiplica los ingresos un {pct(SOLERA_POR_PUNTO, 2)} más, para siempre. Si el barrio está liberado, abres en el siguiente; si no, en el mismo.</li>
               <li>· Con la pestaña cerrada el bar sigue abierto hasta {Math.round(offlineCap(g.state) / 3600)} h.</li>

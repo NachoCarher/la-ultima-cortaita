@@ -94,6 +94,7 @@ export function DatosTab() {
             <Stat label="Se fueron sin servir" value={fmt(s.stats.lost)} />
             <Stat label="Cortaitas a mano" value={fmt(s.stats.pours)} sub={`${fmt(s.stats.perfectPours)} de libro`} />
             <Stat label="Mejor racha" value={`${s.stats.bestStreak} de libro`} />
+            <Stat label="Propinas" value={fmt(s.stats.propinas)} sub={`${fmt(s.stats.vasosRotos)} vasos rotos`} />
             <Stat label="Mejor beneficio" value={rate(s.stats.maxProfit)} />
             <Stat label="Traspasos" value={s.stats.traspasos} />
             <Stat label="Niveles comprados" value={fmt(s.stats.purchases)} />

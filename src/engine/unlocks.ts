@@ -43,6 +43,7 @@ export function checkUnlocks(s: GameState, flows: Flows, cal: Calendar, events: 
   if (st.bestStreak >= 10) A(s, 'racha10', events);
   if (st.bestStreak >= 25) A(s, 'racha25', events);
   if (st.pours >= 500) A(s, 'tendinitis', events);
+  if (st.vasosRotos >= 25) A(s, 'mantequilla', events);
   if (s.cash >= 1e3) A(s, 'cash1k', events);
   if (s.cash >= 1e6) A(s, 'cash1M', events);
   if (s.cash >= 1e9) A(s, 'cash1B', events);

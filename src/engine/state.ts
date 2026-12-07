@@ -3,6 +3,7 @@ import { PRODUCT_IDS, STARTING_PRODUCTS } from '../content/products';
 import { UPGRADES } from '../content/upgrades';
 import { JORNADA } from './calendar';
 import { soleraDesdeAntigua } from './solera';
+import { POUR_TARGET } from './pour';
 import type { GameState, ProductId, ProductState, TwistState } from './types';
 
 export const SAVE_VERSION = 6;
@@ -68,6 +69,8 @@ export function createInitialState(seed = Date.now() % 2147483647): GameState {
     libreta: { barrios: BARRIOS.map(() => false), products: { cortaita: true, cafe: true } },
     stats: {
       pours: 0,
+      vasosRotos: 0,
+      propinas: 0,
       perfectPours: 0,
       bestStreak: 0,
       customers: 0,
@@ -84,7 +87,7 @@ export function createInitialState(seed = Date.now() % 2147483647): GameState {
       maxProfit: 0,
       playTime: 0,
     },
-    pour: { streak: 0, readyAt: 0, buffUntil: 0, buffPct: 0, autoAt: 0 },
+    pour: { streak: 0, readyAt: 0, buffUntil: 0, buffPct: 0, autoAt: 0, target: POUR_TARGET },
     rival: { active: null, activeUntil: 0, countered: false, nextAt: JORNADA * 1.5, next: 'mimosas' },
     twist: freshTwist(),
     eventos: {},

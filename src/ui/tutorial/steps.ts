@@ -3,6 +3,7 @@
 import { recipeCost, unlockCost, upgradeCost } from '../../engine/actions';
 import { SHARE_TO_WIN } from '../../engine/economy';
 import { money, pct } from '../../engine/format';
+import { TIP_MULT } from '../../engine/pour';
 import { PRIMERA_SOLERA, SOLERA_POR_PUNTO } from '../../engine/solera';
 import type { Flows, GameState } from '../../engine/types';
 import type { TabId } from '../tabs';
@@ -35,9 +36,17 @@ export const STEPS: Step[] = [
     done: (s) => s.stats.pours >= 1,
   },
   {
+    id: 'pasar',
+    goal: 'Desliza una cortaita hasta el cliente',
+    say: `Ahora pásamela, que estoy seco. Cuando sueltes el grifo, el vaso sale corriendo por la barra: pulsa otra vez (o la barra espaciadora) para frenarlo delante del cliente. Justo delante te deja propina (×${TIP_MULT.toString().replace('.', ',')}); un poco antes, cobras lo normal. Si te pasas, se cae, se rompe, no cobras y la racha se queda a la mitad.`,
+    sayTouch: `Ahora pásamela, que estoy seco. Cuando sueltes el botón, el vaso sale corriendo por la barra: toca otra vez para frenarlo delante del cliente. Justo delante te deja propina (×${TIP_MULT.toString().replace('.', ',')}); un poco antes, cobras lo normal. Si te pasas, se cae, se rompe, no cobras y la racha se queda a la mitad.`,
+    target: '[data-tuto="grifo"]',
+    done: (s) => s.stats.pours - s.stats.vasosRotos >= 2,
+  },
+  {
     id: 'libro',
     goal: 'Tira una cortaita de libro',
-    say: 'Si sueltas con el borde de la espuma dentro de la franja, sale de libro: paga más del doble que una buena y suma racha. Cada una de la racha te da +1 % de ingresos durante un minuto (hasta +25 %). Si te quedas corto o te pasas, se acaba la racha. Dos deos de espuma, ni uno más.',
+    say: 'Si sueltas con el borde de la espuma dentro de la franja, sale de libro: paga más del doble que una buena y suma racha. Cada una de la racha te da +1 % de ingresos durante un minuto (hasta +25 %). Si te quedas corto o te pasas, se acaba la racha, y si se te cae el vaso, se queda a la mitad. Ojo, que la franja cambia de sitio en cada tirada y el grifo acelera al final.',
     target: '[data-tuto="grifo"]',
     done: (s) => s.stats.perfectPours >= 1,
   },

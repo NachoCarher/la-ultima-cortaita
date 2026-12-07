@@ -19,6 +19,7 @@ import { Bottleneck } from './ui/panels/Bottleneck';
 import { CalendarCard } from './ui/panels/CalendarCard';
 import { EventoPendiente } from './ui/panels/EventoPanel';
 import { Grifo } from './ui/panels/Grifo';
+import { VentanaTirada } from './ui/panels/VentanaTirada';
 import { RivalCard } from './ui/panels/RivalCard';
 import { hasFeature } from './engine/reveal';
 import { TABS, visibleTabs, type TabId } from './ui/tabs';
@@ -130,6 +131,7 @@ export default function App() {
               <BarrioIntro />
               {!wide && <Tutorial />}
               <SeccionNueva />
+              <VentanaTirada />
               {hasFeature(s, 'calendario') && <EventoPendiente />}
               <SectionTip tab={tab} />
               {content}
