@@ -16,3 +16,6 @@ export const TABS: { id: TabId; label: string; sprite: string; hint: string; fea
 export function visibleTabs(ui: string[]) {
   return TABS.filter((t) => !t.feature || ui.includes(t.feature));
 }
+
+/** En móvil van en la barra inferior las de uso constante; el resto, en el menú «Más». */
+export const TABS_ABAJO: TabId[] = ['barra', 'mejoras', 'equipo', 'barrio'];

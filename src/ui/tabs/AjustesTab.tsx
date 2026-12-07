@@ -3,6 +3,7 @@ import { SHARE_TO_WIN } from '../../engine/economy';
 import { pct } from '../../engine/format';
 import { SOLERA_POR_PUNTO } from '../../engine/solera';
 import { offlineCap } from '../../engine/offline';
+import { DE_LIBRO_PARA_VASO } from '../../engine/pour';
 import { useGame } from '../../store/useGame';
 import { PressButton } from '../kit/PressButton';
 import { Card } from '../kit/Primitives';
@@ -73,6 +74,15 @@ export function AjustesTab() {
               <li>· Con la pestaña cerrada el bar sigue abierto hasta {Math.round(offlineCap(g.state) / 3600)} h.</li>
               <li>· Cifras a la española: M = millón, mil M = mil millones, B = billón (un millón de millones), T = trillón.</li>
             </ul>
+          </Card>
+          <Card title="El grifo">
+            <label className="flex cursor-pointer items-start gap-2 text-[12px] text-ink-2">
+              <input type="checkbox" className="mt-0.5 accent-[var(--color-gold)]" checked={g.state.settings.botonGrifo} onChange={() => g.toggleBotonGrifo()} />
+              <span>
+                Botón «Mantén pa’ tirar» siempre a la vista.
+                <span className="block text-ink-3">Tras {DE_LIBRO_PARA_VASO} cortaitas de libro se quita y se tira manteniendo pulsado el vaso.</span>
+              </span>
+            </label>
           </Card>
           <Card title="Tutorial">
             <p className="text-[12px] text-ink-3">Er Manolo te vuelve a contar lo básico desde el principio, sin tocar tu partida.</p>

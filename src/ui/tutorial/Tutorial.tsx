@@ -1,18 +1,16 @@
-// Comandas del aprendiz: tarjeta flotante con el objetivo actual, la voz de Er Manolo
-// y un señalado sobre el botón que hay que tocar. No bloquea nada: se juega igual.
+// Comandas del aprendiz: tarjeta con el objetivo actual y la voz de Er Manolo. En las comandas de tocar,
+// un foco oscurece todo menos lo que hay que pulsar (ver Foco.tsx); en las de esperar, solo se señala.
 import { useEffect, useState } from 'react';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { game } from '../../store/game';
 import { useGame } from '../../store/useGame';
 import { TOUCH } from '../kit/touch';
 import type { TabId } from '../tabs';
+import { Foco, objetivo, SaltarTutorial } from './Foco';
 import { FINAL_SAY, SECTION_TIPS, STEPS } from './steps';
-
-/** Primer elemento visible que case con el selector. */
-function visible(sel: string): HTMLElement | null {
-  for (const el of document.querySelectorAll<HTMLElement>(sel)) if (el.offsetParent !== null) return el;
-  return null;
-}
+import { FEATURE_INFO, type Feature } from '../../engine/reveal';
+import { goToTab, senalar } from '../nav';
+import { TABS } from '../tabs';
 
 /** Pone el señalado dorado sobre el objetivo (o sobre su pestaña si no está a la vista). */
 function useSpotlight(sel: string | null, tab?: TabId) {
@@ -20,7 +18,7 @@ function useSpotlight(sel: string | null, tab?: TabId) {
     if (!sel) return;
     let cur: HTMLElement | null = null;
     const tick = () => {
-      const el = visible(sel) ?? (tab ? visible(`[data-tuto="tab-${tab}"]`) : null);
+      const el = objetivo(sel, tab)?.el ?? null;
       if (el === cur) return;
       // atributo y no clase: React reescribe className en cada render y la borraría
       cur?.removeAttribute('data-spot');
@@ -63,9 +61,27 @@ export function Tutorial() {
   }, [step, t.done]);
 
   const cur = !t.done && step < STEPS.length ? STEPS[step] : null;
-  useSpotlight(cur && !min ? cur.target : null, cur?.tab);
+  // antes de nada, la bienvenida del barrio: se lee y se le da a «Al lío»
+  const intro = s.seenBarrioIntro !== s.barrio * 100 + s.season;
+  const foco = !!cur && !cur.espera && (cur.alcanza?.(s) ?? true) && !min;
+  useSpotlight(cur && !min && !foco ? cur.target : null, cur?.tab);
   if (t.done) return null;
   const finished = step >= STEPS.length;
+  const say = finished ? FINAL_SAY : TOUCH ? (cur!.sayTouch ?? cur!.say) : cur!.say;
+  const focoEl = !foco ? null : intro ? (
+    <Foco sel='[data-tuto="intro"]'>
+      {() => <p>Lee lo que pasa en el barrio y dale a «Al lío».</p>}
+    </Foco>
+  ) : (
+    <Foco sel={cur!.target} tab={cur!.tab}>
+      {(via) => (
+        <>
+          <p className="font-semibold text-ink">{cur!.goal}</p>
+          {!via && <p className="mt-0.5 text-ink-3">{say}</p>}
+        </>
+      )}
+    </Foco>
+  );
 
   if (min)
     return (
@@ -80,6 +96,7 @@ export function Tutorial() {
 
   return (
     <div className="mb-1">
+    {focoEl}
     <section aria-label="Comandas del aprendiz" className="comanda animate-rise">
       <header className="flex items-center justify-between gap-2 px-3 py-1.5">
         <h3 className="pixel text-[10px] uppercase leading-[16px] tracking-[0.06em]">
@@ -92,7 +109,7 @@ export function Tutorial() {
         </div>
       </header>
       <div className="space-y-2 px-3 pb-2.5 pt-2">
-        <Manolo>{finished ? FINAL_SAY : TOUCH ? (cur!.sayTouch ?? cur!.say) : cur!.say}</Manolo>
+        <Manolo>{say}</Manolo>
         <ol className="space-y-0.5 text-[12px]">
           {STEPS.map((st, i) => {
             const doneI = i < step;
@@ -107,9 +124,7 @@ export function Tutorial() {
           })}
         </ol>
         <div className="flex items-center justify-between pt-0.5">
-          <button type="button" onClick={() => game.tutorialDone()} className="text-[11px] text-ink-4 underline-offset-2 hover:text-ink-2 hover:underline">
-            Saltar tutorial
-          </button>
+          <SaltarTutorial />
           {finished && (
             <button
               type="button"
@@ -143,6 +158,49 @@ export function SectionTip({ tab }: { tab: TabId }) {
       >
         Entendido
       </button>
+    </div>
+  );
+}
+
+/** Dónde mirar cada sección que no es una pestaña. */
+const VER: Partial<Record<Feature, { selector: string; tab?: TabId }>> = {
+  cuello: { selector: '[data-tuto="cuello"]', tab: 'barra' },
+  reputacion: { selector: '[data-kpi="reputacion"]' },
+  calendario: { selector: '[data-kpi="calendario"]' },
+};
+
+/**
+ * Sección recién abierta: Er Manolo la presenta en una tarjeta que no caduca hasta que la ves o la dejas
+ * para luego (antes era un aviso de unos segundos que se cerraba sin leer). De una en una, y no durante el tutorial.
+ */
+export function SeccionNueva() {
+  const g = useGame();
+  const s = g.state;
+  if (!s.tutorial.done) return null;
+  const f = (s.ui as Feature[]).find((x) => FEATURE_INFO[x] && !s.uiSeen.includes(x));
+  if (!f) return null;
+  const info = FEATURE_INFO[f];
+  const tab = TABS.find((t) => t.feature === f);
+  const ver = () => {
+    game.markSeen(f);
+    if (tab) goToTab(tab.id);
+    else if (VER[f]) senalar(VER[f].selector, VER[f].tab);
+  };
+  return (
+    <div className="card animate-rise mb-3 border-olive-2/70 px-3 py-2.5" role="status">
+      <div className="mb-1.5 flex items-center gap-1.5">
+        <PixelSprite name={tab?.sprite ?? 'star'} size={16} />
+        <span className="pixel text-[10px] uppercase tracking-[0.06em] text-olive">Nueva sección · {info.title}</span>
+      </div>
+      <Manolo>{info.text}</Manolo>
+      <div className="mt-2 flex justify-end gap-2">
+        <button type="button" onClick={() => game.markSeen(f)} className="rounded-[5px] px-2.5 py-1 text-[11.5px] text-ink-3 hover:text-ink-2">
+          Luego
+        </button>
+        <button type="button" onClick={ver} className="press press-3d pixel rounded-[5px] border border-gold-2/70 bg-gold-3/60 px-3 py-1 text-[10.5px] text-gold">
+          Ver
+        </button>
+      </div>
     </div>
   );
 }

@@ -47,6 +47,7 @@
   --animate-glow: glow 1.6s ease-in-out 2;
   --animate-fade-in: fade-in 220ms var(--ease-out-soft);
   --animate-rise: rise 280ms var(--ease-out-soft);
+  --animate-slide-in: slide-in 240ms var(--ease-out-soft);
   --animate-hop: hop 420ms var(--ease-out-soft);
   --animate-sweep: sweep 520ms var(--ease-out-soft);
 }
@@ -73,6 +74,10 @@
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes slide-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
 @keyframes hop {
   0%, 100% { transform: translateY(0); }
   40% { transform: translateY(-2px); }
@@ -98,6 +103,10 @@ html,
 body,
 #root {
   height: 100%;
+}
+/* si iOS deja algo de pantalla por debajo del body (app instalada), que sea del color de la navegación inferior */
+html {
+  background: var(--color-bg-2);
 }
 /* en móvil, la altura de verdad (sin la barra del navegador encima) */
 @supports (height: 100dvh) {

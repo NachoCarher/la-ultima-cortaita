@@ -6,24 +6,13 @@ import { clockAt } from '../engine/calendar';
 import { game } from '../store/game';
 import { useGame } from '../store/useGame';
 import { Tip } from '../ui/kit/Primitives';
+import { useMedia } from '../ui/kit/useMedia';
 import { chatCtx, fraseDelMomento } from './chatter';
 import { AZULEJO } from './pal';
 import { mix } from './world';
 import { BarWorld, H, PERSON_Y } from './world';
 
 const FPS = 15;
-
-function useReducedMotion() {
-  const q = '(prefers-reduced-motion: reduce)';
-  const [r, setR] = useState(() => window.matchMedia(q).matches);
-  useEffect(() => {
-    const m = window.matchMedia(q);
-    const on = () => setR(m.matches);
-    m.addEventListener('change', on);
-    return () => m.removeEventListener('change', on);
-  }, []);
-  return r;
-}
 
 /** Azulejo de 8×8 como imagen de fondo (para el marco de la cámara). */
 export function azulejoUrl(barrio: number) {
@@ -51,7 +40,7 @@ export function BarScene() {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const world = useMemo(() => new BarWorld(), []);
-  const reduced = useReducedMotion();
+  const reduced = useMedia('(prefers-reduced-motion: reduce)');
   const [dims, setDims] = useState({ W: 300, scale: 3, crop: 0 });
   const [bubbles, setBubbles] = useState<ReturnType<BarWorld['speechBubbles']>>([]);
   const speechVer = useRef(-1);

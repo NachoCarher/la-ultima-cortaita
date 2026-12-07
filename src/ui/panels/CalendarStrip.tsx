@@ -24,6 +24,7 @@ export function CalendarStrip() {
   return (
     <div className="shrink-0 px-3 pt-1.5 md:px-4">
       <button
+        data-kpi="calendario"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={`Calendario: ${FRANJAS[cal.franjaIndex].label}, jornada ${cal.j + 1}, ${cal.label}${events.length ? `, ${events.map((e) => EVENT_LABEL[e]).join(', ')}` : ''}${evento ? (elegida ? `, el bar ha elegido ${elegida.opcion.nombre}` : ', elige qué hace el bar') : ''}. Abrir el calendario completo.`}

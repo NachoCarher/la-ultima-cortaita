@@ -47,3 +47,12 @@ export function applyPour(s: GameState, flows: Flows, m: Mods, q: PourQuality, m
   events.push({ type: 'pour', quality: q, amount, streak: s.pour.streak });
   return amount;
 }
+
+/** Cortaitas de libro tras las que ya se sabe tirar: el botón se va y se tira manteniendo el vaso. */
+export const DE_LIBRO_PARA_VASO = 3;
+
+/** ¿Se enseña el botón «Mantén pa’ tirar»? Hasta aprender, o si el jugador lo quiere en Ajustes. */
+export const conBotonGrifo = (s: GameState) => s.settings.botonGrifo || s.stats.perfectPours < DE_LIBRO_PARA_VASO;
+
+/** Marca en `uiSeen`: Er Manolo ya ha contado que se tira con el vaso. */
+export const VASO_VISTO = 'grifo-vaso';

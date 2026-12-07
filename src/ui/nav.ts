@@ -20,18 +20,27 @@ function unspot() {
   spotted = null;
 }
 
+/** Primer elemento pintado (no oculto) que case con el selector. */
+export function visible(sel: string): HTMLElement | null {
+  for (const el of document.querySelectorAll<HTMLElement>(sel)) if (el.offsetParent !== null) return el;
+  return null;
+}
+
+/** Cambia de pestaña desde fuera de App. */
+export function goToTab(t: TabId) {
+  goTab?.(t);
+}
+
 /**
- * Abre la pestaña de la mejora (Equipo para el personal y la automatización, Mejoras para lo demás),
- * baja hasta ella y la señala un momento con el mismo marco dorado del tutorial.
- * La fila se busca por `data-up` (UpgradeRow); si aún no está pintada, se reintenta unos fotogramas.
+ * Baja hasta lo que case con `selector` (abriendo antes `tab`, si se da) y lo señala un momento con el mismo
+ * marco dorado del tutorial. Si aún no está pintado, se reintenta unos fotogramas.
  */
-export function goToUpgrade(upgradeId: string) {
-  const cat = UPGRADE_MAP[upgradeId].category;
-  goTab?.(cat === 'equipo' || cat === 'automatizacion' ? 'equipo' : 'mejoras');
+export function senalar(selector: string, tab?: TabId) {
+  if (tab) goTab?.(tab);
   unspot();
   let tries = 20;
   const find = () => {
-    const el = document.querySelector<HTMLElement>(`[data-up="${upgradeId}"]`);
+    const el = visible(selector);
     if (!el) {
       if (--tries > 0) requestAnimationFrame(find);
       return;
@@ -44,4 +53,10 @@ export function goToUpgrade(upgradeId: string) {
     spotted = { el, timer: setTimeout(unspot, SPOT_MS) };
   };
   requestAnimationFrame(find);
+}
+
+/** Abre la pestaña de la mejora (Equipo para el personal y la automatización, Mejoras para lo demás) y la señala. */
+export function goToUpgrade(upgradeId: string) {
+  const cat = UPGRADE_MAP[upgradeId].category;
+  senalar(`[data-up="${upgradeId}"]`, cat === 'equipo' || cat === 'automatizacion' ? 'equipo' : 'mejoras');
 }

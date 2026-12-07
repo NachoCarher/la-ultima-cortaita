@@ -15,7 +15,7 @@ Proyecto personal, en español, para público sevillano y español. Se juega en 
 | Tema | Decisión |
 |---|---|
 | Integración | Una rama y un PR por fase. Nada llega a `main` sin revisión. Las fases que tocan el motor (6, 7 y 8) no se fusionan hasta probarlas en el móvil. |
-| Orden | 0 → 1 → 2 → 2b → 3 → 4 → 5 → 6 → 7 → 8. |
+| Orden | 0 → 1 → 2 → 2b → 3 → 4 → 5 → 6 → 7 → 8 → 9. |
 | Ritmo | Se mide desde la fase 0 con el simulador (perfil casual incluido). Cada PR muestra cómo cambia. Los arreglos de balance van en la fase 8. |
 | Partidas de prueba | Se pueden cargar también en la web publicada, escondidas tras `?debug`. Avisan de que sustituyen tu partida y guardan antes una copia de seguridad. |
 | Tooltips | Lo esencial, siempre visible: nombres, efectos y lo que da cada compra. Lore y detalles, en un globo que se abre con un toque. |
@@ -81,6 +81,13 @@ Proyecto personal, en español, para público sevillano y español. Se juega en 
 | Criaderas (fase 8) | Se abaratan a escala de la Solera nueva: cuestan de 1 a 5 puntos y suben más despacio. |
 | Aviso de la Solera nueva (fase 8) | Er Manolo lo cuenta una vez al cargar la partida. |
 | Primera sesión (fase 8) | El perfil casual mira cada 5 min el primer día (está jugando de verdad); después, cada hora. |
+| PRs de la fase 9 | Todo en un PR, que se prueba en un iPhone real (Safari sin instalar e instalada) antes de mergear. |
+| Grifo (fase 9) | El botón «Mantén pa’ tirar» sale hasta la 3ª cortaita de libro. Después se tira manteniendo pulsado el vaso, Er Manolo lo avisa y el veredicto sale flotando: la fila no cambia de tamaño. En Ajustes se puede recuperar el botón. |
+| KPI (fase 9) | En móvil, una sola fila (beneficio, cuota y fecha del calendario) que se despliega al tocarla. Se recuerda abierta o cerrada. |
+| Navegación (fase 9) | Abajo, Carta, Mejoras, Equipo y Barrio. «Más» abre un menú lateral con Datos, Solera, Libreta y Ajustes, con sus avisos. |
+| Secciones nuevas (fase 9) | Tarjeta fija de Er Manolo con «Ver», que no caduca hasta abrirla o cerrarla. Logros y parroquianos siguen como avisos breves. |
+| Tutorial (fase 9) | Foco que bloquea: todo oscuro menos lo que hay que tocar, pasando por la pestaña si hace falta. Solo en las comandas de tocar; en las de esperar se quita y la comanda señala el KPI. Siempre hay «Saltar tutorial», con confirmación. |
+| App instalada (fase 9) | Barra de estado negra opaca (`apple-mobile-web-app-status-bar-style: black`). La navegación inferior rellena con su fondo el hueco del indicador de inicio. |
 
 ## Causas de fondo
 
@@ -128,6 +135,17 @@ Añadidas tras la evaluación de game-trend:
 | 25 | Muros de progreso: hasta 6 h seguidas sin poder comprar nada estando conectado | Medido con `npm run simulate` (perfil de oficina) | 0 (medir) y 8 (mejorada: de 6 h a unas 2 h, con aviso) |
 | 26 | El juego no se puede instalar en el móvil ni jugar sin conexión | No hay manifest ni service worker | 2b ✅ (falta probarla en un iPhone) |
 | 27 | No hay nada que compartir con los amigos | No existe ningún resultado compartible | 4 ✅ |
+
+Añadidas tras la prueba con un amigo en un iPhone 13 (Safari sin instalar, 390×664 visibles):
+
+| # | Nota | Causa encontrada | Fase |
+|---|---|---|---|
+| 28 | El botón de tirar es enorme y cambia mucho de tamaño | En [Grifo.tsx](../src/ui/panels/Grifo.tsx) compacto, el botón es `flex-1` y a su derecha aparece y desaparece el veredicto («¡De libro!»), que le roba ancho | 9 ✅ |
+| 29 | Poco sitio en pantallas pequeñas; los KPI podrían plegarse | A 390×664, header (54 px), KPI (121), calendario (62), grifo (67) y navegación (50) suman 354 px: al contenido le queda el 42 % | 9 ✅ |
+| 30 | Los avisos de sección nueva (p. ej. el calendario) duran poco y la gente los cierra | `Toasts` ([Toasts.tsx](../src/ui/overlays/Toasts.tsx)) los quita a los 6,5 s, y van en una esquina con el resto | 9 ✅ |
+| 31 | La barra inferior podría ser un menú lateral | Las 8 pestañas comparten 390 px con etiquetas de 10 px | 9 ✅ |
+| 32 | Hay quien no cae en que tiene que explorar: tutorial más guiado | Las comandas resaltan su objetivo, pero si está en otra pestaña no dicen cómo llegar | 9 ✅ |
+| 33 | Instalada: arriba se ve difuminado y abajo queda un hueco vacío | Barra de estado `black-translucent`, y la navegación solo reserva `env(safe-area-inset-bottom)` sin taparlo del todo. Sin conexión al iPhone desde aquí: se comprueba en el móvil | 9 ✅ |
 
 ## Ritmo y Solera
 
@@ -185,7 +203,7 @@ Sin esto, cada arreglo de móvil se comprueba a ojo y con una partida recién em
 Para cada fase que toque la interfaz:
 
 1. `npm run dev` y abrir `http://localhost:5173/?fixture=arenal` (en desarrollo carga sin preguntar). En la web publicada: `?debug` y elegir la partida en el panel.
-2. Ancho 430×932 (iPhone 14 Pro Max) y después 375×667 (iPhone SE), con táctil (`pointer: coarse`).
+2. Ancho 430×932 (iPhone 14 Pro Max), 390×664 (iPhone 13 en Safari, con sus barras) y 375×667 (iPhone SE), con táctil (`pointer: coarse`).
 3. Recorrer las 8 pestañas. En cada una:
    - el panel de pruebas dice «Nada se sale por los lados» (o `window.__desbordes()` en la consola devuelve `[]`);
    - ningún nombre, cifra o etiqueta sale cortado con «…»;
@@ -479,6 +497,52 @@ Va al final porque las fases 6 y 7 cambian la economía. Se mide con las métric
 > | Solera al final | **546** (antes, 570.053) | **544** (antes, 351.545) |
 >
 > Pendiente medido: el hueco sigue en la banda «iterar» (2–2,3 h). No se ha medido si el Encargado comprando hasta el hito sin conexión cambia la proporción entre grifo y juego pasivo: el premio del grifo escala con lo que facturas, así que no debería.
+
+### Fase 9 · Móvil pequeño y guiado — notas 28 a 33
+
+Sale de la primera prueba con alguien de fuera, en un iPhone 13 con Safari sin instalar, que es como jugará casi todo el mundo. Se mide a 390×664.
+
+- [x] **Grifo en el vaso** (nota 28):
+  - el botón «Mantén pa’ tirar» sale hasta la 3ª cortaita de libro (`stats.perfectPours`); después se tira manteniendo pulsado el vaso, y la barra espaciadora sigue igual;
+  - al quitarlo, Er Manolo avisa: «Ya sabes tirar: ahora mantén el vaso»;
+  - el veredicto sale flotando sobre el vaso, sin ocupar sitio en la fila: la fila no cambia de tamaño y queda más baja;
+  - el enfriamiento se ve en el propio vaso;
+  - en Ajustes, una opción para recuperar el botón.
+- [x] **KPI en una línea** (nota 29): en móvil, beneficio, cuota y fecha del calendario en una fila; al tocarla se despliegan las tarjetas y la franja del calendario. Se recuerda abierta o cerrada. El tutorial que señala un KPI (`#kpi-cuota`) la despliega.
+- [x] **Navegación con «Más»** (nota 31): abajo, Carta, Mejoras, Equipo y Barrio (según se vayan revelando); «Más» abre un menú lateral con Datos, Solera, Libreta y Ajustes, y lleva el punto de aviso si alguna de ellas lo tiene.
+- [x] **Secciones nuevas como tarjeta** (nota 30): al revelarse una sección sale una tarjeta fija de Er Manolo con qué es y un botón «Ver» que lleva a ella. No caduca hasta abrirla o cerrarla. Logros, parroquianos y demás siguen como avisos breves.
+- [x] **Tutorial con foco** (nota 32):
+  - en las comandas de tocar, todo oscuro menos lo que hay que pulsar; si está en otra pestaña, primero la pestaña (o «Más»);
+  - en las de esperar (beneficio, cuota) no hay foco: la comanda señala el KPI;
+  - siempre hay un «Saltar tutorial» pequeño, con confirmación;
+  - cada comanda dice dónde está lo que pide («En Mejoras, compra Fogones»).
+- [x] **App instalada** (nota 33): barra de estado negra opaca y navegación inferior que rellena el hueco del indicador de inicio. Comprobarlo en el iPhone.
+- [x] Lista de comprobación de móvil, también a 390×664.
+- [ ] Prueba en un iPhone real (Safari e instalada) antes de mergear.
+
+> **Hecha** en la rama `fase-9-movil-pequeno`, **a falta de probarla en un iPhone real**, en Safari e instalada.
+> A 390×664, el contenido pasa de 278 px (el 42 % de la pantalla) a unos 410 px.
+> Cambios sobre lo previsto:
+> - **Grifo**:
+>   - El vaso tira siempre, también mientras está el botón. Sin botón se llega con el tabulador.
+>   - El veredicto flota sobre el vaso, también en escritorio. La racha va en una columna de ancho fijo.
+> - **KPI en una línea**:
+>   - Lleva también la reputación (★), que es a donde lleva el «Ver» de esa sección.
+>   - La fecha va en corto («2ª ago»).
+>   - El tutorial no la despliega: la comanda de la cuota señala la cuota de la propia línea.
+> - **«Más»**:
+>   - Cuando estás en una de sus pestañas, enseña el nombre de esa pestaña.
+>   - Las pestañas nuevas llevan el punto dorado, también dentro del menú.
+> - **Secciones nuevas**:
+>   - No salen mientras dura el tutorial; las que se abren en ese rato esperan su turno.
+>   - «Ver» abre la pestaña, o baja hasta el panel y lo señala (cuello de botella, reputación, calendario).
+>   - Las partidas viejas dan por vistas las secciones que ya tenían (`SAVE_VERSION` 6).
+> - **Foco**:
+>   - Primero se pone en la bienvenida del barrio («Al lío»).
+>   - En las comandas de comprar, solo se pone cuando ya te llega la caja. Antes cuenta como de esperar, para poder tirar cortaitas.
+>   - La comanda del cuello señala el panel del cuello de botella, que es lo que explica.
+>   - El foco no atrapa el teclado: solo bloquea toques y clics.
+> - **App instalada**: barra de estado `black` y fondo de la navegación (`bg-2`) bajo el `body`, por si iOS deja hueco abajo.
 
 ## Cómo se trabaja cada fase
 

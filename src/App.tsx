@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { MOVIL, useMedia, WIDE } from './ui/kit/useMedia';
 import { game } from './store/game';
 import { useGame } from './store/useGame';
 import { Card } from './ui/kit/Primitives';
@@ -29,9 +30,31 @@ import { EquipoTab } from './ui/tabs/EquipoTab';
 import { LibretaTab } from './ui/tabs/LibretaTab';
 import { MejorasTab } from './ui/tabs/MejorasTab';
 import { SoleraTab } from './ui/tabs/SoleraTab';
-import { SectionTip, Tutorial } from './ui/tutorial/Tutorial';
+import { SeccionNueva, SectionTip, Tutorial } from './ui/tutorial/Tutorial';
 
 const TAB_KEY = 'luc.tab';
+/** En móvil, si el jugador dejó los KPI desplegados ('1') o en una línea (lo de por defecto). */
+const KPI_KEY = 'luc.kpi';
+
+function useKpiAbierto() {
+  const [abierto, set] = useState(() => {
+    try {
+      return localStorage.getItem(KPI_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggle = () =>
+    set((v) => {
+      try {
+        localStorage.setItem(KPI_KEY, v ? '0' : '1');
+      } catch {
+        /* sin almacenamiento */
+      }
+      return !v;
+    });
+  return [abierto, toggle] as const;
+}
 
 function readTab(): TabId {
   try {
@@ -43,24 +66,13 @@ function readTab(): TabId {
   return 'barra';
 }
 
-/** ¿Hay sitio para la columna lateral fija? (≥1280 px) */
-function useWide() {
-  const q = '(min-width: 1280px)';
-  const [wide, setWide] = useState(() => window.matchMedia(q).matches);
-  useEffect(() => {
-    const m = window.matchMedia(q);
-    const on = () => setWide(m.matches);
-    m.addEventListener('change', on);
-    return () => m.removeEventListener('change', on);
-  }, []);
-  return wide;
-}
-
 export default function App() {
   const g = useGame();
   const s = g.state;
   const [tabRaw, setTabState] = useState<TabId>(readTab);
-  const wide = useWide();
+  const wide = useMedia(WIDE);
+  const movil = useMedia(MOVIL);
+  const [kpiAbierto, toggleKpi] = useKpiAbierto();
   const tab: TabId = visibleTabs(s.ui).some((t) => t.id === tabRaw) ? tabRaw : 'barra';
 
   useEffect(() => {
@@ -77,6 +89,13 @@ export default function App() {
       /* nada */
     }
   };
+
+  // la pestaña abierta cuenta como vista (también la que se recupera al recargar)
+  const tabFeature = TABS.find((x) => x.id === tab)?.feature;
+  const tabAbierta = !!tabFeature && s.ui.includes(tabFeature);
+  useEffect(() => {
+    if (tabFeature && tabAbierta) game.markSeen(tabFeature);
+  }, [tabFeature, tabAbierta]);
 
   // los paneles (cuello de botella) pueden mandar a otra pestaña
   const setTabRef = useRef(setTab);
@@ -102,13 +121,14 @@ export default function App() {
       <Sidebar tab={tab} onTab={setTab} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Header />
-        <KpiStrip />
-        {!wide && hasFeature(s, 'calendario') && <CalendarStrip />}
+        <KpiStrip plegable={movil} abierto={kpiAbierto} onToggle={toggleKpi} />
+        {!wide && hasFeature(s, 'calendario') && (!movil || kpiAbierto) && <CalendarStrip />}
         <div className="flex min-h-0 flex-1 gap-3 px-3 pb-2 pt-3 md:px-4">
           <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pr-1" key={tab}>
             <div className="animate-fade-in">
               <BarrioIntro />
               {!wide && <Tutorial />}
+              <SeccionNueva />
               {hasFeature(s, 'calendario') && <EventoPendiente />}
               <SectionTip tab={tab} />
               {content}
@@ -131,9 +151,11 @@ export default function App() {
                 </Card>
               )}
               {hasFeature(s, 'calendario') && (
-                <Card title="Calendario" className="animate-rise">
-                  <CalendarCard soloElegida />
-                </Card>
+                <div data-kpi="calendario">
+                  <Card title="Calendario" className="animate-rise">
+                    <CalendarCard soloElegida />
+                  </Card>
+                </div>
               )}
             </aside>
           )}

@@ -107,6 +107,9 @@ export function calendar(time: number): Calendar {
 
 export const has = (c: Calendar, e: CalEvent) => c.events.includes(e);
 
+/** La quincena en corto, para donde no cabe la larga: «2ª ago». */
+export const fechaCorta = (c: Calendar) => `${c.q % 2 === 0 ? '1ª' : '2ª'} ${MESES[Math.floor(c.q / 2)].slice(0, 3)}`;
+
 /** Eventos con fecha (sin invierno ni verano, que duran meses): los que merecen chip. */
 export const datedEvents = (c: Calendar) => c.events.filter((e) => e !== 'invierno' && e !== 'verano');
 

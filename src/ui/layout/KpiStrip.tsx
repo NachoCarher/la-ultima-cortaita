@@ -8,15 +8,19 @@ import { Sparkline } from '../kit/Charts';
 import { ProgressBar } from '../kit/ProgressBar';
 import { Stars, Tip, TIP_MARK } from '../kit/Primitives';
 import type { ReactNode } from 'react';
+import { fechaCorta } from '../../engine/calendar';
+import { eventoActual, opcionElegida } from '../../engine/eventos';
+import { PixelSprite } from '../../sprites/PixelSprite';
+import { SKY } from '../panels/sky';
 import { cuotaState, TugBar } from '../panels/CuotaPulse';
 
 const rateFmt = (n: number) => rate(n);
 /** Cifra de un KPI: Inter con números tabulares. El pixel queda para la Caja y los sellos. */
 const KPI_NUM = 'num text-[15px] font-semibold leading-[20px] md:text-[18px] md:leading-[24px]';
 
-function Tile({ id, label, children, foot, className = '' }: { id?: string; label: ReactNode; children: ReactNode; foot?: ReactNode; className?: string }) {
+function Tile({ id, label, children, foot, className = '', ...rest }: { id?: string; label: ReactNode; children: ReactNode; foot?: ReactNode; className?: string; 'data-kpi'?: string }) {
   return (
-    <div id={id} className={`card min-w-0 rounded-[7px] px-2.5 py-1.5 md:px-3 md:py-2 ${className}`}>
+    <div id={id} {...rest} className={`card min-w-0 rounded-[7px] px-2.5 py-1.5 md:px-3 md:py-2 ${className}`}>
       <div className="flex items-center justify-between gap-2 text-[10px] uppercase leading-tight tracking-[0.08em] text-ink-3 md:text-[11px]">{label}</div>
       <div className="mt-0.5 flex min-w-0 items-end justify-between gap-2 whitespace-nowrap">{children}</div>
       {/* en móvil, sin pie: lo importante es la cifra */}
@@ -25,7 +29,70 @@ function Tile({ id, label, children, foot, className = '' }: { id?: string; labe
   );
 }
 
-export function KpiStrip() {
+/** KPI en una sola fila (móvil): beneficio, cuota y calendario. Al tocarla se despliegan las tarjetas. */
+function KpiLinea({ onOpen }: { onOpen: () => void }) {
+  const g = useGame();
+  const s = g.state;
+  const f = g.flows;
+  const cal = g.cal;
+  const cuota = cuotaState(s, f);
+  const evento = hasFeature(s, 'calendario') ? eventoActual(cal) : null;
+  const elige = !!evento && !opcionElegida(s, cal);
+  return (
+    <div className="shrink-0 px-3 pt-2">
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-expanded={false}
+        aria-label="Desplegar beneficio, clientes, cuota, reputación y calendario"
+        className="card press flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-1.5 text-left"
+      >
+        <span id="kpi-profit" className="min-w-0 shrink-0">
+          <span className="block text-[9.5px] uppercase leading-tight tracking-[0.08em] text-ink-3">Beneficio</span>
+          <AnimatedNumber value={f.profit} format={rateFmt} className={`num text-[14px] font-semibold leading-[18px] ${f.profit >= 0 ? 'text-ink' : 'text-bad'}`} />
+        </span>
+        {hasFeature(s, 'barrio') && (
+          <span data-kpi="cuota" className="min-w-0 flex-1">
+            <span className="flex items-baseline justify-between gap-1 text-[9.5px] uppercase leading-tight tracking-[0.08em] text-ink-3">
+              Cuota
+              {cuota.liberated ? (
+                <span className="pixel normal-case tracking-normal text-gold">Liberado</span>
+              ) : (
+                <span className="num text-[11px] normal-case tracking-normal text-ink-2">{pct(s.share)}</span>
+              )}
+            </span>
+            <span className="mt-1 block">
+              <TugBar share={s.share} liberated={cuota.liberated} height={4} />
+            </span>
+          </span>
+        )}
+        {hasFeature(s, 'reputacion') && (
+          <span data-kpi="reputacion" className="shrink-0 text-[11px] text-ink-2">
+            <span className="text-gold">★</span> <span className="num">{s.reputation.toFixed(1).replace('.', ',')}</span>
+          </span>
+        )}
+        {hasFeature(s, 'calendario') && (
+          <span data-kpi="calendario" className="flex shrink-0 items-center gap-1 text-[11px] text-ink-2">
+            <PixelSprite name={SKY[cal.franjaIndex].sprite} size={16} />
+            <span className="whitespace-nowrap">{fechaCorta(cal)}</span>
+            {elige && <span className="rounded-[3px] bg-gold/20 px-1 text-[10px] font-semibold text-gold">Elige</span>}
+          </span>
+        )}
+        <span aria-hidden className="ml-auto shrink-0 text-[13px] leading-none text-ink-3">▾</span>
+      </button>
+    </div>
+  );
+}
+
+/**
+ * KPI del bar. En móvil se pueden plegar en una sola fila (`plegable`), y lo que elija el jugador se recuerda.
+ */
+export function KpiStrip({ plegable = false, abierto = true, onToggle }: { plegable?: boolean; abierto?: boolean; onToggle?: () => void }) {
+  if (plegable && !abierto) return <KpiLinea onOpen={() => onToggle?.()} />;
+  return <KpiTarjetas onClose={plegable ? onToggle : undefined} />;
+}
+
+function KpiTarjetas({ onClose }: { onClose?: () => void }) {
   const g = useGame();
   const s = g.state;
   const f = g.flows;
@@ -56,6 +123,7 @@ export function KpiStrip() {
       {hasFeature(s, 'barrio') && (
       <Tile
         id="kpi-cuota"
+        data-kpi="cuota"
         className="animate-rise"
         label={<>Contra Brunchify</>}
         foot={
@@ -86,7 +154,7 @@ export function KpiStrip() {
       </Tile>
       )}
       {hasFeature(s, 'reputacion') && (
-      <Tile className="animate-rise" label="Reputación" foot={<>Tiende a {f.repTarget.toFixed(1).replace('.', ',')} (objetivo) · sirve a todos</>}>
+      <Tile data-kpi="reputacion" className="animate-rise" label="Reputación" foot={<>Tiende a {f.repTarget.toFixed(1).replace('.', ',')} (objetivo) · sirve a todos</>}>
         <span className={`${KPI_NUM} text-ink`}>{s.reputation.toFixed(2).replace('.', ',')}</span>
         <span className="mb-1">
           <Stars value={s.reputation} />
@@ -114,6 +182,11 @@ export function KpiStrip() {
         </Tip>
         <span className="mb-0.5 text-[11px] text-ink-3">{fmt(s.solera)} para gastar</span>
       </Tile>
+      )}
+      {onClose && (
+        <button type="button" onClick={onClose} aria-expanded className="col-span-2 -mt-0.5 flex items-center justify-center gap-1 py-0.5 text-[10.5px] text-ink-3">
+          Plegar <span aria-hidden>▴</span>
+        </button>
       )}
     </div>
   );

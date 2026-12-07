@@ -206,6 +206,11 @@ class GameStore {
     this.notify();
   }
 
+  toggleBotonGrifo() {
+    this.state.settings.botonGrifo = !this.state.settings.botonGrifo;
+    this.notify();
+  }
+
   toggleAutobuy(cat: AutoCat) {
     this.state.settings.autobuy[cat] = !this.state.settings.autobuy[cat];
     this.notify();
