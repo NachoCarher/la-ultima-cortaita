@@ -11,6 +11,7 @@ import { BarrioIntro } from './ui/overlays/BarrioIntro';
 import { Ending } from './ui/overlays/Ending';
 import { OfflineReport } from './ui/overlays/OfflineReport';
 import { Toasts } from './ui/overlays/Toasts';
+import { AppNotices } from './ui/overlays/AppNotices';
 import { Bottleneck } from './ui/panels/Bottleneck';
 import { CalendarCard } from './ui/panels/CalendarCard';
 import { Grifo } from './ui/panels/Grifo';
@@ -86,7 +87,7 @@ export default function App() {
   }[tab];
 
   return (
-    <div className="relative z-10 mx-auto flex h-full max-w-[1680px] 2xl:border-x 2xl:border-line">
+    <div className="relative z-10 mx-auto flex h-full max-w-[1680px] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] 2xl:border-x 2xl:border-line">
       <Sidebar tab={tab} onTab={setTab} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Header />
@@ -125,7 +126,7 @@ export default function App() {
             </aside>
           )}
         </div>
-        <footer className="flex shrink-0 items-center gap-4 border-t border-line bg-bg-2/70 px-3 py-1.5 md:px-4">
+        <footer className="flex shrink-0 items-center gap-4 border-t border-line bg-bg-2/70 px-3 py-1.5 md:px-4 md:pb-[max(6px,env(safe-area-inset-bottom))]">
           {!wide && <Grifo compact />}
           <div className="hidden min-w-0 flex-1 md:flex">
             <Ticker />
@@ -134,6 +135,7 @@ export default function App() {
         <BottomNav tab={tab} onTab={setTab} />
       </div>
       <Toasts />
+      <AppNotices />
       <OfflineReport />
       <Ending onGoSolera={() => setTab('solera')} />
     </div>

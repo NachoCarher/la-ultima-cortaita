@@ -16,6 +16,7 @@ npm run build        # tsc -b + vite build (también es la comprobación de tipo
 npm run simulate     # simulador de balance; CAL=1 sugiere valores de rival por barrio; PERFIL=casual, RESUMEN=1
 npm run ritmo        # métricas de ritmo de los perfiles oficina y casual (pegar en cada PR)
 npx tsx scripts/growth.ts   # crecimiento dentro de una sola apertura
+npm run icons        # regenera los iconos de la app instalable (public/*.png) a partir del sprite logo
 ```
 
 **Partidas de prueba:** `?fixture=inicio|triana|arenal|temporada2` las carga en desarrollo; en la web publicada, `?debug` abre un panel que las carga guardando antes una copia de la partida. Se generan con el motor en [src/dev/fixtures.ts](src/dev/fixtures.ts). En desarrollo y con `?debug`, `window.__desbordes()` lista lo que se sale por los lados. La lista de comprobación de móvil está en [docs/PLAN.md](docs/PLAN.md).
@@ -32,8 +33,9 @@ src/content/  Datos y lore: productos, mejoras, barrios, parroquianos, logros, c
 src/store/    GameStore: bucle a 10 Hz, notifica a ~5 Hz, autoguardado cada 10 s y Encargado cada 2 s.
 src/ui/       React: layout, pestañas, paneles, overlays, tutorial y kit de microinteracciones.
 src/scene/    «Cámara» de la barra en canvas pixel art. Solo lee el estado y nunca lo cambia.
+src/pwa/      App instalable: registro del service worker y su plantilla (el build genera sw.js en vite.config.ts).
 src/sprites/  Sprites 16×16 escritos como texto (cada carácter es un color de PALETTE; '.' es transparente).
-scripts/      Simulador de balance (tsx).
+scripts/      Simulador de balance y generador de iconos (tsx).
 tests/engine/ Tests del motor y de los sprites.
 ```
 

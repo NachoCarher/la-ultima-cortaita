@@ -29,6 +29,11 @@ Proyecto personal, en español, para público sevillano y español. Se juega en 
 | Tipografía de cifras | Pixel (Silkscreen) solo en la Caja. El resto de cifras en Inter con `.num`. El pixel se queda para la Caja, los sellos («Nv 12», «Liberado») y los títulos decorativos. |
 | Calendario en móvil | Franja fina bajo los KPI. Al tocarla se abre el calendario completo. |
 | App móvil | PWA después de la fase 2. Sin envoltorio nativo por ahora: riesgo de rechazo en iOS por la guía 4.2 (ver evaluación). |
+| Icono (fase 2b) | El sprite `logo` en pixel nítido sobre la madera de noche. Se genera con `npm run icons`. |
+| Nombre en la pantalla de inicio (fase 2b) | «Cortaita». |
+| Versión nueva (fase 2b) | Si se encuentra al abrir el juego, antes de tocar nada, se aplica sola (salvo con el informe de ausencia en pantalla). Si llega con la partida ya empezada, aviso «Hay versión nueva del bar» con botón «Actualizar», que guarda antes de recargar. |
+| Sugerir instalar (fase 2b) | Una sola vez, en el móvil, tras liberar Triana, con Er Manolo. Además, siempre en Ajustes. |
+| Partida en el iPhone (fase 2b) | La app instalada no comparte la partida con Safari: el aviso y Ajustes dicen que se exporta antes y se importa dentro. Dentro de la app, Ajustes lo recuerda. |
 | Sala | Camareros y PDA pasan a Mejoras → **Sala**. Se migra lo que el Encargado tenía marcado. |
 | Cuota y 51 % | Misma fórmula, contada como pulso «tú vs Brunchify», con lo que falta en €/s. El porcentaje pasa a detalle. |
 | Parroquianos | Rehechos para que sean icónicos y divertidos: caricatura exagerada, igual de altos que los clientes, sprite propio, sitio y objeto fijos, y nombre y frase al tocarlos. |
@@ -88,7 +93,7 @@ Añadidas tras la evaluación de game-trend:
 | # | Nota | Causa encontrada | Fase |
 |---|---|---|---|
 | 25 | Muros de progreso: hasta 6 h seguidas sin poder comprar nada estando conectado | Medido con `npm run simulate` (perfil de oficina) | 0 (medir) y 8 (arreglar) |
-| 26 | El juego no se puede instalar en el móvil ni jugar sin conexión | No hay manifest ni service worker | 2b |
+| 26 | El juego no se puede instalar en el móvil ni jugar sin conexión | No hay manifest ni service worker | 2b ✅ (falta probarla en un iPhone) |
 | 27 | No hay nada que compartir con los amigos | No existe ningún resultado compartible | 4 |
 
 ## Ritmo y Solera
@@ -224,13 +229,22 @@ Hay que revisar también el teletipo y los toasts.
 
 ### Fase 2b · PWA instalable — nota 26
 
-- [ ] `manifest.webmanifest` con nombre, colores de la paleta e iconos pixel art (192, 512 y *maskable*).
-- [ ] *Service worker* que precachea el build para jugar sin conexión. La partida ya vive en `localStorage`.
+- [x] `manifest.webmanifest` con nombre, colores de la paleta e iconos pixel art (192, 512 y *maskable*).
+- [x] *Service worker* que precachea el build para jugar sin conexión. La partida ya vive en `localStorage`.
   - Que funcione con `base: './'` en GitHub Pages.
   - Que una versión nueva se active sin dejar al jugador en una versión vieja: aviso «hay versión nueva» o recarga al volver.
-- [ ] Pantalla completa en el iPhone: `apple-mobile-web-app-*`, `viewport-fit=cover` y zonas seguras (`env(safe-area-inset-*)`) en el header y la navegación inferior.
-- [ ] En Ajustes, una nota corta de cómo instalarlo («Compartir → Añadir a pantalla de inicio»).
-- [ ] Sin dependencias nuevas: el *service worker* se escribe a mano o con lo que Vite ya ofrece. Si hiciera falta un plugin, se pregunta antes.
+- [x] Pantalla completa en el iPhone: `apple-mobile-web-app-*`, `viewport-fit=cover` y zonas seguras (`env(safe-area-inset-*)`) en el header y la navegación inferior.
+- [x] En Ajustes, una nota corta de cómo instalarlo («Compartir → Añadir a pantalla de inicio»).
+- [x] Sin dependencias nuevas: el *service worker* se escribe a mano o con lo que Vite ya ofrece. Si hiciera falta un plugin, se pregunta antes.
+
+> **Hecha** en la rama `fase-2b-pwa`, **a falta de probarla en un iPhone** («Hecho cuando» sigue pendiente hasta entonces). Comprobada con `vite preview`: se instala el *service worker*, abre sin servidor (también con `?debug`) y una versión nueva sustituye a la vieja.
+> Cambios sobre lo previsto:
+> - El *service worker* lo genera un plugin de Vite de pocas líneas en [vite.config.ts](../vite.config.ts) a partir de [sw.template.js](../src/pwa/sw.template.js). La versión es un hash del build.
+> - Solo se precachean las fuentes del alfabeto latino. Las demás (cirílico, griego…) se guardan la primera vez que el navegador las pide.
+> - Al buscar en la caché se ignora `Vary`: los scripts de módulo mandan `Origin` y, sin eso, no cargaba nada sin conexión.
+> - Los iconos son PNG generados por [scripts/icons.ts](../scripts/icons.ts), sin dependencias.
+> - Además de la nota, en Android/Chrome hay botón «Instalar» (el diálogo del propio navegador), y dentro de la app instalada Ajustes dice «App instalada».
+> - Si otra pestaña activa la versión nueva, esta enseña el aviso «Actualizar» (sus ficheros viejos ya no están guardados).
 
 **Hecho cuando** se instala en el iPhone desde Safari, abre a pantalla completa sin solaparse con la isla dinámica y carga en modo avión.
 

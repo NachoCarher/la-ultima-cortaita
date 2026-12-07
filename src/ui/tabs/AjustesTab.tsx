@@ -3,6 +3,7 @@ import { offlineCap } from '../../engine/offline';
 import { useGame } from '../../store/useGame';
 import { PressButton } from '../kit/PressButton';
 import { Card } from '../kit/Primitives';
+import { installHowTo, IOS_SAVE_NOTE, isIOS, isStandalone, promptInstall, usePwa } from '../../pwa/register';
 
 export function AjustesTab() {
   const g = useGame();
@@ -58,6 +59,7 @@ export function AjustesTab() {
           {msg && <p className={`mt-1 text-[11.5px] ${msg.ok ? 'text-olive' : 'text-bad'}`}>{msg.text}</p>}
         </Card>
         <div className="space-y-3">
+          <InstallCard />
           <Card title="Cómo se juega">
             <ul className="space-y-1.5 text-[12px] leading-snug text-ink-2">
               <li>· El bar factura solo. Tú decides en qué se invierte. El «+… €/s» verde de cada botón es el beneficio extra que deja cada segundo.</li>
@@ -100,5 +102,37 @@ export function AjustesTab() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Cómo instalar el juego como una app, y el aviso de que en iPhone la app guarda su propia partida. */
+function InstallCard() {
+  const pwa = usePwa();
+  if (isStandalone()) {
+    return (
+      <Card title="App instalada">
+        <p className="text-[12px] text-ink-3">Ya la tienes en la pantalla de inicio: se abre a pantalla completa y funciona sin cobertura.</p>
+        {isIOS() && (
+          <p className="mt-1.5 text-[12px] text-ink-3">
+            <b className="text-ink-2">¿Venías jugando en Safari?</b> Allí, exporta la partida en Ajustes y pega aquí el código, en «Guardar y cargar».
+          </p>
+        )}
+      </Card>
+    );
+  }
+  return (
+    <Card title="Instalar en el móvil">
+      <p className="text-[12px] text-ink-3">Se abre como una app, a pantalla completa, y funciona sin cobertura. {pwa.canPrompt ? '' : installHowTo()}</p>
+      {isIOS() && (
+        <p className="mt-1.5 text-[12px] text-ink-3">
+          <b className="text-ink-2">Ojo:</b> {IOS_SAVE_NOTE}
+        </p>
+      )}
+      {pwa.canPrompt && (
+        <PressButton variant="olive" className="mt-2" onPress={() => void promptInstall()}>
+          Instalar
+        </PressButton>
+      )}
+    </Card>
   );
 }
