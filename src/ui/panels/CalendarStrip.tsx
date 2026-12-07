@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { EVENT_LABEL, FRANJAS } from '../../engine/calendar';
+import { EVENT_LABEL, fechaCorta, FRANJAS } from '../../engine/calendar';
 import { eventoActual, opcionElegida } from '../../engine/eventos';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
@@ -11,7 +11,7 @@ import { EVENT_CHIP, SKY } from './sky';
  * Franja fina del calendario bajo los KPI, para pantallas sin columna lateral.
  * Dice en qué franja, jornada, quincena y evento estás; al tocarla abre el calendario completo.
  */
-export function CalendarStrip() {
+export function CalendarStrip({ enTarjeta = false, className = '' }: { enTarjeta?: boolean; className?: string }) {
   const g = useGame();
   const cal = g.cal;
   const [open, setOpen] = useState(false);
@@ -22,22 +22,29 @@ export function CalendarStrip() {
   const elegida = opcionElegida(g.state, cal);
 
   return (
-    <div className="shrink-0 px-3 pt-1.5 md:px-4">
+    <div className={enTarjeta ? `min-w-0 ${className}` : 'shrink-0 px-3 pt-1.5 md:px-4'}>
       <button
         data-kpi="calendario"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={`Calendario: ${FRANJAS[cal.franjaIndex].label}, jornada ${cal.j + 1}, ${cal.label}${events.length ? `, ${events.map((e) => EVENT_LABEL[e]).join(', ')}` : ''}${evento ? (elegida ? `, el bar ha elegido ${elegida.opcion.nombre}` : ', elige qué hace el bar') : ''}. Abrir el calendario completo.`}
-        className="card press block w-full rounded-[7px] px-2.5 py-1.5 text-left"
+        className={`card press block w-full rounded-[7px] px-2.5 py-1.5 text-left ${enTarjeta ? 'h-full' : ''}`}
       >
         <span className="flex items-center gap-2">
           <PixelSprite name={SKY[cal.franjaIndex].sprite} size={16} className="shrink-0" />
           <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11.5px] leading-tight">
             <span className="font-semibold text-ink">{FRANJAS[cal.franjaIndex].label}</span>
             <span className="text-ink-4">·</span>
-            <span className="text-ink-2">Jornada {cal.j + 1}</span>
-            <span className="text-ink-4">·</span>
-            <span className="text-ink-3">{cal.label}</span>
+            {/* en la tarjeta no cabe la fecha larga: la quincena en corto y sin jornada */}
+            {enTarjeta ? (
+              <span className="text-ink-3">{fechaCorta(cal)}</span>
+            ) : (
+              <>
+                <span className="text-ink-2">Jornada {cal.j + 1}</span>
+                <span className="text-ink-4">·</span>
+                <span className="text-ink-3">{cal.label}</span>
+              </>
+            )}
             {events.map((e) => (
               <span key={e} className={EVENT_CHIP}>
                 {EVENT_LABEL[e]}

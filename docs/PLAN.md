@@ -557,6 +557,8 @@ Tras mergear la fase 9, en el iPhone 13 seguía faltando sitio y tirar en el vas
   - La racha va en una chapita (×N) y el enfriamiento en un aro.
 - [x] Se quita lo de aprender a tirar en el vaso (`conBotonGrifo`, la opción de Ajustes y el aviso de Er Manolo). En tableta y escritorio vuelve el botón de siempre.
 - [x] **Cabecera en una línea** (nota 35).
+- [x] **Calendario dentro de los KPI desplegados (móvil)**: es una tarjeta más de la rejilla. Con un número impar de tarjetas ocupa el hueco de abajo a la derecha, y si no, va a lo ancho. Lleva la quincena en corto y sin jornada, y desaparece la franja aparte.
+- [x] La chapita de la racha va en una línea, centrada encima de «Tirar», sin taparlo.
 - [ ] Prueba en un iPhone real antes de mergear.
 
 > **Hecha** en la rama `fase-9b-grifo-en-la-barra`, a falta del iPhone.

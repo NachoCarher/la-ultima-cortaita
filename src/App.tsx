@@ -122,7 +122,8 @@ export default function App() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Header />
         <KpiStrip plegable={movil} abierto={kpiAbierto} onToggle={toggleKpi} />
-        {!wide && hasFeature(s, 'calendario') && (!movil || kpiAbierto) && <CalendarStrip />}
+        {/* en móvil el calendario va dentro de los KPI desplegados (o resumido en su línea) */}
+        {!wide && !movil && hasFeature(s, 'calendario') && <CalendarStrip />}
         <div className="flex min-h-0 flex-1 gap-3 px-3 pb-2 pt-3 md:px-4">
           <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pr-1" key={tab}>
             <div className="animate-fade-in">
