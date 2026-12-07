@@ -3,16 +3,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { PixelSprite } from '../../sprites/PixelSprite';
+import { game } from '../../store/game';
+import { visible } from '../nav';
 import { TABS, TABS_ABAJO, type TabId } from '../tabs';
 
 const PAD = 6;
 const DARK = 'bg-black/70';
-
-/** Primer elemento visible que case con el selector. */
-export function visible(sel: string): HTMLElement | null {
-  for (const el of document.querySelectorAll<HTMLElement>(sel)) if (el.offsetParent !== null) return el;
-  return null;
-}
 
 /**
  * Lo que hay que tocar ahora: el objetivo si está pintado; si no, su pestaña (en móvil, «Más» si va dentro).
@@ -33,10 +29,9 @@ interface Hole {
   height: number;
 }
 
-export function Foco({ sel, tab, children, onSkip }: { sel: string; tab?: TabId; children: (via?: TabId) => ReactNode; onSkip: () => void }) {
+export function Foco({ sel, tab, children }: { sel: string; tab?: TabId; children: (via?: TabId) => ReactNode }) {
   const [hole, setHole] = useState<Hole | null>(null);
   const [via, setVia] = useState<TabId | undefined>();
-  const [armed, setArmed] = useState(false);
   const cur = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -75,7 +70,7 @@ export function Foco({ sel, tab, children, onSkip }: { sel: string; tab?: TabId;
       {block({ top: bottom, left: 0, right: 0, bottom: 0 })}
       {block({ top: hole.top, left: 0, width: Math.max(0, hole.left), height: hole.height })}
       {block({ top: hole.top, left: right, right: 0, height: hole.height })}
-      <div className="absolute rounded-[8px] ring-2 ring-gold shadow-[0_0_18px_2px_rgb(236_199_108/0.45)]" style={hole} />
+      <div className="absolute rounded-[8px] ring-2 ring-gold shadow-[0_0_18px_2px_color-mix(in_srgb,var(--color-gold)_45%,transparent)]" style={hole} />
       <div
         className="pointer-events-auto absolute left-3 right-3 mx-auto max-w-[360px] rounded-[8px] border border-gold-2/60 bg-surface p-2.5 shadow-2xl shadow-black/60"
         style={arriba ? { bottom: vh - hole.top + 10 } : { top: bottom + 10 }}
@@ -90,23 +85,33 @@ export function Foco({ sel, tab, children, onSkip }: { sel: string; tab?: TabId;
           </div>
         </div>
         <div className="mt-1.5 text-right">
-          <button
-            type="button"
-            onClick={() => {
-              if (!armed) {
-                setArmed(true);
-                setTimeout(() => setArmed(false), 4000);
-                return;
-              }
-              onSkip();
-            }}
-            className="text-[11px] text-ink-4 underline-offset-2 hover:text-ink-2 hover:underline"
-          >
-            {armed ? '¿Seguro? Pulsa otra vez para saltarlo' : 'Saltar tutorial'}
-          </button>
+          <SaltarTutorial />
         </div>
       </div>
     </div>,
     document.body,
+  );
+}
+
+/** «Saltar tutorial», con confirmación: el primer toque pregunta y el segundo lo salta. */
+export function SaltarTutorial() {
+  const [armed, setArmed] = useState(false);
+  const desarmar = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(desarmar.current), []);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        if (!armed) {
+          setArmed(true);
+          desarmar.current = setTimeout(() => setArmed(false), 4000);
+          return;
+        }
+        game.tutorialDone();
+      }}
+      className="text-[11px] text-ink-4 underline-offset-2 hover:text-ink-2 hover:underline"
+    >
+      {armed ? '¿Seguro? Pulsa otra vez para saltarlo' : 'Saltar tutorial'}
+    </button>
   );
 }

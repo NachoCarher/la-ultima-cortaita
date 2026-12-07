@@ -36,3 +36,18 @@ describe('secciones nuevas como tarjeta (v6)', () => {
     expect(again.uiSeen).not.toContain('datos');
   });
 });
+
+describe('foco del tutorial', () => {
+  it('las comandas de comprar no ponen foco hasta que llega la caja (hay que poder tirar cortaitas)', async () => {
+    const { STEPS } = await import('../../src/ui/tutorial/steps');
+    const s = createInitialState();
+    const compras = STEPS.filter((st) => st.alcanza);
+    expect(compras.map((st) => st.id)).toEqual(['receta', 'carta', 'fogones', 'sala']);
+    s.cash = 0;
+    for (const st of compras) expect(st.alcanza!(s)).toBe(false);
+    s.cash = 1e9;
+    for (const st of compras) expect(st.alcanza!(s)).toBe(true);
+    // y las de esperar no llevan foco
+    expect(STEPS.filter((st) => st.espera).map((st) => st.id)).toEqual(['cuello', 'cuota']);
+  });
+});

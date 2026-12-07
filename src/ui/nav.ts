@@ -20,6 +20,12 @@ function unspot() {
   spotted = null;
 }
 
+/** Primer elemento pintado (no oculto) que case con el selector. */
+export function visible(sel: string): HTMLElement | null {
+  for (const el of document.querySelectorAll<HTMLElement>(sel)) if (el.offsetParent !== null) return el;
+  return null;
+}
+
 /** Cambia de pestaña desde fuera de App. */
 export function goToTab(t: TabId) {
   goTab?.(t);
@@ -34,7 +40,7 @@ export function senalar(selector: string, tab?: TabId) {
   unspot();
   let tries = 20;
   const find = () => {
-    const el = [...document.querySelectorAll<HTMLElement>(selector)].find((x) => x.offsetParent !== null);
+    const el = visible(selector);
     if (!el) {
       if (--tries > 0) requestAnimationFrame(find);
       return;

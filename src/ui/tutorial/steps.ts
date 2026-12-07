@@ -1,5 +1,6 @@
 // Tutorial de arranque: las "comandas del aprendiz" que va dictando Er Manolo.
 // Cada paso se cumple jugando (no hay que pulsar "siguiente") y señala dónde hacerlo.
+import { recipeCost, unlockCost, upgradeCost } from '../../engine/actions';
 import { SHARE_TO_WIN } from '../../engine/economy';
 import { money, pct } from '../../engine/format';
 import { PRIMERA_SOLERA, SOLERA_POR_PUNTO } from '../../engine/solera';
@@ -19,6 +20,8 @@ export interface Step {
   tab?: TabId;
   /** comanda de esperar (no de tocar): sin foco, se señala y ya */
   espera?: boolean;
+  /** comanda de comprar: hasta que llega la caja es de esperar (sin foco, que hay que poder tirar cortaitas) */
+  alcanza?: (s: GameState) => boolean;
   done: (s: GameState, f: Flows) => boolean;
 }
 
@@ -26,8 +29,8 @@ export const STEPS: Step[] = [
   {
     id: 'tirar',
     goal: 'En el grifo, tira tu primera cortaita',
-    say: '¡Bienvenío, niño! Yo soy Er Manolo, de esta esquina desde el 82. Lo primero: mantén pulsado el botón «Mantén pa’ tirar» (o la barra espaciadora) y suelta cuando la espuma llegue a la franja dorada del vaso.',
-    sayTouch: '¡Bienvenío, niño! Yo soy Er Manolo, de esta esquina desde el 82. Lo primero: mantén el dedo en el botón «Mantén pa’ tirar» y suéltalo cuando la espuma llegue a la franja dorada del vaso.',
+    say: '¡Bienvenío, niño! Yo soy Er Manolo, de esta esquina desde el 82. Lo primero: mantén pulsado el grifo (o la barra espaciadora) y suelta cuando la espuma llegue a la franja dorada del vaso.',
+    sayTouch: '¡Bienvenío, niño! Yo soy Er Manolo, de esta esquina desde el 82. Lo primero: mantén el dedo en el grifo y suéltalo cuando la espuma llegue a la franja dorada del vaso.',
     target: '[data-tuto="grifo"]',
     done: (s) => s.stats.pours >= 1,
   },
@@ -44,6 +47,7 @@ export const STEPS: Step[] = [
     say: 'Con lo que vayas haciendo, mejora la receta (botón «Mejorar» de la Cortaita): se cobra más y se pide más. Eso sí, también gasta más género. El «+… €/s» verde del botón es el beneficio extra que te deja cada segundo.',
     target: '[data-tuto="receta-cortaita"]',
     tab: 'barra',
+    alcanza: (s) => s.cash >= recipeCost(s, 'cortaita', 1),
     done: (s) => s.products.cortaita.recipe >= 1,
   },
   {
@@ -52,6 +56,7 @@ export const STEPS: Step[] = [
     say: 'Una cortaita sin tapa es como Sevilla sin Giralda. Pon la Tostá de manteca colorá en la carta.',
     target: '[data-tuto="carta-tosta"]',
     tab: 'barra',
+    alcanza: (s) => s.cash >= unlockCost(s, 'tosta'),
     done: (s) => s.products.tosta.unlocked,
   },
   {
@@ -60,6 +65,7 @@ export const STEPS: Step[] = [
     say: '¡Ojú! Sin fogones no sale ni una tapa. Vete a Mejoras, apartado Cocina, y compra unos.',
     target: '[data-tuto="up-fogones"]',
     tab: 'mejoras',
+    alcanza: (s) => s.cash >= upgradeCost(s, 'fogones', 1),
     done: (s) => (s.upgrades.fogones ?? 0) >= 1,
   },
   {
@@ -76,6 +82,7 @@ export const STEPS: Step[] = [
     say: 'Tú solo no puedes con todo. Lo que sale de la barra y la cocina hay que llevarlo a las mesas: eso es la sala. Ahora el único camarero eres tú: en Mejoras, apartado Sala, contrata otro.',
     target: '[data-tuto="up-camareros"]',
     tab: 'mejoras',
+    alcanza: (s) => s.cash >= upgradeCost(s, 'camareros', 1),
     // se empieza con un camarero (tú): el paso pide uno más
     done: (s) => (s.upgrades.camareros ?? 0) >= 2 || (s.upgrades.pda ?? 0) >= 1,
   },

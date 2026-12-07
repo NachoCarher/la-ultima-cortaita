@@ -16,11 +16,11 @@ const MAX_FILL = 1.12;
 /** grosor visual de la espuma (fracción del vaso) */
 const FOAM = 0.11;
 
-const VERDICT: Record<PourQuality, { text: string; cls: string; float: FloatVariant }> = {
-  perfecta: { text: '¡De libro!', cls: 'text-gold', float: 'gold' },
-  buena: { text: 'Buena, pero no de libro', cls: 'text-ink-2', float: 'muted' },
-  corta: { text: 'Le falta espuma', cls: 'text-ink-3', float: 'muted' },
-  pasada: { text: 'Pa’l cuñao', cls: 'text-bad', float: 'bad' },
+const VERDICT: Record<PourQuality, { text: string; float: FloatVariant }> = {
+  perfecta: { text: '¡De libro!', float: 'gold' },
+  buena: { text: 'Buena, pero no de libro', float: 'muted' },
+  corta: { text: 'Le falta espuma', float: 'muted' },
+  pasada: { text: 'Pa’l cuñao', float: 'bad' },
 };
 
 const RACHA_TIP = 'Racha: cortaitas de libro seguidas. Cada una te da +1 % de ingresos durante un minuto (hasta +25 %). Una buena no la rompe; si te quedas corto o te pasas, se acaba.';
@@ -29,7 +29,6 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
   const g = useGame();
   const s = g.state;
   const [fill, setFill] = useState(0);
-  const [verdict, setVerdict] = useState<PourQuality | null>(null);
   const holding = useRef(false);
   const start = useRef(0);
   const raf = useRef(0);
@@ -54,7 +53,6 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
     if (holding.current || game.state.time < game.state.pour.readyAt) return;
     holding.current = true;
     sceneBus.holding = true;
-    setVerdict(null);
     start.current = performance.now();
     raf.current = requestAnimationFrame(tickFill);
   }, [tickFill]);
@@ -67,7 +65,6 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
     const f = fillRef.current;
     const res = game.pour(f);
     if (res) {
-      setVerdict(res.quality);
       const el = glassRef.current;
       const txt = `+${fmt(res.amount, true)} €`;
       const perfect = res.quality === 'perfecta';
@@ -159,6 +156,8 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
       ref={glassRef}
       data-tuto={boton ? undefined : 'grifo'}
       role="button"
+      // sin botón, el vaso es el control: se llega con el tabulador y se tira con la barra espaciadora
+      tabIndex={boton ? -1 : 0}
       aria-label={ready ? 'Vaso: mantén pulsado para tirar una cortaita y suelta con dos deos de espuma' : 'Vaso en el lavavajillas'}
       aria-disabled={!ready}
       {...pointer}
@@ -199,6 +198,12 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
         )}
       </div>
       {overflow && <div className="absolute -left-1 top-0 h-full w-[2px] bg-[#f6f0e0]/60" />}
+      {/* el vaso vuelve del lavavajillas: se llena una rayita bajo él */}
+      {!ready && (
+        <div className="absolute inset-x-[12%] -bottom-[5px] h-[2px] rounded-full bg-line">
+          <div className="h-full rounded-full bg-olive" style={{ width: `${(1 - cooldownLeft / POUR_COOLDOWN) * 100}%` }} />
+        </div>
+      )}
     </div>
   );
 
@@ -221,7 +226,7 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
     </button>
   );
 
-  // Sin botón: el estado en texto, junto al vaso, con el enfriamiento en una rayita
+  // Sin botón: el estado en texto, junto al vaso (el enfriamiento se ve en el propio vaso)
   const leyenda = aviso ? (
     <div className="flex min-w-0 flex-1 items-center gap-2 rounded-[6px] border border-gold-2/60 bg-surface-3 px-2 py-1">
       <PixelSprite name="p_manolo" size={24} className="shrink-0" />
@@ -231,12 +236,9 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
       </button>
     </div>
   ) : (
-    <div className="relative min-w-0 flex-1 pb-1.5">
+    <div className="min-w-0 flex-1">
       <div className="text-[12.5px] font-semibold leading-tight text-ink">{estado}</div>
       <div className="text-[11px] leading-tight text-ink-3">{pista}</div>
-      <div className="absolute inset-x-0 bottom-0 h-[2px] bg-line">
-        <div className="h-full bg-olive" style={{ width: `${ready ? 100 : (1 - cooldownLeft / POUR_COOLDOWN) * 100}%` }} />
-      </div>
     </div>
   );
 
@@ -256,10 +258,7 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
       <div className="pl-1 pt-1">{glass}</div>
       <div className="min-w-0 flex-1 space-y-2">
         {boton ? button : leyenda}
-        <div className="flex items-center justify-between text-[11.5px]">
-          <span className={`font-semibold transition-opacity ${verdict ? `opacity-100 ${VERDICT[verdict].cls}` : 'opacity-0'}`}>{verdict ? VERDICT[verdict].text : '·'}</span>
-          {racha}
-        </div>
+        <div className="text-right text-[11.5px]">{racha}</div>
       </div>
     </div>
   );

@@ -6,7 +6,7 @@ import { game } from '../../store/game';
 import { useGame } from '../../store/useGame';
 import { TOUCH } from '../kit/touch';
 import type { TabId } from '../tabs';
-import { Foco, objetivo } from './Foco';
+import { Foco, objetivo, SaltarTutorial } from './Foco';
 import { FINAL_SAY, SECTION_TIPS, STEPS } from './steps';
 import { FEATURE_INFO, type Feature } from '../../engine/reveal';
 import { goToTab, senalar } from '../nav';
@@ -63,17 +63,17 @@ export function Tutorial() {
   const cur = !t.done && step < STEPS.length ? STEPS[step] : null;
   // antes de nada, la bienvenida del barrio: se lee y se le da a «Al lío»
   const intro = s.seenBarrioIntro !== s.barrio * 100 + s.season;
-  const foco = !!cur && !cur.espera && !min;
+  const foco = !!cur && !cur.espera && (cur.alcanza?.(s) ?? true) && !min;
   useSpotlight(cur && !min && !foco ? cur.target : null, cur?.tab);
   if (t.done) return null;
   const finished = step >= STEPS.length;
   const say = finished ? FINAL_SAY : TOUCH ? (cur!.sayTouch ?? cur!.say) : cur!.say;
   const focoEl = !foco ? null : intro ? (
-    <Foco sel='[data-tuto="intro"]' onSkip={() => game.tutorialDone()}>
+    <Foco sel='[data-tuto="intro"]'>
       {() => <p>Lee lo que pasa en el barrio y dale a «Al lío».</p>}
     </Foco>
   ) : (
-    <Foco sel={cur!.target} tab={cur!.tab} onSkip={() => game.tutorialDone()}>
+    <Foco sel={cur!.target} tab={cur!.tab}>
       {(via) => (
         <>
           <p className="font-semibold text-ink">{cur!.goal}</p>
@@ -124,9 +124,7 @@ export function Tutorial() {
           })}
         </ol>
         <div className="flex items-center justify-between pt-0.5">
-          <button type="button" onClick={() => game.tutorialDone()} className="text-[11px] text-ink-4 underline-offset-2 hover:text-ink-2 hover:underline">
-            Saltar tutorial
-          </button>
+          <SaltarTutorial />
           {finished && (
             <button
               type="button"

@@ -8,6 +8,7 @@ import { Sparkline } from '../kit/Charts';
 import { ProgressBar } from '../kit/ProgressBar';
 import { Stars, Tip, TIP_MARK } from '../kit/Primitives';
 import type { ReactNode } from 'react';
+import { fechaCorta } from '../../engine/calendar';
 import { eventoActual, opcionElegida } from '../../engine/eventos';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { SKY } from '../panels/sky';
@@ -73,7 +74,7 @@ function KpiLinea({ onOpen }: { onOpen: () => void }) {
         {hasFeature(s, 'calendario') && (
           <span data-kpi="calendario" className="flex shrink-0 items-center gap-1 text-[11px] text-ink-2">
             <PixelSprite name={SKY[cal.franjaIndex].sprite} size={16} />
-            <span className="num">J{cal.j + 1}</span>
+            <span className="whitespace-nowrap">{fechaCorta(cal)}</span>
             {elige && <span className="rounded-[3px] bg-gold/20 px-1 text-[10px] font-semibold text-gold">Elige</span>}
           </span>
         )}

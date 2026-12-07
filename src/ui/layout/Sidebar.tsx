@@ -62,8 +62,10 @@ export function BottomNav({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => voi
   const abajo = tabs.filter((t) => TABS_ABAJO.includes(t.id));
   const resto = tabs.filter((t) => !TABS_ABAJO.includes(t.id));
   const fresh = (t: (typeof tabs)[number]) => !!t.feature && !g.state.uiSeen.includes(t.feature);
+  /** Punto de aviso de una pestaña: dorado si es nueva o urge, verde si hay algo que hacer. */
+  const aviso = (t: (typeof tabs)[number]) => (fresh(t) ? 'alert' : hints[t.id]);
   // el punto de «Más» es el más urgente de lo que lleva dentro
-  const restoHints = resto.map((t) => (fresh(t) ? 'alert' : hints[t.id]));
+  const restoHints = resto.map(aviso);
   const masHint = restoHints.includes('alert') ? 'alert' : restoHints.find(Boolean);
   const dentro = resto.some((t) => t.id === tab);
   const item = 'press relative flex flex-1 flex-col items-center gap-0.5 rounded-[5px] py-1 text-[10.5px]';
@@ -74,7 +76,7 @@ export function BottomNav({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => voi
         <button key={t.id} data-tuto={`tab-${t.id}`} onClick={() => onTab(t.id)} className={`${item} ${t.id === tab ? 'bg-surface-2 text-ink' : 'text-ink-3'}`}>
           <PixelSprite name={t.sprite} size={16} />
           <span className="max-w-full truncate">{t.label}</span>
-          {dot(fresh(t) ? 'alert' : hints[t.id], 'right-3 top-1')}
+          {dot(aviso(t), 'right-3 top-1')}
         </button>
       ))}
       {resto.length > 0 && (
@@ -94,7 +96,7 @@ export function BottomNav({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => voi
         <Sheet title="Más" lado="derecha" onClose={() => setMas(false)}>
           <ul className="space-y-1">
             {resto.map((t) => {
-              const h = fresh(t) ? 'alert' : hints[t.id];
+              const h = aviso(t);
               return (
                 <li key={t.id}>
                   <button
