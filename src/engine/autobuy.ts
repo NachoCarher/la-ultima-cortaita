@@ -6,14 +6,9 @@ import type { Calendar } from './calendar';
 import { computeFlows, isOffered } from './economy';
 import { collectMods } from './mods';
 import type { GameEvent, GameState, Limiter, ProductId, UpgradeCategory } from './types';
-import { crl } from './util';
 
 export type AutoCat = UpgradeCategory | 'recetas';
 export const AUTO_CATS: AutoCat[] = ['barra', 'cocina', 'aforo', 'sala', 'clientela', 'equipo', 'recetas'];
-
-export function hasEncargado(s: GameState) {
-  return (s.upgrades.encargado ?? 0) > 0 || crl(s, 'encargadoFijo') > 0;
-}
 
 type Candidate = { kind: 'up' | 'recipe' | 'unlock' | 'bundle'; id: string; cost: number; delta: number; ids?: string[] };
 

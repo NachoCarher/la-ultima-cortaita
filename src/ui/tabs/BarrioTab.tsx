@@ -2,8 +2,8 @@ import { BARRIOS } from '../../content/barrios';
 import { PRODUCT_MAP } from '../../content/products';
 import { JORNADA } from '../../engine/calendar';
 import { SHARE_TO_WIN } from '../../engine/economy';
-import { duration, money, pct } from '../../engine/format';
-import { activeTwists, aceiteChangeCost, cropGrowTime, cropProgress, CROPS, isDerbiDay, type TwistId } from '../../engine/twists';
+import { dec, duration, pct } from '../../engine/format';
+import { activeTwists, cropGrowTime, cropProgress, CROPS, canteEfecto, cuadroLevels, isDerbiDay, velaEfecto, type TwistId } from '../../engine/twists';
 import { hasP } from '../../engine/util';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
@@ -71,28 +71,27 @@ function TwistPanel({ t }: { t: TwistId }) {
   const s = g.state;
   const cal = g.cal;
   switch (t) {
-    case 'freidora': {
-      const a = s.twist.aceite;
-      const cost = aceiteChangeCost(g.flows);
+    case 'cante': {
+      const c = cuadroLevels(s);
+      const e = canteEfecto(s);
+      const noche = cal.franja === 'noche';
+      const vela = pct(velaEfecto(s) - 1);
       return (
-        <Card title={<><PixelSprite name="freidora" size={16} /> La freidora</>}>
-          <div className="flex items-center justify-between text-[12px]">
-            <span className="text-ink-2">Aceite</span>
-            <span className={`num ${a > 0.75 ? 'text-olive' : a < 0.35 ? 'text-bad' : 'text-ink-2'}`}>
-              {a > 0.75 ? 'Nuevo: +30 % de fritos' : a < 0.15 ? 'Negro como el café: −70 % de fritos' : a < 0.35 ? 'Cansado: −40 % de fritos' : 'Aguanta'}
-            </span>
-          </div>
-          <ProgressBar value={a} tone={a > 0.75 ? 'olive' : a < 0.35 ? 'bad' : 'beer'} height={6} className="mt-1.5" />
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <span className="text-[11.5px] text-ink-3">{hasP(s, 'trianero') ? 'Curro vigila el color del aceite.' : 'Recién cambiado se piden más fritos unos 10 min; pasados 25, se cansa y baja la reputación.'}</span>
-            {a >= 0.99 ? (
-              <span className="pixel shrink-0 rounded-[5px] border border-dashed border-olive-2/60 px-2 py-1 text-[10px] text-olive">Aceite recién cambiado</span>
-            ) : (
-              <PressButton variant="olive" affordable={s.cash >= cost} particles onPress={() => g.changeAceite()} className="shrink-0">
-                Cambiar aceite · <span className="num text-gold">{money(cost)}</span>
-              </PressButton>
-            )}
-          </div>
+        <Card title={<><PixelSprite name="guitarra" size={16} /> Noche de cante</>}>
+          <p className="text-[12px] text-ink-2">
+            {!c.total
+              ? 'Contrata un cuadro flamenco en Equipo: de noche llena el bar, aunque ocupa sitio.'
+              : noche
+                ? '¡Hay cante! El cuadro está actuando esta noche.'
+                : 'El cuadro sale cuando cae la noche.'}
+          </p>
+          <ul className="mt-1.5 space-y-0.5 text-[11.5px] text-ink-3">
+            <li>Cantaor (nivel {c.cantaor}): +{dec(e.rep)} de reputación de noche.</li>
+            <li>Guitarrista (nivel {c.guitarrista}): +{pct(e.bebida - 1)} de demanda de bebida de noche.</li>
+            <li>Bailaora (nivel {c.bailaora}): +{pct(e.clientes - 1)} de clientes de noche.</li>
+            <li>El tablao ocupa {pct(1 - e.aforo)} del aforo mientras actúan.</li>
+          </ul>
+          <p className="mt-1.5 text-[11.5px] text-ink-3">{cal.events.includes('vela') ? `Es la Velá de Santa Ana: +${vela} de clientes y de fritos.` : `En julio llega la Velá de Santa Ana: +${vela} de clientes y de fritos.`}</p>
         </Card>
       );
     }

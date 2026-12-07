@@ -1,11 +1,12 @@
 import { CATEGORY_LABEL } from '../../content/upgrades';
-import { AUTO_CATS, hasEncargado, type AutoCat } from '../../engine/autobuy';
+import { AUTO_CATS, type AutoCat } from '../../engine/autobuy';
 import { useGame } from '../../store/useGame';
 import { Card } from '../kit/Primitives';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { BuyAmount } from './BarraTab';
 import { visibleUpgrades } from './visibleUpgrades';
 import { UpgradeRow } from './UpgradeRow';
+import { hasEncargado } from '../../engine/util';
 
 const AUTO_LABEL: Record<AutoCat, string> = { ...CATEGORY_LABEL, recetas: 'Recetas y carta' };
 

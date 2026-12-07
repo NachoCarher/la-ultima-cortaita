@@ -1,4 +1,23 @@
 import type { UpgradeCategory, UpgradeDef } from '../engine/types';
+import { dec, pct } from '../engine/format';
+
+/**
+ * Noche de cante (Triana; El Salvador a medias): lo que da cada nivel de cada artista, solo de noche.
+ * El motor (engine/twists.ts) y los textos leen estos números.
+ */
+export const CANTE = {
+  /** reputación por nivel de cantaor */
+  cantaor: 0.06,
+  /** demanda de bebida por nivel de guitarrista */
+  guitarrista: 0.08,
+  /** clientes por nivel de bailaora */
+  bailaora: 0.06,
+  /** aforo que ocupa cada nivel de cualquier artista */
+  aforo: 0.015,
+  /** el tablao nunca se come más de esto del aforo */
+  aforoMin: 0.6,
+};
+
 
 export const UPGRADES: UpgradeDef[] = [
   // ───── Barra ─────
@@ -15,7 +34,7 @@ export const UPGRADES: UpgradeDef[] = [
   { id: 'fogones', name: 'Fogones', category: 'cocina', sprite: 'fogon', station: 'cocina', perLevel: 4, base: 18, growth: 1.14,
     blurb: 'Butano, olla exprés y fe en el puchero.' },
   { id: 'freidora', name: 'Freidora industrial', category: 'cocina', sprite: 'freidora', station: 'cocina', perLevel: 14, base: 700, growth: 1.15,
-    blurb: 'Freír es un arte. Freír a escala industrial es otro arte, pero con extintor.' },
+    blurb: 'Freír es un arte. Freír a escala industrial es otro arte, pero con extintor. Su aceite se gasta: vigílalo aquí mismo.' },
   { id: 'plancha', name: 'Plancha de hierro', category: 'cocina', sprite: 'plancha', station: 'cocina', perLevel: 70, base: 20_000, growth: 1.16,
     blurb: 'Hierro colao de los de antes. Ha visto más serranitos que tú.' },
   { id: 'reformaCocina', name: 'Mejora de cocina', category: 'cocina', sprite: 'reforma', mult: { target: 'cocina', factor: 1.4 }, base: 200_000, growth: 12, maxLevel: 30,
@@ -60,6 +79,13 @@ export const UPGRADES: UpgradeDef[] = [
     blurb: 'En Cuaresma y Semana Santa, +35 % de capacidad por nivel. “¡Al cielo con ella!”' },
   { id: 'caseta', name: 'Caseta de Feria', category: 'barra', sprite: 'farolillo', mult: { target: 'barra', factor: 1 }, base: 1_000_000, growth: 3, maxLevel: 12, onlyBarrio: [7, 10],
     blurb: 'Solo en Feria: +60 % de capacidad de barra y aforo por nivel, pa’ despachar tanto rebujito.' },
+
+  { id: 'cantaor', name: 'Cantaor', category: 'equipo', sprite: 'cantaor', base: 3_000, growth: 2.2, maxLevel: 10, onlyBarrio: [1, 10],
+    blurb: `De noche, +${dec(CANTE.cantaor)} de reputación por nivel. Canta por soleá y se calla cuando quiere.` },
+  { id: 'guitarrista', name: 'Guitarrista', category: 'equipo', sprite: 'guitarra', base: 4_500, growth: 2.2, maxLevel: 10, onlyBarrio: [1, 10],
+    blurb: `De noche, +${pct(CANTE.guitarrista)} de demanda de bebida por nivel. Afina entre cortaita y cortaita.` },
+  { id: 'bailaora', name: 'Bailaora', category: 'equipo', sprite: 'bailaora', base: 6_000, growth: 2.2, maxLevel: 10, onlyBarrio: [1, 10],
+    blurb: `De noche, +${pct(CANTE.bailaora)} de clientes por nivel. Taconea y medio barrio se asoma a la puerta.` },
 
   // ───── Automatización ─────
   { id: 'proveedor', name: 'Automatización de pedidos', category: 'automatizacion', sprite: 'camion', mult: { target: 'coste', factor: 0.92 }, base: 20_000, growth: 6, maxLevel: 10,

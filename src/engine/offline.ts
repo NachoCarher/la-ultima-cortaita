@@ -1,9 +1,10 @@
 // Progreso con la pestaña cerrada: se simula en trozos, con tope.
-import { autobuy, AUTO_CATS, hasEncargado, type AutoCat } from './autobuy';
+import { autobuy, AUTO_CATS, type AutoCat } from './autobuy';
 import { calendar } from './calendar';
 import { tick } from './tick';
 import type { GameEvent, GameState } from './types';
-import { crl, crPer } from './util';
+import { aceiteSinConexion } from './freidora';
+import { crl, crPer, hasEncargado } from './util';
 
 export const BASE_OFFLINE_H = 8;
 
@@ -52,7 +53,9 @@ export function simulateOffline(s: GameState, away: number, capped = true, chunk
   while (left > 0) {
     const dt = Math.min(chunk, left);
     left -= dt;
+    const aceite = s.twist.aceite;
     const { events } = tick(s, dt);
+    aceiteSinConexion(s, aceite);
     sinceBuy += dt;
     if (sinceBuy >= 300 && hasEncargado(s) && cats.size) {
       sinceBuy = 0;

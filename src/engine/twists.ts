@@ -2,13 +2,14 @@
 import { has, JORNADA, type Calendar } from './calendar';
 import type { Mods } from './mods';
 import { rand } from './rng';
+import { CANTE } from '../content/upgrades';
 import { crl, crPer, grantAchievement, grantParroquiano, hasP, mulP, mulPrice } from './util';
 import type { Flows, GameEvent, GameState, ProductId } from './types';
 
-export type TwistId = 'freidora' | 'semanaSanta' | 'huerto' | 'resenas' | 'guiris' | 'derbi' | 'feria' | 'precios' | 'sede';
+export type TwistId = 'cante' | 'semanaSanta' | 'huerto' | 'resenas' | 'guiris' | 'derbi' | 'feria' | 'precios' | 'sede';
 
 const BY_BARRIO: Record<number, TwistId> = {
-  1: 'freidora',
+  1: 'cante',
   2: 'semanaSanta',
   3: 'huerto',
   4: 'resenas',
@@ -57,28 +58,53 @@ export function isFeria(cal: Calendar) {
   return has(cal, 'feria');
 }
 
-export function aceiteChangeCost(flows: Flows) {
-  return Math.max(5, flows.revenue * 20);
+// ───────── Noche de cante (Triana) ─────────
+/** Niveles del cuadro flamenco contratado (y su suma). */
+export function cuadroLevels(s: GameState) {
+  const u = s.upgrades;
+  const c = { cantaor: u.cantaor ?? 0, guitarrista: u.guitarrista ?? 0, bailaora: u.bailaora ?? 0 };
+  return { ...c, total: c.cantaor + c.guitarrista + c.bailaora };
+}
+
+/**
+ * Lo que da el cuadro cuando actúa (de noche), a la intensidad del giro en este barrio:
+ * reputación sumada, y bebida, clientes y aforo como multiplicadores.
+ */
+export function canteEfecto(s: GameState) {
+  const level = twistLevel(s, 'cante');
+  const c = cuadroLevels(s);
+  return {
+    rep: CANTE.cantaor * c.cantaor * level,
+    bebida: 1 + CANTE.guitarrista * c.guitarrista * level,
+    clientes: 1 + CANTE.bailaora * c.bailaora * level,
+    aforo: Math.max(CANTE.aforoMin, 1 - CANTE.aforo * c.total * level),
+  };
+}
+
+/** Lo que dan las fiestas de la Velá de Santa Ana a clientes y fritos, a la intensidad del giro. */
+export const velaEfecto = (s: GameState) => 1 + VELA * twistLevel(s, 'cante');
+const VELA = 0.3;
+
+/** De noche actúa el cuadro: cada artista da lo suyo y todos ocupan aforo. */
+function canteMods(s: GameState, m: Mods) {
+  if (!cuadroLevels(s).total) return;
+  const e = canteEfecto(s);
+  m.repBonus += e.rep;
+  m.kind.bebida *= e.bebida;
+  m.traffic *= e.clientes;
+  m.station.aforo *= e.aforo;
 }
 
 // ───────── Modificadores ─────────
 export function twistMods(s: GameState, cal: Calendar, m: Mods) {
   const t = s.twist;
 
-  const fr = twistLevel(s, 'freidora');
-  if (fr) {
-    if (t.aceite > 0.75) m.fried *= 1 + 0.3 * fr;
-    else if (t.aceite < 0.15) {
-      m.fried *= 1 - 0.7 * fr;
-      m.repBonus -= 1.2 * fr;
-    } else if (t.aceite < 0.35) {
-      m.fried *= 1 - 0.4 * fr;
-      m.repBonus -= 0.8 * fr;
-    }
+  if (twistLevel(s, 'cante')) {
     if (has(cal, 'vela')) {
-      m.traffic *= 1 + 0.3 * fr;
-      m.fried *= 1 + 0.3 * fr;
+      m.traffic *= velaEfecto(s);
+      m.fried *= velaEfecto(s);
     }
+    if (cal.franja === 'noche') canteMods(s, m);
   }
 
   const ss = twistLevel(s, 'semanaSanta');
@@ -166,19 +192,6 @@ export function twistMods(s: GameState, cal: Calendar, m: Mods) {
 // ───────── Lógica por tick ─────────
 export function twistTick(s: GameState, dt: number, flows: Flows, events: GameEvent[]) {
   const t = s.twist;
-
-  const fr = twistLevel(s, 'freidora');
-  if (fr) {
-    t.aceite = Math.max(0, t.aceite - (dt / 2400) * fr);
-    if (t.aceite < 0.3 && crl(s, 'aceiteGranel') > 0) {
-      const cost = aceiteChangeCost(flows);
-      if (s.cash >= cost) {
-        s.cash -= cost;
-        t.aceite = 1;
-        s.stats.aceiteChanges++;
-      }
-    }
-  }
 
   const gu = twistLevel(s, 'guiris');
   if (gu) {

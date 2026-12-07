@@ -7,9 +7,12 @@ import { maxAffordable, milestonesAt, seriesCost } from './costs';
 import { computeFlows, isOffered } from './economy';
 import { collectMods, type Mods } from './mods';
 import { applyPour, scorePour } from './pour';
-import { aceiteChangeCost, harvestCrop, plantCrop } from './twists';
+import { harvestCrop, plantCrop } from './twists';
 import type { Flows, GameEvent, GameState, ProductId } from './types';
 import { crl, crPer } from './util';
+
+// el aceite vive en freidora.ts; el store lo llama, como al resto de acciones, desde aquí
+export { changeAceite } from './freidora';
 
 export const RECIPE_GROWTH = 1.18;
 
@@ -103,15 +106,6 @@ export function setPrice(s: GameState, id: ProductId, mult: number) {
 }
 
 // ───── Giros ─────
-export function changeAceite(s: GameState, flows: Flows): boolean {
-  const cost = aceiteChangeCost(flows);
-  if (s.cash < cost || s.twist.aceite >= 0.99) return false;
-  s.cash -= cost;
-  s.twist.aceite = 1;
-  s.stats.aceiteChanges++;
-  return true;
-}
-
 export function plant(s: GameState, i: number) {
   return plantCrop(s, i);
 }

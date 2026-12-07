@@ -10,8 +10,8 @@ export const BARRIOS: BarrioDef[] = [
     liberatedText: 'El food truck se ha ido. Dicen que a Madrid, “donde valoran la innovación”.',
   },
   {
-    id: 'triana', name: 'Triana', twist: 'La freidora', traffic: 13, rival: 7_500, rent: 0.056,
-    twistBlurb: 'Llega el pescaíto. El aceite se gasta: cámbialo o la clientela lo notará.',
+    id: 'triana', name: 'Triana', twist: 'Noche de cante', traffic: 13, rival: 7_500, rent: 0.056,
+    twistBlurb: 'De noche hay cante: contrata cantaor, guitarrista y bailaora (en Equipo). Llenan el bar, pero el tablao ocupa sitio.',
     lore: 'La otra orilla. República independiente de la cerámica y el cante. Brunchify ha abierto en la calle Betis: “Sardina deconstruida sobre tosta de centeno”.',
     liberatedText: 'Brunchify cierra en Triana. El cartel de “sardina deconstruida” acaba de azulejo en un patio.',
   },
