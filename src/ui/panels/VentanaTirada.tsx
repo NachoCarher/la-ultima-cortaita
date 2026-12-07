@@ -11,7 +11,7 @@ import { PixelSprite } from '../../sprites/PixelSprite';
 import { game } from '../../store/game';
 import { burst, cajaFloat, floatText, flyChip, PALETTES, shake, type FloatVariant } from '../kit/fx';
 import { TOUCH } from '../kit/touch';
-import { apretar, soltar, useTirada, type Cliente } from './tirada';
+import { apretar, hablaManolo, soltar, useTirada, type Cliente } from './tirada';
 
 /** grosor visual de la espuma (fracción del vaso) */
 const FOAM = 0.11;
@@ -133,15 +133,20 @@ export function VentanaTirada() {
       e.preventDefault();
       soltar();
     };
-    // si se pierde el foco con el grifo abierto, se cierra
+    // si se pierde el foco con el grifo abierto, se cierra; y se suelta el dedo donde se suelte
+    // (al empezar tocando la ventana, esta deja de recibir toques mientras llenas)
     const blur = () => soltar();
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
     window.addEventListener('blur', blur);
+    window.addEventListener('pointerup', blur);
+    window.addEventListener('pointercancel', blur);
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
       window.removeEventListener('blur', blur);
+      window.removeEventListener('pointerup', blur);
+      window.removeEventListener('pointercancel', blur);
     };
   }, []);
 
@@ -196,7 +201,7 @@ export function VentanaTirada() {
   const pos = rota ? 1.04 : t.pos;
   const crash = rota ? CRASH_MANOLO[Math.floor(t.n / 3) % CRASH_MANOLO.length] : null;
   const sello = CRASH_SELLO[t.n % CRASH_SELLO.length];
-  const habla = rota && t.n % 3 === 0;
+  const habla = hablaManolo(t);
 
   const titulo =
     t.fase === 'llenando'
@@ -217,11 +222,11 @@ export function VentanaTirada() {
       aria-modal="true"
       aria-label="Tirando una cortaita"
       onPointerDown={(e) => {
-        if (!corriendo) return;
+        if (!corriendo && !final) return;
         e.preventDefault();
         apretar();
       }}
-      className={`fixed inset-0 z-[70] flex flex-col items-center justify-center gap-3 bg-bg/90 px-4 backdrop-blur-[2px] pb-6 animate-fade-in max-md:pb-[92px] ${corriendo ? 'cursor-pointer' : 'pointer-events-none'}`}
+      className={`fixed inset-0 z-[70] flex flex-col items-center justify-center gap-3 bg-bg/90 px-4 backdrop-blur-[2px] pb-6 animate-fade-in max-md:pb-[92px] ${corriendo || final ? 'cursor-pointer' : 'pointer-events-none'}`}
       style={{ touchAction: 'none' }}
     >
       <p className="min-h-[18px] text-center text-[13px] font-semibold leading-tight text-ink" aria-live="polite">
@@ -234,7 +239,7 @@ export function VentanaTirada() {
         style={t.desliza && t.fase !== 'llenando' ? { transform: 'scale(.55) translateY(18%)', opacity: 0.35 } : undefined}
       >
         <div ref={vaso}>
-          <Vaso fill={t.fill} target={t.target} half={t.half} className="h-[min(56dvh,440px)] w-[calc(min(56dvh,440px)*0.68)]" />
+          <Vaso fill={t.fill} target={t.target} half={t.half} className="h-[min(52dvh,440px)] w-[calc(min(52dvh,440px)*0.68)]" />
         </div>
         {/* ¡Clavá!: el sello grande encima del vaso */}
         {t.pour === 'perfecta' && t.fase !== 'llenando' && !rota && (

@@ -65,7 +65,7 @@ describe('tirar y deslizar', () => {
     expect(scoreSlide(s, null, 0.6)).toBe('rota');
   });
 
-  it('la propina paga ×1,5, el vaso roto no paga y rompe la racha', () => {
+  it('la propina paga ×1,5; el vaso roto no paga y deja la racha a la mitad', () => {
     const s = createInitialState();
     const { m, f } = ctx(s);
     const ev: GameEvent[] = [];
@@ -76,9 +76,10 @@ describe('tirar y deslizar', () => {
     expect(s.stats.propinas).toBe(1);
     const sold = s.stats.sold.cortaita;
     const cash = s.cash;
+    s.pour.streak = 9;
     expect(applyPour(s, f, m, 'perfecta', false, ev, 'rota')).toBe(0);
     expect(s.cash).toBe(cash);
-    expect(s.pour.streak).toBe(0);
+    expect(s.pour.streak).toBe(4);
     expect(s.stats.vasosRotos).toBe(1);
     expect(s.stats.sold.cortaita).toBe(sold);
   });

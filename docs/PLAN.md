@@ -576,7 +576,7 @@ Tras mergear la fase 9, en el iPhone 13 seguía faltando sitio y tirar en el vas
 
 Decidido con `/grilling` el 2026-12-07.
 
-- [x] **Vaso grande** (nota 36): al tirar se oscurece el fondo y el vaso ocupa el 56 % del alto (hasta 440 px), igual en el móvil y en el ordenador; así cabe debajo la tira de la barra a 390×664.
+- [x] **Vaso grande** (nota 36): al tirar se oscurece el fondo y el vaso ocupa el 52 % del alto (hasta 440 px), igual en el móvil y en el ordenador; así cabe debajo la tira de la barra a 390×664.
 - [x] **Tirada más difícil**:
   - la franja de libro sale en cada tirada a una altura distinta (del 65 al 90 %), elegida por el motor con `rand(s)`;
   - el vaso se llena a ritmo desigual: acelera al final;
@@ -584,9 +584,9 @@ Decidido con `/grilling` el 2026-12-07.
 - [x] **Deslizar hasta el cliente**:
   - al soltar, el vaso baja a una tira de barra en la misma ventana y hace una sola pasada que se va frenando (de 1 a 1,5 s); se toca, o se pulsa la barra espaciadora, para pararlo;
   - el cliente es uno de los que están en la barra de la escena (cada uno a su distancia); sin nadie, Er Manolo en la punta;
-  - tres zonas: delante del cliente, propina (×1,5); un poco antes, lo normal; pasado o sin tocar, se cae, se rompe, no se cobra y se pierde la racha;
+  - tres zonas: delante del cliente, propina (×1,5); un poco antes, lo normal; pasado o sin tocar, se cae, se rompe, no se cobra y la racha se queda a la mitad (al principio era a cero, pero alargaba la partida: ver el ritmo abajo);
   - la criadera «pulso» ensancha también la zona de propina.
-- [x] **Celebración**: al clavarla rebosa espuma (más con más racha) y sale el sello «¡Clavá!». Al romperla, cristales, un sello que va cambiando («¡Crash!», «¡Cataplán!», «¡Al suelo!»…) encima de la punta de la barra, un temblor corto y, una de cada tres veces, una frase de Er Manolo debajo de la barra.
+- [x] **Celebración**: al clavarla rebosa espuma (más con más racha) y sale el sello «¡Clavá!». Al romperla, cristales, un sello que va cambiando («¡Crash!», «¡Cataplán!», «¡Al suelo!»…) encima de la punta de la barra, un temblor corto y, una de cada tres veces, una frase de Er Manolo debajo de la barra (la ventana aguanta 3 s para leerla; pulsar otra vez la cierra y tira la siguiente).
 - [x] **Vasos rotos**: contador en las estadísticas y logro «Manos de mantequilla» a los 25.
 - [x] **Tutorial**: la primera cortaita le llega sola a Er Manolo («ahora pásamela que estoy seco»); desde ahí van siempre el deslizamiento, la franja que cambia y el ritmo desigual.
 - [x] El **Tirador automático** ni rompe ni deja propina.
@@ -597,6 +597,7 @@ Decidido con `/grilling` el 2026-12-07.
 > **Hecha** en la rama `fase-10-tirada-y-deslizar`, a falta del iPhone.
 > - Todo el gesto vive en [tirada.ts](../src/ui/panels/tirada.ts) (llenar, soltar, frenar) y [VentanaTirada.tsx](../src/ui/panels/VentanaTirada.tsx) (la ventana). El botón de tirar, en sus tres sitios, solo abre y cierra el grifo, y la barra espaciadora la escucha la ventana (una sola vez).
 > - La cámara apunta en `sceneBus.barra` quién está en la barra y a qué distancia, y la cortaita va en la escena al mismo cliente. Si la cámara no está pintada (otra pestaña), el cliente sale a una distancia al azar.
+> - **Ritmo** (oficina / casual): final de la temporada 1, día 38,1 / 89,75 (antes, 38 / 88,75); hueco máximo, 3,0 h / 2,0 h (antes, 2,3 / 2,0). Con la racha a cero al romper, el casual se iba al día 95,75.
 > - Sin nadie en la barra, en la ventana se le desliza a Er Manolo; en la cámara se la sigue bebiendo el camarero, porque Er Manolo no siempre está en la escena.
 
 ## Cómo se trabaja cada fase

@@ -93,8 +93,8 @@ export function applyPour(s: GameState, flows: Flows, m: Mods, q: PourQuality, m
     s.pour.target = TARGET_MIN + rand(s) * (TARGET_MAX - TARGET_MIN);
   }
   if (slide === 'rota') {
-    // el vaso en el suelo: ni racha ni cortaita vendida
-    s.pour.streak = 0;
+    // el vaso en el suelo: no se cobra ni se vende, y la racha se queda a la mitad
+    s.pour.streak = Math.floor(s.pour.streak / 2);
     s.stats.vasosRotos++;
   } else {
     if (q === 'perfecta') {

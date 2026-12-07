@@ -8,7 +8,7 @@ import { TOUCH } from '../kit/touch';
 import { apretar, soltar, useTirada } from './tirada';
 import { Vaso } from './VentanaTirada';
 
-const RACHA_TIP = 'Racha: cortaitas de libro seguidas. Cada una te da +1 % de ingresos durante un minuto (hasta +25 %). Una buena no la rompe; si te quedas corto, te pasas o se te cae el vaso, se acaba.';
+const RACHA_TIP = 'Racha: cortaitas de libro seguidas. Cada una te da +1 % de ingresos durante un minuto (hasta +25 %). Una buena no la rompe; si te quedas corto o te pasas, se acaba, y si se te cae el vaso, se queda a la mitad.';
 
 /** Tamaño del vaso según dónde va el grifo (en móvil no hay: sale la ventana grande). */
 const VASO = { lateral: 'h-[88px] w-[62px]', franja: 'h-[52px] w-[38px]', barra: '' } as const;

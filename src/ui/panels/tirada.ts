@@ -95,6 +95,11 @@ function correr(t: number) {
   raf = requestAnimationFrame(correr);
 }
 
+/** Er Manolo comenta el vaso roto una de cada tres veces (que no canse). */
+export function hablaManolo(x: Pick<Tirada, 'fase' | 'res' | 'n'>) {
+  return x.fase === 'final' && x.res?.slide === 'rota' && x.n % 3 === 0;
+}
+
 function cerrar(ms: number) {
   clearTimeout(cerrarT);
   cerrarT = setTimeout(() => set({ fase: 'quieto', fill: 0, pos: 0, cliente: null }), ms);
@@ -108,12 +113,18 @@ function frenar(stop: number | null) {
   const res = game.pour(st.fill, c ? { stop, cliente: c.frac } : null);
   if (!res) return set({ fase: 'quieto', fill: 0, pos: 0 });
   set({ fase: 'final', pos: stop ?? 1, res });
-  cerrar(res.slide === 'rota' ? 1300 : 1000);
+  // si habla Er Manolo, que dé tiempo a leerlo (se puede cortar tirando otra)
+  cerrar(hablaManolo(st) ? 3200 : res.slide === 'rota' ? 1300 : 1000);
 }
 
 /** Pulsar: abre el grifo, o frena el vaso si va corriendo por la barra. */
 export function apretar() {
   if (st.fase === 'deslizando') return frenar(st.pos);
+  // con el resultado aún en pantalla, pulsar otra vez lo cierra y empieza la siguiente
+  if (st.fase === 'final') {
+    clearTimeout(cerrarT);
+    set({ fase: 'quieto', fill: 0, pos: 0, cliente: null });
+  }
   if (st.fase !== 'quieto') return;
   const s = game.state;
   if (s.time < s.pour.readyAt) return;
