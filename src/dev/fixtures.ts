@@ -7,7 +7,6 @@ import { PRODUCTS } from '../content/products';
 import { buyUpgrade, upgradeCost } from '../engine/actions';
 import { autobuy, AUTO_CATS } from '../engine/autobuy';
 import { calendar, JORNADA, START_Q } from '../engine/calendar';
-import { VASO_VISTO } from '../engine/pour';
 import { isOffered } from '../engine/economy';
 import { FEATURES } from '../engine/reveal';
 import { createInitialState } from '../engine/state';
@@ -35,10 +34,6 @@ function base(): GameState {
   s.ui = [...FEATURES];
   s.uiSeen = [...FEATURES];
   s.tutorial = { step: 99, done: true, tips: TABS.map((t) => t.id) };
-  // ya sabe tirar: el grifo va en el vaso, sin botón
-  s.stats.pours = 40;
-  s.stats.perfectPours = 12;
-  s.uiSeen.push(VASO_VISTO);
   return s;
 }
 

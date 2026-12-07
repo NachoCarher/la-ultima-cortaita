@@ -1,8 +1,8 @@
 // Tirar una cortaita: mantén pulsado (o la barra espaciadora) y suelta con dos deos de espuma.
-// Mientras se aprende hay un botón; tras unas cuantas de libro se tira manteniendo el propio vaso.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { fmt } from '../../engine/format';
-import { conBotonGrifo, perfectHalfWidth, VASO_VISTO, POUR_COOLDOWN, POUR_GOOD as GOOD, POUR_TARGET } from '../../engine/pour';
+import { perfectHalfWidth, POUR_COOLDOWN, POUR_GOOD as GOOD, POUR_TARGET } from '../../engine/pour';
 import type { PourQuality } from '../../engine/types';
 import { game } from '../../store/game';
 import { TOUCH } from '../kit/touch';
@@ -25,7 +25,14 @@ const VERDICT: Record<PourQuality, { text: string; float: FloatVariant }> = {
 
 const RACHA_TIP = 'Racha: cortaitas de libro seguidas. Cada una te da +1 % de ingresos durante un minuto (hasta +25 %). Una buena no la rompe; si te quedas corto o te pasas, se acaba.';
 
-export function Grifo({ compact = false }: { compact?: boolean }) {
+/** Tamaño del vaso según dónde va el grifo. */
+const VASO = { lateral: 'h-[88px] w-[62px]', franja: 'h-[52px] w-[38px]', barra: 'h-[112px] w-[78px]' } as const;
+
+/**
+ * El grifo, en tres sitios: la columna lateral (escritorio), la franja de abajo (tableta)
+ * y el botón del centro de la barra de pestañas (móvil).
+ */
+export function Grifo({ modo }: { modo: keyof typeof VASO }) {
   const g = useGame();
   const s = g.state;
   const [fill, setFill] = useState(0);
@@ -33,6 +40,9 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
   const start = useRef(0);
   const raf = useRef(0);
   const glassRef = useRef<HTMLDivElement>(null);
+  const boton = useRef<HTMLButtonElement>(null);
+  // dónde está el botón de la barra al empezar a tirar: el vaso grande sale justo encima
+  const [centro, setCentro] = useState<{ x: number; top: number } | null>(null);
   const fillRef = useRef(0);
   const [, force] = useState(0);
 
@@ -113,6 +123,13 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
     };
   }, [begin, release]);
 
+  const tirando = fill > 0;
+  useLayoutEffect(() => {
+    if (modo !== 'barra') return;
+    const r = tirando ? boton.current?.getBoundingClientRect() : null;
+    setCentro(r ? { x: r.left + r.width / 2, top: r.top } : null);
+  }, [modo, tirando]);
+
   // refresco suave del enfriamiento del vaso
   useEffect(() => {
     if (ready) return;
@@ -128,8 +145,6 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
   const inZone = holding.current && Math.abs(fill - POUR_TARGET) <= half;
   const pct = (v: number) => `${v * 100}%`;
 
-  const boton = conBotonGrifo(s);
-  // El vaso siempre tira; el botón solo está mientras se aprende (o si se pide en Ajustes)
   const pointer = {
     onPointerDown: (e: React.PointerEvent) => {
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
@@ -140,30 +155,20 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
     onPointerLeave: () => holding.current && release(),
     onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
   };
-  const estado = ready ? (holding.current ? 'Tirando…' : boton ? 'Mantén pa’ tirar' : 'Mantén el vaso pa’ tirar') : 'Vaso al lavavajillas…';
+  const estado = ready ? (holding.current ? 'Tirando…' : 'Mantén pa’ tirar') : 'Vaso al lavavajillas…';
   const pista = ready ? `Suelta con dos deos de espuma${TOUCH ? '' : ' · tecla espacio'}` : `${cooldownLeft.toFixed(1).replace('.', ',')} s`;
+  const enfriado = 1 - cooldownLeft / POUR_COOLDOWN;
   const racha = (
     <span className="text-ink-3" title={RACHA_TIP}>
       Racha <span className="num text-ink-2">{s.pour.streak}</span>
       {buffOn && <span className="text-gold"> · +{Math.round(s.pour.buffPct * 100)} %</span>}
     </span>
   );
-  const aviso = !boton && !s.uiSeen.includes(VASO_VISTO);
 
   // Todo (líquido, espuma y marcas) vive en la misma caja interior: lo que ves es lo que puntúa.
+  // El vaso solo enseña: se tira con el botón (o la barra espaciadora).
   const glass = (
-    <div
-      ref={glassRef}
-      data-tuto={boton ? undefined : 'grifo'}
-      role="button"
-      // sin botón, el vaso es el control: se llega con el tabulador y se tira con la barra espaciadora
-      tabIndex={boton ? -1 : 0}
-      aria-label={ready ? 'Vaso: mantén pulsado para tirar una cortaita y suelta con dos deos de espuma' : 'Vaso en el lavavajillas'}
-      aria-disabled={!ready}
-      {...pointer}
-      className={`relative shrink-0 cursor-pointer select-none ${compact ? 'h-[52px] w-[38px]' : 'h-[88px] w-[62px]'} ${ready ? '' : 'opacity-60'}`}
-      style={{ touchAction: 'none', WebkitTouchCallout: 'none' }}
-    >
+    <div ref={glassRef} aria-hidden className={`relative shrink-0 select-none ${VASO[modo]}`}>
       {/* vaso */}
       <div className="absolute inset-0 overflow-hidden rounded-b-[6px] border-2 border-t-0 border-[#d6d0bf]/70 bg-[#e9e3d1]/[0.06]" style={{ clipPath: 'polygon(0 0, 100% 0, 88% 100%, 12% 100%)' }}>
         <div className="absolute inset-0">
@@ -198,14 +203,59 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
         )}
       </div>
       {overflow && <div className="absolute -left-1 top-0 h-full w-[2px] bg-[#f6f0e0]/60" />}
-      {/* el vaso vuelve del lavavajillas: se llena una rayita bajo él */}
-      {!ready && (
-        <div className="absolute inset-x-[12%] -bottom-[5px] h-[2px] rounded-full bg-line">
-          <div className="h-full rounded-full bg-olive" style={{ width: `${(1 - cooldownLeft / POUR_COOLDOWN) * 100}%` }} />
-        </div>
-      )}
     </div>
   );
+
+  // Móvil: botón redondo en el centro de la barra de pestañas. Mientras se mantiene, el vaso sale
+  // en grande encima de la barra, donde el dedo no lo tapa.
+  if (modo === 'barra') {
+    return (
+      <div className="relative flex flex-1 justify-center">
+        {/* en un portal y por encima de todo: que no lo tape ni el foco del tutorial */}
+        {fill > 0 &&
+          centro &&
+          createPortal(
+            <div
+              className="pointer-events-none fixed z-[70] flex -translate-x-1/2 items-end gap-4 rounded-[8px] border border-gold-2/60 bg-surface px-4 pb-3 pt-4 shadow-2xl shadow-black/60"
+              style={{ left: centro.x, bottom: window.innerHeight - centro.top + 14 }}
+            >
+              {glass}
+              <div className="w-[92px] pb-1 text-[11px] leading-tight text-ink-3">
+                Suelta con la espuma en la <span className="text-gold">franja dorada</span>
+              </div>
+            </div>,
+            document.body,
+          )}
+        <button
+          ref={boton}
+          data-tuto="grifo"
+          {...pointer}
+          disabled={!ready && !holding.current}
+          aria-label={ready ? `Tirar una cortaita: mantén pulsado y suelta con dos deos de espuma. Racha ${s.pour.streak}` : 'Vaso al lavavajillas'}
+          className={`press relative -mt-5 grid h-[58px] w-[58px] shrink-0 place-items-center rounded-full border-2 shadow-lg shadow-black/50 ${
+            holding.current ? 'border-gold bg-gold-3' : 'border-gold-2/70 bg-surface-3'
+          }`}
+          style={{ touchAction: 'none', WebkitTouchCallout: 'none' }}
+        >
+          {/* el vaso vuelve del lavavajillas: el aro se va llenando */}
+          {!ready && (
+            <span aria-hidden className="absolute -inset-[2px] rounded-full" style={{ background: `conic-gradient(var(--color-olive) ${enfriado * 360}deg, transparent 0)`, mask: 'radial-gradient(circle, transparent 26px, black 27px)' }} />
+          )}
+          <span className={`flex flex-col items-center ${ready ? '' : 'opacity-50'}`}>
+            <PixelSprite name="cortaita" size={24} />
+            <span className="pixel -mt-0.5 text-[9px] uppercase text-gold">Tirar</span>
+          </span>
+          {/* la racha, en una chapita centrada encima del botón: sin tapar el «Tirar» */}
+          {s.pour.streak > 0 && (
+            <span title={RACHA_TIP} className={`num absolute -top-[15px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border px-1.5 text-[9.5px] font-semibold leading-[14px] ${buffOn ? 'border-gold bg-gold-3 text-gold' : 'border-line-2 bg-surface-2 text-ink-2'}`}>
+              Racha {s.pour.streak}
+              {buffOn && <> · +{Math.round(s.pour.buffPct * 100)} %</>}
+            </span>
+          )}
+        </button>
+      </div>
+    );
+  }
 
   const button = (
     <button
@@ -215,38 +265,23 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
       className={`press press-3d relative w-full overflow-hidden rounded-[6px] border px-3 py-2 text-left disabled:cursor-default ${
         holding.current ? 'border-gold-2 bg-gold-3/50' : 'border-line-2 bg-surface-3 hover:border-gold-2/60'
       }`}
+      style={{ touchAction: 'none', WebkitTouchCallout: 'none' }}
     >
       <div className="text-[12.5px] font-semibold text-ink">{estado}</div>
       <div className="text-[11px] text-ink-3">{pista}</div>
       {!ready && (
         <div className="absolute inset-x-0 bottom-0 h-[2px] bg-line">
-          <div className="h-full bg-olive" style={{ width: `${(1 - cooldownLeft / POUR_COOLDOWN) * 100}%` }} />
+          <div className="h-full bg-olive" style={{ width: `${enfriado * 100}%` }} />
         </div>
       )}
     </button>
   );
 
-  // Sin botón: el estado en texto, junto al vaso (el enfriamiento se ve en el propio vaso)
-  const leyenda = aviso ? (
-    <div className="flex min-w-0 flex-1 items-center gap-2 rounded-[6px] border border-gold-2/60 bg-surface-3 px-2 py-1">
-      <PixelSprite name="p_manolo" size={24} className="shrink-0" />
-      <p className="min-w-0 flex-1 text-[11.5px] leading-snug text-ink-2">Ya sabes tirar, niño: ahora mantén el vaso.</p>
-      <button type="button" onClick={() => game.markSeen(VASO_VISTO)} className="press pixel shrink-0 rounded-[5px] border border-gold-2/70 bg-gold-3/60 px-2 py-1 text-[10px] text-gold">
-        Entendido
-      </button>
-    </div>
-  ) : (
-    <div className="min-w-0 flex-1">
-      <div className="text-[12.5px] font-semibold leading-tight text-ink">{estado}</div>
-      <div className="text-[11px] leading-tight text-ink-3">{pista}</div>
-    </div>
-  );
-
-  if (compact) {
+  if (modo === 'franja') {
     return (
-      <div className="flex min-w-0 flex-1 items-center gap-3 md:flex-none">
+      <div className="flex min-w-0 flex-none items-center gap-3">
         {glass}
-        {boton ? <div className="min-w-0 flex-1 md:w-[190px] md:flex-none">{button}</div> : <div className="flex min-w-0 flex-1 md:w-[190px] md:flex-none">{leyenda}</div>}
+        <div className="w-[190px]">{button}</div>
         {/* ancho fijo: que la fila no baile cuando cambia la racha */}
         <div className="w-[58px] shrink-0 text-right text-[11px] leading-tight">{racha}</div>
       </div>
@@ -257,7 +292,7 @@ export function Grifo({ compact = false }: { compact?: boolean }) {
     <div className="flex items-center gap-4">
       <div className="pl-1 pt-1">{glass}</div>
       <div className="min-w-0 flex-1 space-y-2">
-        {boton ? button : leyenda}
+        {button}
         <div className="text-right text-[11.5px]">{racha}</div>
       </div>
     </div>

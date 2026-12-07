@@ -15,7 +15,7 @@ Proyecto personal, en español, para público sevillano y español. Se juega en 
 | Tema | Decisión |
 |---|---|
 | Integración | Una rama y un PR por fase. Nada llega a `main` sin revisión. Las fases que tocan el motor (6, 7 y 8) no se fusionan hasta probarlas en el móvil. |
-| Orden | 0 → 1 → 2 → 2b → 3 → 4 → 5 → 6 → 7 → 8 → 9. |
+| Orden | 0 → 1 → 2 → 2b → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 9b. |
 | Ritmo | Se mide desde la fase 0 con el simulador (perfil casual incluido). Cada PR muestra cómo cambia. Los arreglos de balance van en la fase 8. |
 | Partidas de prueba | Se pueden cargar también en la web publicada, escondidas tras `?debug`. Avisan de que sustituyen tu partida y guardan antes una copia de seguridad. |
 | Tooltips | Lo esencial, siempre visible: nombres, efectos y lo que da cada compra. Lore y detalles, en un globo que se abre con un toque. |
@@ -82,7 +82,9 @@ Proyecto personal, en español, para público sevillano y español. Se juega en 
 | Aviso de la Solera nueva (fase 8) | Er Manolo lo cuenta una vez al cargar la partida. |
 | Primera sesión (fase 8) | El perfil casual mira cada 5 min el primer día (está jugando de verdad); después, cada hora. |
 | PRs de la fase 9 | Todo en un PR, que se prueba en un iPhone real (Safari sin instalar e instalada) antes de mergear. |
-| Grifo (fase 9) | El botón «Mantén pa’ tirar» sale hasta la 3ª cortaita de libro. Después se tira manteniendo pulsado el vaso, Er Manolo lo avisa y el veredicto sale flotando: la fila no cambia de tamaño. En Ajustes se puede recuperar el botón. |
+| Grifo (fase 9) | ~~El botón sale hasta la 3ª de libro y después se tira con el vaso.~~ Descartado en la 9b: no ganaba sitio y el dedo tapaba la espuma. |
+| Grifo (fase 9b) | En móvil, un botón redondo «Tirar» en el centro de la barra de pestañas, sin franja aparte. Mientras se mantiene, sale encima un vaso grande que el dedo no tapa. La racha y el enfriamiento van en el propio botón. Equipo pasa a «Más». En tableta y escritorio vuelve el botón de siempre, y el vaso solo enseña. |
+| Cabecera (fase 9b) | En móvil, una sola línea: logo, nivel, barrio y caja, con la cenefa más fina. El título queda para el lector de pantalla. |
 | KPI (fase 9) | En móvil, una sola fila (beneficio, cuota y fecha del calendario) que se despliega al tocarla. Se recuerda abierta o cerrada. |
 | Navegación (fase 9) | Abajo, Carta, Mejoras, Equipo y Barrio. «Más» abre un menú lateral con Datos, Solera, Libreta y Ajustes, con sus avisos. |
 | Secciones nuevas (fase 9) | Tarjeta fija de Er Manolo con «Ver», que no caduca hasta abrirla o cerrarla. Logros y parroquianos siguen como avisos breves. |
@@ -146,6 +148,8 @@ Añadidas tras la prueba con un amigo en un iPhone 13 (Safari sin instalar, 390�
 | 31 | La barra inferior podría ser un menú lateral | Las 8 pestañas comparten 390 px con etiquetas de 10 px | 9 ✅ |
 | 32 | Hay quien no cae en que tiene que explorar: tutorial más guiado | Las comandas resaltan su objetivo, pero si está en otra pestaña no dicen cómo llegar | 9 ✅ |
 | 33 | Instalada: arriba se ve difuminado y abajo queda un hueco vacío | Barra de estado `black-translucent`, y la navegación solo reserva `env(safe-area-inset-bottom)` sin taparlo del todo. Sin conexión al iPhone desde aquí: se comprueba en el móvil | 9 ✅ |
+| 34 | Tirar en el vaso no gana sitio y se juega peor (tras mergear la fase 9) | La franja del grifo sigue midiendo 65 px, porque la marca el vaso (52 px) y no el botón. Además, al mantener el vaso, el dedo tapa la espuma | 9b ✅ |
+| 35 | La cabecera ocupa mucho en móvil | Título, barrio y caja en dos líneas, más la cenefa: 67 px | 9b ✅ |
 
 ## Ritmo y Solera
 
@@ -543,6 +547,28 @@ Sale de la primera prueba con alguien de fuera, en un iPhone 13 con Safari sin i
 >   - La comanda del cuello señala el panel del cuello de botella, que es lo que explica.
 >   - El foco no atrapa el teclado: solo bloquea toques y clics.
 > - **App instalada**: barra de estado `black` y fondo de la navegación (`bg-2`) bajo el `body`, por si iOS deja hueco abajo.
+
+### Fase 9b · El grifo en la barra — notas 34 y 35
+
+Tras mergear la fase 9, en el iPhone 13 seguía faltando sitio y tirar en el vaso se jugaba peor.
+
+- [x] **Grifo en la barra** (nota 34): botón redondo «Tirar» en el centro de la barra de pestañas (Carta, Mejoras, Tirar, Barrio y Más) y sin franja del grifo en móvil.
+  - Mientras se mantiene, sale un vaso grande encima, en un portal por encima de todo (también del foco del tutorial).
+  - La racha va en una chapita («Racha N · +X %») y el enfriamiento en un aro.
+- [x] Se quita lo de aprender a tirar en el vaso (`conBotonGrifo`, la opción de Ajustes y el aviso de Er Manolo). En tableta y escritorio vuelve el botón de siempre.
+- [x] **Cabecera en una línea** (nota 35).
+- [x] **Calendario dentro de los KPI desplegados (móvil)**: es una tarjeta más de la rejilla. Con un número impar de tarjetas ocupa el hueco de abajo a la derecha, y si no, va a lo ancho. Lleva la quincena en corto y sin jornada, y desaparece la franja aparte.
+- [x] La chapita de la racha va en una línea, centrada encima de «Tirar», sin taparlo.
+- [ ] Prueba en un iPhone real antes de mergear.
+
+> **Hecha** en la rama `fase-9b-grifo-en-la-barra`, a falta del iPhone.
+> A 390×664, el contenido pasa de 409 px a **484 px** (antes de la fase 9 eran 278). Ahora ocupan:
+>
+> | Parte fija | Alto |
+> |---|---|
+> | Cabecera | 46 px |
+> | Línea de KPI | 53 px |
+> | Barra con el grifo | 50 px |
 
 ## Cómo se trabaja cada fase
 

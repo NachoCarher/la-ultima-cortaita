@@ -28,9 +28,9 @@ export interface Step {
 export const STEPS: Step[] = [
   {
     id: 'tirar',
-    goal: 'En el grifo, tira tu primera cortaita',
+    goal: 'Tira tu primera cortaita',
     say: '¡Bienvenío, niño! Yo soy Er Manolo, de esta esquina desde el 82. Lo primero: mantén pulsado el grifo (o la barra espaciadora) y suelta cuando la espuma llegue a la franja dorada del vaso.',
-    sayTouch: '¡Bienvenío, niño! Yo soy Er Manolo, de esta esquina desde el 82. Lo primero: mantén el dedo en el grifo y suéltalo cuando la espuma llegue a la franja dorada del vaso.',
+    sayTouch: '¡Bienvenío, niño! Yo soy Er Manolo, de esta esquina desde el 82. Lo primero: mantén el dedo en el botón de tirar y suéltalo cuando la espuma llegue a la franja dorada del vaso.',
     target: '[data-tuto="grifo"]',
     done: (s) => s.stats.pours >= 1,
   },

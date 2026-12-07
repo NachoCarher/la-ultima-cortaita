@@ -122,7 +122,8 @@ export default function App() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Header />
         <KpiStrip plegable={movil} abierto={kpiAbierto} onToggle={toggleKpi} />
-        {!wide && hasFeature(s, 'calendario') && (!movil || kpiAbierto) && <CalendarStrip />}
+        {/* en móvil el calendario va dentro de los KPI desplegados (o resumido en su línea) */}
+        {!wide && !movil && hasFeature(s, 'calendario') && <CalendarStrip />}
         <div className="flex min-h-0 flex-1 gap-3 px-3 pb-2 pt-3 md:px-4">
           <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pr-1" key={tab}>
             <div className="animate-fade-in">
@@ -138,7 +139,7 @@ export default function App() {
             <aside className="flex w-[300px] shrink-0 flex-col gap-3 overflow-y-auto pb-1">
               <Tutorial />
               <Card title="El grifo">
-                <Grifo />
+                <Grifo modo="lateral" />
               </Card>
               {hasFeature(s, 'cuello') && (
                 <Card title="Cuello de botella" className="animate-rise">
@@ -160,13 +161,17 @@ export default function App() {
             </aside>
           )}
         </div>
-        <footer className="flex shrink-0 items-center gap-4 border-t border-line bg-bg-2/70 px-3 py-1.5 md:px-4 md:pb-[max(6px,env(safe-area-inset-bottom))]">
-          {!wide && <Grifo compact />}
-          <div className="hidden min-w-0 flex-1 md:flex">
-            <Ticker />
-          </div>
-        </footer>
-        <BottomNav tab={tab} onTab={setTab} />
+        {/* en móvil no hay franja: el grifo va en el centro de la barra de pestañas */}
+        {!movil && (
+          <footer className="flex shrink-0 items-center gap-4 border-t border-line bg-bg-2/70 px-4 py-1.5 pb-[max(6px,env(safe-area-inset-bottom))]">
+            {!wide && <Grifo modo="franja" />}
+            <div className="flex min-w-0 flex-1">
+              <Ticker />
+            </div>
+          </footer>
+        )}
+        {/* solo en móvil: lleva su propio grifo, y no puede haber dos (la barra espaciadora tiraría dos veces) */}
+        {movil && <BottomNav tab={tab} onTab={setTab} />}
       </div>
       <Toasts />
       <AppNotices />

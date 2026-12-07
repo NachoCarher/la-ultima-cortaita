@@ -12,6 +12,7 @@ import { fechaCorta } from '../../engine/calendar';
 import { eventoActual, opcionElegida } from '../../engine/eventos';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { SKY } from '../panels/sky';
+import { CalendarStrip } from '../panels/CalendarStrip';
 import { cuotaState, TugBar } from '../panels/CuotaPulse';
 
 const rateFmt = (n: number) => rate(n);
@@ -102,6 +103,9 @@ function KpiTarjetas({ onClose }: { onClose?: () => void }) {
   const cuota = cuotaState(s, f);
   const liberated = cuota.liberated;
 
+  // tarjetas que se ven en móvil (Servicio y Solera solo salen en pantallas muy anchas)
+  const tarjetas = 2 + (hasFeature(s, 'barrio') ? 1 : 0) + (hasFeature(s, 'reputacion') ? 1 : 0);
+
   return (
     <div className="grid shrink-0 grid-cols-2 gap-1.5 px-3 pt-2 md:gap-2 md:pt-3 md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] md:px-4">
       <Tile id="kpi-profit" label={<>Beneficio</>} foot={<>Ingresos {fmt(f.revenue, true)} €/s · gastos {fmt(f.costs, true)} €/s</>}>
@@ -183,6 +187,8 @@ function KpiTarjetas({ onClose }: { onClose?: () => void }) {
         <span className="mb-0.5 text-[11px] text-ink-3">{fmt(s.solera)} para gastar</span>
       </Tile>
       )}
+      {/* en móvil, el calendario es una tarjeta más: rellena el hueco si quedan impares y, si no, va a lo ancho */}
+      {onClose && hasFeature(s, 'calendario') && <CalendarStrip enTarjeta className={tarjetas % 2 === 1 ? '' : 'col-span-2'} />}
       {onClose && (
         <button type="button" onClick={onClose} aria-expanded className="col-span-2 -mt-0.5 flex items-center justify-center gap-1 py-0.5 text-[10.5px] text-ink-3">
           Plegar <span aria-hidden>▴</span>

@@ -43,15 +43,15 @@ export function Header() {
   const mainEvent = datedEvents(cal)[0];
 
   return (
-    // mb-[13px]: la cenefa cuelga 9 px bajo el header (8 + borde); 4 px más de aire antes de los KPI.
-    // pt con safe-area: con la barra de estado opaca es 0, pero en horizontal o en Android puede haber muesca
-    <header className="relative mb-[13px] flex shrink-0 items-center gap-3 border-b border-line px-3 pb-2 pt-[max(8px,env(safe-area-inset-top))] md:px-4">
+    // mb: la cenefa cuelga bajo el header (6 px en móvil, 8 en adelante, más el borde) y deja 4 px de aire antes de los KPI.
+    // pt con safe-area: con la barra de estado opaca es 0, pero en horizontal o en Android puede haber muesca.
+    // En móvil va todo en una línea (logo, nivel, barrio y caja): el título solo lo lee el lector de pantalla.
+    <header className="relative mb-[11px] flex shrink-0 items-center gap-3 border-b border-line px-3 pb-1.5 pt-[max(6px,env(safe-area-inset-top))] md:mb-[13px] md:px-4 md:pb-2 md:pt-[max(8px,env(safe-area-inset-top))]">
       <div className="flex min-w-0 items-center gap-2.5">
-        {/* por debajo de 400 px no cabe junto al título y la caja */}
-        <PixelSprite name="logo" size={32} className="hidden min-[400px]:block md:hidden" />
-        <div className="min-w-0">
+        <PixelSprite name="logo" size={24} className="shrink-0 md:hidden" />
+        <div className="flex min-w-0 items-center gap-2 md:block">
           <div className="flex items-center gap-2">
-            <h1 className="truncate text-[14px] font-semibold sm:text-[15px] leading-[20px] tracking-tight text-ink">La Última Cortaita</h1>
+            <h1 className="truncate text-[14px] font-semibold leading-[20px] tracking-tight text-ink max-md:sr-only sm:text-[15px]">La Última Cortaita</h1>
             <Tip tip={<>Nivel del bar: pura honra, no cambia nada. Sube con lo ganado en toda su historia.</>} side="bottom">
               <span className="pixel inline-flex h-[18px] items-center shrink-0 whitespace-nowrap rounded-[3px] border border-gold-2/50 bg-gold-3/40 px-1.5 pt-px text-[10px] leading-none text-gold"><span className="sm:hidden">Nv</span><span className="hidden sm:inline">Nivel</span>&nbsp;{lvl.level}</span>
             </Tip>
@@ -99,12 +99,12 @@ export function Header() {
       </div>
       <div className="ml-auto flex items-center">
         <div ref={cajaRef} id="kpi-caja" className="shrink-0 whitespace-nowrap rounded-[6px] px-1.5 text-right">
-          <div className="text-[11px] uppercase tracking-[0.08em] text-ink-3">Caja</div>
+          <div className="text-[11px] uppercase tracking-[0.08em] text-ink-3 max-md:sr-only">Caja</div>
           <AnimatedNumber value={s.cash} format={moneyFmt} flashOnJump className="pixel text-[16px] leading-tight text-ink [text-shadow:0_2px_0_rgb(0_0_0/0.45)] sm:text-[18px] md:text-[20px]" />
         </div>
       </div>
       {/* cenefa de azulejo del barrio, como en la pared del bar */}
-      <div aria-hidden className="cenefa pointer-events-none absolute inset-x-0 -bottom-[9px] z-10 border-b border-black/40" style={{ backgroundImage: azulejoUrl(s.barrio) }} />
+      <div aria-hidden className="cenefa pointer-events-none absolute inset-x-0 -bottom-[7px] z-10 max-md:h-[6px] md:-bottom-[9px] border-b border-black/40" style={{ backgroundImage: azulejoUrl(s.barrio) }} />
       <div className="pointer-events-none absolute inset-x-0 top-0 opacity-40">
         <ProgressBar value={lvl.progress} tone="gold" height={1} segmented={false} className="!rounded-none" />
       </div>

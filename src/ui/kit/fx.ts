@@ -7,7 +7,8 @@ let layer: HTMLDivElement | null = null;
 function getLayer() {
   if (layer) return layer;
   layer = document.createElement('div');
-  layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden;';
+  // por encima del vaso grande del grifo (z 70) y del foco del tutorial (z 60): el dinero tiene que verse
+  layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:75;overflow:hidden;';
   document.body.appendChild(layer);
   return layer;
 }
