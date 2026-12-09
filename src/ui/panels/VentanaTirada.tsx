@@ -205,7 +205,7 @@ export function VentanaTirada() {
 
   const titulo =
     t.fase === 'llenando'
-      ? <>Suelta con la espuma en la <span className="text-gold">franja dorada</span></>
+      ? <>Suelta con la espuma en la <span className="text-gold">raya dorada</span></>
       : corriendo
         ? <>¡Frénala delante {c?.manolo ? 'de Er Manolo' : 'del cliente'}! <span className="text-ink-3">{TOUCH ? 'Toca' : 'Pulsa espacio'}</span></>
         : rota

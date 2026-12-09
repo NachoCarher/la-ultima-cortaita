@@ -136,17 +136,20 @@ export function autobuy(s: GameState, cal: Calendar, cats: Set<AutoCat>, events:
   return bought;
 }
 
+/** ¿Esta mejora quita (algo de) el cuello de botella `limiter`? Las del grupo que se llama igual y el personal de esa estación. */
+export function ayudaAlCuello(id: string, limiter: Limiter) {
+  const u = UPGRADES.find((x) => x.id === id);
+  const station = limiter === 'clientela' ? 'trafico' : limiter;
+  return !!u && (u.category === limiter || u.station === station);
+}
+
 /**
  * La mejora que antes se amortiza para quitar el cuello de botella `limiter`, con el criterio del Encargado:
  * las del grupo de Mejoras que se llama igual y el personal de esa estación (camarero de barra, cocineros).
  * `only` limita a las que se ven en pantalla. Si ninguna mejora el beneficio, la más barata.
  */
 export function bestUpgradeFor(s: GameState, cal: Calendar, limiter: Limiter, only: string[]): string | null {
-  const station = limiter === 'clientela' ? 'trafico' : limiter;
-  const helps = (id: string) => {
-    const u = UPGRADES.find((x) => x.id === id)!;
-    return u.category === limiter || u.station === station;
-  };
+  const helps = (id: string) => ayudaAlCuello(id, limiter);
   const { list, profit } = bestCandidates(s, cal, new Set<AutoCat>(AUTO_CATS));
   const ups = list.filter((c) => c.kind === 'up' && only.includes(c.id) && helps(c.id));
   if (!ups.length) return null;

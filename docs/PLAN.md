@@ -602,7 +602,7 @@ Decidido con `/grilling` el 2026-12-07.
 
 ## Issues abiertas (diciembre 2026): orden de trabajo
 
-Las 14 issues abiertas (#15–#35) se agrupan en cinco bloques; #38 y #39, que llegaron después, van en los bloques E y D, y #41 y #43 (9 de diciembre, tras el bloque D) abren el bloque E. #35 pasa a un bloque F propio. El orden sale de tres cosas: **primero el motor y el balance, luego la UI que depende de ellos**; los archivos que tocan varias issues (para no pisarse), y que lo que cambia el ritmo se mida una sola vez al final de cada bloque.
+Las 14 issues abiertas (#15–#35) se agrupan en cinco bloques; #38 y #39, que llegaron después, van en los bloques E y D, y #41 y #43 (9 de diciembre, tras el bloque D) abren el bloque E. #35 pasa a un bloque propio, el G; antes va el F, que replantea el tutorial tras revisarlo a fondo (9 de diciembre). El orden sale de tres cosas: **primero el motor y el balance, luego la UI que depende de ellos**; los archivos que tocan varias issues (para no pisarse), y que lo que cambia el ritmo se mida una sola vez al final de cada bloque.
 
 **Dónde chocan las issues:**
 
@@ -656,12 +656,53 @@ Una sola PR. Las dos issues nuevas son pequeñas y tocan sitios que #35 no toca,
 16. **#41** · Verificar con tests que el Encargado cambia el aceite con la Cocina marcada (también sin conexión) y que sin ella nadie lo hace. Después, «Aceite a granel» deja de cambiar el aceite solo y pasa a **abaratar el cambio** (cifra en `per`, entre el 30 y el 40 %), aplicado por `Mods`. Se queda el nombre y el id (comprar a granel es comprar más barato), así que quien ya la tiene la conserva con el efecto nuevo, sin migración. El cambio automático queda solo para el Encargado, que se contrata antes que la Solera. ☑ *Hecha: tests de que el Encargado con la Cocina lo cambia al bajar del 30 % y lo paga, que sin caja o sin la Cocina nadie lo hace, y que sin conexión sigue cambiándolo. «Aceite a granel» abarata el cambio un 40 % (`mods.aceite`, que usa `aceiteChangeCost`); se elige el tope del rango porque el cambio es unos 20 s de ingresos cada ~40 min y el ahorro apenas mueve el ritmo.*
 17. **#38** · Premio a las 5 estrellas: +15 % de ingresos con histéresis (se gana con ≥ 4,9 y se pierde con < 4,8), avisos y nota en el KPI; el Párroco pasa a «Bendición» (la reputación baja a mitad de velocidad). **Antes que #35**: es el premio por el que merece la pena cuidar la reputación, y así el ritmo de #35 se mide ya con él. Como la reputación vuelve a 3 al traspasar, la marca se apaga en `resetRun`. Ritmo medido en la PR. ☑ *Hecha: `cincoEstrellas` en el estado y `cincoTick` en el motor (umbrales en `CINCO_ESTRELLAS`, en economy.ts); el +15 % va por `m.income`. Avisa al ganarlo (dorado) y al perderlo (discreto); el KPI de Reputación lo dice en la etiqueta («5★ · +15 %»), también en móvil, y la estrella compacta se pone dorada. El Párroco da la Bendición (`mods.repBajada` = `BENDICION`), que solo frena la bajada, también en la Alameda. Textos de `FEATURE_INFO.reputacion` y del Párroco generados o revisados. Ritmo: oficina igual (El Salvador día 38,11, antes 38,12); casual llega antes a todos los barrios (Cartuja día 62,04, antes 66,75) y libera El Salvador por primera vez el día 84,75 (antes 87,75), pero lo pierde y recupera varias veces hasta el 96,75 (antes 89,75): con la regla de #39, quien mira cada hora no llega a defenderlo. Queda apuntado para revisar con #35.*
 
-### Bloque F · Fama (#35), al final
+### Bloque F · Tutorial sin bloqueos ni esperas (9 de diciembre)
 
-18. **#35** es la más grande, toca el balance y casi todo (mods, estado, acciones, Mejoras, Carta, escena y avisos). Va al final, con la economía de #18 ya asentada, los avisos de #20, las estadísticas de #22, la cuota fija de #26 y el premio de #38. Se parte en tres PR, midiendo el ritmo en cada una:
+Una sola PR, antes de Fama. Sale de recorrer el tutorial entero con Playwright (móvil a 390×664 y escritorio) y de medir con el motor cuánto espera un jugador que tira cada 4–8 s.
+
+**Lo que se encontró:**
+- **Bloqueo sin salida en móvil** (en «Mejora la receta» y «Contrata otro camarero»). Cuando llega la caja con el velo suave puesto, que es lo normal, el velo pasa al 85 % y bloquea, pero no baja hasta el botón. Es el mismo `<Foco>` reutilizado, y `scrollIntoView` solo salta si cambia el elemento. El hueco y el bocadillo quedan fuera de pantalla, el velo no deja hacer scroll y «Saltar tutorial» no se ve. Solo se sale recargando. Es el «se señala pero no se ilumina».
+- **El paso del cuello no ilumina nada en móvil.** El objetivo está en Carta y el paso no tiene `tab`. **En escritorio**, los avisos de parroquiano y de logro caen justo encima del hueco.
+- **El paso del calendario** ilumina un botón: si se toca, la hoja del calendario tapa el «Entendido».
+- **Esperas con velo:** 32–48 s para la receta, 40–80 s para los fogones, y **9–15 min** para llegar a 0,30 €/s si solo se hace lo que pide Manolo (3–5 min comprando libremente). El tutorial completo dura 10–19 min.
+- **Textos dobles:** el de Manolo sale en la comanda y en el bocadillo, la bienvenida repite cómo tirar y la tarjeta de «Nueva sección» de Mejoras habla a la vez. **Fogones marca +0 €/s** (aún no hay tapa) mientras Manolo dice que el número verde es lo que se gana. «Raya dorada» es a la vez la del vaso y la meta, y la bienvenida la llama «franja».
+- **Referencias:**
+  - Antimatter Dimensions (`src/core/tutorial.js`) no oscurece nunca: el botón del paso brilla cuando su condición se cumple.
+  - react-joyride separa el velo de dejar tocar el hueco.
+  - Las guías de Apple y Roblox: enseñar el bucle principal y lo demás en contexto.
+
+**Decisiones:**
+
+18. **Bloqueo solo al principio.** El foco que bloquea queda solo para la primera cortaita y la primera deslizada. En las comandas de comprar no hay velo, tampoco mientras llega la caja. Mientras se junta el dinero, la comanda dice qué hace falta y una marca dorada late en el objetivo o en su pestaña. Cuando alcanza, la comanda dice «Ya te alcanza» con un botón **«Llévame»**, que cambia de pestaña y baja hasta la compra. Allí brilla con el bocadillo de Manolo. La pantalla nunca se mueve sola. Si se gasta la caja en otra cosa, vuelve a esperar sin parpadeos. ☑ *Hecha: cada paso tiene un `modo` (`bloquea`, `leer`, `compra`, `accion`, `espera`) y solo `tirar` y `pasar` bloquean (con test). Sin bloquear, `Foco` ya no pinta velo: solo el bocadillo, alineado con lo señalado y nunca fuera de pantalla, y el marco lo pone `data-spot`. Manolo habla a su lado si se ve al menos 48 px de él; si no, en la comanda con «Llévame» (`senalar`). En las de comprar sale cuando alcanza, y en las demás siempre que no se vea. El foco que bloquea se monta de nuevo en cada paso (`key`), así que siempre baja hasta el objetivo: se acabó el bloqueo sin salida.*
+19. **Pasos:** tirar → pasar → de libro → objetivo → receta ×2 → fogones → **Tostá** → **comprar lo que marca el Cuello de botella** → calendario → cuota del 10 % → derbi.
+    - Fogones explica que marca +0 €/s porque aún no hay tapa, y la Tostá (40 €, sin tocar el precio: 1½–2 min tirando, y el beneficio pasa de 0,12 a 0,19 €/s) vuelve como paso.
+    - El paso del cuello se cumple al comprar la mejora que marca el limitador. Lleva `tab` para que se señale desde cualquier pestaña.
+    - Se quita el paso de la Sala, porque ya lo enseña el cuello.
+    ☑ *Hecha: la Tostá vuelve como compra (`carta-tosta`) y el cuello pasa a ser una compra. `mejoraDelCuello` elige la mejora entre las que se ven y la comanda se cumple cuando `GameStore.buyUpgrade` compra algo que `ayudaAlCuello`. Tutorial completo, hasta el derbi: 3,4 min tirando cada 4 s y 6,4 min cada 8 s (antes, de 10 a 19 min).*
+20. **Sin duplicados.** Mientras hay bocadillo, la comanda se pliega al objetivo. La bienvenida del barrio deja de explicar el grifo. Las tarjetas de sección no salen durante el tutorial. ☑ *Hecha. Además, Mejoras se da por presentada al acabar, para que su tarjeta no se sume a los avisos del final.*
+21. **Avisos en cola** durante todo el tutorial (no solo con el foco que bloquea). Salen juntos con el «¡Vamos!» final. ☑ *Hecha: `tutorialEnCurso` (reveal.ts) los retiene hasta que se cumplen todas las comandas.*
+22. **Pasos de leer:** el hueco no es pulsable; solo vale «Entendido». ☑ *Hecha: `Foco` con `tapa` pone una capa transparente encima de lo señalado.*
+23. **Términos:** «raya dorada» solo para la del vaso (también en la bienvenida); la meta es «la marca del 51 %». ☑ *Hecha: la bienvenida y la ventana de la tirada dicen «raya dorada».*
+24. **Partidas a mitad del tutorial:** el estado guarda el id del paso, no su número. Una migración traduce el número viejo y los pasos ya hechos se saltan solos. ☑ *Hecha: `tutorial.paso` (o `'fin'`), `SAVE_VERSION` 7 y `pasoPorId` en la migración, con test.*
+25. **Textos:** antes de programar se pasa un borrador de todos los textos de Manolo (paso, objetivo, lo que dice) para ajustarlos: cortos, claros y con gracia. ☑ *Hecha: borrador aprobado el 9 de diciembre.*
+26. **Comprobaciones:**
+    - Test de que ninguna comanda de comprar bloquea.
+    - Recorrido con Playwright a 390×664 y en escritorio: el hueco siempre en pantalla y nada encima.
+    - Tiempo del tutorial con el bot (objetivo: menos de 8 min tirando cada 8 s).
+    - `npm run ritmo`.
+
+    ☑ *Hecha: test de modos, recorrido de Playwright sin fallos en los dos tamaños, tutorial de 3,4–6,4 min y ritmo sin cambios (oficina: El Salvador el día 38,11; casual: el 96,75; los bots no pasan por el tutorial).*
+
+### Bloque G · Fama (#35), al final
+
+27. **#35** es la más grande, toca el balance y casi todo (mods, estado, acciones, Mejoras, Carta, escena y avisos). Va al final, con la economía de #18 ya asentada, los avisos de #20, las estadísticas de #22, la cuota fija de #26 y el premio de #38. Se parte en tres PR, midiendo el ritmo en cada una:
     1. Categoría `fama` en Mejoras: Limpieza, Reseñas, Trato de la casa y Refuerzos de mediodía y de noche.
     2. Carta: especialidad (la elige el jugador, nunca el Encargado) y variedad. Tope del +1 fijo, con test.
     3. Empujones: «Invita la casa» (espera de una jornada, también sin conexión) y quejas (`rand(s)`, más en hora punta, caducan a los 30 s, con cliente en cámara).
+    - **Fama y el tutorial (decidido el 9 de diciembre, tras el Bloque F):**
+      - La categoría `fama` se ve en Mejoras desde el principio, también durante el tutorial. No es un limitador, así que no cuenta para la comanda del cuello (`ayudaAlCuello`).
+      - Manolo la presenta con una charla por estado (`charlas.ts`), una vez por partida y nunca durante el tutorial. Salta la primera vez que alcanza para una mejora de Fama y señala esa compra; si están ya la especialidad de la Carta o «Invita la casa», los presenta también.
+      - Las quejas no salen mientras queden comandas (`tutorialEnCurso`).
 
 ### Decisiones tomadas (9 de diciembre)
 

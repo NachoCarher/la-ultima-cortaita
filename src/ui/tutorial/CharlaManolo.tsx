@@ -17,6 +17,7 @@ export function Charlas() {
   return (
     <Foco
       key={`${c.id}-${i}`}
+      bloquea
       sel={p.target}
       tab={p.tab}
       saltar={

@@ -1,6 +1,5 @@
-// Foco del tutorial: oscurece la pantalla menos lo que hay que tocar y no deja tocar nada más.
-// En las comandas de esperar, un velo más suave que no bloquea: se sigue jugando, pero se ve qué mirar.
-// Siempre se puede saltar el tutorial.
+// Foco del tutorial: Er Manolo junto a lo que hay que mirar. Solo al principio oscurece la pantalla menos lo que hay
+// que tocar y no deja tocar nada más; después habla sin tapar nada. Siempre se puede saltar el tutorial.
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { PixelSprite } from '../../sprites/PixelSprite';
@@ -57,35 +56,64 @@ function rrect({ top: y, left: x, width: w, height: h }: Hole, r = 8) {
   return `M${x + k} ${y}H${x + w - k}A${k} ${k} 0 0 1 ${x + w} ${y + k}V${y + h - k}A${k} ${k} 0 0 1 ${x + w - k} ${y + h}H${x + k}A${k} ${k} 0 0 1 ${x} ${y + h - k}V${y + k}A${k} ${k} 0 0 1 ${x + k} ${y}Z`;
 }
 
+/** ¿Se ve lo bastante del rectángulo (entero, o al menos 48 px de alto) como para hablar a su lado? */
+function enVista(h: Hole) {
+  const alto = Math.min(h.top + h.height, window.innerHeight) - Math.max(h.top, 0);
+  return alto >= Math.min(h.height, 48) && h.left + h.width > 0 && h.left < window.innerWidth;
+}
+
+/** ¿Está el objetivo pintado y dentro de la pantalla? (para saber si Manolo puede hablar a su lado) */
+export function useEnPantalla(sel: string | null) {
+  const [v, setV] = useState(false);
+  useEffect(() => {
+    if (!sel) {
+      setV(false);
+      return;
+    }
+    let raf = 0;
+    const frame = () => {
+      const el = visible(sel);
+      setV(!!el && enVista(holeOf(el)));
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [sel]);
+  return v;
+}
+
 /**
- * Velo del tutorial. Con `suave` (comandas de esperar, o de comprar mientras llega la caja) no bloquea nada y deja
- * a la vista, además del objetivo, lo que se señale en `tambien` (el grifo y la propia comanda); sin bocadillo.
+ * Manolo junto a lo que hay que mirar.
+ * - Con `bloquea` (solo las dos primeras cortaitas y la bienvenida), un velo oscurece todo menos el objetivo y no deja
+ *   tocar nada más; si el objetivo está fuera, se baja hasta él.
+ * - Sin `bloquea`, no hay velo: solo el bocadillo, que no tapa el objetivo, y se sigue jugando. El marco dorado lo pone
+ *   `data-spot`. Con `tapa`, lo señalado no se puede tocar (en las de leer solo vale «Entendido»).
  */
-export function Foco({ sel, tab, suave = false, tambien = [], saltar, children }: { sel: string; tab?: TabId; suave?: boolean; tambien?: string[]; saltar?: ReactNode; children?: (via?: TabId) => ReactNode }) {
+export function Foco({ sel, tab, bloquea = false, tapa = false, saltar, children }: { sel: string; tab?: TabId; bloquea?: boolean; tapa?: boolean; saltar?: ReactNode; children?: (via?: TabId) => ReactNode }) {
   const [hole, setHole] = useState<Hole | null>(null);
-  const [extra, setExtra] = useState<Hole[]>([]);
   const [via, setVia] = useState<TabId | undefined>();
   const cur = useRef<HTMLElement | null>(null);
-  const tambienKey = tambien.join('|');
 
   useEffect(() => {
-    if (suave) return;
+    if (!bloquea) return;
     bloqueando++;
     avisar();
     return () => {
       bloqueando--;
       avisar();
     };
-  }, [suave]);
+  }, [bloquea]);
 
   useEffect(() => {
     let raf = 0;
+    cur.current = null;
     const frame = () => {
-      const o = objetivo(sel, tab);
+      // sin bloquear, solo se habla junto al objetivo si está a la vista (no junto a su pestaña: eso lo dice la comanda)
+      const o = bloquea ? objetivo(sel, tab) : ((el) => (el ? { el, via: undefined } : null))(visible(sel));
       if (o?.el !== cur.current) {
         cur.current = o?.el ?? null;
-        // que se vea entero: si está fuera, se baja hasta él (en las de esperar, no se le mueve la pantalla al jugador)
-        if (!suave) o?.el.scrollIntoView({ block: 'center' });
+        // que se vea entero: si está fuera, se baja hasta él (sin bloquear, nunca se le mueve la pantalla al jugador)
+        if (bloquea) o?.el.scrollIntoView({ block: 'center' });
         setVia(o?.via);
       }
       if (!o) setHole((h) => (h ? null : h));
@@ -93,40 +121,46 @@ export function Foco({ sel, tab, suave = false, tambien = [], saltar, children }
         const n = holeOf(o.el);
         setHole((h) => (h && igual(h, n) ? h : n));
       }
-      const otros: Hole[] = [];
-      for (const s of tambienKey ? tambienKey.split('|') : []) {
-        const el = visible(s);
-        if (el && el !== o?.el && !el.contains(o?.el ?? null)) otros.push(holeOf(el));
-      }
-      setExtra((prev) => (prev.length === otros.length && prev.every((h, i) => igual(h, otros[i])) ? prev : otros));
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [sel, tab, suave, tambienKey]);
+  }, [sel, tab, bloquea]);
 
   if (!hole) return null;
+  if (!bloquea && !enVista(hole)) return null;
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const bottom = hole.top + hole.height;
+  // lo que se ve del hueco (si se sale por arriba o por abajo, el bocadillo no debe irse con él)
+  const top = Math.max(0, hole.top);
+  const bottom = Math.min(vh, hole.top + hole.height);
   // el bocadillo, donde haya más sitio: encima o debajo del hueco. Si el objetivo es tan alto que no cabe
   // en ninguno de los dos, va abajo del todo, por encima del objetivo; y si no cabe entero, con scroll.
-  const arriba = hole.top > vh - bottom;
-  const sitio = Math.max(hole.top, vh - bottom) - 18;
-  const bocadillo: React.CSSProperties =
-    sitio < 170 ? { bottom: 8, maxHeight: vh * 0.5 } : arriba ? { bottom: vh - hole.top + 10, maxHeight: sitio } : { top: bottom + 10, maxHeight: sitio };
-  const velo = `M0 0H${vw}V${vh}H0Z` + [hole, ...extra].map((h) => rrect(h)).join('');
+  const arriba = top > vh - bottom;
+  const sitio = Math.max(top, vh - bottom) - 18;
+  // en horizontal, centrado sobre el objetivo (sin salirse): en escritorio no queda en mitad de la pantalla
+  const ancho = Math.min(360, vw - 24);
+  const left = Math.max(12, Math.min(vw - ancho - 12, hole.left + hole.width / 2 - ancho / 2));
+  const vertical: React.CSSProperties =
+    sitio < 170 ? { bottom: 8, maxHeight: vh * 0.5 } : arriba ? { bottom: vh - top + 10, maxHeight: sitio } : { top: bottom + 10, maxHeight: sitio };
+  const bocadillo: React.CSSProperties = { ...vertical, left, width: ancho };
+  const velo = `M0 0H${vw}V${vh}H0Z` + rrect(hole);
 
   return createPortal(
     <div className="pointer-events-none fixed inset-0 z-[60] animate-fade-in" aria-live="polite">
-      <svg className="absolute inset-0" width={vw} height={vh} aria-hidden>
-        {/* con evenodd, los huecos no se pintan y los toques pasan por ellos; el resto del velo, en las de tocar, los para */}
-        <path d={velo} fillRule="evenodd" className={suave ? 'fill-black/60' : 'fill-black/85'} style={{ pointerEvents: suave ? 'none' : 'visiblePainted' }} />
-      </svg>
-      <div className="absolute rounded-[8px] ring-2 ring-gold shadow-[0_0_18px_2px_color-mix(in_srgb,var(--color-gold)_45%,transparent)]" style={hole} />
-      {!suave && children && (
+      {bloquea && (
+        <>
+          <svg className="absolute inset-0" width={vw} height={vh} aria-hidden>
+            {/* con evenodd, el hueco no se pinta y los toques pasan por él; el resto del velo los para */}
+            <path d={velo} fillRule="evenodd" className="fill-black/85" style={{ pointerEvents: 'visiblePainted' }} />
+          </svg>
+          <div className="absolute rounded-[8px] ring-2 ring-gold shadow-[0_0_18px_2px_color-mix(in_srgb,var(--color-gold)_45%,transparent)]" style={hole} />
+        </>
+      )}
+      {tapa && <div className="pointer-events-auto absolute" style={hole} aria-hidden />}
+      {children && (
         <div
-          className="pointer-events-auto absolute left-3 right-3 mx-auto max-w-[360px] overflow-y-auto rounded-[8px] border border-gold-2/60 bg-surface p-2.5 shadow-2xl shadow-black/60"
+          className="pointer-events-auto absolute overflow-y-auto rounded-[8px] border border-gold-2/60 bg-surface p-2.5 shadow-2xl shadow-black/60"
           style={bocadillo}
         >
           <div className="flex items-start gap-2">
@@ -138,9 +172,7 @@ export function Foco({ sel, tab, suave = false, tambien = [], saltar, children }
               {children(via)}
             </div>
           </div>
-          <div className="mt-1.5 text-right">
-            {saltar ?? <SaltarTutorial />}
-          </div>
+          {bloquea && <div className="mt-1.5 text-right">{saltar ?? <SaltarTutorial />}</div>}
         </div>
       )}
     </div>,

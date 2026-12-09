@@ -10,7 +10,9 @@ import { CINCO_ESTRELLAS, SHARE_TO_WIN } from '../../engine/economy';
 import { dec, fmt, pct } from '../../engine/format';
 import type { GameEvent } from '../../engine/types';
 import { PixelSprite } from '../../sprites/PixelSprite';
-import { useGameEvent } from '../../store/useGame';
+import { game } from '../../store/game';
+import { useGame, useGameEvent } from '../../store/useGame';
+import { tutorialEnCurso } from '../../engine/reveal';
 import { burst, confetti, PALETTES, shake, stamp } from '../kit/fx';
 import { tiradaActual, useTirada } from '../panels/tirada';
 import { focoBloquea, useFocoBloquea } from '../tutorial/Foco';
@@ -130,9 +132,11 @@ const TONE: Record<Toast['tone'], string> = {
 export function Toasts() {
   const [items, setItems] = useState<Toast[]>([]);
   // mientras se tira (grifo abierto, vaso deslizando o el resultado en pantalla) los avisos esperan en cola,
-  // y también mientras el foco del tutorial bloquea (los de antes se esconden hasta que se quita)
+  // y también mientras el foco del tutorial bloquea (los de antes se esconden hasta que se quita).
+  // Durante el tutorial esperan todos: tapaban lo que señala Manolo. Salen juntos al acabar las comandas
   const foco = useFocoBloquea();
-  const tirando = useTirada().fase !== 'quieto' || foco;
+  const enTutorial = tutorialEnCurso(useGame().state);
+  const tirando = useTirada().fase !== 'quieto' || foco || enTutorial;
   const cola = useRef<GameEvent[]>([]);
   const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
 
@@ -158,7 +162,7 @@ export function Toasts() {
 
   // el manejador se apunta una vez: lee la tirada en el momento, no la del primer render
   useGameEvent((e) => {
-    if (tiradaActual().fase !== 'quieto' || focoBloquea()) cola.current.push(e);
+    if (tiradaActual().fase !== 'quieto' || focoBloquea() || tutorialEnCurso(game.state)) cola.current.push(e);
     else show(e);
   });
 

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { revealFeatures, TUTO_FEATURE, TUTO_PASOS, type Feature } from '../../src/engine/reveal';
+import { revealFeatures, TUTO_FEATURE, TUTO_FIN, TUTO_PASOS, type Feature } from '../../src/engine/reveal';
+import { ayudaAlCuello } from '../../src/engine/autobuy';
 import { createInitialState, migrate } from '../../src/engine/state';
-import { leidoId, STEPS } from '../../src/ui/tutorial/steps';
+import { leidoId, mejoraDelCuello, STEPS } from '../../src/ui/tutorial/steps';
 import { peek, tick } from '../../src/engine/tick';
 import { calendar } from '../../src/engine/calendar';
 import { elegirGuion, finDeFranja, guionActivo, guionPendiente, GUION_MINIMO } from '../../src/engine/eventos';
@@ -22,7 +23,7 @@ describe('tutorial por partes', () => {
     revealFeatures(s, []);
     expect(s.ui).toEqual([]);
     for (const [i, paso] of TUTO_PASOS.entries()) {
-      s.tutorial.step = i;
+      s.tutorial.paso = paso;
       revealFeatures(s, []);
       for (const [f, p] of Object.entries(TUTO_FEATURE) as [Feature, string][]) {
         expect(s.ui.includes(f), `${f} en el paso ${paso}`).toBe(TUTO_PASOS.indexOf(p as never) <= i);
@@ -39,7 +40,7 @@ describe('tutorial por partes', () => {
 
   it('lo que presenta Manolo no saca después la tarjeta de «Nueva sección»', () => {
     const s = createInitialState(1);
-    s.tutorial.step = TUTO_PASOS.length - 1;
+    s.tutorial.paso = TUTO_PASOS[TUTO_PASOS.length - 1];
     revealFeatures(s, []);
     expect(s.uiSeen).toContain('calendario');
     expect(s.uiSeen).toContain('barrio');
@@ -49,6 +50,7 @@ describe('tutorial por partes', () => {
   it('las partidas de antes, también a mitad del tutorial, siguen con las reglas de siempre', () => {
     const vieja = createInitialState(2) as unknown as Record<string, unknown>;
     vieja.tutorial = { step: 2, done: false, tips: [] };
+    vieja.version = 6;
     const s = migrate(JSON.parse(JSON.stringify(vieja)));
     expect(s.tutorial.v2).toBe(false);
     s.totalEarned = 100;
@@ -57,12 +59,55 @@ describe('tutorial por partes', () => {
     expect(s.ui).toContain('barrio');
     // y no se quedan atascadas en una comanda de leer
     const { flows } = peek(s);
-    for (const p of STEPS.filter((x) => x.leer)) expect(p.done(s, flows), p.id).toBe(true);
+    for (const p of STEPS.filter((x) => x.modo === 'leer')) expect(p.done(s, flows), p.id).toBe(true);
   });
 
   it('una partida nueva guardada y cargada sigue con el tutorial por partes', () => {
     const s = migrate(JSON.parse(JSON.stringify(createInitialState(3))));
     expect(s.tutorial.v2).toBe(true);
+  });
+
+  it('las partidas a mitad del tutorial siguen en el paso equivalente (v6 guardaba el número)', () => {
+    const conPaso = (step: number) => {
+      const r = createInitialState(7) as unknown as Record<string, unknown>;
+      r.tutorial = { step, done: false, tips: [], v2: true };
+      r.version = 6;
+      return migrate(JSON.parse(JSON.stringify(r))).tutorial;
+    };
+    expect(conPaso(4).paso).toBe('receta');
+    // el cuello de antes va a la Tostá (si ya la tiene, se salta sola); la Sala, que ya no está, al calendario
+    expect(conPaso(6).paso).toBe('tosta');
+    expect(conPaso(7).paso).toBe('calendario');
+    expect(conPaso(10).paso).toBe('evento');
+    expect(conPaso(11).paso).toBe(TUTO_FIN);
+    expect(conPaso(4)).not.toHaveProperty('step');
+    expect(conPaso(4).v2).toBe(true);
+  });
+
+  it('solo bloquean las dos primeras cortaitas', () => {
+    expect(STEPS.filter((p) => p.modo === 'bloquea').map((p) => p.id)).toEqual(['tirar', 'pasar']);
+  });
+
+  it('la comanda del cuello señala una mejora que quita lo que frena', () => {
+    const s = createInitialState(8);
+    s.stats.pours = 3;
+    s.products.cortaita.recipe = 2;
+    s.upgrades.fogones = 1;
+    s.products.tosta.unlocked = true;
+    s.tutorial.paso = 'cuello';
+    const { flows, cal } = peek(s);
+    const id = mejoraDelCuello(s, flows, cal)!;
+    expect(id).toBeTruthy();
+    expect(ayudaAlCuello(id, flows.limiter)).toBe(true);
+    const cuello = STEPS.find((p) => p.id === 'cuello')!;
+    expect(cuello.compra!(s, flows, cal)!.target).toBe(`[data-tuto="up-${id}"]`);
+    s.cash = 0;
+    expect(cuello.alcanza!(s, flows, cal)).toBe(false);
+    s.cash = 1e9;
+    expect(cuello.alcanza!(s, flows, cal)).toBe(true);
+    expect(cuello.done(s, flows)).toBe(false);
+    s.tutorial.tips.push(leidoId('cuello'));
+    expect(cuello.done(s, flows)).toBe(true);
   });
 
   it('las comandas de leer se cumplen con «Entendido»', () => {
@@ -79,7 +124,7 @@ describe('evento con guion al acabar el tutorial', () => {
   const alEvento = (seed = 5) => {
     const s = createInitialState(seed);
     s.stats.pours = 1;
-    s.tutorial.step = TUTO_PASOS.indexOf('evento');
+    s.tutorial.paso = 'evento';
     return s;
   };
 
@@ -121,8 +166,9 @@ describe('evento con guion al acabar el tutorial', () => {
   it('no sale en partidas de antes ni si el tutorial ya acabó', () => {
     const vieja = createInitialState(6) as unknown as Record<string, unknown>;
     vieja.tutorial = { step: 0, done: false, tips: [] };
+    vieja.version = 6;
     const s = migrate(JSON.parse(JSON.stringify(vieja)));
-    s.tutorial.step = TUTO_PASOS.indexOf('evento');
+    s.tutorial.paso = 'evento';
     tick(s, 1);
     expect(s.tutoEvento.salio).toBe(false);
     expect(STEPS.find((p) => p.id === 'evento')!.done(s, peek(s).flows)).toBe(true);
