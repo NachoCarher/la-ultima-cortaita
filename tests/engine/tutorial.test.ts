@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { revealFeatures, TUTO_FEATURE, TUTO_PASOS, type Feature } from '../../src/engine/reveal';
 import { createInitialState, migrate } from '../../src/engine/state';
 import { leidoId, STEPS } from '../../src/ui/tutorial/steps';
-import { peek } from '../../src/engine/tick';
+import { peek, tick } from '../../src/engine/tick';
+import { calendar } from '../../src/engine/calendar';
+import { elegirGuion, finDeFranja, guionActivo, guionPendiente, GUION_MINIMO } from '../../src/engine/eventos';
+import { collectMods } from '../../src/engine/mods';
+import type { GameEvent } from '../../src/engine/types';
 
 describe('tutorial por partes', () => {
   it('los pasos del motor y los de Er Manolo van en el mismo orden', () => {
@@ -68,5 +72,63 @@ describe('tutorial por partes', () => {
     expect(objetivo.done(s, flows)).toBe(false);
     s.tutorial.tips.push(leidoId('objetivo'));
     expect(objetivo.done(s, flows)).toBe(true);
+  });
+});
+
+describe('evento con guion al acabar el tutorial', () => {
+  const alEvento = (seed = 5) => {
+    const s = createInitialState(seed);
+    s.stats.pours = 1;
+    s.tutorial.step = TUTO_PASOS.indexOf('evento');
+    return s;
+  };
+
+  it('sale una sola vez, al llegar el tutorial a su paso', () => {
+    const s = alEvento();
+    const ev: GameEvent[] = tick(s, 1).events;
+    expect(ev.filter((e) => e.type === 'eventoGuion')).toHaveLength(1);
+    expect(guionPendiente(s)).toBe(true);
+    const r = tick(s, 1);
+    expect(r.events.filter((e) => e.type === 'eventoGuion')).toEqual([]);
+    expect(elegirGuion(s, 'tele')).toBe(true);
+    expect(elegirGuion(s, 'tapa')).toBe(false);
+    expect(s.tutoEvento.opcion).toBe('tele');
+  });
+
+  it('dura hasta el final de la franja (y al menos dos minutos), da su efecto y avisa al acabar', () => {
+    const s = alEvento();
+    tick(s, 1);
+    const antes = collectMods(s, calendar(s.time)).traffic;
+    elegirGuion(s, 'tele');
+    expect(s.tutoEvento.hasta).toBe(finDeFranja(s.time));
+    expect(s.tutoEvento.hasta - s.time).toBeGreaterThanOrEqual(GUION_MINIMO);
+    expect(collectMods(s, calendar(s.time)).traffic).toBeCloseTo(antes * 1.4);
+    let salida = 0;
+    while (s.time < s.tutoEvento.hasta + 5) salida += tick(s, 1).events.filter((e) => e.type === 'eventoGuion' && e.fase === 'salida').length;
+    expect(salida).toBe(1);
+    expect(guionActivo(s)).toBeNull();
+    expect(collectMods(s, calendar(s.time)).traffic).not.toBeCloseTo(antes * 1.4);
+  });
+
+  it('al final de una franja, sigue en la siguiente', () => {
+    const s = alEvento();
+    s.time = finDeFranja(0) - 30;
+    tick(s, 1);
+    elegirGuion(s, 'tapa');
+    expect(s.tutoEvento.hasta).toBe(finDeFranja(finDeFranja(0)));
+  });
+
+  it('no sale en partidas de antes ni si el tutorial ya acabó', () => {
+    const vieja = createInitialState(6) as unknown as Record<string, unknown>;
+    vieja.tutorial = { step: 0, done: false, tips: [] };
+    const s = migrate(JSON.parse(JSON.stringify(vieja)));
+    s.tutorial.step = TUTO_PASOS.indexOf('evento');
+    tick(s, 1);
+    expect(s.tutoEvento.salio).toBe(false);
+    expect(STEPS.find((p) => p.id === 'evento')!.done(s, peek(s).flows)).toBe(true);
+    const hecha = alEvento();
+    hecha.tutorial.done = true;
+    tick(hecha, 1);
+    expect(hecha.tutoEvento.salio).toBe(false);
   });
 });

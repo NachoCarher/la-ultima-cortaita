@@ -1,7 +1,7 @@
 // Foco del tutorial: oscurece la pantalla menos lo que hay que tocar y no deja tocar nada más.
 // En las comandas de esperar, un velo más suave que no bloquea: se sigue jugando, pero se ve qué mirar.
 // Siempre se puede saltar el tutorial.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { game } from '../../store/game';
@@ -20,6 +20,21 @@ export function objetivo(sel: string, tab?: TabId): { el: HTMLElement; via?: Tab
   if (!tab) return null;
   const t = visible(`[data-tuto="tab-${tab}"]`) ?? (TABS_ABAJO.includes(tab) ? null : visible('[data-tuto="tab-mas"]'));
   return t ? { el: t, via: tab } : null;
+}
+
+// ── ¿Hay un foco que bloquea? Los avisos esperan mientras tanto (si no, caerían dentro del hueco, tapando el objetivo) ──
+let bloqueando = 0;
+const subs = new Set<() => void>();
+const avisar = () => subs.forEach((f) => f());
+export const focoBloquea = () => bloqueando > 0;
+export function useFocoBloquea() {
+  return useSyncExternalStore(
+    (f) => {
+      subs.add(f);
+      return () => subs.delete(f);
+    },
+    focoBloquea,
+  );
 }
 
 interface Hole {
@@ -52,6 +67,16 @@ export function Foco({ sel, tab, suave = false, tambien = [], children }: { sel:
   const [via, setVia] = useState<TabId | undefined>();
   const cur = useRef<HTMLElement | null>(null);
   const tambienKey = tambien.join('|');
+
+  useEffect(() => {
+    if (suave) return;
+    bloqueando++;
+    avisar();
+    return () => {
+      bloqueando--;
+      avisar();
+    };
+  }, [suave]);
 
   useEffect(() => {
     let raf = 0;

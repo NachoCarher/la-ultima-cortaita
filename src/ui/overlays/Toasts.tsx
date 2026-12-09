@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { ACHIEVEMENT_MAP } from '../../content/achievements';
 import { BARRIOS } from '../../content/barrios';
 import { CAMPAIGN_MAP } from '../../content/brunchify';
-import { EVENTO_MAP } from '../../content/eventos';
+import { EVENTO_MAP, EVENTO_TUTORIAL } from '../../content/eventos';
 import { EVENT_LABEL } from '../../engine/calendar';
-import { efectoTexto } from '../../engine/eventos';
+import { efectoTexto, GUION_SIN_EFECTO } from '../../engine/eventos';
 import { PARROQUIANO_MAP } from '../../content/parroquianos';
 import { fmt } from '../../engine/format';
 import type { GameEvent } from '../../engine/types';
@@ -12,6 +12,7 @@ import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGameEvent } from '../../store/useGame';
 import { burst, confetti, PALETTES, shake, stamp } from '../kit/fx';
 import { tiradaActual, useTirada } from '../panels/tirada';
+import { focoBloquea, useFocoBloquea } from '../tutorial/Foco';
 
 interface Toast {
   id: number;
@@ -52,6 +53,14 @@ function toToast(e: GameEvent): Omit<Toast, 'id'> | null {
       return e.fase === 'entrada'
         ? { sprite: ev.sprite, title: EVENT_LABEL[e.id], text: `${ev.entrada} Elige en la tarjeta de arriba.`, tone: 'gold' }
         : { sprite: ev.sprite, title: `Se acaba ${EVENT_LABEL[e.id]}`, text: ev.salida, tone: 'muted' };
+    }
+    case 'eventoGuion': {
+      const ev = EVENTO_TUTORIAL;
+      // la entrada la presenta Er Manolo en su comanda
+      if (e.fase === 'entrada') return null;
+      if (e.fase === 'salida') return { sprite: ev.sprite, title: `Se acaba la ${ev.nombre.toLowerCase()}`, text: ev.salida, tone: 'muted' };
+      const o = ev.opciones.find((x) => x.id === e.opcion);
+      return o ? { sprite: ev.sprite, title: `${ev.nombre}: «${o.nombre}»`, text: `Hasta que acabe la franja. ${efectoTexto(o, 1, GUION_SIN_EFECTO)}`, tone: 'olive' } : null;
     }
     case 'eventoOpcion': {
       if (e.quien !== 'encargado') return null;
@@ -96,8 +105,10 @@ const TONE: Record<Toast['tone'], string> = {
 
 export function Toasts() {
   const [items, setItems] = useState<Toast[]>([]);
-  // mientras se tira (grifo abierto, vaso deslizando o el resultado en pantalla) los avisos esperan en cola
-  const tirando = useTirada().fase !== 'quieto';
+  // mientras se tira (grifo abierto, vaso deslizando o el resultado en pantalla) los avisos esperan en cola,
+  // y también mientras el foco del tutorial bloquea (los de antes se esconden hasta que se quita)
+  const foco = useFocoBloquea();
+  const tirando = useTirada().fase !== 'quieto' || foco;
   const cola = useRef<GameEvent[]>([]);
   const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
 
@@ -123,7 +134,7 @@ export function Toasts() {
 
   // el manejador se apunta una vez: lee la tirada en el momento, no la del primer render
   useGameEvent((e) => {
-    if (tiradaActual().fase !== 'quieto') cola.current.push(e);
+    if (tiradaActual().fase !== 'quieto' || focoBloquea()) cola.current.push(e);
     else show(e);
   });
 
@@ -143,6 +154,7 @@ export function Toasts() {
   useEffect(() => () => timers.current.forEach((t) => clearTimeout(t)), []);
 
   const esperan = items.length - visibles.length;
+  if (foco) return null;
   return (
     <div className="pointer-events-none fixed bottom-[136px] right-3 z-50 flex w-[300px] max-w-[calc(100vw-24px)] flex-col gap-2 md:bottom-16">
       {items.length > 1 && (

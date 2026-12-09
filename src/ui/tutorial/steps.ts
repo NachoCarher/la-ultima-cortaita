@@ -126,6 +126,14 @@ export const STEPS: Step[] = [
     espera: true,
     done: (s) => s.share >= 0.1 || s.liberated[s.barrio],
   },
+  {
+    id: 'evento',
+    goal: 'Elige qué hace el bar en el derbi',
+    say: 'Esto es un evento, niño. Cada uno trae su apaño: elige una opción y mira lo que hace antes de tocar. Dura hasta que acabe la franja. En Semana Santa, Feria y Navidad vendrán más.',
+    target: '[data-tuto="evento-guion"]',
+    // las partidas de antes no lo ven
+    done: (s) => !s.tutorial.v2 || s.tutoEvento.opcion !== null,
+  },
 ];
 
 export const FINAL_SAY =
