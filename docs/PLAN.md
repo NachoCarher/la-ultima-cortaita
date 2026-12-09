@@ -602,13 +602,15 @@ Decidido con `/grilling` el 2026-12-07.
 
 ## Issues abiertas (diciembre 2026): orden de trabajo
 
-Las 14 issues abiertas (#15–#35) se agrupan en cinco bloques; #38 y #39, que llegaron después, van en los bloques E y D. El orden sale de tres cosas: **primero el motor y el balance, luego la UI que depende de ellos**; los archivos que tocan varias issues (para no pisarse), y que lo que cambia el ritmo se mida una sola vez al final de cada bloque.
+Las 14 issues abiertas (#15–#35) se agrupan en cinco bloques; #38 y #39, que llegaron después, van en los bloques E y D, y #41 y #43 (9 de diciembre, tras el bloque D) abren el bloque E. #35 pasa a un bloque F propio. El orden sale de tres cosas: **primero el motor y el balance, luego la UI que depende de ellos**; los archivos que tocan varias issues (para no pisarse), y que lo que cambia el ritmo se mida una sola vez al final de cada bloque.
 
 **Dónde chocan las issues:**
 
 | Archivo | Issues |
 |---|---|
 | [steps.ts](../src/ui/tutorial/steps.ts) y [Tutorial.tsx](../src/ui/tutorial/Tutorial.tsx) | #15, #16, #17, #18, #21, #33 |
+| [charlas.ts](../src/ui/tutorial/charlas.ts) (Manolo por estado) | #33, #21, #41, #43 |
+| [criaderas.ts](../src/content/criaderas.ts) y `SAVE_VERSION` | #41 |
 | [Toasts.tsx](../src/ui/overlays/Toasts.tsx) (lo que añade avisos) | #20, y después #17, #22, #26, #33, #35 |
 | [RivalCard.tsx](../src/ui/panels/RivalCard.tsx) y [KpiStrip.tsx](../src/ui/layout/KpiStrip.tsx) | #15, #16, #26, #38, #39 |
 | `liberated`, la cuota en [tick.ts](../src/engine/tick.ts) y [prestige.ts](../src/engine/prestige.ts) | #26, #39 |
@@ -646,10 +648,17 @@ Las 14 issues abiertas (#15–#35) se agrupan en cinco bloques; #38 y #39, que l
 13. **#39** · Un barrio liberado hay que mantenerlo: por debajo del 51 % empieza una cuenta atrás de una jornada (en tiempo de juego), y si se acaba, se pierde «liberado» y el traspaso al siguiente. La libreta, los logros y el final visto se conservan; reconquistar da un aviso corto, sin celebración. También sin conexión y al cargar partidas viejas. **Antes que #26**, porque cambia la regla de `liberated` sobre la que #26 pone su excepción. Comprobar el ritmo (el bot traspasa en cuanto libera, así que no debería cambiar). ☑ *Hecha: `defensaTick` en el motor. Con el barrio liberado y la cuota por debajo del 50,5 % (medio punto de margen para que no salte con cada vaivén) empieza una jornada de cuenta atrás. Mientras dura se puede traspasar; al volver al 51 % se cancela, y si se acaba, Brunchify recupera el barrio. Reconquistarlo en el mismo bar da un aviso corto, sin confeti ni logros. Se ve en la casilla de cuota, en la tarjeta de Brunchify, en Solera y en el informe sin conexión. Las partidas de antes empiezan la cuenta atrás al cargar, sin que corra mientras no estabas.*
 14. **#26** · Brunchify cierra al 100 %: marca por barrio, cuota fija, escena de la persiana una vez y logro. Un barrio cerrado al 100 % ya no puede entrar en la cuenta atrás de #39. Va después de #16 (RivalCard) y **antes que #35**, porque la reputación alimenta la cuota. Comprobar que el ritmo no cambia. ☑ *Hecha: con el barrio liberado y la cuota en el 99,5 % (se ve como «100 %»), Brunchify cierra (`cierreTick`). En `cerrados[barrio]` la cuota queda fija al 100 %, no hay campañas ni cuenta atrás, y se gana el logro «Echa la persiana, Pelayo». La escena «Cám 2 · Brunchify» con la persiana bajando sale una vez (`persiana`, también si pasa sin conexión), después del informe y del final. La temporada nueva borra las persianas.*
 
-### Bloque E · Reputación: Cinco estrellas (#38) y Fama (#35), al final
+### Bloque E · Avisos y freidora (#43, #41) y Cinco estrellas (#38)
 
-15. **#38** · Premio a las 5 estrellas: +15 % de ingresos con histéresis (se gana con ≥ 4,9 y se pierde con < 4,8), avisos y nota en el KPI; el Párroco pasa a «Bendición» (la reputación baja a mitad de velocidad). **Antes que #35**: es el premio por el que merece la pena cuidar la reputación, y así el ritmo de #35 se mide ya con él. Como la reputación vuelve a 3 al traspasar, la marca se apaga en `resetRun`. Ritmo medido en la PR.
-16. **#35** es la más grande, toca el balance y casi todo (mods, estado, acciones, Mejoras, Carta, escena y avisos). Va al final, con la economía de #18 ya asentada, los avisos de #20, las estadísticas de #22 y la cuota fija de #26. Se parte en tres PR, midiendo el ritmo en cada una:
+Una sola PR. Las dos issues nuevas son pequeñas y tocan sitios que #35 no toca, así que van primero y el ritmo se mide una vez al final, ya con #38.
+
+15. **#43** · Charla de Manolo al llegar por primera vez a Triana: hay parroquianos y logros que solo salen en ciertos barrios, y se ven en la Libreta. Reutiliza `charlaPendiente` de #33 (una vez por partida, nunca en el tutorial ni con la bienvenida del barrio). El ejemplo sale del `hint` de Curro, que es de Triana, sin texto nuevo con números. ☑ *Hecha: la charla «barrios» salta solo en Triana (`BARRIO_CHARLA`), con la Libreta ya a la vista, y señala la cabecera de Parroquianos (con la pista de Curro tal cual) y la de Logros (con «Toda la Madrugá abierto»). `Card` acepta `tuto` para marcar su cabecera.*
+16. **#41** · Verificar con tests que el Encargado cambia el aceite con la Cocina marcada (también sin conexión) y que sin ella nadie lo hace. Después, «Aceite a granel» pasa a ser **«Aceite reciclado»**: el cambio cuesta menos (cifra en `per`, entre el 30 y el 40 %, con el simulador), aplicado por `Mods`. Las partidas que ya tenían la criadera la conservan convertida en la nueva (mismo coste, 2 Solera), con `SAVE_VERSION` y migración explícita. El cambio automático queda solo para el Encargado, que se contrata antes que la Solera.
+17. **#38** · Premio a las 5 estrellas: +15 % de ingresos con histéresis (se gana con ≥ 4,9 y se pierde con < 4,8), avisos y nota en el KPI; el Párroco pasa a «Bendición» (la reputación baja a mitad de velocidad). **Antes que #35**: es el premio por el que merece la pena cuidar la reputación, y así el ritmo de #35 se mide ya con él. Como la reputación vuelve a 3 al traspasar, la marca se apaga en `resetRun`. Ritmo medido en la PR.
+
+### Bloque F · Fama (#35), al final
+
+18. **#35** es la más grande, toca el balance y casi todo (mods, estado, acciones, Mejoras, Carta, escena y avisos). Va al final, con la economía de #18 ya asentada, los avisos de #20, las estadísticas de #22, la cuota fija de #26 y el premio de #38. Se parte en tres PR, midiendo el ritmo en cada una:
     1. Categoría `fama` en Mejoras: Limpieza, Reseñas, Trato de la casa y Refuerzos de mediodía y de noche.
     2. Carta: especialidad (la elige el jugador, nunca el Encargado) y variedad. Tope del +1 fijo, con test.
     3. Empujones: «Invita la casa» (espera de una jornada, también sin conexión) y quejas (`rand(s)`, más en hora punta, caducan a los 30 s, con cliente en cámara).

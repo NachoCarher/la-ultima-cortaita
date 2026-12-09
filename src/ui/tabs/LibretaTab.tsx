@@ -66,7 +66,7 @@ export function LibretaTab() {
       </Card>
 
       <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
-        <Card skin="comanda" title="Parroquianos" right={<span className="num text-[11px] text-ink-3">{lib.parroquianos[0]}/20</span>} bodyClass="p-2">
+        <Card skin="comanda" tuto="parroquianos" title="Parroquianos" right={<span className="num text-[11px] text-ink-3">{lib.parroquianos[0]}/20</span>} bodyClass="p-2">
           <div className="grid grid-cols-1 gap-1.5 @lg:grid-cols-2">
             {PARROQUIANOS.map((p) => {
               const has = s.parroquianos[p.id] !== undefined;
@@ -119,7 +119,7 @@ export function LibretaTab() {
               })}
             </div>
           </Card>
-          <Card skin="comanda" title="Logros" right={<span className="num text-[11px] text-ink-3">{lib.achievements[0]}/30 · +1 % cada uno</span>} bodyClass="p-2">
+          <Card skin="comanda" tuto="logros" title="Logros" right={<span className="num text-[11px] text-ink-3">{lib.achievements[0]}/30 · +1 % cada uno</span>} bodyClass="p-2">
             <div className="grid grid-cols-1 gap-1 @md:grid-cols-2">
               {ACHIEVEMENTS.map((a) => {
                 const has = s.achievements[a.id] !== undefined;
