@@ -1,7 +1,7 @@
 import { bestUpgradeFor } from '../../engine/autobuy';
 import { LIMITER_LABEL } from '../../engine/economy';
 import { fmt } from '../../engine/format';
-import type { Limiter } from '../../engine/types';
+import type { Flows, Limiter, Station } from '../../engine/types';
 import { game } from '../../store/game';
 import { useGame } from '../../store/useGame';
 import { PressButton } from '../kit/PressButton';
@@ -53,11 +53,46 @@ const ROWS: { id: Exclude<Limiter, 'clientela'>; unit: string }[] = [
   { id: 'sala', unit: 'comandas/min' },
 ];
 
-/** "Limitado por X"; si lo que falta es gente, se dice tal cual. */
-function LimiterTitle({ limiter }: { limiter: Limiter }) {
-  if (limiter === 'clientela') return <>Sobra sitio: <span className="text-gold">falta gente</span></>;
-  return <>Limitado por <span className="text-gold">{LIMITER_LABEL[limiter].toLowerCase()}</span></>;
+/** A partir de esta ocupación (carga/capacidad) la barra se pone amarilla: ahí ya se empieza a ir gente. */
+export const JUSTO = 0.8;
+/** Por debajo de esta fracción de la gente que llega, lo que se va es lo normal de las colas. */
+const PERDIDA_NORMAL = 0.02;
+
+/**
+ * Dónde se va la gente y si es para preocuparse. Ninguna etapa despacha el 100 % aunque le sobre sitio
+ * (en hora punta siempre hay cola: el mínimo suave de economy.ts), así que con todo holgado se pierde un poco.
+ * El KPI de Clientes y el cuello de botella leen esto mismo para no contradecirse.
+ */
+export function perdidas(f: Flows): { porMin: number; fraccion: number; donde: Station; grave: boolean; normal: boolean } {
+  let donde: Station = 'aforo';
+  let peor = -1;
+  for (const r of ROWS) {
+    const cap = f.capacity[r.id];
+    const u = cap > 0 ? f.load[r.id] / cap : f.load[r.id] > 0 ? Infinity : 0;
+    if (u > peor) {
+      peor = u;
+      donde = r.id;
+    }
+  }
+  const fraccion = f.arrivals > 0 ? f.lost / f.arrivals : 0;
+  return { porMin: f.lost, fraccion, donde: f.limiter === 'clientela' ? donde : f.limiter, grave: f.limiter !== 'clientela' && fraccion > 0.1, normal: fraccion < PERDIDA_NORMAL };
 }
+
+/** Color de la barra de una etapa: verde con holgura, amarilla si va justa, dorada si es la que frena. */
+function tono(u: number, isLim: boolean) {
+  if (u >= 0.999) return isLim ? 'gold' : 'beer';
+  return u >= JUSTO ? 'beer' : 'olive';
+}
+
+/** "Limitado por X"; si sobra sitio, se dice, y si aun así se va alguno, por dónde. */
+function LimiterTitle({ f }: { f: Flows }) {
+  if (f.limiter !== 'clientela') return <>Limitado por <span className="text-gold">{LIMITER_LABEL[f.limiter].toLowerCase()}</span></>;
+  const p = perdidas(f);
+  if (p.normal) return <>Sobra sitio: <span className="text-gold">falta gente</span></>;
+  return <>Hay sitio, pero lo más justo es <span className="text-gold">{LIMITER_LABEL[p.donde].toLowerCase()}</span></>;
+}
+
+const NOTA_COLAS = 'Aunque nada esté lleno, en hora punta siempre se va alguno.';
 
 export function Bottleneck({ compact = false }: { compact?: boolean }) {
   const g = useGame();
@@ -67,7 +102,7 @@ export function Bottleneck({ compact = false }: { compact?: boolean }) {
       <div data-tuto="cuello">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <div className="min-w-0 text-[12.5px] font-semibold text-ink">
-            <LimiterTitle limiter={f.limiter} />
+            <LimiterTitle f={f} />
             <span className="ml-2 font-normal text-ink-3">{ADVICE[f.limiter]}</span>
           </div>
           <GoToFix limiter={f.limiter} />
@@ -86,12 +121,12 @@ export function Bottleneck({ compact = false }: { compact?: boolean }) {
                     {fmt(Math.min(load, cap), true)}/{fmt(cap, true)}
                   </span>
                 </div>
-                <ProgressBar value={Math.min(1, u)} tone={u >= 0.999 ? (isLim ? 'gold' : 'beer') : 'olive'} height={4} className="mt-1" />
+                <ProgressBar value={Math.min(1, u)} tone={tono(u, isLim)} height={4} className="mt-1" />
               </div>
             );
           })}
         </div>
-        <p className="mt-1.5 text-[10.5px] text-ink-4">Por minuto, lo que se despacha / el máximo: aforo en clientes, barra en bebidas, cocina en tapas y sala (camareros) en comandas.</p>
+        <p className="mt-1.5 text-[10.5px] text-ink-4">Por minuto, lo que se despacha / el máximo: aforo en clientes, barra en bebidas, cocina en tapas y sala (camareros) en comandas. {NOTA_COLAS}</p>
       </div>
     );
   }
@@ -99,7 +134,7 @@ export function Bottleneck({ compact = false }: { compact?: boolean }) {
     <div data-tuto="cuello" className="space-y-2.5">
       <div className="flex items-baseline justify-between">
         <div className="text-[13px] font-semibold text-ink">
-          <LimiterTitle limiter={f.limiter} />
+          <LimiterTitle f={f} />
         </div>
         <div className="num text-[11px] text-ink-3">{Math.round(f.serviceRatio * 100)} % servido</div>
       </div>
@@ -121,7 +156,7 @@ export function Bottleneck({ compact = false }: { compact?: boolean }) {
                   {fmt(Math.min(load, cap), true)} / {fmt(cap, true)} <span className="text-ink-4">{r.unit}</span>
                 </span>
               </div>
-              <ProgressBar value={Math.min(1, u)} tone={u >= 0.999 ? (isLim ? 'gold' : 'beer') : 'olive'} height={5} className="mt-1" />
+              <ProgressBar value={Math.min(1, u)} tone={tono(u, isLim)} height={5} className="mt-1" />
             </div>
           );
         })}

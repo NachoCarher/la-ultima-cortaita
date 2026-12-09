@@ -1314,7 +1314,12 @@ export class BarWorld {
       }
     }
     // cocinero en la ventanilla
-    if (look.kitchen && look.cook) spr(ctx, frontSprite('cocinero', this.time > this.blinkAt), 10, 52);
+    if (look.kitchen && look.cook) {
+      spr(ctx, frontSprite('cocinero', this.time > this.blinkAt), 10, 52);
+      // la repisa de pase, otra vez por delante: el cocinero queda dentro de la cocina y no asoma por encima
+      rect(ctx, 3, 67, 30, 2, SP.s);
+      rect(ctx, 3, 68, 30, 1, SP.S);
+    }
     // vapor detrás de la barra
     for (const p of this.particles) {
       if (p.color !== '#e9e4d6') continue;

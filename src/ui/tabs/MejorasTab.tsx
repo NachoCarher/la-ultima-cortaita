@@ -25,7 +25,7 @@ export function MejorasTab() {
   return (
     <div className="@container">
       <div className="mb-2 flex items-center justify-between">
-        <p className="text-[12px] text-ink-3">El beneficio solo sube si mejoras lo que te limita. El «+… €/s» verde de cada botón es el beneficio extra que te deja cada segundo.</p>
+        <p className="text-[12px] text-ink-3">El beneficio solo sube si mejoras lo que te limita. El «+… €/s» verde de cada botón es el beneficio extra que te deja cada segundo; en gris («+0 €/s»), eso ahora no te frena, y en rojo, lo empeora.</p>
         <BuyAmount />
       </div>
       <div className="grid grid-cols-1 gap-3 @3xl:grid-cols-2">
@@ -52,8 +52,9 @@ export function MejorasTab() {
               bodyClass="p-1.5"
               skin="pizarra"
             >
-              {gr.cat === 'cocina' && <AceitePanel />}
+              {/* la barra de carga, pegada al título: la freidora va debajo */}
               {st && <ProgressBar value={cap > 0 ? Math.min(1, load / cap) : 0} tone={isLim ? 'gold' : 'olive'} height={3} className="mx-2 mb-1 mt-1 !w-auto" />}
+              {gr.cat === 'cocina' && <AceitePanel />}
               {ids.map((id) => (
                 <UpgradeRow key={id} id={id} />
               ))}

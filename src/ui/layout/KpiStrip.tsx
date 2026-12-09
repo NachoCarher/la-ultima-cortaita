@@ -14,6 +14,8 @@ import { PixelSprite } from '../../sprites/PixelSprite';
 import { SKY } from '../panels/sky';
 import { CalendarStrip } from '../panels/CalendarStrip';
 import { cuotaState, TugBar } from '../panels/CuotaPulse';
+import { perdidas } from '../panels/Bottleneck';
+import type { Flows } from '../../engine/types';
 
 const rateFmt = (n: number) => rate(n);
 /** Cifra de un KPI: Inter con números tabulares. El pixel queda para la Caja y los sellos. */
@@ -112,15 +114,7 @@ function KpiTarjetas({ onClose }: { onClose?: () => void }) {
         <AnimatedNumber value={f.profit} format={rateFmt} className={`${KPI_NUM} ${f.profit >= 0 ? 'text-ink' : 'text-bad'}`} />
         <span className="hidden sm:inline-flex"><Sparkline data={profitSeries} color="var(--color-olive)" /></span>
       </Tile>
-      <Tile label="Clientes" foot={
-          f.arrivals > 0 && f.lost / f.arrivals > 0.1 ? (
-            <span className="text-bad/90">Se van sin servir: {fmt(f.lost, true)}/min</span>
-          ) : f.lost > 0.05 ? (
-            <>Se va alguno sin servir: {fmt(f.lost, true)}/min</>
-          ) : (
-            <>Nadie se va. Así da gusto.</>
-          )
-        }>
+      <Tile label="Clientes" foot={<PieClientes f={f} />}>
         <AnimatedNumber value={f.customers} format={perMin} className={`${KPI_NUM} text-ink`} />
         <span className="hidden sm:inline-flex"><Sparkline data={custSeries} color="var(--color-beer)" /></span>
       </Tile>
@@ -196,4 +190,14 @@ function KpiTarjetas({ onClose }: { onClose?: () => void }) {
       )}
     </div>
   );
+}
+
+/** Pie de Clientes: cuánta gente se va y por dónde, con el mismo criterio que el cuello de botella. */
+function PieClientes({ f }: { f: Flows }) {
+  const p = perdidas(f);
+  if (f.lost <= 0.05) return <>Nadie se va. Así da gusto.</>;
+  const donde = LIMITER_LABEL[p.donde].toLowerCase();
+  if (p.grave) return <span className="text-bad/90">Se van sin servir: {fmt(f.lost, true)}/min, por {donde}</span>;
+  if (p.normal) return <>Se va alguno en hora punta: {fmt(f.lost, true)}/min</>;
+  return <>Se va alguno: {fmt(f.lost, true)}/min; lo más justo, {donde}</>;
 }

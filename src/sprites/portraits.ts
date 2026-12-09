@@ -12,6 +12,10 @@ export interface PortraitCfg {
   hairColor: string;
   hat?: Hat;
   glasses?: boolean | 'sol';
+  /** solo en la Libreta: gafas de sol subidas a la cabeza */
+  gafasArriba?: boolean;
+  /** solo en la Libreta: color de la gorra (por defecto, blanca) */
+  gorra?: string;
   mustache?: boolean;
   beard?: boolean;
   earring?: boolean;
@@ -97,12 +101,14 @@ export function portrait(cfg: PortraitCfg): string[] {
       row(g, 3, 3, 'khhhhhhhhk');
       row(g, 4, 3, 'kllllllllk');
       break;
-    case 'cap':
+    case 'cap': {
+      const c = cfg.gorra ?? 'h';
       row(g, 2, 4, 'kkkkkkkk');
-      row(g, 3, 3, 'khhhhhhhhk');
-      row(g, 4, 3, 'khhhhhhhhk');
+      row(g, 3, 3, `k${c.repeat(8)}k`);
+      row(g, 4, 3, `k${c.repeat(8)}k`);
       row(g, 5, 3, 'kkkkkkkkkkkk');
       break;
+    }
     case 'montera':
       row(g, 1, 3, 'kk......kk');
       row(g, 2, 2, 'kNNk....kNNk');
@@ -156,6 +162,7 @@ export function portrait(cfg: PortraitCfg): string[] {
     const lens = sun ? 'k' : 'x';
     row(g, 7, 5, `${f}${lens}${f}${f}${lens}${f}`);
   }
+  if (cfg.gafasArriba) row(g, 4, 5, 'kSkkSk');
   if (cfg.blush) {
     set(g, 8, 5, 'r');
     set(g, 8, 10, 'r');
@@ -238,23 +245,23 @@ export function portrait(cfg: PortraitCfg): string[] {
 }
 
 export const PORTRAIT_CFG: Record<string, PortraitCfg> = {
-  p_manolo: { hair: 'bald', hairColor: 'l', mustache: true, shirt: 'B', shirtStyle: 'chaleco', shirt2: 'W' },
+  p_manolo: { hair: 'bald', hairColor: 'l', mustache: true, shirt: 'h', shirtStyle: 'chaleco', shirt2: 'r' },
   p_opositora: { hair: 'long', hairColor: 'N', glasses: true, shirt: 'v' },
-  p_cunao: { hair: 'short', hairColor: 'n', mustache: true, shirt: 'o', neck: 'none' },
-  p_siempre: { hair: 'short', hairColor: 'S', shirt: 'U', blush: true },
-  p_taxista: { hair: 'short', hairColor: 'N', hat: 'cap', mustache: true, shirt: 'h', shirtStyle: 'rayas', shirt2: 'i' },
+  p_cunao: { hair: 'short', hairColor: 'n', mustache: true, shirt: 'q', neck: 'none' },
+  p_siempre: { hair: 'short', hairColor: 'S', shirt: 'R', blush: true },
+  p_taxista: { hair: 'short', hairColor: 'N', hat: 'cap', mustache: true, shirt: 'h', shirtStyle: 'rayas', shirt2: 'u' },
   p_trianero: { hair: 'curly', hairColor: 'N', skin: 'P', earring: true, shirt: 'h', neck: 'medalla' },
-  p_maricarmen: { hair: 'long', hairColor: 'N', hat: 'mantilla', shirt: 'N', neck: 'medalla' },
-  p_costalero: { hair: 'short', hairColor: 'N', skin: 'P', hat: 'costal', shirt: 'h', beard: true },
-  p_abuelo: { hair: 'short', hairColor: 'l', hat: 'paja', mustache: true, shirt: 'O' },
-  p_influencer: { hair: 'long', hairColor: 'T', glasses: 'sol', earring: true, shirt: 'm' },
-  p_kevin: { hair: 'short', hairColor: 'q', blush: true, shirt: 'r', shirtStyle: 'rayas', shirt2: 'h' },
-  p_pirri: { hair: 'short', hairColor: 'N', shirt: 'e', shirtStyle: 'rayas', shirt2: 'h' },
+  p_maricarmen: { hair: 'long', hairColor: 'N', hat: 'mantilla', shirt: 'x', neck: 'medalla' },
+  p_costalero: { hair: 'short', hairColor: 'N', skin: 'P', hat: 'costal', shirt: 'x', beard: true },
+  p_abuelo: { hair: 'short', hairColor: 'l', hat: 'paja', mustache: true, shirt: 'h', shirtStyle: 'chaleco', shirt2: 'u' },
+  p_influencer: { hair: 'long', hairColor: 'Y', glasses: 'sol', earring: true, shirt: 'v' },
+  p_kevin: { hair: 'short', hairColor: 'q', blush: true, shirt: 'h', shirtStyle: 'rayas', shirt2: 'r' },
+  p_pirri: { hair: 'short', hairColor: 'N', shirt: 'h', shirtStyle: 'rayas', shirt2: 'e' },
   p_bufanda: { hair: 'short', hairColor: 'n', shirt: 'h', neck: 'bufanda' },
   p_despedida: { hair: 'short', hairColor: 'n', hat: 'flor', beard: true, shirt: 'r', shirtStyle: 'lunares', shirt2: 'h' },
   p_reme: { hair: 'bun', hairColor: 'l', earring: true, shirt: 'v', neck: 'medalla' },
   p_torero: { hair: 'short', hairColor: 'N', hat: 'montera', shirt: 'g', shirtStyle: 'luces', shirt2: 'G', neck: 'corbata' },
-  p_becario: { hair: 'short', hairColor: 'n', glasses: true, shirt: 'u', neck: 'acreditacion' },
+  p_becario: { hair: 'gelled', hairColor: 'n', glasses: true, shirt: 'e', neck: 'acreditacion' },
   p_sevici: { hair: 'short', hairColor: 'T', hat: 'casco', shirt: 'i' },
   p_inspector: { hair: 'short', hairColor: 'S', glasses: true, mustache: true, shirt: 'h', neck: 'corbata' },
   p_parroco: { hair: 'bald', hairColor: 'S', glasses: true, shirt: 'x', neck: 'alzacuello' },
@@ -266,8 +273,17 @@ export const PORTRAIT_CFG: Record<string, PortraitCfg> = {
   pelayo: { hair: 'gelled', hairColor: 'T', shirt: 'u', shirtStyle: 'chaleco', shirt2: 'U', blush: false },
 };
 
+/**
+ * Lo que la caricatura de la cámara (scene/regulars.ts) dibuja a mano y el retrato de frente necesita para
+ * reconocerse igual. Solo en la Libreta: la cámara parte de PORTRAIT_CFG y no debe dibujarlo dos veces.
+ */
+const RETRATO_LIBRETA: Record<string, Partial<PortraitCfg>> = {
+  p_manolo: { hat: 'cap', gorra: 'N' },
+  p_cunao: { gafasArriba: true, neck: 'medalla' },
+};
+
 export function portraits(): Record<string, string[]> {
   const out: Record<string, string[]> = {};
-  for (const [id, cfg] of Object.entries(PORTRAIT_CFG)) out[id] = portrait(cfg);
+  for (const [id, cfg] of Object.entries(PORTRAIT_CFG)) out[id] = portrait({ ...cfg, ...RETRATO_LIBRETA[id] });
   return out;
 }

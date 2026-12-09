@@ -97,7 +97,7 @@ function sweat(g: Grid, f: RegularFrame) {
 export const REGULAR_LOOK: Record<string, RegularLook> = {
   // Jubilao de la esquina: gorra de visera, bigotón blanco, narizota, barriga con chaleco y el periódico.
   manolo: {
-    cfg: { shirt: 'h', shirt2: 'r', pants: 'S' },
+    cfg: { pants: 'S' },
     every: 9,
     dur: 2.5,
     draw(g, f) {
@@ -136,7 +136,7 @@ export const REGULAR_LOOK: Record<string, RegularLook> = {
   },
   // Gafas de sol en la cabeza, cadenón, barriga y el dedo que te explica cómo se tira una cortaita.
   cunao: {
-    cfg: { shirt: 'q', pants: 'b' },
+    cfg: { pants: 'b' },
     every: 3,
     dur: 1.2,
     draw(g, f) {
@@ -152,7 +152,7 @@ export const REGULAR_LOOK: Record<string, RegularLook> = {
   },
   // Cejas pobladas, nariz de bodega y su catavino de «lo de siempre». A ratos cierra los ojos de gusto.
   loDeSiempre: {
-    cfg: { shirt: 'R', pants: 'N' },
+    cfg: { pants: 'N' },
     every: 6,
     dur: 1,
     draw(g, f) {
@@ -170,7 +170,7 @@ export const REGULAR_LOOK: Record<string, RegularLook> = {
   },
   // Barriga de muchas horas al volante, palillo en la boca y las llaves del taxi dando vueltas.
   taxista: {
-    cfg: { shirt2: 'u', pants: 'N' },
+    cfg: { pants: 'N' },
     every: 2.5,
     dur: 1.2,
     draw(g, f) {
@@ -213,7 +213,7 @@ export const REGULAR_LOOK: Record<string, RegularLook> = {
   },
   // Peineta alta, mantilla, labios rojos y el programa de mano de Semana Santa.
   maricarmen: {
-    cfg: { shirt: 'x', pants: 'x' },
+    cfg: { pants: 'x' },
     every: 7,
     dur: 2,
     draw(g, f) {
@@ -230,7 +230,7 @@ export const REGULAR_LOOK: Record<string, RegularLook> = {
   },
   // Cuello de toro, espaldas de cargar pasos, faja roja y el sudor de la levantá.
   costalero: {
-    cfg: { shirt: 'x', pants: 'U' },
+    cfg: { pants: 'U' },
     every: 6,
     dur: 1.2,
     draw(g, f) {
@@ -249,7 +249,7 @@ export const REGULAR_LOOK: Record<string, RegularLook> = {
   },
   // Sombrero de paja de ala ancha, cejas blancas, peto azul y el tomate del huerto, que enseña con orgullo.
   abuelo: {
-    cfg: { shirt: 'h', shirtStyle: 'chaleco', shirt2: 'u', pants: 'u' },
+    cfg: { pants: 'u' },
     every: 8,
     dur: 2,
     draw(g, f) {
@@ -267,7 +267,7 @@ export const REGULAR_LOOK: Record<string, RegularLook> = {
   },
   // Melena de anuncio, gafas de corazón, labios rojos y el móvil en alto: selfi con flash.
   influencer: {
-    cfg: { shirt: 'v', hairColor: 'Y', pants: 'x' },
+    cfg: { pants: 'x' },
     every: 4,
     dur: 0.3,
     draw(g, f) {
@@ -295,7 +295,7 @@ export const REGULAR_LOOK: Record<string, RegularLook> = {
   },
   // Pelirrojo y achicharrao, pantalón corto con calcetines y sandalias, y la pinta en alto: ¡cheers!
   kevin: {
-    cfg: { hairColor: 'q', shirt: 'h', shirt2: 'r', pants: 'U' },
+    cfg: { pants: 'U' },
     every: 5,
     dur: 1,
     draw(g, f) {
@@ -317,7 +317,7 @@ export const REGULAR_LOOK: Record<string, RegularLook> = {
   },
   // Melenita de los 2000, la camiseta verdiblanca con su lamparón y el transistor pegado a la oreja.
   pirri: {
-    cfg: { shirt: 'h', shirt2: 'e', pants: 'h' },
+    cfg: { pants: 'h' },
     every: 7,
     dur: 1.5,
     draw(g, f) {
@@ -343,7 +343,7 @@ export const REGULAR_LOOK: Record<string, RegularLook> = {
   },
   // Sevillista con bufandón en agosto: la cara colorada y gotas de sudor. A ratos se abanica con la mano.
   bufanda: {
-    cfg: { shirt: 'h', pants: 'x', scarf: ['r', 'h'] },
+    cfg: { pants: 'x', scarf: ['r', 'h'] },
     every: 3,
     dur: 0.8,
     draw(g, f) {
@@ -429,7 +429,7 @@ export const REGULAR_LOOK: Record<string, RegularLook> = {
   },
   // Sudadera verde aguacate, tupé y el portátil de Brunchify bajo el brazo. A ratos mira el móvil.
   becario: {
-    cfg: { shirt: 'e', pants: 'b', hair: 'gelled' },
+    cfg: { pants: 'b' },
     every: 5,
     dur: 1.5,
     draw(g, f) {
