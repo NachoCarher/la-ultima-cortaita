@@ -3,7 +3,8 @@ import { BARRIOS, LAST_BARRIO } from '../../content/barrios';
 import { MUTATOR_MAP } from '../../content/brunchify';
 import { CRIADERAS, TIER_LABEL } from '../../content/criaderas';
 import { criaderaCost } from '../../engine/actions';
-import { duration, fmt, money, mult, pct } from '../../engine/format';
+import { duration, fmt, money, mult, pct, reloj } from '../../engine/format';
+import { SHARE_TO_WIN } from '../../engine/economy';
 import { cuandoCompensa, SOLERA_DECADA, SOLERA_POR_PUNTO, soleraMult, traspasoCompensa } from '../../engine/solera';
 import { canTraspasar, earnedForSolera, nextBarrio, soleraGain } from '../../engine/prestige';
 import { PixelSprite } from '../../sprites/PixelSprite';
@@ -30,7 +31,9 @@ export function SoleraTab() {
   const ahora = <span className="num text-gold">{mult(passiveAfter / passiveNow)}</span>;
   const cuando = cuandoCompensa(s);
   const consejo =
-    compensa === 'liberado' ? (
+    compensa === 'liberado' && s.defensa.quedan > 0 ? (
+      <>¡Espabila, que vuelve Brunchify! Si traspasas antes de que acabe la cuenta atrás, te multiplica lo que ganas {ahora} para siempre y abres en {BARRIOS[nb].name}. Si te pilla el reloj, reabres aquí.</>
+    ) : compensa === 'liberado' ? (
       <>¡Barrio liberado, olé! Traspasa cuando quieras: ahora te multiplica lo que ganas {ahora} para siempre y abres en {BARRIOS[nb].name}. Sin prisa: cuanto más ganes aquí antes, más Solera te llevas.</>
     ) : compensa ? (
       <>
@@ -63,12 +66,25 @@ export function SoleraTab() {
               <p className="text-[12.5px] leading-relaxed text-ink-2">
                 Sevilla es tuya. Pero Pelayo ha conseguido otra ronda de financiación… Empieza la <span className="text-gold">temporada {s.season + 2}</span>: Brunchify vuelve a todos los barrios, más fuerte y con
                 nuevas reglas. Tú te llevas toda tu Solera.
+                {s.defensa.quedan > 0 && (
+                  <>
+                    {' '}<span className="text-bad">Ojo, que Brunchify vuelve a por {BARRIOS[s.barrio].name}</span>: empieza la temporada antes de perderlo. Quedan{' '}
+                    <span className="num text-ink">{reloj(s.defensa.quedan)}</span>.
+                  </>
+                )}
               </p>
             ) : (
               <p className="text-[12.5px] leading-relaxed text-ink-2">
                 Traspasas el bar: lo vendes todo y vuelves a empezar con la experiencia criada en <span className="text-gold">Solera</span>.
-                {lib ? (
+                {lib && s.defensa.quedan > 0 ? (
+                  <>
+                    {' '}<span className="text-bad">Brunchify vuelve a por {BARRIOS[s.barrio].name}</span>: si traspasas ahora, abres en <span className="text-ink">{BARRIOS[nb].name}</span> antes de perderlo. Quedan{' '}
+                    <span className="num text-ink">{reloj(s.defensa.quedan)}</span> para recuperar el {pct(SHARE_TO_WIN)}.
+                  </>
+                ) : lib ? (
                   <> Como has liberado {BARRIOS[s.barrio].name}, abrirás en <span className="text-ink">{BARRIOS[nb].name}</span>.</>
+                ) : s.defensa.perdido ? (
+                  <> Brunchify ha recuperado {BARRIOS[s.barrio].name}: reabrirías aquí mismo. Vuelve al {pct(SHARE_TO_WIN)} para abrir en el siguiente.</>
                 ) : (
                   <> Aún no has liberado {BARRIOS[s.barrio].name}: reabrirías aquí mismo, pero con más Solera.</>
                 )}

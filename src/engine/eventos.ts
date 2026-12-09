@@ -45,6 +45,7 @@ export function elegirOpcion(s: GameState, cal: Calendar, opcionId: string, quie
   const opcion = opcionesDe(s, def).find((o) => o.id === opcionId);
   if (!opcion) return false;
   s.eventos[def.id] = { year: cal.year, opcion: opcion.id };
+  if (quien === 'tu') s.stats.eventosElegidos++;
   events.push({ type: 'eventoOpcion', id: def.id, opcion: opcion.id, quien });
   return true;
 }
@@ -126,6 +127,7 @@ export function elegirGuion(s: GameState, opcionId: string, events: GameEvent[] 
   let hasta = finDeFranja(s.time);
   if (hasta - s.time < GUION_MINIMO) hasta = finDeFranja(hasta);
   s.tutoEvento.opcion = o.id;
+  s.stats.eventosElegidos++;
   s.tutoEvento.hasta = hasta;
   events.push({ type: 'eventoGuion', fase: 'eleccion', opcion: o.id });
   return true;
@@ -136,6 +138,7 @@ export function guionTick(s: GameState, events: GameEvent[]) {
   const t = s.tutoEvento;
   if (!t.salio && tutorialGuiado(s) && pasoAlcanzado(s, 'evento')) {
     t.salio = true;
+    s.stats.eventosVividos++;
     events.push({ type: 'eventoGuion', fase: 'entrada' });
   }
   if (t.opcion && t.hasta > 0 && s.time >= t.hasta) {

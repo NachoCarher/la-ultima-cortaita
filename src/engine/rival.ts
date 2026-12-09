@@ -5,7 +5,8 @@ import type { Flows, GameEvent, GameState } from './types';
 import { crl } from './util';
 
 export function rivalEnabled(s: GameState) {
-  return s.barrio >= 1 || s.season > 0;
+  // con la persiana echada (#26) Brunchify ya no hace campañas en el barrio
+  return (s.barrio >= 1 || s.season > 0) && !s.cerrados[s.barrio];
 }
 
 export function counterCost(flows: Flows) {

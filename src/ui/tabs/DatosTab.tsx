@@ -14,6 +14,7 @@ export function DatosTab() {
   const samples = s.history.samples;
   const jornadas = s.history.jornadas.slice(-24);
   const acc = s.history.acc;
+  const liberados = s.libreta.barrios.filter(Boolean).length;
 
   const sold = Object.entries(f.revenueByProduct)
     .filter(([, v]) => (v ?? 0) > 0)
@@ -102,6 +103,10 @@ export function DatosTab() {
             <Stat label="Cafés servidos" value={fmt(s.stats.sold.cafe ?? 0)} />
             <Stat label="Cortaitas servidas" value={fmt(s.stats.sold.cortaita ?? 0)} />
             <Stat label="Campañas contraprogramadas" value={s.stats.countered} />
+            <Stat label="Cortaitas desperdiciadas" value={fmt(s.stats.desperdiciadas)} sub={`${money(s.stats.dineroDesperdiciado)} sin cobrar`} />
+            <Stat label="Barrios liberados" value={liberados} sub={s.stats.liberaciones > liberados ? `${fmt(s.stats.liberaciones)} veces, con las temporadas` : undefined} />
+            <Stat label="Eventos vividos" value={fmt(s.stats.eventosVividos)} sub={`${fmt(s.stats.eventosElegidos)} elegidos por ti`} />
+            <Stat label="Cobrado sin conexión" value={money(s.stats.cobradoSinConexion)} />
           </div>
         </Card>
       </div>

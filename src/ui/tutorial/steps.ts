@@ -136,7 +136,7 @@ export const SECTION_TIPS: Partial<Record<TabId, string>> = {
   equipo:
     'Aquí está el personal que no es de sala: los cocineros sacan tapas y el camarero de barra echa una mano en el grifo. Más adelante podrás contratar un encargado que compra por ti. Los camareros de sala están en Mejoras.',
   barrio:
-    `Este es el barrio, y aquí manda Brunchify. Llega al ${pct(SHARE_TO_WIN)} del negocio y se van con su aguacate a otra parte. Cada barrio tiene su giro: léelo bien, que cambia las reglas.`,
+    `Este es el barrio, y aquí manda Brunchify. Llega al ${pct(SHARE_TO_WIN)} del negocio y se van con su aguacate a otra parte. Pero ojo: si luego bajas de ahí, vuelven, y tienes una jornada para echarlos otra vez. Y si llegas al 100 %, echan la persiana para siempre. Cada barrio tiene su giro: léelo bien, que cambia las reglas.`,
   datos: 'Las cuentas claras: de dónde sale el dinero, qué se vende más y cómo va la cosa jornada a jornada.',
   solera:
     `El traspaso: vendes el bar y empiezas de cero, pero con Solera, que es el oficio que llevas encima. Cada punto te hace ganar un ${pct(SOLERA_POR_PUNTO, 2)} más, para siempre, y se van sumando. El primero llega cuando ganes ${money(PRIMERA_SOLERA)} sin traspasar. Si has liberado el barrio, abres en el siguiente. Y en las criaderas gastas Solera en mejoras que no se pierden nunca.`,

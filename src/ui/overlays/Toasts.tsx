@@ -6,7 +6,8 @@ import { EVENTO_MAP, EVENTO_TUTORIAL } from '../../content/eventos';
 import { EVENT_LABEL } from '../../engine/calendar';
 import { efectoTexto, GUION_SIN_EFECTO } from '../../engine/eventos';
 import { PARROQUIANO_MAP } from '../../content/parroquianos';
-import { fmt } from '../../engine/format';
+import { SHARE_TO_WIN } from '../../engine/economy';
+import { fmt, pct } from '../../engine/format';
 import type { GameEvent } from '../../engine/types';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGameEvent } from '../../store/useGame';
@@ -41,6 +42,22 @@ function toToast(e: GameEvent): Omit<Toast, 'id'> | null {
     }
     case 'liberated':
       return { sprite: 'giralda', title: `¡${BARRIOS[e.barrio].name} liberado!`, text: 'Brunchify hace las maletas. Ya puedes traspasar (en Solera) y abrir en el siguiente barrio.', tone: 'gold' };
+    case 'cierre':
+      return { sprite: 'aguacate', title: `Brunchify cierra en ${BARRIOS[e.barrio].name}`, text: 'Persiana abajo: la cuota se queda en el 100 % y no vuelven hasta la próxima temporada.', tone: 'gold' };
+    case 'defensa': {
+      const b = BARRIOS[e.barrio].name;
+      switch (e.fase) {
+        case 'empieza':
+          return { sprite: 'aguacate', title: `Brunchify vuelve a ${b}`, text: `Tu cuota ha bajado del ${pct(SHARE_TO_WIN)}. Tienes una jornada para recuperarla; si no, el barrio vuelve a ser suyo. Mientras tanto aún puedes traspasar al siguiente.`, tone: 'bad' };
+        case 'aguanta':
+          return { sprite: 'giralda', title: 'Brunchify se retira otra vez', text: `${b} sigue siendo tuyo.`, tone: 'olive' };
+        case 'pierde':
+          return { sprite: 'aguacate', title: 'Brunchify recupera el barrio', text: `${b} vuelve a ser suyo. Hasta que llegues otra vez al ${pct(SHARE_TO_WIN)}, el traspaso reabre aquí mismo.`, tone: 'bad' };
+        case 'reconquista':
+          return { sprite: 'giralda', title: `${b}, otra vez tuyo`, text: 'Brunchify se vuelve a ir. Ya puedes traspasar al siguiente.', tone: 'gold' };
+      }
+      return null;
+    }
     case 'rival': {
       const c = CAMPAIGN_MAP[e.id];
       return c ? { sprite: 'aguacate', title: `Brunchify lanza “${c.name}”`, text: `${c.effect}. Contraprográmala en la tarjeta de Brunchify antes de que te haga pupa.`, tone: 'bad' } : null;
@@ -86,6 +103,9 @@ function juice(e: GameEvent) {
     case 'liberated':
       confetti(120);
       shake();
+      break;
+    case 'cierre':
+      confetti(100);
       break;
     case 'traspaso':
       confetti(90);

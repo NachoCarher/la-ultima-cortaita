@@ -39,6 +39,8 @@ function resetRun(s: GameState, barrio: number) {
   s.barrio = barrio;
   s.reputation = 3;
   s.share = 0;
+  s.defensa = { quedan: 0, perdido: false, alCargar: false };
+  s.persiana = null;
   s.service = 1;
   s.twist = freshTwist(s.twist.bando);
   s.eventos = {}; // bar nuevo: lo que hace en el evento se elige otra vez
@@ -66,6 +68,8 @@ export function startSeason(s: GameState, events: GameEvent[]): boolean {
   s.soleraTotal += gain;
   s.season++;
   s.liberated = s.liberated.map(() => false);
+  // temporada nueva: Brunchify reabre en todos los barrios
+  s.cerrados = s.cerrados.map(() => false);
   // Mutadores: 2 la primera temporada, hasta 4 después
   const n = Math.min(4, 1 + s.season);
   const pool = MUTATORS.map((m) => m.id);

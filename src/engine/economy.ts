@@ -34,6 +34,8 @@ export const reputationFactor = (s: GameState) => s.reputation / 3;
 
 /** Cuota con la que Brunchify se va del barrio. */
 export const SHARE_TO_WIN = 0.51;
+/** Cuota con la que Brunchify echa la persiana (se ve como «100 %»): desde ahí queda fija al 100 % en ese barrio. */
+export const CIERRE_CUOTA = 0.995;
 
 /**
  * Lo que falta facturar (€/s) para que la cuota tienda al 51 %, con la reputación de ahora.

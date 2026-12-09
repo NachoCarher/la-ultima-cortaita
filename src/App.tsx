@@ -10,6 +10,7 @@ import { BottomNav, Sidebar } from './ui/layout/Sidebar';
 import { Ticker } from './ui/layout/Ticker';
 import { BarrioIntro } from './ui/overlays/BarrioIntro';
 import { Ending } from './ui/overlays/Ending';
+import { Persiana } from './scene/Persiana';
 import { OfflineReport } from './ui/overlays/OfflineReport';
 import { Toasts } from './ui/overlays/Toasts';
 import { Charlas } from './ui/tutorial/CharlaManolo';
@@ -182,6 +183,7 @@ export default function App() {
       <ShareSheet />
       <OfflineReport />
       <Ending onGoSolera={() => setTab('solera')} />
+      <Persiana />
     </div>
   );
 }

@@ -113,6 +113,33 @@ export const fechaCorta = (c: Calendar) => `${c.q % 2 === 0 ? '1ª' : '2ª'} ${M
 /** Eventos con fecha (sin invierno ni verano, que duran meses): los que merecen chip. */
 export const datedEvents = (c: Calendar) => c.events.filter((e) => e !== 'invierno' && e !== 'verano');
 
+/** Quincena del año en el que empieza el curso de la taberna: 1ª de septiembre. */
+export const Q_SEPTIEMBRE = 16;
+
+export interface QuincenaAnio {
+  q: number;
+  /** «1ª sep» */
+  corta: string;
+  /** eventos con fecha (los que merecen chip) */
+  eventos: CalEvent[];
+  /** temporada larga que cubre la quincena */
+  estacion: 'invierno' | 'verano' | null;
+}
+
+/** Las 24 quincenas, de septiembre a septiembre, con lo que pasa en cada una. Para «Ver el año». */
+export function anio(): QuincenaAnio[] {
+  return Array.from({ length: 24 }, (_, i) => {
+    const q = (Q_SEPTIEMBRE + i) % 24;
+    const ev = eventsAtQ(q);
+    return {
+      q,
+      corta: `${q % 2 === 0 ? '1ª' : '2ª'} ${MESES[Math.floor(q / 2)].slice(0, 3)}`,
+      eventos: ev.filter((e) => e !== 'invierno' && e !== 'verano'),
+      estacion: ev.includes('invierno') ? 'invierno' : ev.includes('verano') ? 'verano' : null,
+    };
+  });
+}
+
 /** Quincenas (jornadas) que faltan para que empiece la temporada: 0 si ya se sirve. */
 export function quincenasHasta(qs: number[], q: number): number {
   for (let i = 0; i < 24; i++) if (qs.includes((q + i) % 24)) return i;

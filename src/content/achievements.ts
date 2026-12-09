@@ -20,6 +20,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'liberado1', name: 'Primera reconquista', blurb: 'Libera tu primer barrio.' },
   { id: 'liberado6', name: 'Media Sevilla', blurb: 'Libera 6 barrios.' },
   { id: 'liberadoAll', name: 'Sevilla liberada', blurb: 'Libera El Salvador.' },
+  { id: 'persiana', name: 'Echa la persiana, Pelayo', blurb: 'Llega al 100 % de cuota en un barrio: Brunchify cierra el local.' },
   { id: 'traspaso1', name: 'Se traspasa por jubilación', blurb: 'Haz tu primer traspaso.' },
   { id: 'traspaso10', name: 'Coleccionista de llaves', blurb: 'Haz 10 traspasos.' },
   { id: 'contra10', name: 'Gabinete de crisis', blurb: 'Contraprograma 10 campañas de Brunchify.' },

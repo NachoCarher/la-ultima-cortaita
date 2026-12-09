@@ -1,5 +1,5 @@
 import { LIMITER_LABEL, SHARE_TO_WIN } from '../../engine/economy';
-import { fmt, mult, pct, perMin, rate } from '../../engine/format';
+import { fmt, mult, pct, perMin, rate, reloj } from '../../engine/format';
 import { SOLERA_POR_PUNTO, soleraMult } from '../../engine/solera';
 import { hasFeature } from '../../engine/reveal';
 import { useGame } from '../../store/useGame';
@@ -58,8 +58,10 @@ function KpiLinea({ onOpen }: { onOpen: () => void }) {
           <span data-kpi="cuota" className="min-w-0 flex-1">
             <span className="flex items-baseline justify-between gap-1 text-[9.5px] uppercase leading-tight tracking-[0.08em] text-ink-3">
               Cuota
-              {cuota.liberated ? (
-                <span className="pixel normal-case tracking-normal text-gold">Liberado</span>
+              {cuota.peligro ? (
+                <span className="num text-[11px] font-semibold normal-case tracking-normal text-bad">Vuelven · {reloj(cuota.quedan)}</span>
+              ) : cuota.liberated ? (
+                <span className="pixel normal-case tracking-normal text-gold">{cuota.cerrado ? 'Cerrado' : 'Liberado'}</span>
               ) : (
                 <span className="num text-[11px] normal-case tracking-normal text-ink-2">
                   {pct(s.share)} <span className="text-gold">/ {pct(SHARE_TO_WIN)}</span>
@@ -128,14 +130,19 @@ function KpiTarjetas({ onClose }: { onClose?: () => void }) {
         label={<>Contra Brunchify</>}
         foot={
           <>
-            Cuota {pct(s.share, 1)} · {liberated ? 'Brunchify se fue' : faltaTexto(s.share) || `se van al ${pct(SHARE_TO_WIN)}`}
+            Cuota {pct(s.share, 1)} · {cuota.peligro ? `vuelve al ${pct(SHARE_TO_WIN)} o lo pierdes` : cuota.cerrado ? 'persiana echada' : liberated ? 'Brunchify se fue' : faltaTexto(s.share) || `se van al ${pct(SHARE_TO_WIN)}`}
           </>
         }
       >
         {/* lo principal es cuánto falta facturar; el porcentaje queda de detalle (pie y Barrio) */}
         <div className="w-full min-w-0">
-          {liberated ? (
-            <span className="pixel inline-block -rotate-3 rounded-[3px] border border-gold px-1 pb-px pt-[2px] text-[11px] leading-[16px] text-gold md:text-[12px]">Liberado</span>
+          {cuota.peligro ? (
+            <span className="flex min-w-0 items-baseline gap-1">
+              <span className={`${KPI_NUM} text-bad`}>{reloj(cuota.quedan)}</span>
+              <span className="truncate text-[10.5px] text-ink-3">Brunchify vuelve</span>
+            </span>
+          ) : liberated ? (
+            <span className="pixel inline-block -rotate-3 rounded-[3px] border border-gold px-1 pb-px pt-[2px] text-[11px] leading-[16px] text-gold md:text-[12px]">{cuota.cerrado ? 'Cerrado' : 'Liberado'}</span>
           ) : cuota.gap > 0 ? (
             <span className="flex min-w-0 items-baseline gap-1">
               <span className={`${KPI_NUM} text-ink`}>{rate(cuota.gap)}</span>
@@ -151,7 +158,7 @@ function KpiTarjetas({ onClose }: { onClose?: () => void }) {
             <TugBar share={s.share} liberated={liberated} height={4} />
           </div>
           {/* en móvil no hay pie: lo que falta para el 51 % va aquí */}
-          {!liberated && <div className="num truncate text-[10px] leading-tight text-ink-3 md:hidden">{pct(s.share)} · {faltaTexto(s.share)}</div>}
+          {(!liberated || cuota.peligro) && <div className="num truncate text-[10px] leading-tight text-ink-3 md:hidden">{pct(s.share)} · {faltaTexto(s.share)}</div>}
         </div>
       </Tile>
       )}

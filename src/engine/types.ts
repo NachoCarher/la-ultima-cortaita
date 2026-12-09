@@ -223,6 +223,16 @@ export interface Stats {
   paellasSold: number;
   maxProfit: number;
   playTime: number;
+  /** cortaitas a mano que se quedaron cortas o rebosaron, y lo que se dejó de cobrar con ellas (frente a una de libro) */
+  desperdiciadas: number;
+  dineroDesperdiciado: number;
+  /** veces que se ha liberado un barrio (también los de temporadas nuevas) */
+  liberaciones: number;
+  /** eventos con decisión vividos, y en cuántos elegiste tú (no el Encargado ni el modo sin conexión) */
+  eventosVividos: number;
+  eventosElegidos: number;
+  /** lo cobrado con el juego cerrado */
+  cobradoSinConexion: number;
 }
 
 export interface Settings {
@@ -243,6 +253,16 @@ export interface GameState {
   season: number; // 0 = primera temporada; 1+ = Brunchify contraataca
   mutators: string[];
   liberated: boolean[];
+  /**
+   * Defensa del barrio actual ya liberado: si la cuota baja del 51 %, `quedan` segundos de juego para recuperarla (0: sin cuenta atrás).
+   * `perdido`: en este bar Brunchify ya lo recuperó una vez (volver a ganarlo no se celebra).
+   * `alCargar`: la cuenta atrás empezó al cargar una partida de antes de esta regla; no corre hasta que se juega.
+   */
+  defensa: { quedan: number; perdido: boolean; alCargar: boolean };
+  /** #26: barrios donde Brunchify echó la persiana (cuota fija al 100 %). Se borran al empezar temporada. */
+  cerrados: boolean[];
+  /** barrio cuyo cierre aún no se ha visto en la cámara (se ve una vez) */
+  persiana: number | null;
   products: Record<ProductId, ProductState>;
   upgrades: Record<string, number>;
   reputation: number; // 0..5
@@ -291,6 +311,9 @@ export type GameEvent =
   | { type: 'milestone'; id: string; level: number }
   | { type: 'pour'; quality: PourQuality; amount: number; streak: number; slide: SlideQuality }
   | { type: 'liberated'; barrio: number }
+  /** el barrio liberado se defiende: empieza la cuenta atrás, se aguanta, se pierde o se reconquista */
+  | { type: 'cierre'; barrio: number }
+  | { type: 'defensa'; fase: 'empieza' | 'aguanta' | 'pierde' | 'reconquista'; barrio: number }
   | { type: 'parroquiano'; id: string }
   | { type: 'achievement'; id: string }
   | { type: 'rival'; id: string }

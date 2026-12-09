@@ -1,6 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
+/** Hojas abiertas, de abajo arriba: una hoja puede abrir otra (el calendario abre «Ver el año»). */
+const pila: object[] = [];
+
 /**
  * Hoja que sube desde abajo (móvil y tableta), o menú que entra por la derecha (`lado="derecha"`). Se cierra con la ✕, tocando fuera o con Escape.
  * Al abrirse, el foco entra en la hoja y la página de detrás queda inerte (ni foco ni toques);
@@ -16,15 +19,19 @@ export function Sheet({ title, onClose, children, lado = 'abajo' }: { title: str
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     const root = document.getElementById('root');
+    const yo = {};
+    pila.push(yo);
     root?.setAttribute('inert', '');
     panel.current?.focus();
+    // Escape cierra solo la de arriba
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close.current();
+      if (e.key === 'Escape' && pila[pila.length - 1] === yo) close.current();
     };
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
-      root?.removeAttribute('inert');
+      pila.splice(pila.indexOf(yo), 1);
+      if (pila.length === 0) root?.removeAttribute('inert');
       opener?.focus?.();
     };
   }, []);
