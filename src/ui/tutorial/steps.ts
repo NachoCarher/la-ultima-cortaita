@@ -1,6 +1,6 @@
 // Tutorial de arranque: las "comandas del aprendiz" que va dictando Er Manolo.
 // Cada paso se cumple jugando (no hay que pulsar "siguiente") y señala dónde hacerlo.
-import { recipeCost, unlockCost, upgradeCost } from '../../engine/actions';
+import { recipeCost, upgradeCost } from '../../engine/actions';
 import { SHARE_TO_WIN } from '../../engine/economy';
 import { money, pct } from '../../engine/format';
 import { PRIMERA_SOLERA, SOLERA_POR_PUNTO } from '../../engine/solera';
@@ -74,18 +74,9 @@ export const STEPS: Step[] = [
     done: (s) => s.products.cortaita.recipe >= 2,
   },
   {
-    id: 'carta',
-    goal: 'En la Carta, pon la Tostá',
-    say: 'Una cortaita sin tapa es como Sevilla sin Giralda. Pon la Tostá de manteca colorá en la carta.',
-    target: '[data-tuto="carta-tosta"]',
-    tab: 'barra',
-    alcanza: (s) => s.cash >= unlockCost(s, 'tosta'),
-    done: (s) => s.products.tosta.unlocked,
-  },
-  {
     id: 'fogones',
     goal: 'En Mejoras → Cocina, compra unos fogones',
-    say: '¡Ojú! Sin fogones no sale ni una tapa. Vete a Mejoras, apartado Cocina, y compra unos.',
+    say: '¡Ojú! Sin fogones no sale ni una tapa, y una cortaita sin tapa es como Sevilla sin Giralda. Vete a Mejoras, apartado Cocina, y compra unos. Luego, cuando juntes, pon alguna tapa en la Carta: la Tostá de manteca colorá, por ejemplo.',
     target: '[data-tuto="up-fogones"]',
     tab: 'mejoras',
     alcanza: (s) => s.cash >= upgradeCost(s, 'fogones', 1),

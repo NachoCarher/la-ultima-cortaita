@@ -38,7 +38,7 @@ export const FEATURES = Object.keys(RULES) as Feature[];
  * Pasos del tutorial por partes, en orden (los mismos `id` que STEPS en ui/tutorial/steps.ts; un test lo comprueba).
  * En partidas nuevas, mientras dura el tutorial, cada sección sale cuando Er Manolo llega a su paso y no antes.
  */
-export const TUTO_PASOS = ['tirar', 'pasar', 'libro', 'objetivo', 'receta', 'carta', 'fogones', 'cuello', 'sala', 'calendario', 'cuota', 'evento'] as const;
+export const TUTO_PASOS = ['tirar', 'pasar', 'libro', 'objetivo', 'receta', 'fogones', 'cuello', 'sala', 'calendario', 'cuota', 'evento'] as const;
 export type TutoPaso = (typeof TUTO_PASOS)[number];
 
 /** La sección que presenta cada paso. Las demás esperan a que acabe el tutorial y siguen sus reglas. */

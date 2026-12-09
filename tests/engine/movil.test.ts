@@ -21,7 +21,7 @@ describe('foco del tutorial', () => {
     const { STEPS } = await import('../../src/ui/tutorial/steps');
     const s = createInitialState();
     const compras = STEPS.filter((st) => st.alcanza);
-    expect(compras.map((st) => st.id)).toEqual(['receta', 'carta', 'fogones', 'sala']);
+    expect(compras.map((st) => st.id)).toEqual(['receta', 'fogones', 'sala']);
     s.cash = 0;
     for (const st of compras) expect(st.alcanza!(s)).toBe(false);
     s.cash = 1e9;
