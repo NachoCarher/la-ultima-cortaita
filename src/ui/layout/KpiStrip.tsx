@@ -13,7 +13,7 @@ import { eventoActual, opcionElegida } from '../../engine/eventos';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { SKY } from '../panels/sky';
 import { CalendarStrip } from '../panels/CalendarStrip';
-import { cuotaState, TugBar } from '../panels/CuotaPulse';
+import { cuotaState, faltaTexto, TugBar } from '../panels/CuotaPulse';
 import { perdidas } from '../panels/Bottleneck';
 import type { Flows } from '../../engine/types';
 
@@ -61,7 +61,9 @@ function KpiLinea({ onOpen }: { onOpen: () => void }) {
               {cuota.liberated ? (
                 <span className="pixel normal-case tracking-normal text-gold">Liberado</span>
               ) : (
-                <span className="num text-[11px] normal-case tracking-normal text-ink-2">{pct(s.share)}</span>
+                <span className="num text-[11px] normal-case tracking-normal text-ink-2">
+                  {pct(s.share)} <span className="text-gold">/ {pct(SHARE_TO_WIN)}</span>
+                </span>
               )}
             </span>
             <span className="mt-1 block">
@@ -126,7 +128,7 @@ function KpiTarjetas({ onClose }: { onClose?: () => void }) {
         label={<>Contra Brunchify</>}
         foot={
           <>
-            Cuota {pct(s.share, 1)} · se van al {pct(SHARE_TO_WIN)}
+            Cuota {pct(s.share, 1)} · {liberated ? 'Brunchify se fue' : faltaTexto(s.share) || `se van al ${pct(SHARE_TO_WIN)}`}
           </>
         }
       >
@@ -148,6 +150,8 @@ function KpiTarjetas({ onClose }: { onClose?: () => void }) {
           <div className="mb-0.5 mt-1">
             <TugBar share={s.share} liberated={liberated} height={4} />
           </div>
+          {/* en móvil no hay pie: lo que falta para el 51 % va aquí */}
+          {!liberated && <div className="num truncate text-[10px] leading-tight text-ink-3 md:hidden">{pct(s.share)} · {faltaTexto(s.share)}</div>}
         </div>
       </Tile>
       )}

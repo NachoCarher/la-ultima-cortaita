@@ -21,10 +21,17 @@ export interface Step {
   tab?: TabId;
   /** comanda de esperar (no de tocar): sin foco, se señala y ya */
   espera?: boolean;
+  /** comanda de leer: Manolo presenta algo y se cumple con «Entendido» (solo en partidas con el tutorial por partes) */
+  leer?: boolean;
   /** comanda de comprar: hasta que llega la caja es de esperar (sin foco, que hay que poder tirar cortaitas) */
   alcanza?: (s: GameState) => boolean;
   done: (s: GameState, f: Flows) => boolean;
 }
+
+/** Marca de una comanda de leer ya leída (va en `tutorial.tips`, que no se borra al traspasar). */
+export const leidoId = (id: string) => `paso:${id}`;
+/** Las partidas de antes no tienen pasos de leer: se dan por leídos (lo explican sus tarjetas de «Nueva sección»). */
+const leido = (s: GameState, id: string) => !s.tutorial.v2 || s.tutorial.tips.includes(leidoId(id));
 
 export const STEPS: Step[] = [
   {
@@ -49,6 +56,14 @@ export const STEPS: Step[] = [
     say: 'Tira otra. Si la espuma acaba dentro de la franja, sale de libro: paga más del doble y suma racha. Ojo, que la franja cambia de sitio y el grifo acelera al final.',
     target: '[data-tuto="grifo"]',
     done: (s) => s.stats.perfectPours >= 1,
+  },
+  {
+    id: 'objetivo',
+    goal: 'Mira a quién hay que echar',
+    say: `Ahí arriba está Brunchify, el del brunch, que quiere cerrarnos. El objetivo es uno: llega al ${pct(SHARE_TO_WIN)} del negocio del barrio y se van. Lo verde es lo tuyo; la raya dorada, el ${pct(SHARE_TO_WIN)}.`,
+    target: '[data-kpi="cuota"]',
+    leer: true,
+    done: (s) => leido(s, 'objetivo'),
   },
   {
     id: 'receta',
@@ -96,9 +111,17 @@ export const STEPS: Step[] = [
     done: (s) => (s.upgrades.camareros ?? 0) >= 2 || (s.upgrades.pda ?? 0) >= 1,
   },
   {
+    id: 'calendario',
+    goal: 'Mira el calendario',
+    say: 'Esto es el calendario. Cada jornada dura media hora de verdad y cuenta como una quincena. Desayuno, mediodía, tarde y noche cambian lo que se pide, y en Semana Santa, Feria o Navidad eliges qué hace el bar.',
+    target: '[data-kpi="calendario"]',
+    leer: true,
+    done: (s) => leido(s, 'calendario'),
+  },
+  {
     id: 'cuota',
-    goal: 'Quítale a Brunchify un 10 % de cuota (arriba)',
-    say: `Y lo importante: el Brunchify quiere cerrarnos. Arriba, en «Contra Brunchify», ves cuánto te falta facturar para echarlos: cuenta lo que facturas y tu reputación, frente a lo que facturan ellos. Cuando te lleves el ${pct(SHARE_TO_WIN)} del negocio del barrio, se van. Empieza por el 10 %.`,
+    goal: `Quítale a Brunchify el primer 10 % (arriba)`,
+    say: `Y ahora, a lo que vamos: esa barra es tu cuota contra Brunchify. Al ${pct(SHARE_TO_WIN)} se van del barrio. Sube cuanto más factures y mejor sirvas (las estrellas son la reputación). Quítales el primer 10 %.`,
     target: '[data-kpi="cuota"]',
     espera: true,
     done: (s) => s.share >= 0.1 || s.liberated[s.barrio],

@@ -270,8 +270,12 @@ export interface GameState {
   seenBarrioIntro: number;
   ui: string[]; // secciones del dashboard ya desbloqueadas
   uiSeen: string[]; // secciones que el jugador ya ha abierto
-  /** tutorial de Er Manolo: paso actual, si terminó y qué explicaciones de sección ya se han leído */
-  tutorial: { step: number; done: boolean; tips: string[] };
+  /**
+   * tutorial de Er Manolo: paso actual, si terminó y qué explicaciones de sección ya se han leído.
+   * `v2`: partida empezada con el tutorial por partes (las secciones salen cuando Manolo llega a ellas);
+   * las partidas de antes lo tienen apagado y siguen con las reglas de siempre.
+   */
+  tutorial: { step: number; done: boolean; tips: string[]; v2: boolean };
 }
 
 // ───────── Eventos que el motor emite para la UI ─────────

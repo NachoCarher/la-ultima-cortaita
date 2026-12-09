@@ -18,22 +18,39 @@ export function cuotaHeadline(s: GameState, f: Flows): string {
   return `Ya facturas bastante: la cuota sube sola hasta el ${pct(SHARE_TO_WIN)}.`;
 }
 
+/** Puntos de cuota que faltan para el 51 % (redondeados hacia arriba: «falta 1» hasta llegar). */
+export function puntosQueFaltan(share: number) {
+  return Math.max(0, Math.ceil((SHARE_TO_WIN - share) * 100 - 1e-9));
+}
+
+/** «faltan 47 puntos para el 51 %», o nada si ya se ha llegado. */
+export function faltaTexto(share: number) {
+  const n = puntosQueFaltan(share);
+  if (n <= 0) return '';
+  return `${n === 1 ? 'falta 1 punto' : `faltan ${fmt(n)} puntos`} para el ${pct(SHARE_TO_WIN)}`;
+}
+
 /**
  * Tira y afloja «Tu bar ↔ Brunchify»: tu parte de la cuota a la izquierda, la de Brunchify a la derecha
- * y una marca en el 51 %.
+ * y una marca dorada en el 51 % (con `marca`, rotulada encima).
  */
-export function TugBar({ share, liberated, height = 6, labels = false }: { share: number; liberated: boolean; height?: number; labels?: boolean }) {
+export function TugBar({ share, liberated, height = 6, labels = false, marca = false }: { share: number; liberated: boolean; height?: number; labels?: boolean; marca?: boolean }) {
   const v = Math.max(0, Math.min(1, share));
   return (
     <div className="w-full">
-      <div
-        className="relative flex w-full overflow-hidden rounded-[2px] bg-bad/55"
-        style={{ height }}
-        role="img"
-        aria-label={`Tu cuota: ${pct(v, 1)} de ${pct(SHARE_TO_WIN)}`}
-      >
-        <div className={`h-full transition-[width] duration-500 ${liberated ? 'bg-gold' : 'bg-olive'}`} style={{ width: `${v * 100}%` }} />
-        <div className="absolute inset-y-0 w-px bg-ink" style={{ left: `${SHARE_TO_WIN * 100}%` }} />
+      {marca && (
+        <div className="relative mb-0.5 h-[13px] text-[10px] leading-[13px]">
+          <span className="num absolute -translate-x-1/2 font-semibold text-gold" style={{ left: `${SHARE_TO_WIN * 100}%` }}>
+            {pct(SHARE_TO_WIN)}
+          </span>
+        </div>
+      )}
+      <div className="relative" role="img" aria-label={`Tu cuota: ${pct(v, 1)} de ${pct(SHARE_TO_WIN)}`}>
+        <div className="flex w-full overflow-hidden rounded-[2px] bg-bad/55" style={{ height }}>
+          <div className={`h-full transition-[width] duration-500 ${liberated ? 'bg-gold' : 'bg-olive'}`} style={{ width: `${v * 100}%` }} />
+        </div>
+        {/* la meta: sobresale un poco de la barra para que se vea también en la fina */}
+        <div className="absolute -bottom-[2px] -top-[2px] w-[2px] -translate-x-1/2 rounded-[1px] bg-gold" style={{ left: `${SHARE_TO_WIN * 100}%` }} />
       </div>
       {labels && (
         <div className="mt-0.5 flex justify-between text-[10.5px] leading-tight">

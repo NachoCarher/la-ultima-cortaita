@@ -301,7 +301,7 @@ class GameStore {
   }
 
   tutorialRestart() {
-    this.state.tutorial = { step: 0, done: false, tips: [] };
+    this.state.tutorial = { step: 0, done: false, tips: [], v2: this.state.tutorial.v2 };
     this.save();
     this.notify();
   }

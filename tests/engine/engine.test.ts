@@ -273,7 +273,7 @@ describe('guardado', () => {
 describe('tutorial', () => {
   it('partida nueva: empieza en el paso 0', async () => {
     const { createInitialState } = await import('../../src/engine/state');
-    expect(createInitialState().tutorial).toEqual({ step: 0, done: false, tips: [] });
+    expect(createInitialState().tutorial).toEqual({ step: 0, done: false, tips: [], v2: true });
   });
   it('partida antigua avanzada: no se le impone el tutorial', async () => {
     const { createInitialState, migrate } = await import('../../src/engine/state');
