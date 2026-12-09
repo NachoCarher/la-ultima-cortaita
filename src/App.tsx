@@ -12,6 +12,7 @@ import { BarrioIntro } from './ui/overlays/BarrioIntro';
 import { Ending } from './ui/overlays/Ending';
 import { OfflineReport } from './ui/overlays/OfflineReport';
 import { Toasts } from './ui/overlays/Toasts';
+import { Charlas } from './ui/tutorial/CharlaManolo';
 import { ShareSheet } from './ui/share/ShareSheet';
 import { AppNotices } from './ui/overlays/AppNotices';
 import { setTabNavigator } from './ui/nav';
@@ -175,6 +176,7 @@ export default function App() {
         {/* solo en móvil: lleva su propio grifo, y no puede haber dos (la barra espaciadora tiraría dos veces) */}
         {movil && <BottomNav tab={tab} onTab={setTab} />}
       </div>
+      <Charlas />
       <Toasts />
       <AppNotices />
       <ShareSheet />

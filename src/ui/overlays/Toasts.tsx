@@ -60,7 +60,7 @@ function toToast(e: GameEvent): Omit<Toast, 'id'> | null {
       if (e.fase === 'entrada') return null;
       if (e.fase === 'salida') return { sprite: ev.sprite, title: `Se acaba la ${ev.nombre.toLowerCase()}`, text: ev.salida, tone: 'muted' };
       const o = ev.opciones.find((x) => x.id === e.opcion);
-      return o ? { sprite: ev.sprite, title: `${ev.nombre}: «${o.nombre}»`, text: `Hasta que acabe la franja. ${efectoTexto(o, 1, GUION_SIN_EFECTO)}`, tone: 'olive' } : null;
+      return o ? { sprite: ev.sprite, title: `${ev.nombre}: «${o.nombre}»`, text: `Hasta que acabe el turno. ${efectoTexto(o, 1, GUION_SIN_EFECTO)}`, tone: 'olive' } : null;
     }
     case 'eventoOpcion': {
       if (e.quien !== 'encargado') return null;

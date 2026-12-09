@@ -632,8 +632,10 @@ Las 14 issues abiertas (#15–#35) se agrupan en cinco bloques. El orden sale de
 
 ### Bloque C · Er Manolo explica lo que llega después
 
-9. **#33** · El Encargado: comanda al contratarlo, foco en «Órdenes al encargado» y botón «Marcar todo / Desmarcar todo» (método nuevo en `GameStore`). Crea el **disparador por estado** de Manolo, no por abrir una pestaña. Para que salga una vez por partida basta `tutorial.tips` (no se borra al traspasar), así que con `encargadoFijo` no se repite.
-10. **#21** · Consejo de Solera («aún no te compensa / ahora sí») con los umbrales de `traspasoCompensa` y cuánto multiplicaría traspasar ahora. Reutiliza el disparador de #33.
+9. **#33** · El Encargado: comanda al contratarlo, foco en «Órdenes al encargado» y botón «Marcar todo / Desmarcar todo» (método nuevo en `GameStore`). Crea el **disparador por estado** de Manolo, no por abrir una pestaña. Para que salga una vez por partida basta `tutorial.tips` (no se borra al traspasar), así que con `encargadoFijo` no se repite. ☑ *Hecha: `charlas.ts` define las charlas de Manolo que saltan por estado (`charlaPendiente`), una vez por partida, nunca durante el tutorial ni con la bienvenida del barrio delante; `CharlaManolo.tsx` las enseña con el foco paso a paso («Sigue», «Entendido», «Ya lo sé»). La del Encargado explica qué hace (cada `ENCARGADO_CADA` s, sin conexión, la segura a las `clockAt(ENCARGADO_ELIGE)`, el aceite con la Cocina) y señala «Órdenes al encargado», que tiene «Marcar todo / Desmarcar todo» (`setAutobuyTodas`). El bocadillo del foco ya no se sale de la pantalla con objetivos altos.*
+10. **#21** · Consejo de Solera («aún no te compensa / ahora sí») con los umbrales de `traspasoCompensa` y cuánto multiplicaría traspasar ahora. Reutiliza el disparador de #33. ☑ *Hecha: en Solera, Manolo dice «ahora sí» con los umbrales de `traspasoCompensa` y cuánto multiplica traspasar (`multTraspaso`); si aún no, cuánto hay que ganar para que compense y cuánto dará entonces (`cuandoCompensa`, con test de que coincide con el umbral). La primera vez que compensa salta la charla «traspasar» con el foco en el traspaso.*
+
+*Ajuste tras probarlo (9 de diciembre): el tutorial ya no pide poner la Tostá (40 €), que dejaba un buen rato con todo apagado y solo el grifo. Tras las dos mejoras de la receta van directos los fogones, y Manolo dice ahí que luego se ponga alguna tapa en la Carta.*
 
 ### Bloque D · Estadísticas, calendario y Brunchify
 

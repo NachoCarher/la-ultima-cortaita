@@ -1,9 +1,8 @@
 // Tutorial de arranque: las "comandas del aprendiz" que va dictando Er Manolo.
 // Cada paso se cumple jugando (no hay que pulsar "siguiente") y señala dónde hacerlo.
-import { recipeCost, unlockCost, upgradeCost } from '../../engine/actions';
+import { recipeCost, upgradeCost } from '../../engine/actions';
 import { SHARE_TO_WIN } from '../../engine/economy';
 import { money, pct } from '../../engine/format';
-import { TIP_MULT } from '../../engine/pour';
 import { PRIMERA_SOLERA, SOLERA_POR_PUNTO } from '../../engine/solera';
 import type { Flows, GameState } from '../../engine/types';
 import type { TabId } from '../tabs';
@@ -37,30 +36,30 @@ export const STEPS: Step[] = [
   {
     id: 'tirar',
     goal: 'Tira tu primera cortaita',
-    say: '¡Bienvenío, niño! Soy Er Manolo. Aquí no cobra nadie hasta que tires la primera. Mantén pulsado el grifo (o la barra espaciadora) y suelta cuando la espuma llegue a la franja dorada.',
-    sayTouch: '¡Bienvenío, niño! Soy Er Manolo. Aquí no cobra nadie hasta que tires la primera. Mantén el dedo en el botón de tirar y suelta cuando la espuma llegue a la franja dorada.',
+    say: '¡Bienvenío, niño! Soy Er Manolo, de esta esquina desde el 82. Aquí no paga nadie hasta que tires la primera, así que al lío: mantén pulsado el grifo (o la barra espaciadora) y suelta cuando la espuma llegue a la raya dorada del vaso.',
+    sayTouch: '¡Bienvenío, niño! Soy Er Manolo, de esta esquina desde el 82. Aquí no paga nadie hasta que tires la primera, así que al lío: mantén el dedo en el botón de tirar y suéltalo cuando la espuma llegue a la raya dorada del vaso.',
     target: '[data-tuto="grifo"]',
     done: (s) => s.stats.pours >= 1,
   },
   {
     id: 'pasar',
     goal: 'Desliza una cortaita hasta el cliente',
-    say: `¡Ya está abierto el bar! Tira otra: al soltar, el vaso corre por la barra. Pulsa otra vez para frenarlo delante del cliente. Justo delante, propina (×${TIP_MULT.toString().replace('.', ',')}). Si te pasas, se rompe.`,
-    sayTouch: `¡Ya está abierto el bar! Tira otra: al soltar, el vaso corre por la barra. Toca otra vez para frenarlo delante del cliente. Justo delante, propina (×${TIP_MULT.toString().replace('.', ',')}). Si te pasas, se rompe.`,
+    say: '¡Bar abierto! Ahora tira otra y pásamela, que estoy seco. Al soltar, el vaso sale disparao por la barra: pulsa otra vez (o la barra espaciadora) para frenarlo delante del cliente. Justo delante, propina. Si te pasas, al suelo y sin cobrar.',
+    sayTouch: '¡Bar abierto! Ahora tira otra y pásamela, que estoy seco. Al soltar, el vaso sale disparao por la barra: toca otra vez para frenarlo delante del cliente. Justo delante, propina. Si te pasas, al suelo y sin cobrar.',
     target: '[data-tuto="grifo"]',
     done: (s) => s.stats.pours - s.stats.vasosRotos >= 2,
   },
   {
     id: 'libro',
     goal: 'Tira una cortaita de libro',
-    say: 'Tira otra. Si la espuma acaba dentro de la franja, sale de libro: paga más del doble y suma racha. Ojo, que la franja cambia de sitio y el grifo acelera al final.',
+    say: 'Ahora una de libro: que la espuma acabe justo dentro de la raya dorada. Paga más del doble y, si encadenas varias, el bar gana más durante un rato. Ojo, que la raya cambia de sitio y el grifo se embala al final.',
     target: '[data-tuto="grifo"]',
     done: (s) => s.stats.perfectPours >= 1,
   },
   {
     id: 'objetivo',
     goal: 'Mira a quién hay que echar',
-    say: `Ahí arriba está Brunchify, el del brunch, que quiere cerrarnos. El objetivo es uno: llega al ${pct(SHARE_TO_WIN)} del negocio del barrio y se van. Lo verde es lo tuyo; la raya dorada, el ${pct(SHARE_TO_WIN)}.`,
+    say: `Mira arriba: esos son los de Brunchify, los del aguacate, que quieren cerrarnos el bar. El plan es sencillo: quédate con el ${pct(SHARE_TO_WIN)} del negocio del barrio y se van con sus tostadas a otra parte. Lo verde es lo tuyo; la raya dorada, la meta.`,
     target: '[data-kpi="cuota"]',
     leer: true,
     done: (s) => leido(s, 'objetivo'),
@@ -68,25 +67,16 @@ export const STEPS: Step[] = [
   {
     id: 'receta',
     goal: 'En la Carta, mejora dos veces la receta de la cortaita',
-    say: 'Lo que más deja al principio es la cortaita. Sigue tirando y, con lo que saques, dale dos veces a «Mejorar» en la Cortaita: se cobra más y se pide más. El «+… €/s» verde es lo que te deja de más cada segundo.',
+    say: 'Al principio lo que más deja es la cortaita. Sigue tirando y, cuando juntes, dale dos veces a «Mejorar» en la Cortaita: la gente paga más y pide más. El número verde del botón es lo que ganas de más cada segundo.',
     target: '[data-tuto="receta-cortaita"]',
     tab: 'barra',
     alcanza: (s) => s.cash >= recipeCost(s, 'cortaita', 1),
     done: (s) => s.products.cortaita.recipe >= 2,
   },
   {
-    id: 'carta',
-    goal: 'En la Carta, pon la Tostá',
-    say: 'Una cortaita sin tapa es como Sevilla sin Giralda. Pon la Tostá de manteca colorá en la carta.',
-    target: '[data-tuto="carta-tosta"]',
-    tab: 'barra',
-    alcanza: (s) => s.cash >= unlockCost(s, 'tosta'),
-    done: (s) => s.products.tosta.unlocked,
-  },
-  {
     id: 'fogones',
     goal: 'En Mejoras → Cocina, compra unos fogones',
-    say: '¡Ojú! Sin fogones no sale ni una tapa. Vete a Mejoras, apartado Cocina, y compra unos.',
+    say: '¡Ojú! Sin fogones no sale ni una tapa, y una cortaita sin tapa es como Sevilla sin Giralda. Vete a Mejoras, apartado Cocina, y compra unos. Luego, cuando juntes, pon alguna tapa en la Carta: la Tostá de manteca colorá, por ejemplo.',
     target: '[data-tuto="up-fogones"]',
     tab: 'mejoras',
     alcanza: (s) => s.cash >= upgradeCost(s, 'fogones', 1),
@@ -95,7 +85,7 @@ export const STEPS: Step[] = [
   {
     id: 'cuello',
     goal: 'Llega a +0,30 €/s de Beneficio (arriba)',
-    say: 'Mira el Cuello de botella: el bar va al ritmo de lo que más se ahoga. Mejora eso y no otra cosa, que lo demás es tirar el dinero. El Beneficio, arriba del todo, tiene que llegar a 0,30 €/s.',
+    say: 'Mira el Cuello de botella: te dice qué parte del bar va ahogada. Mejora esa y no otra, que lo demás es tirar el dinero. Cuando el Beneficio, arriba del todo, llegue a 0,30 €/s, seguimos.',
     target: '[data-tuto="cuello"]',
     espera: true,
     done: (s, f) => f.profit >= 0.3 || s.totalEarned >= 400,
@@ -103,7 +93,7 @@ export const STEPS: Step[] = [
   {
     id: 'sala',
     goal: 'Contrata otro camarero en Mejoras → Sala',
-    say: 'Tú solo no puedes con todo. Lo que sale de la barra y la cocina hay que llevarlo a las mesas: eso es la sala. Ahora el único camarero eres tú: en Mejoras, apartado Sala, contrata otro.',
+    say: 'Tú solo no puedes con todo, niño, que no eres un pulpo. Alguien tiene que llevar lo de la barra y la cocina a las mesas: eso es la sala. En Mejoras, apartado Sala, contrata otro camarero.',
     target: '[data-tuto="up-camareros"]',
     tab: 'mejoras',
     alcanza: (s) => s.cash >= upgradeCost(s, 'camareros', 1),
@@ -113,7 +103,7 @@ export const STEPS: Step[] = [
   {
     id: 'calendario',
     goal: 'Mira el calendario',
-    say: 'Esto es el calendario. Cada jornada dura media hora de verdad y cuenta como una quincena. Desayuno, mediodía, tarde y noche cambian lo que se pide, y en Semana Santa, Feria o Navidad eliges qué hace el bar.',
+    say: 'Esto es el calendario: cada media hora de juego pasa una quincena. Por la mañana tira más el café y la tostá; a mediodía y de noche, la cortaita. Y en Semana Santa, Feria y Navidad te tocará decidir qué hace el bar.',
     target: '[data-kpi="calendario"]',
     leer: true,
     done: (s) => leido(s, 'calendario'),
@@ -121,7 +111,7 @@ export const STEPS: Step[] = [
   {
     id: 'cuota',
     goal: `Quítale a Brunchify el primer 10 % (arriba)`,
-    say: `Y ahora, a lo que vamos: esa barra es tu cuota contra Brunchify. Al ${pct(SHARE_TO_WIN)} se van del barrio. Sube cuanto más factures y mejor sirvas (las estrellas son la reputación). Quítales el primer 10 %.`,
+    say: `Y ahora, a lo que vamos: esa barra es tu parte del barrio frente a Brunchify. Sube cuanto más vendas y mejor atiendas (las estrellas son tu reputación). Al ${pct(SHARE_TO_WIN)} se largan. De momento, quítales el primer 10 %.`,
     target: '[data-kpi="cuota"]',
     espera: true,
     done: (s) => s.share >= 0.1 || s.liberated[s.barrio],
@@ -129,7 +119,7 @@ export const STEPS: Step[] = [
   {
     id: 'evento',
     goal: 'Elige qué hace el bar en el derbi',
-    say: 'Esto es un evento, niño. Cada uno trae su apaño: elige una opción y mira lo que hace antes de tocar. Dura hasta que acabe la franja. En Semana Santa, Feria y Navidad vendrán más.',
+    say: 'Esto es un evento, niño. Cada uno trae su lío y tú decides: lee lo que hace cada opción antes de tocar. Lo que elijas dura hasta que acabe el turno (desayuno, mediodía, tarde o noche). En Semana Santa, Feria y Navidad vendrán más.',
     target: '[data-tuto="evento-guion"]',
     // las partidas de antes no lo ven
     done: (s) => !s.tutorial.v2 || s.tutoEvento.opcion !== null,
@@ -142,14 +132,14 @@ export const FINAL_SAY =
 /** Explicación de cada sección la primera vez que se abre (en boca de Manolo). */
 export const SECTION_TIPS: Partial<Record<TabId, string>> = {
   mejoras:
-    'Aquí se compra lo que hace crecer el bar: grifos (barra), fogones (cocina), mesas (aforo), camareros (sala) y lo que trae gente (clientela). El «+… €/s» verde de cada botón es el beneficio extra que te deja cada segundo; si sale «+0 €/s» en gris, eso ahora no te frena. Compra lo que te frena, no lo más bonito.',
+    'Aquí se compra lo que hace crecer el bar: grifos, fogones, mesas, camareros y reclamos para que venga gente. El número verde de cada botón es lo que ganas de más cada segundo; si sale en gris, eso ahora no te hace falta. Compra lo que te frena, no lo más bonito.',
   equipo:
     'Aquí está el personal que no es de sala: los cocineros sacan tapas y el camarero de barra echa una mano en el grifo. Más adelante podrás contratar un encargado que compra por ti. Los camareros de sala están en Mejoras.',
   barrio:
     `Este es el barrio, y aquí manda Brunchify. Llega al ${pct(SHARE_TO_WIN)} del negocio y se van con su aguacate a otra parte. Cada barrio tiene su giro: léelo bien, que cambia las reglas.`,
   datos: 'Las cuentas claras: de dónde sale el dinero, qué se vende más y cómo va la cosa jornada a jornada.',
   solera:
-    `El traspaso: vendes el bar y empiezas de cero, pero con Solera, que es la experiencia criada. Cada punto multiplica los ingresos un ${pct(SOLERA_POR_PUNTO, 2)} más, para siempre; el primero pide ganar ${money(PRIMERA_SOLERA)} en una misma apertura (de traspaso a traspaso). Si has liberado el barrio, abres en el siguiente. En las criaderas gastas Solera en mejoras que no se pierden.`,
+    `El traspaso: vendes el bar y empiezas de cero, pero con Solera, que es el oficio que llevas encima. Cada punto te hace ganar un ${pct(SOLERA_POR_PUNTO, 2)} más, para siempre, y se van sumando. El primero llega cuando ganes ${money(PRIMERA_SOLERA)} sin traspasar. Si has liberado el barrio, abres en el siguiente. Y en las criaderas gastas Solera en mejoras que no se pierden nunca.`,
   libreta:
     'La libreta del bar: barrios, carta, parroquianos y logros. Cada logro da +1 % de ingresos y cada parroquiano, su bonus. Las pistas te dicen cómo conseguir a los que faltan.',
 };

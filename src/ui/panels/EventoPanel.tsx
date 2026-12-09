@@ -108,7 +108,7 @@ export function EventoGuionPanel() {
           <OpcionBoton key={o.id} o={o} sinEfecto={GUION_SIN_EFECTO} onPress={() => g.elegirGuion(o.id)} />
         ))}
       </div>
-      <p className="mt-1.5 text-[10.5px] leading-snug text-ink-4">Lo que elijas dura hasta que acabe la franja.</p>
+      <p className="mt-1.5 text-[10.5px] leading-snug text-ink-4">Lo que elijas dura hasta que acabe el turno.</p>
     </div>
   );
 }

@@ -10,6 +10,8 @@ import type { GameEvent, GameState, Limiter, ProductId, UpgradeCategory } from '
 
 export type AutoCat = UpgradeCategory | 'recetas';
 export const AUTO_CATS: AutoCat[] = ['barra', 'cocina', 'aforo', 'sala', 'clientela', 'equipo', 'recetas'];
+/** Cada cuántos segundos compra el Encargado con la pestaña abierta (el store lo usa y Er Manolo lo cuenta). */
+export const ENCARGADO_CADA = 2;
 
 /** `n`: niveles de una vez (hasta el siguiente hito); si no, uno. */
 type Candidate = { kind: 'up' | 'recipe' | 'unlock' | 'bundle'; id: string; cost: number; delta: number; ids?: string[]; n?: number };
