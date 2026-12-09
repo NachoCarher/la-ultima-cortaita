@@ -7,6 +7,7 @@ import { useGame } from '../../store/useGame';
 import { PressButton } from '../kit/PressButton';
 import { Card } from '../kit/Primitives';
 import { TIP_MULT } from '../../engine/pour';
+import { aparatoActual, urlAviso, type TipoAviso } from '../fallo';
 import { installHowTo, IOS_SAVE_NOTE, isIOS, isStandalone, promptInstall, usePwa } from '../../pwa/register';
 
 const fmtMult = (x: number) => x.toString().replace('.', ',');
@@ -77,6 +78,7 @@ export function AjustesTab() {
               <li>· Cifras a la española: M = millón, mil M = mil millones, B = billón (un millón de millones), T = trillón.</li>
             </ul>
           </Card>
+          <AvisoCard />
           <Card title="Tutorial">
             <p className="text-[12px] text-ink-3">Er Manolo te vuelve a contar lo básico desde el principio, sin tocar tu partida.</p>
             <PressButton variant="gold" className="mt-2" onPress={() => { g.tutorialRestart(); return true; }}>
@@ -140,5 +142,29 @@ function InstallCard() {
         </PressButton>
       )}
     </Card>
+  );
+}
+
+/** «Avisar de un fallo o dar ideas»: abre una issue de GitHub ya rellena con los datos de la partida. */
+function AvisoCard() {
+  const g = useGame();
+  const abrir = (tipo: TipoAviso) => {
+    window.open(urlAviso(tipo, g.state, aparatoActual()), '_blank', 'noopener');
+    return true;
+  };
+  return (
+    <div data-tuto="aviso-fallo">
+      <Card title="Avisar de un fallo o dar ideas">
+        <p className="text-[12px] text-ink-3">
+          Se abre GitHub con una nota ya empezada: la versión, el barrio, la temporada y el tamaño de la pantalla. Nada personal. Hace falta cuenta de GitHub.
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <PressButton onPress={() => abrir('fallo')}>Avisar de un fallo</PressButton>
+          <PressButton variant="olive" onPress={() => abrir('idea')}>
+            Dar una idea
+          </PressButton>
+        </div>
+      </Card>
+    </div>
   );
 }

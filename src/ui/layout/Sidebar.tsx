@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Sheet } from '../kit/Sheet';
 import { Grifo } from '../panels/Grifo';
 import { TABS, TABS_ABAJO, visibleTabs, type TabId } from '../tabs';
+import { senalar } from '../nav';
 
 export function Sidebar({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => void }) {
   const g = useGame();
@@ -128,6 +129,19 @@ export function BottomNav({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => voi
               );
             })}
           </ul>
+          <button
+            onClick={() => {
+              setMas(false);
+              senalar('[data-tuto="aviso-fallo"]', 'ajustes');
+            }}
+            className="press mt-3 flex w-full items-center gap-3 rounded-[6px] border-t border-line px-2.5 py-2.5 text-left text-ink-2"
+          >
+            <PixelSprite name="pizarra" size={24} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13.5px] font-semibold">Avisar de un fallo o dar ideas</span>
+              <span className="block text-[11.5px] leading-snug text-ink-3">Abre GitHub con los datos de la partida</span>
+            </span>
+          </button>
         </Sheet>
       )}
     </nav>
