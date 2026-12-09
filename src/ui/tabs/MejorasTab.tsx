@@ -52,8 +52,9 @@ export function MejorasTab() {
               bodyClass="p-1.5"
               skin="pizarra"
             >
-              {gr.cat === 'cocina' && <AceitePanel />}
+              {/* la barra de carga, pegada al título: la freidora va debajo */}
               {st && <ProgressBar value={cap > 0 ? Math.min(1, load / cap) : 0} tone={isLim ? 'gold' : 'olive'} height={3} className="mx-2 mb-1 mt-1 !w-auto" />}
+              {gr.cat === 'cocina' && <AceitePanel />}
               {ids.map((id) => (
                 <UpgradeRow key={id} id={id} />
               ))}
