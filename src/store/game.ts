@@ -57,6 +57,8 @@ class GameStore {
         if (away > REPORT_AFTER_S) this.offlineReport = rep;
       }
       revealFeatures(this.state, null);
+      // la cuenta atrás que empezó al cargar una partida de antes (#39) corre desde ahora, no mientras no estabas
+      this.state.defensa.alCargar = false;
     }
     this.refresh();
   }
@@ -324,6 +326,12 @@ class GameStore {
     this.notify();
   }
 
+  /** La persiana de Brunchify (#26) se ve una vez. */
+  verPersiana() {
+    this.state.persiana = null;
+    this.notify();
+  }
+
   markEndingSeen() {
     this.state.ending.seen = true;
     this.notify();
@@ -359,6 +367,7 @@ class GameStore {
 
   /** Cambia la partida entera (importar, reiniciar, partidas de prueba) y la guarda. */
   private replaceState(next: GameState) {
+    next.defensa.alCargar = false;
     this.state = next;
     this.offlineReport = null;
     this.save();

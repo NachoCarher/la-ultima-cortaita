@@ -20,6 +20,13 @@ export interface OfflineReport {
   customers: number;
   lost: number;
   liberated: number[];
+  /** #39: barrio que Brunchify recuperó mientras no estabas, o que reconquistaste */
+  perdido: number | null;
+  reconquistado: number | null;
+  /** #26: barrio donde Brunchify echó la persiana mientras no estabas */
+  cerrado: number | null;
+  /** cuenta atrás que sigue corriendo a la vuelta (segundos de juego), 0 si no hay */
+  defensaQuedan: number;
   campaigns: number;
   purchases: number;
   parroquianos: string[];
@@ -41,6 +48,10 @@ export function simulateOffline(s: GameState, away: number, capped = true, chunk
     customers: 0,
     lost: 0,
     liberated: [],
+    perdido: null,
+    reconquistado: null,
+    cerrado: null,
+    defensaQuedan: 0,
     campaigns: 0,
     purchases: 0,
     parroquianos: [],
@@ -71,6 +82,15 @@ export function simulateOffline(s: GameState, away: number, capped = true, chunk
     }
     for (const e of events) {
       if (e.type === 'liberated') rep.liberated.push(e.barrio);
+      if (e.type === 'cierre') rep.cerrado = e.barrio;
+      if (e.type === 'defensa' && e.fase === 'pierde') {
+        rep.perdido = e.barrio;
+        rep.reconquistado = null;
+      }
+      if (e.type === 'defensa' && e.fase === 'reconquista') {
+        rep.reconquistado = e.barrio;
+        rep.perdido = null;
+      }
       if (e.type === 'rival') rep.campaigns++;
       if (e.type === 'parroquiano') rep.parroquianos.push(e.id);
       if (e.type === 'achievement') rep.achievements.push(e.id);
@@ -84,5 +104,6 @@ export function simulateOffline(s: GameState, away: number, capped = true, chunk
   rep.lost = s.stats.lost - startLost;
   rep.purchases = s.stats.purchases - startPurchases;
   rep.jornadas = calendar(s.time).j - startJ;
+  rep.defensaQuedan = s.defensa.quedan;
   return rep;
 }

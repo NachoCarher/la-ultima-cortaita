@@ -1,8 +1,8 @@
 // Un paso de simulación. Determinista: mismo estado + mismo dt ⇒ mismo resultado.
 import { LAST_BARRIO } from '../content/barrios';
 import { CARTA_IDS } from '../content/products';
-import { calendar, type Calendar } from './calendar';
-import { computeFlows, SHARE_TO_WIN } from './economy';
+import { calendar, JORNADA, type Calendar } from './calendar';
+import { CIERRE_CUOTA, computeFlows, SHARE_TO_WIN } from './economy';
 import { collectMods, type Mods } from './mods';
 import { applyPour } from './pour';
 import { rivalTick } from './rival';
@@ -17,6 +17,8 @@ export const SAMPLE_EVERY = 30;
 export const MAX_SAMPLES = 120;
 export const MAX_JORNADAS = 48;
 export const AUTO_POUR_EVERY = 20;
+/** La cuenta atrás de un barrio liberado empieza un poco por debajo del 51 %, para que no salte con cada vaivén de la cuota. */
+export const MARGEN_DEFENSA = 0.005;
 
 export interface TickResult {
   events: GameEvent[];
@@ -53,20 +55,13 @@ export function tick(s: GameState, dt: number): TickResult {
 
   // ── Reputación, cuota y servicio ──
   s.reputation += (flows.repTarget - s.reputation) * Math.min(1, (dt / 150) * mods.repSpeed);
-  s.share += (flows.shareTarget - s.share) * Math.min(1, dt / 20);
+  // con la persiana de Brunchify echada, la cuota se queda en el 100 % (#26)
+  if (s.cerrados[s.barrio]) s.share = 1;
+  else s.share += (flows.shareTarget - s.share) * Math.min(1, dt / 20);
   s.service = flows.serviceRatio;
 
-  if (!s.liberated[s.barrio] && s.share >= SHARE_TO_WIN) {
-    s.liberated[s.barrio] = true;
-    s.libreta.barrios[s.barrio] = true;
-    st.liberaciones++;
-    events.push({ type: 'liberated', barrio: s.barrio });
-    if (s.barrio === 5 && !s.twist.paellaUsed) grantAchievement(s, 'sinPaella', events);
-    if (s.barrio === LAST_BARRIO) {
-      s.ending.pending = true;
-      events.push({ type: 'ending' });
-    }
-  }
+  defensaTick(s, dt, events);
+  cierreTick(s, events);
 
   // ── Giros, rival y cortaita automática ──
   aceiteTick(s, dt, flows);
@@ -132,4 +127,67 @@ export function peek(s: GameState) {
   const cal = calendar(s.time);
   const mods = collectMods(s, cal);
   return { cal, mods, flows: computeFlows(s, mods, cal) };
+}
+
+/**
+ * Liberar el barrio y defenderlo (#39). Liberado, hay que mantener el 51 %: si la cuota baja, queda una jornada
+ * (en tiempo de juego) para recuperarla; si se acaba, Brunchify recupera el barrio y ya no se traspasa al siguiente.
+ * Volver a ganarlo en el mismo bar es una reconquista: aviso corto, sin celebración ni logros.
+ */
+export function defensaTick(s: GameState, dt: number, events: GameEvent[]) {
+  const d = s.defensa;
+  const b = s.barrio;
+  if (s.liberated[b]) {
+    if (d.quedan > 0) {
+      if (s.share >= SHARE_TO_WIN) {
+        d.quedan = 0;
+        d.alCargar = false;
+        events.push({ type: 'defensa', fase: 'aguanta', barrio: b });
+      } else if (!d.alCargar) {
+        d.quedan -= dt;
+        if (d.quedan <= 0) {
+          d.quedan = 0;
+          d.perdido = true;
+          s.liberated[b] = false;
+          events.push({ type: 'defensa', fase: 'pierde', barrio: b });
+        }
+      }
+    } else if (s.share < SHARE_TO_WIN - MARGEN_DEFENSA) {
+      d.quedan = JORNADA;
+      events.push({ type: 'defensa', fase: 'empieza', barrio: b });
+    }
+    return;
+  }
+  if (s.share < SHARE_TO_WIN) return;
+  s.liberated[b] = true;
+  if (d.perdido) {
+    events.push({ type: 'defensa', fase: 'reconquista', barrio: b });
+    return;
+  }
+  s.libreta.barrios[b] = true;
+  s.stats.liberaciones++;
+  events.push({ type: 'liberated', barrio: b });
+  if (b === 5 && !s.twist.paellaUsed) grantAchievement(s, 'sinPaella', events);
+  if (b === LAST_BARRIO) {
+    s.ending.pending = true;
+    events.push({ type: 'ending' });
+  }
+}
+
+/** #26: al llegar al 100 % de cuota Brunchify cierra el local: cuota fija, sin campañas y sin cuenta atrás en ese barrio. */
+export function cierreTick(s: GameState, events: GameEvent[]) {
+  const b = s.barrio;
+  if (s.cerrados[b] || !s.liberated[b] || s.share < CIERRE_CUOTA) return;
+  s.cerrados[b] = true;
+  s.share = 1;
+  s.defensa.quedan = 0;
+  s.defensa.alCargar = false;
+  s.persiana = b;
+  if (s.rival.active) {
+    events.push({ type: 'rivalEnd', id: s.rival.active, countered: s.rival.countered });
+    s.rival.active = null;
+    s.rival.countered = false;
+  }
+  events.push({ type: 'cierre', barrio: b });
+  grantAchievement(s, 'persiana', events);
 }

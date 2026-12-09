@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { BARRIOS } from '../../src/content/barrios';
 import { buyRecipe, buyUpgrade, pourAction, unlockProduct, upgradeCost } from '../../src/engine/actions';
-import { anio, calendar, eventsAtQ } from '../../src/engine/calendar';
+import { anio, calendar, eventsAtQ, JORNADA } from '../../src/engine/calendar';
 import { maxAffordable, seriesCost } from '../../src/engine/costs';
 import { computeFlows, served } from '../../src/engine/economy';
 import { fmt, money } from '../../src/engine/format';
 import { collectMods } from '../../src/engine/mods';
 import { offlineCap, simulateOffline } from '../../src/engine/offline';
 import { applyPour, scorePour } from '../../src/engine/pour';
-import { soleraGain, startSeason, traspaso } from '../../src/engine/prestige';
+import { canTraspasar, nextBarrio, soleraGain, startSeason, traspaso } from '../../src/engine/prestige';
 import { deserialize, exportSave, importSave, serialize } from '../../src/engine/save';
 import { createInitialState, migrate } from '../../src/engine/state';
-import { peek, tick } from '../../src/engine/tick';
+import { cierreTick, defensaTick, peek, tick } from '../../src/engine/tick';
 import type { GameEvent } from '../../src/engine/types';
 
 /** Partida nueva con el bar ya abierto (la primera cortaita tirada). */
@@ -160,6 +160,181 @@ describe('offline', () => {
     const s = abierta(5);
     const rep = simulateOffline(s, 3600);
     expect(s.stats.cobradoSinConexion).toBeCloseTo(rep.earned);
+  });
+});
+
+describe('defender el barrio liberado (#39)', () => {
+  const liberado = () => {
+    const s = abierta(4);
+    const ev: GameEvent[] = [];
+    s.share = 0.6;
+    defensaTick(s, 1, ev);
+    expect(ev.some((e) => e.type === 'liberated')).toBe(true);
+    return s;
+  };
+  const fases = (ev: GameEvent[]) => ev.flatMap((e) => (e.type === 'defensa' ? [e.fase] : []));
+
+  it('al bajar del 51 % empieza una jornada de cuenta atrás y, si se acaba, se pierde', () => {
+    const s = liberado();
+    const ev: GameEvent[] = [];
+    s.share = 0.4;
+    defensaTick(s, 1, ev);
+    expect(fases(ev)).toEqual(['empieza']);
+    expect(s.defensa.quedan).toBe(JORNADA);
+    // durante la cuenta atrás sigue liberado: se traspasa al siguiente
+    expect(s.liberated[0]).toBe(true);
+    expect(canTraspasar(s)).toBe(true);
+    expect(nextBarrio(s)).toBe(1);
+    for (let i = 0; i < JORNADA - 1; i++) defensaTick(s, 1, ev);
+    expect(s.liberated[0]).toBe(true);
+    defensaTick(s, 1, ev);
+    expect(fases(ev)).toEqual(['empieza', 'pierde']);
+    expect(s.liberated[0]).toBe(false);
+    expect(nextBarrio(s)).toBe(0);
+    // la libreta no se pierde
+    expect(s.libreta.barrios[0]).toBe(true);
+  });
+
+  it('volver al 51 % a tiempo cancela la cuenta atrás; si vuelve a bajar, el plazo es entero', () => {
+    const s = liberado();
+    const ev: GameEvent[] = [];
+    s.share = 0.4;
+    defensaTick(s, 1, ev);
+    for (let i = 0; i < 600; i++) defensaTick(s, 1, ev);
+    s.share = 0.52;
+    defensaTick(s, 1, ev);
+    expect(fases(ev)).toEqual(['empieza', 'aguanta']);
+    expect(s.defensa.quedan).toBe(0);
+    s.share = 0.4;
+    defensaTick(s, 1, ev);
+    expect(s.defensa.quedan).toBe(JORNADA);
+  });
+
+  it('un vaivén justo en el 51 % no dispara la cuenta atrás', () => {
+    const s = liberado();
+    const ev: GameEvent[] = [];
+    s.share = 0.508;
+    defensaTick(s, 1, ev);
+    expect(fases(ev)).toEqual([]);
+  });
+
+  it('reconquistar da un aviso corto: sin «liberado», sin logros ni final otra vez', () => {
+    const s = liberado();
+    const ev: GameEvent[] = [];
+    s.share = 0.4;
+    for (let i = 0; i <= JORNADA; i++) defensaTick(s, 1, ev);
+    const veces = s.stats.liberaciones;
+    s.share = 0.6;
+    const ev2: GameEvent[] = [];
+    defensaTick(s, 1, ev2);
+    expect(fases(ev2)).toEqual(['reconquista']);
+    expect(ev2.some((e) => e.type === 'liberated' || e.type === 'achievement' || e.type === 'ending')).toBe(false);
+    expect(s.liberated[0]).toBe(true);
+    expect(s.stats.liberaciones).toBe(veces);
+  });
+
+  it('traspasar durante la cuenta atrás abre en el siguiente y limpia la defensa', () => {
+    const s = liberado();
+    const ev: GameEvent[] = [];
+    s.share = 0.4;
+    defensaTick(s, 1, ev);
+    expect(traspaso(s, ev)).toBe(true);
+    expect(s.barrio).toBe(1);
+    expect(s.defensa).toEqual({ quedan: 0, perdido: false, alCargar: false });
+  });
+
+  it('también se pierde sin conexión, y el informe lo cuenta', () => {
+    const s = liberado();
+    s.defensa.quedan = 60;
+    s.share = 0;
+    const rep = simulateOffline(s, 3600);
+    expect(rep.perdido).toBe(0);
+    expect(s.liberated[0]).toBe(false);
+  });
+
+  it('partidas de antes con el barrio liberado y la cuota baja: la cuenta atrás empieza al cargar y no corre sin conexión', () => {
+    const s = liberado();
+    s.share = 0.2;
+    const old = JSON.parse(serialize(s));
+    delete old.defensa;
+    const m = migrate(old);
+    expect(m.defensa).toEqual({ quedan: JORNADA, perdido: false, alCargar: true });
+    simulateOffline(m, 4 * 3600);
+    expect(m.liberated[0]).toBe(true);
+    expect(m.defensa.quedan).toBe(JORNADA);
+    // ya jugando, corre
+    m.defensa.alCargar = false;
+    const ev: GameEvent[] = [];
+    m.share = 0.2;
+    defensaTick(m, 10, ev);
+    expect(m.defensa.quedan).toBe(JORNADA - 10);
+  });
+
+  it('las partidas de antes que siguen por encima del 51 % no empiezan nada', () => {
+    const s = liberado();
+    const old = JSON.parse(serialize(s));
+    delete old.defensa;
+    expect(migrate(old).defensa.quedan).toBe(0);
+  });
+});
+
+describe('Brunchify cierra al 100 % (#26)', () => {
+  const cerrado = () => {
+    const s = abierta(6);
+    s.barrio = 1;
+    s.liberated[1] = true;
+    s.share = 0.996;
+    s.rival.active = s.rival.next;
+    const ev: GameEvent[] = [];
+    cierreTick(s, ev);
+    return { s, ev };
+  };
+  it('al llegar al 100 % echa la persiana: logro, escena pendiente y fuera campañas', () => {
+    const { s, ev } = cerrado();
+    expect(s.cerrados[1]).toBe(true);
+    expect(s.share).toBe(1);
+    expect(s.persiana).toBe(1);
+    expect(s.rival.active).toBeNull();
+    expect(ev.map((e) => e.type)).toEqual(['rivalEnd', 'cierre', 'achievement']);
+    // una sola vez
+    const ev2: GameEvent[] = [];
+    cierreTick(s, ev2);
+    expect(ev2).toEqual([]);
+  });
+  it('la cuota ya no baja y no hay cuenta atrás ni campañas', () => {
+    const { s } = cerrado();
+    s.rival.nextAt = 0;
+    for (let i = 0; i < 3 * JORNADA; i++) {
+      const r = tick(s, 1);
+      expect(r.events.some((e) => e.type === 'defensa' || e.type === 'rival')).toBe(false);
+    }
+    expect(s.share).toBe(1);
+    expect(s.liberated[1]).toBe(true);
+  });
+  it('sin liberar no cierra (hay que pasar antes por el 51 %)', () => {
+    const s = abierta(6);
+    s.share = 0.999;
+    cierreTick(s, []);
+    expect(s.cerrados[0]).toBe(false);
+  });
+  it('la temporada nueva borra las persianas; el traspaso limpia la escena pendiente', () => {
+    const { s } = cerrado();
+    traspaso(s, []);
+    expect(s.persiana).toBeNull();
+    expect(s.cerrados[1]).toBe(true);
+    s.barrio = BARRIOS.length - 1;
+    s.liberated[s.barrio] = true;
+    expect(startSeason(s, [])).toBe(true);
+    expect(s.cerrados.every((c) => !c)).toBe(true);
+    expect(s.share).toBe(0);
+  });
+  it('las partidas viejas arrancan sin persianas', () => {
+    const old = JSON.parse(serialize(createInitialState(2)));
+    delete old.cerrados;
+    delete old.persiana;
+    const m = migrate(old);
+    expect(m.cerrados.length).toBe(BARRIOS.length);
+    expect(m.persiana).toBeNull();
   });
 });
 

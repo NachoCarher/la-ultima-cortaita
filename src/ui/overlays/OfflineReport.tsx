@@ -1,6 +1,7 @@
 import { BARRIOS } from '../../content/barrios';
 import { PARROQUIANO_MAP } from '../../content/parroquianos';
-import { duration, fmt, money } from '../../engine/format';
+import { SHARE_TO_WIN } from '../../engine/economy';
+import { duration, fmt, money, pct, reloj } from '../../engine/format';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
 import { PressButton } from '../kit/PressButton';
@@ -30,6 +31,10 @@ export function OfflineReport() {
           {r.purchases > 0 && <Row label="Compras del encargado" value={String(r.purchases)} />}
           {r.campaigns > 0 && <Row label="Campañas de Brunchify" value={String(r.campaigns)} muted />}
           {r.liberated.length > 0 && <Row label="Barrios liberados" value={r.liberated.map((b) => BARRIOS[b].name).join(', ')} strong />}
+          {r.perdido !== null && <Row label="Brunchify recupera" value={BARRIOS[r.perdido].name} muted />}
+          {r.reconquistado !== null && <Row label="Reconquistado" value={BARRIOS[r.reconquistado].name} strong />}
+          {r.cerrado !== null && <Row label="Brunchify cierra" value={BARRIOS[r.cerrado].name} strong />}
+          {r.defensaQuedan > 0 && <Row label="Brunchify vuelve" value={`quedan ${reloj(r.defensaQuedan)} para el ${pct(SHARE_TO_WIN)}`} />}
           {r.parroquianos.length > 0 && <Row label="Nuevos parroquianos" value={r.parroquianos.map((p) => PARROQUIANO_MAP[p]?.name).join(', ')} />}
           {capped && <p className="pt-1 text-[11.5px] text-ink-4">Con la Siesta reparadora (una criadera de Solera) el bar aguanta más horas sin ti.</p>}
         </div>

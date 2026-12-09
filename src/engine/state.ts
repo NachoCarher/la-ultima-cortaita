@@ -2,6 +2,7 @@ import { BARRIOS } from '../content/barrios';
 import { PRODUCT_IDS, STARTING_PRODUCTS } from '../content/products';
 import { UPGRADES } from '../content/upgrades';
 import { JORNADA } from './calendar';
+import { SHARE_TO_WIN } from './economy';
 import { soleraDesdeAntigua } from './solera';
 import { POUR_TARGET } from './pour';
 import type { GameState, ProductId, ProductState, TwistState } from './types';
@@ -57,6 +58,9 @@ export function createInitialState(seed = Date.now() % 2147483647): GameState {
     season: 0,
     mutators: [],
     liberated: BARRIOS.map(() => false),
+    defensa: { quedan: 0, perdido: false, alCargar: false },
+    cerrados: BARRIOS.map(() => false),
+    persiana: null,
     products: freshProducts(),
     upgrades: freshUpgrades(),
     reputation: 3,
@@ -139,6 +143,11 @@ export function migrate(raw: unknown): GameState {
   for (const u of UPGRADES) if (merged.upgrades[u.id] === undefined) merged.upgrades[u.id] = 0;
   while (merged.liberated.length < BARRIOS.length) merged.liberated.push(false);
   while (merged.libreta.barrios.length < BARRIOS.length) merged.libreta.barrios.push(false);
+  while (merged.cerrados.length < BARRIOS.length) merged.cerrados.push(false);
+  // #39: partidas de antes de defender el barrio. Si ya está por debajo del 51 %, la cuenta atrás empieza entera y espera a que se juegue
+  if (!('defensa' in (raw as Record<string, unknown>)) && merged.liberated[merged.barrio] && merged.share < SHARE_TO_WIN) {
+    merged.defensa = { quedan: JORNADA, perdido: false, alCargar: true };
+  }
   if (!Number.isFinite(merged.history.lastSampleAt)) merged.history.lastSampleAt = -Infinity;
   merged.version = SAVE_VERSION;
   return merged;

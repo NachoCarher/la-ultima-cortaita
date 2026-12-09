@@ -96,6 +96,15 @@ export const perMin = (n: number) => `${fmt(n, true)}/min`;
 /** Beneficio extra de una compra: «+0,035 €/s», con decimales finos para las cifras pequeñas. */
 export const rateFine = (n: number) => `+${fmtFine(n)} €/s`;
 
+/** Reloj corto para cuentas atrás: «12:34» (o «1:02:03» con horas). */
+export function reloj(seconds: number): string {
+  const s = Math.max(0, Math.ceil(seconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const mmss = `${String(m).padStart(h > 0 ? 2 : 1, '0')}:${String(s % 60).padStart(2, '0')}`;
+  return h > 0 ? `${h}:${mmss}` : mmss;
+}
+
 export function duration(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
   const h = Math.floor(s / 3600);
