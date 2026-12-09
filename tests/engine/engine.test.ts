@@ -156,6 +156,36 @@ describe('offline', () => {
     const rep = simulateOffline(s, 10 * 3600, false);
     expect(rep.simulated).toBe(10 * 3600);
   });
+  it('apunta lo cobrado sin conexión en Datos', () => {
+    const s = abierta(5);
+    const rep = simulateOffline(s, 3600);
+    expect(s.stats.cobradoSinConexion).toBeCloseTo(rep.earned);
+  });
+});
+
+describe('estadísticas de Datos (#22)', () => {
+  it('las cortaitas cortas o pasadas cuentan como desperdiciadas, con lo que se dejó de cobrar', () => {
+    const s = abierta(3);
+    const ev: GameEvent[] = [];
+    const { flows, mods } = peek(s);
+    const buena = applyPour(s, flows, mods, 'perfecta', true, ev, 'normal');
+    applyPour(s, flows, mods, 'buena', true, ev, 'normal');
+    expect(s.stats.desperdiciadas).toBe(0);
+    const corta = applyPour(s, flows, mods, 'corta', true, ev, 'normal');
+    applyPour(s, flows, mods, 'pasada', true, ev, 'normal');
+    expect(s.stats.desperdiciadas).toBe(2);
+    expect(s.stats.dineroDesperdiciado).toBeGreaterThanOrEqual(buena - corta - 1e-9);
+  });
+  it('las partidas viejas arrancan las estadísticas nuevas a cero', () => {
+    const old = JSON.parse(serialize(createInitialState(2)));
+    delete old.stats.desperdiciadas;
+    delete old.stats.liberaciones;
+    delete old.stats.cobradoSinConexion;
+    const m = migrate(old);
+    expect(m.stats.desperdiciadas).toBe(0);
+    expect(m.stats.liberaciones).toBe(0);
+    expect(m.stats.cobradoSinConexion).toBe(0);
+  });
 });
 
 describe('caña', () => {

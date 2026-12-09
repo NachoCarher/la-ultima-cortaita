@@ -88,6 +88,10 @@ export function applyPour(s: GameState, flows: Flows, m: Mods, q: PourQuality, m
   s.totalEarned += amount;
   if (manual) {
     s.stats.pours++;
+    if (q === 'corta' || q === 'pasada') {
+      s.stats.desperdiciadas++;
+      s.stats.dineroDesperdiciado += Math.max(0, pourReward(s, flows, m, 'perfecta', slide) - amount);
+    }
     s.pour.readyAt = s.time + POUR_COOLDOWN;
     // la próxima franja, en otro sitio
     s.pour.target = TARGET_MIN + rand(s) * (TARGET_MAX - TARGET_MIN);

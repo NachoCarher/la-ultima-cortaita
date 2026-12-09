@@ -223,6 +223,16 @@ export interface Stats {
   paellasSold: number;
   maxProfit: number;
   playTime: number;
+  /** cortaitas a mano que se quedaron cortas o rebosaron, y lo que se dejó de cobrar con ellas (frente a una de libro) */
+  desperdiciadas: number;
+  dineroDesperdiciado: number;
+  /** veces que se ha liberado un barrio (también los de temporadas nuevas) */
+  liberaciones: number;
+  /** eventos con decisión vividos, y en cuántos elegiste tú (no el Encargado ni el modo sin conexión) */
+  eventosVividos: number;
+  eventosElegidos: number;
+  /** lo cobrado con el juego cerrado */
+  cobradoSinConexion: number;
 }
 
 export interface Settings {

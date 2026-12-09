@@ -79,6 +79,7 @@ export function simulateOffline(s: GameState, away: number, capped = true, chunk
   // el atasco cuenta el rato que llevas mirando sin poder comprar: lo de fuera no cuenta (a la vuelta hay caja)
   s.ultimaCompra = s.runTime;
   rep.earned = s.cash - startCash + spent;
+  s.stats.cobradoSinConexion += Math.max(0, rep.earned);
   rep.customers = s.stats.customers - startCustomers;
   rep.lost = s.stats.lost - startLost;
   rep.purchases = s.stats.purchases - startPurchases;

@@ -59,6 +59,7 @@ export function tick(s: GameState, dt: number): TickResult {
   if (!s.liberated[s.barrio] && s.share >= SHARE_TO_WIN) {
     s.liberated[s.barrio] = true;
     s.libreta.barrios[s.barrio] = true;
+    st.liberaciones++;
     events.push({ type: 'liberated', barrio: s.barrio });
     if (s.barrio === 5 && !s.twist.paellaUsed) grantAchievement(s, 'sinPaella', events);
     if (s.barrio === LAST_BARRIO) {
@@ -112,6 +113,7 @@ export function tick(s: GameState, dt: number): TickResult {
     if (h.jornadas.length > MAX_JORNADAS) h.jornadas.splice(0, h.jornadas.length - MAX_JORNADAS);
     twistJornadaEnd(s, cal, events);
     eventoCambio(cal, after, events);
+    for (const e of events) if (e.type === 'evento' && e.fase === 'entrada') st.eventosVividos++;
     events.push({ type: 'jornada', j: after.j });
   }
 
