@@ -71,6 +71,7 @@ export function createInitialState(seed = Date.now() % 2147483647): GameState {
     solera: 0,
     soleraTotal: 0,
     ultimaCompra: 0,
+    especialidad: { id: null, cambio: null },
     soleraConvertida: null,
     criaderas: {},
     parroquianos: {},

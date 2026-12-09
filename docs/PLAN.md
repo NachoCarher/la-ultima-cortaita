@@ -702,7 +702,11 @@ Una sola PR, antes de Fama. Sale de recorrer el tutorial entero con Playwright (
        - Los costes van en segundos de lo que factura Brunchify en el barrio (`upgradeBase` en actions.ts), así que escalan con el barrio y la temporada. Las cifras viven en `FAMA` (content/upgrades.ts).
        - El Encargado no las compra (no están en `AUTO_CATS`) y no dan saltos de hito. El botón dice las estrellas que ganas (`previewRep`), y los Refuerzos se miden en su franja.
        - Charla `fama` de Manolo (charlas.ts): la primera vez que alcanza para una, señala Limpieza.
-    2. Carta: especialidad (la elige el jugador, nunca el Encargado) y variedad. Tope del +1 fijo, con test.
+    2. ☑ Carta: especialidad (la elige el jugador, nunca el Encargado) y variedad. Tope del +1 fijo, con test.
+       - Especialidad: «☆ Especialidad» en cada producto de la Carta. Suma +0,01 por nivel de su receta, hasta el 25 (+0,25). La primera elección de cada bar es libre; cambiarla obliga a esperar una jornada desde el último cambio (`s.especialidad`, en `engine/carta.ts`). Al traspasar se borra, y la Carta lleva un aviso hasta que se elige otra.
+       - Variedad: +0,15 × productos puestos / productos que ofrece el barrio, así que se puede llenar en todos.
+       - La Carta lleva el recuadro «La Carta también da fama», y la tarjeta Fama de Mejoras dice lo que aporta y lleva a ella. La charla `fama` de Manolo tiene un segundo paso que señala la Carta.
+       - Medido en las partidas de prueba con todo lo fijo comprado: en El Arenal, 5 en las cuatro franjas; en Triana y La Macarena, con el servicio aún flojo, entre 3,4 y 4,2.
     3. Empujones: «Invita la casa» (espera de una jornada, también sin conexión) y quejas (`rand(s)`, más en hora punta, caducan a los 30 s, con cliente en cámara).
     - **Fama y el tutorial (decidido el 9 de diciembre, tras el Bloque F):**
       - La categoría `fama` se ve en Mejoras desde el principio, también durante el tutorial. No es un limitador, así que no cuenta para la comanda del cuello (`ayudaAlCuello`).

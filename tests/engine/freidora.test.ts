@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { cartaRep } from '../../src/engine/carta';
 import { CANTE } from '../../src/content/upgrades';
 import { changeAceite } from '../../src/engine/actions';
 import { calendar, JORNADA } from '../../src/engine/calendar';
@@ -45,7 +46,8 @@ describe('freidora en la Cocina', () => {
     s.twist.aceite = 0.05;
     const quemado = modsAt(s);
     expect(quemado.fried).toBeCloseTo(ACEITE_TRAMOS.quemado.fried);
-    expect(quemado.repBonus).toBeCloseTo(ACEITE_TRAMOS.quemado.rep);
+    // la variedad de la Carta también suma: se descuenta
+    expect(quemado.repBonus - cartaRep(s)).toBeCloseTo(ACEITE_TRAMOS.quemado.rep);
   });
 
   it('cuanto más fríes, antes se gasta (con tope), y sin fritos no se gasta', () => {

@@ -4,12 +4,12 @@
 import { ACHIEVEMENTS } from '../../content/achievements';
 import { BARRIOS } from '../../content/barrios';
 import { PARROQUIANOS } from '../../content/parroquianos';
-import { UPGRADES } from '../../content/upgrades';
+import { FAMA, UPGRADES } from '../../content/upgrades';
 import { isUpgradeOffered, upgradeCost, upgradeLevelCap } from '../../engine/actions';
 import { ENCARGADO_CADA } from '../../engine/autobuy';
 import { clockAt } from '../../engine/calendar';
 import { ENCARGADO_ELIGE } from '../../engine/eventos';
-import { mult } from '../../engine/format';
+import { dec, mult } from '../../engine/format';
 import { hasFeature } from '../../engine/reveal';
 import { multTraspaso, traspasoCompensa } from '../../engine/solera';
 import type { GameState } from '../../engine/types';
@@ -70,6 +70,13 @@ export const CHARLAS: Charla[] = [
           'Oye, niño, que las estrellas no solo salen de servir rápido. Limpieza y Reseñas suben la reputación siempre un poco. El Trato de la casa y los Refuerzos hacen que la gente perdone cuando no das abasto, que en la hora punta se nota. No suben la caja, pero con más estrellas viene más gente y ganas cuota. Y esto el Encargado no lo toca: es cosa tuya.',
         target: '[data-up="limpieza"]',
         tab: 'mejoras',
+      },
+      {
+        goal: 'Y elige tu especialidad',
+        say: () =>
+          `En la Carta también se gana fama. Dale a «☆ Especialidad» en un producto y será la especialidad de la casa: cada nivel de su receta suma +${dec(FAMA.especialidad)} de reputación, hasta +${dec(FAMA.especialidad * FAMA.especialidadNiveles)}. Y cuantos más productos del barrio tengas en carta, más variedad, que también cuenta. Eso tampoco lo elige el Encargado.`,
+        target: '[data-tuto="carta-fama"]',
+        tab: 'barra',
       },
     ],
   },

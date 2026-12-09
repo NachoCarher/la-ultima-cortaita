@@ -1,5 +1,8 @@
 import { CATEGORY_LABEL } from '../../content/upgrades';
-import { fmt } from '../../engine/format';
+import { PRODUCT_MAP } from '../../content/products';
+import { especialidadRep, variedadRep } from '../../engine/carta';
+import { dec, fmt } from '../../engine/format';
+import { senalar } from '../nav';
 import { hasFeature } from '../../engine/reveal';
 import type { Station, UpgradeCategory } from '../../engine/types';
 import { useGame } from '../../store/useGame';
@@ -59,6 +62,7 @@ export function MejorasTab() {
               {/* la barra de carga, pegada al título: la freidora va debajo */}
               {st && <ProgressBar value={cap > 0 ? Math.min(1, load / cap) : 0} tone={isLim ? 'gold' : 'olive'} height={3} className="mx-2 mb-1 mt-1 !w-auto" />}
               {gr.cat === 'cocina' && <AceitePanel />}
+              {fama && <FamaEnLaCarta />}
               {ids.map((id) => (
                 <UpgradeRow key={id} id={id} />
               ))}
@@ -69,6 +73,22 @@ export function MejorasTab() {
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/** En Fama, lo que aporta la Carta y un atajo a ella: que no se olvide entre tanta mejora. */
+function FamaEnLaCarta() {
+  const s = useGame().state;
+  const esp = s.especialidad.id ? PRODUCT_MAP[s.especialidad.id] : null;
+  return (
+    <div className="mx-2 mb-1 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[6px] border border-dashed border-line px-2 py-1.5 text-[11.5px] text-ink-3">
+      <span>
+        {esp ? <>Tu especialidad ({esp.name}): +{dec(especialidadRep(s))} ★</> : 'Sin especialidad de la casa todavía'} · variedad +{dec(variedadRep(s))} ★
+      </span>
+      <button type="button" onClick={() => senalar('[data-tuto="carta-fama"]', 'barra')} className="ml-auto whitespace-nowrap text-gold hover:underline">
+        {esp ? 'Mejorar en la Carta →' : 'Elegirla en la Carta →'}
+      </button>
     </div>
   );
 }

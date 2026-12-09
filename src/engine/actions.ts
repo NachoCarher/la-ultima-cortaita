@@ -14,6 +14,8 @@ import { crl, crPer } from './util';
 
 // el aceite vive en freidora.ts; el store lo llama, como al resto de acciones, desde aquí
 export { changeAceite } from './freidora';
+// y la especialidad de la casa, en carta.ts
+export { elegirEspecialidad } from './carta';
 
 export const RECIPE_GROWTH = 1.18;
 

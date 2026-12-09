@@ -222,6 +222,14 @@ class GameStore {
     this.notify();
   }
 
+  /** Elige la especialidad de la casa (Carta → Fama). Solo la elige el jugador. */
+  elegirEspecialidad(id: ProductId) {
+    const ev: GameEvent[] = [];
+    const ok = A.elegirEspecialidad(this.state, id, ev);
+    if (ok) this.commit(ev);
+    return ok;
+  }
+
   changeAceite() {
     const ok = A.changeAceite(this.state, this.flows, this.mods);
     if (ok) this.commit();

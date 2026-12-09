@@ -32,6 +32,11 @@ export const FAMA = {
   base: { limpieza: 20, resenas: 40, trato: 30, refuerzo: 60 },
   growth: 1.45,
   growthRefuerzo: 1.8,
+  /** Carta: la especialidad suma por nivel de su receta, hasta `especialidadNiveles`; cambiarla obliga a esperar una jornada */
+  especialidad: 0.01,
+  especialidadNiveles: 25,
+  /** Carta: hasta tanto, en proporción a la carta del barrio que tienes puesta */
+  variedad: 0.15,
 };
 
 export const UPGRADES: UpgradeDef[] = [
