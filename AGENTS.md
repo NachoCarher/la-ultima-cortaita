@@ -23,7 +23,7 @@ npm run icons        # regenera los iconos de la app instalable (public/*.png) a
 
 Antes de dar algo por terminado, ejecuta `npm test` y `npm run build`. No hay linter configurado. TypeScript está en modo `strict` con `noUnusedLocals` y `noUnusedParameters`.
 
-**Ojo con el lock:** `package-lock.json` apunta a un registry privado que no se alcanza desde fuera, así que `npm install` a secas falla. El CI borra el lock antes de instalar. No regeneres ni subas el lock salvo que te lo pidan.
+**Ojo con el lock:** `package-lock.json` no se sube al repo (está en `.gitignore`) porque el de esta máquina apunta a un registry privado que no se alcanza desde fuera. Instala con el comando de arriba, que usa el registry público. El CI instala sin lock.
 
 ## Arquitectura
 
