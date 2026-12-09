@@ -4,7 +4,7 @@
 import { ACHIEVEMENTS } from '../../content/achievements';
 import { BARRIOS } from '../../content/barrios';
 import { PARROQUIANOS } from '../../content/parroquianos';
-import { FAMA, UPGRADES } from '../../content/upgrades';
+import { EMPUJONES, FAMA, UPGRADES } from '../../content/upgrades';
 import { isUpgradeOffered, upgradeCost, upgradeLevelCap } from '../../engine/actions';
 import { ENCARGADO_CADA } from '../../engine/autobuy';
 import { clockAt } from '../../engine/calendar';
@@ -69,6 +69,13 @@ export const CHARLAS: Charla[] = [
         say: () =>
           'Oye, niño, que las estrellas no solo salen de servir rápido. Limpieza y Reseñas suben la reputación siempre un poco. El Trato de la casa y los Refuerzos hacen que la gente perdone cuando no das abasto, que en la hora punta se nota. No suben la caja, pero con más estrellas viene más gente y ganas cuota. Y esto el Encargado no lo toca: es cosa tuya.',
         target: '[data-up="limpieza"]',
+        tab: 'mejoras',
+      },
+      {
+        goal: 'Y de vez en cuando, invita',
+        say: () =>
+          `Si la hora punta se pone fea, invita la casa: una ronda pa’ to’ el bar y +${dec(EMPUJONES.invita.rep)} de reputación hasta que acabe la franja. Luego hay que esperar una jornada pa’ la siguiente. Y si alguien se queja, atiéndelo rápido, que la gente habla.`,
+        target: '[data-tuto="invita"]',
         tab: 'mejoras',
       },
       {

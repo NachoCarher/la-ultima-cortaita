@@ -39,6 +39,28 @@ export const FAMA = {
   variedad: 0.15,
 };
 
+/**
+ * Empujones de Fama: temporales y aparte del +1 fijo (el tope de 5 estrellas se mantiene).
+ * El motor (engine/empujones.ts) y los textos leen estos números.
+ */
+export const EMPUJONES = {
+  /** «Invita la casa»: la ronda cuesta `segundos` de lo que facturas, da `rep` hasta que acaba la franja y espera una jornada */
+  invita: { rep: 0.3, segundos: 60 },
+  queja: {
+    /** de media, una cada tanto en hora punta mientras se va gente (fuera de punta, `fueraPunta` veces menos) */
+    cada: 180,
+    fueraPunta: 0.5,
+    /** con esta parte de los clientes yéndose sin servir sale al ritmo de `cada`; con menos, menos; por debajo de `perdidosMin`, no sale */
+    perdidosRef: 0.2,
+    perdidosMin: 0.02,
+    /** segundos para atenderla */
+    atender: 30,
+    /** lo que da atenderla (o quita dejarla) y cuánto dura */
+    rep: 0.2,
+    dura: 180,
+  },
+};
+
 export const UPGRADES: UpgradeDef[] = [
   // ───── Barra ─────
   { id: 'grifos', name: 'Grifos de Cruzcarpo', category: 'barra', sprite: 'grifo', station: 'barra', perLevel: 6, base: 10, growth: 1.14,

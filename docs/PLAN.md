@@ -707,7 +707,12 @@ Una sola PR, antes de Fama. Sale de recorrer el tutorial entero con Playwright (
        - Variedad: +0,15 × productos puestos / productos que ofrece el barrio, así que se puede llenar en todos.
        - La Carta lleva el recuadro «La Carta también da fama», y la tarjeta Fama de Mejoras dice lo que aporta y lleva a ella. La charla `fama` de Manolo tiene un segundo paso que señala la Carta.
        - Medido en las partidas de prueba con todo lo fijo comprado: en El Arenal, 5 en las cuatro franjas; en Triana y La Macarena, con el servicio aún flojo, entre 3,4 y 4,2.
-    3. Empujones: «Invita la casa» (espera de una jornada, también sin conexión) y quejas (`rand(s)`, más en hora punta, caducan a los 30 s, con cliente en cámara).
+    3. ☑ Empujones: «Invita la casa» (espera de una jornada, también sin conexión) y quejas (`rand(s)`, más en hora punta, caducan a los 30 s, con cliente en cámara).
+       - Todo en `engine/empujones.ts`, con las cifras en `EMPUJONES` (content/upgrades.ts) y el estado en `s.empujones`.
+       - «Invita la casa», arriba de la tarjeta Fama de Mejoras: la ronda cuesta 60 s de lo que facturas y da +0,3 hasta que acaba la franja. Para volver a invitar hay que esperar una jornada, que corre también sin conexión.
+       - Quejas: solo si se va gente sin servir (desde el 2 %). Salen, de media, una cada 3 min en hora punta con el 20 % perdiéndose; con menos gente perdida, menos, y fuera de la hora punta, la mitad. Va una a la vez. El aviso lleva «Atender» y cuenta atrás: atenderla da +0,2 durante 3 min; si caduca a los 30 s, −0,2 durante 3 min. En la cámara, un cliente se queja con su bocadillo (frases en `QUEJAS`, dialogos.ts).
+       - Las quejas las comprueba el store (`quejaTick`), no `tick`: solo con el juego a la vista, nunca sin conexión ni durante el tutorial. Ni el Encargado ni el bot del simulador invitan ni atienden.
+       - Al traspasar, la ronda y la queja se quedan en el bar viejo, pero la espera para invitar se mantiene. La charla `fama` de Manolo presenta también «Invita la casa» y las quejas.
     - **Fama y el tutorial (decidido el 9 de diciembre, tras el Bloque F):**
       - La categoría `fama` se ve en Mejoras desde el principio, también durante el tutorial. No es un limitador, así que no cuenta para la comanda del cuello (`ayudaAlCuello`).
       - Manolo la presenta con una charla por estado (`charlas.ts`), una vez por partida y nunca durante el tutorial. Salta la primera vez que alcanza para una mejora de Fama y señala esa compra; si están ya la especialidad de la Carta o «Invita la casa», los presenta también.

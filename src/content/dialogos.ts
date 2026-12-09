@@ -212,6 +212,15 @@ export const POR_MOMENTO: Record<Momento, string[]> = {
 export const LENTO = ['¿Me atiendes o me voy al Brunchify?', 'Llevo aquí más que la Giralda.', 'Illo, que se me seca la garganta.'];
 export const MANANA = ['Un café y una tostá, que entro a las nueve.', 'Mitad y mitad, con la leche calentita.'];
 
+/** Lo que dice el cliente que se queja (Fama → quejas) mientras espera a que lo atiendan. */
+export const QUEJAS = [
+  '¡Oiga! ¡Que llevo media hora con el vaso vacío!',
+  '¿Aquí hay que pedir por carta certificada o qué?',
+  '¡Jefe! ¡Que esta tapa venía con pelo y no es mío!',
+  'Pues en el Brunchify me ponen la cosa más rápido…',
+  '¡Esta mesa está pegajosa, illo!',
+];
+
 export const ENFADADOS = ['¡Me voy al Brunchify!', '¡Esto es más lento que un paso en la Campana!', 'Pa’ esperar, me quedo en mi casa.', '¡Ni una cortaita me ponen!'];
 
 const ev = (evento: Momento, frase: string) => ({ cuando: { evento }, frase });

@@ -7,6 +7,8 @@ import { EVENT_LABEL } from '../../engine/calendar';
 import { efectoTexto, GUION_SIN_EFECTO } from '../../engine/eventos';
 import { PARROQUIANO_MAP } from '../../content/parroquianos';
 import { CINCO_ESTRELLAS, SHARE_TO_WIN } from '../../engine/economy';
+import { EMPUJONES } from '../../content/upgrades';
+import { quedaQueja } from '../../engine/empujones';
 import { dec, fmt, pct } from '../../engine/format';
 import type { GameEvent } from '../../engine/types';
 import { PixelSprite } from '../../sprites/PixelSprite';
@@ -14,6 +16,7 @@ import { game } from '../../store/game';
 import { useGame, useGameEvent } from '../../store/useGame';
 import { tutorialEnCurso } from '../../engine/reveal';
 import { burst, confetti, PALETTES, shake, stamp } from '../kit/fx';
+import { PressButton } from '../kit/PressButton';
 import { tiradaActual, useTirada } from '../panels/tirada';
 import { focoBloquea, useFocoBloquea } from '../tutorial/Foco';
 
@@ -91,6 +94,10 @@ function toToast(e: GameEvent): Omit<Toast, 'id'> | null {
       const o = ev.opciones.find((x) => x.id === e.opcion);
       return o ? { sprite: ev.sprite, title: `El Encargado elige «${o.nombre}»`, text: `Para ${EVENT_LABEL[e.id]}. ${efectoTexto(o)}`, tone: 'olive' } : null;
     }
+    case 'queja':
+      return e.fase === 'caduca'
+        ? { sprite: 'boca', title: 'Se fue quejándose', text: `Nadie le hizo caso: −${dec(EMPUJONES.queja.rep)} ★ durante ${EMPUJONES.queja.dura / 60} min.`, tone: 'bad' }
+        : null;
     case 'traspaso':
       return { sprite: 'bota', title: 'Bar traspasado', text: `+${fmt(e.solera)} de Solera criada. A empezar con más arte.`, tone: 'gold' };
     default:
@@ -194,6 +201,7 @@ export function Toasts() {
           Cerrar todos{esperan > 0 ? ` (${esperan} más esperando)` : ''}
         </button>
       )}
+      <QuejaAviso />
       {visibles.map((t) => (
         <div key={t.id} className={`card animate-rise pointer-events-auto relative flex items-start gap-2.5 border px-3 py-2.5 shadow-2xl shadow-black/50 ${TONE[t.tone]}`}>
           <div className="rounded-[4px] border border-line bg-surface-2 p-0.5">
@@ -216,6 +224,33 @@ export function Toasts() {
           </button>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** La queja de ahora: no espera en la cola de avisos, que caduca a los pocos segundos. */
+function QuejaAviso() {
+  const g = useGame();
+  const queda = quedaQueja(g.state);
+  if (!g.state.empujones.queja || queda <= 0) return null;
+  const Q = EMPUJONES.queja;
+  return (
+    <div data-tuto="queja" className="card animate-rise pointer-events-auto flex items-start gap-2.5 border border-bad/60 px-3 py-2.5 shadow-2xl shadow-black/50">
+      <div className="rounded-[4px] border border-line bg-surface-2 p-0.5">
+        <PixelSprite name="boca" size={32} />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <span className="text-[12.5px] font-semibold text-ink">¡Un cliente se queja!</span>
+          <span className="num ml-auto text-[11px] text-bad">{Math.ceil(queda)} s</span>
+        </div>
+        <div className="text-[11.5px] leading-snug text-ink-3">
+          Atiéndelo y la reputación sube +{dec(Q.rep)} ★ durante {Q.dura / 60} min. Si no, baja lo mismo.
+        </div>
+        <PressButton variant="olive" particles onPress={() => g.atenderQueja()} className="mt-1.5 w-full">
+          <span className="pixel text-[11px]">Atender</span>
+        </PressButton>
+      </div>
     </div>
   );
 }

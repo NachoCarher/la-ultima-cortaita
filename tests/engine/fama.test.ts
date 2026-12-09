@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { BARRIOS } from '../../src/content/barrios';
 import { PRODUCTS } from '../../src/content/products';
-import { FAMA, UPGRADES } from '../../src/content/upgrades';
+import { EMPUJONES, FAMA, UPGRADES } from '../../src/content/upgrades';
 import { buyUpgrade, previewRep, upgradeCost } from '../../src/engine/actions';
 import { AUTO_CATS, autobuy } from '../../src/engine/autobuy';
 import { calendar, FRANJAS, JORNADA } from '../../src/engine/calendar';
 import { cartaDelBarrio, elegirEspecialidad, especialidadRep, esperaEspecialidad, puedeSerEspecialidad, variedadRep } from '../../src/engine/carta';
-import { isOffered, reputacionObjetivo } from '../../src/engine/economy';
+import { computeFlows, isOffered, reputacionObjetivo } from '../../src/engine/economy';
+import { atenderQueja, costeInvita, esperaInvita, invitaActiva, invitar, quedaQueja, quejaTick, ritmoQuejas } from '../../src/engine/empujones';
+import { simulateOffline } from '../../src/engine/offline';
 import { baseMods, collectMods } from '../../src/engine/mods';
 import { traspaso } from '../../src/engine/prestige';
 import { serialize } from '../../src/engine/save';
@@ -175,5 +177,101 @@ describe('Fama en la Carta', () => {
     const old = JSON.parse(serialize(createInitialState(3)));
     delete old.especialidad;
     expect(migrate(old).especialidad).toEqual({ id: null, cambio: null });
+  });
+});
+
+describe('Empujones de Fama', () => {
+  const abierto = () => {
+    const s = createInitialState(7);
+    s.stats.pours = 1;
+    s.tutorial.done = true;
+    return s;
+  };
+  const flowsOf = (s: ReturnType<typeof createInitialState>, cal = calendar(s.time)) => computeFlows(s, collectMods(s, cal), cal);
+
+  it('«Invita la casa» cuesta 60 s de lo que facturas, da +0,3 hasta el final de la franja y espera una jornada', () => {
+    const s = abierto();
+    const cal = enFranja('mediodia');
+    s.time = cal.progress * JORNADA + cal.j * JORNADA;
+    const f = flowsOf(s, cal);
+    const coste = costeInvita(f);
+    expect(coste).toBeCloseTo(EMPUJONES.invita.segundos * f.revenue);
+    s.cash = coste;
+    const antes = collectMods(s, cal).repBonus;
+    expect(invitar(s, f, cal, [])).toBe(true);
+    expect(s.cash).toBeCloseTo(0);
+    expect(collectMods(s, cal).repBonus - antes).toBeCloseTo(EMPUJONES.invita.rep);
+    // acaba con la franja de mediodía
+    expect(s.empujones.invitaHasta).toBeCloseTo(FRANJAS.find((x) => x.id === 'tarde')!.from * JORNADA + cal.j * JORNADA);
+    s.cash = 1e12;
+    expect(invitar(s, f, cal, [])).toBe(false);
+    expect(esperaInvita(s)).toBeCloseTo(JORNADA);
+  });
+
+  it('la espera de la ronda corre también sin conexión', () => {
+    const s = abierto();
+    s.cash = 1e12;
+    const cal = calendar(s.time);
+    invitar(s, flowsOf(s), cal, []);
+    simulateOffline(s, JORNADA + 60, true);
+    expect(esperaInvita(s)).toBe(0);
+    expect(invitaActiva(s)).toBe(false);
+  });
+
+  it('las quejas solo llegan si se va gente, y más en hora punta', () => {
+    const f = { arrivals: 100, lost: 0 } as never;
+    expect(ritmoQuejas(f, enFranja('mediodia'))).toBe(0);
+    const mal = { arrivals: 100, lost: 20 } as never;
+    const punta = ritmoQuejas(mal, enFranja('noche'));
+    expect(punta).toBeCloseTo(1 / EMPUJONES.queja.cada);
+    expect(ritmoQuejas(mal, enFranja('tarde'))).toBeCloseTo(punta * EMPUJONES.queja.fueraPunta);
+  });
+
+  it('una queja atendida a tiempo da +0,2 un rato; sin atender, caduca a los 30 s y quita 0,2', () => {
+    const s = abierto();
+    const cal = calendar(s.time);
+    const f = { ...flowsOf(s), arrivals: 100, lost: 50 };
+    const ev: GameEvent[] = [];
+    // forzar que llegue: con dt grande la probabilidad pasa de 1
+    quejaTick(s, f, enFranja('noche'), EMPUJONES.queja.cada * 2, ev);
+    expect(ev).toEqual([{ type: 'queja', fase: 'llega' }]);
+    expect(quedaQueja(s)).toBe(EMPUJONES.queja.atender);
+    expect(atenderQueja(s, [])).toBe(true);
+    expect(collectMods(s, cal).repBonus - collectMods(abierto(), cal).repBonus).toBeCloseTo(EMPUJONES.queja.rep);
+
+    const t = abierto();
+    quejaTick(t, f, enFranja('noche'), EMPUJONES.queja.cada * 2, []);
+    t.time += EMPUJONES.queja.atender;
+    const ev2: GameEvent[] = [];
+    quejaTick(t, f, enFranja('noche'), 1, ev2);
+    expect(ev2).toEqual([{ type: 'queja', fase: 'caduca' }]);
+    expect(atenderQueja(t, [])).toBe(false);
+    expect(collectMods(t, calendar(t.time)).repBonus - collectMods(abierto(), calendar(t.time)).repBonus).toBeCloseTo(-EMPUJONES.queja.rep);
+    t.time += EMPUJONES.queja.dura;
+    expect(collectMods(t, calendar(t.time)).repBonus - collectMods(abierto(), calendar(t.time)).repBonus).toBeCloseTo(0);
+  });
+
+  it('el tope de 5 estrellas se mantiene con todos los empujones', () => {
+    const m = baseMods();
+    m.repBonus = 1 + EMPUJONES.invita.rep + EMPUJONES.queja.rep;
+    expect(reputacionObjetivo(1, 0, m)).toBe(5);
+  });
+
+  it('al traspasar, la ronda y las quejas se quedan atrás, pero no la espera', () => {
+    const s = abierto();
+    s.cash = 1e12;
+    invitar(s, flowsOf(s), calendar(s.time), []);
+    s.empujones.queja = { n: 1, desde: s.time };
+    s.liberated[0] = true;
+    traspaso(s, []);
+    expect(invitaActiva(s)).toBe(false);
+    expect(s.empujones.queja).toBeNull();
+    expect(esperaInvita(s)).toBeGreaterThan(0);
+  });
+
+  it('una partida vieja recibe los empujones vacíos', () => {
+    const old = JSON.parse(serialize(createInitialState(3)));
+    delete old.empujones;
+    expect(migrate(old).empujones).toEqual({ invitaHasta: 0, invitaEn: null, queja: null, quejas: 0, efecto: null });
   });
 });

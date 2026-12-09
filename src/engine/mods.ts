@@ -4,6 +4,7 @@ import { FRANJAS, has, type Calendar } from './calendar';
 import { eventoMods } from './eventos';
 import { BENDICION, CINCO_ESTRELLAS } from './economy';
 import { cartaRep } from './carta';
+import { empujonMods } from './empujones';
 import { aceiteMods } from './freidora';
 import { soleraMult } from './solera';
 import { twistMods } from './twists';
@@ -150,8 +151,9 @@ export function collectMods(s: GameState, cal: Calendar): Mods {
     }
   }
 
-  // ── Fama (Mejoras) ──
+  // ── Fama (Mejoras y Carta) y sus empujones ──
   famaMods(s, cal.franja, m);
+  empujonMods(s, m);
 
   // ── Criaderas (Solera) ──
   m.income *= 1 + crPer('barril') * crl(s, 'barril');

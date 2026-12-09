@@ -6,7 +6,8 @@ import type { Calendar } from '../engine/calendar';
 import { OPEN_HOUR, SERVICE_HOURS } from '../engine/calendar';
 import { barLevel } from '../engine/level';
 import { BARRIOS } from '../content/barrios';
-import { REPERTORIO } from '../content/dialogos';
+import { QUEJAS, REPERTORIO } from '../content/dialogos';
+import { EMPUJONES } from '../content/upgrades';
 import { cuadroLevels, isDerbiDay, twistLevel } from '../engine/twists';
 import type { Flows, Franja, GameState, ProductId, SlideQuality } from '../engine/types';
 import { bake, type Baked } from './bake';
@@ -828,6 +829,9 @@ export class BarWorld {
   blinkAt = 2;
   arrivedOnce = false;
   speakIn = 4;
+  /** la queja que ya tiene cliente en la barra, y quién es */
+  quejaN = 0;
+  quejica = 0;
   /** últimas frases dichas en la barra, para no repetirlas */
   private recentLines: string[] = [];
   /** el camarero se bebe la cortaita que nadie ha recogido */
@@ -1205,6 +1209,7 @@ export class BarWorld {
         a.speech = undefined;
         this.speechVersion++;
       }
+    this.quejas(snap);
     this.speakIn -= dt;
     if (this.speakIn > 0) return;
     this.speakIn = (this.reduced ? 12 : 5) + this.rnd() * 6;
@@ -1221,6 +1226,30 @@ export class BarWorld {
     const line = pickLine({ regular: a.regular, kind }, chatCtx(snap.state, snap.cal, { slow, morning: snap.cal.franjaIndex === 0 }), this.rnd, this.recentLines);
     this.remember(line);
     this.say(a, line);
+  }
+
+  /** El cliente de la queja (Fama): se queda en la barra protestando hasta que lo atienden o se cansa. */
+  private quejas(snap: Snapshot) {
+    const q = snap.state.empujones.queja;
+    const quejica = this.actors.find((a) => a.id === this.quejica);
+    if (!q) {
+      if (quejica?.speech) {
+        quejica.speech = undefined;
+        this.speechVersion++;
+      }
+      this.quejica = 0;
+      return;
+    }
+    if (this.quejaN === q.n) return;
+    const who = this.actors.filter((a) => a.phase === 'stay' && !a.regular && a.x > 4 && a.x < this.W - 16);
+    if (!who.length) return;
+    const a = who[Math.floor(this.rnd() * who.length)];
+    this.quejaN = q.n;
+    this.quejica = a.id;
+    const secs = Math.max(1, q.desde + EMPUJONES.queja.atender - snap.state.time);
+    a.stay = Math.max(a.stay, a.t + secs + 1);
+    a.bubble = { icon: 'bang', until: this.time + secs };
+    this.say(a, QUEJAS[Math.floor(this.rnd() * QUEJAS.length)], secs);
   }
 
   /** Bocadillos de texto activos, en coordenadas de la escena (centro de la cabeza). */
