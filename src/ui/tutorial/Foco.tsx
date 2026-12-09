@@ -61,7 +61,7 @@ function rrect({ top: y, left: x, width: w, height: h }: Hole, r = 8) {
  * Velo del tutorial. Con `suave` (comandas de esperar, o de comprar mientras llega la caja) no bloquea nada y deja
  * a la vista, además del objetivo, lo que se señale en `tambien` (el grifo y la propia comanda); sin bocadillo.
  */
-export function Foco({ sel, tab, suave = false, tambien = [], children }: { sel: string; tab?: TabId; suave?: boolean; tambien?: string[]; children?: (via?: TabId) => ReactNode }) {
+export function Foco({ sel, tab, suave = false, tambien = [], saltar, children }: { sel: string; tab?: TabId; suave?: boolean; tambien?: string[]; saltar?: ReactNode; children?: (via?: TabId) => ReactNode }) {
   const [hole, setHole] = useState<Hole | null>(null);
   const [extra, setExtra] = useState<Hole[]>([]);
   const [via, setVia] = useState<TabId | undefined>();
@@ -109,8 +109,12 @@ export function Foco({ sel, tab, suave = false, tambien = [], children }: { sel:
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const bottom = hole.top + hole.height;
-  // el bocadillo, donde haya más sitio: encima o debajo del hueco
+  // el bocadillo, donde haya más sitio: encima o debajo del hueco. Si el objetivo es tan alto que no cabe
+  // en ninguno de los dos, va abajo del todo, por encima del objetivo; y si no cabe entero, con scroll.
   const arriba = hole.top > vh - bottom;
+  const sitio = Math.max(hole.top, vh - bottom) - 18;
+  const bocadillo: React.CSSProperties =
+    sitio < 170 ? { bottom: 8, maxHeight: vh * 0.5 } : arriba ? { bottom: vh - hole.top + 10, maxHeight: sitio } : { top: bottom + 10, maxHeight: sitio };
   const velo = `M0 0H${vw}V${vh}H0Z` + [hole, ...extra].map((h) => rrect(h)).join('');
 
   return createPortal(
@@ -122,8 +126,8 @@ export function Foco({ sel, tab, suave = false, tambien = [], children }: { sel:
       <div className="absolute rounded-[8px] ring-2 ring-gold shadow-[0_0_18px_2px_color-mix(in_srgb,var(--color-gold)_45%,transparent)]" style={hole} />
       {!suave && children && (
         <div
-          className="pointer-events-auto absolute left-3 right-3 mx-auto max-w-[360px] rounded-[8px] border border-gold-2/60 bg-surface p-2.5 shadow-2xl shadow-black/60"
-          style={arriba ? { bottom: vh - hole.top + 10 } : { top: bottom + 10 }}
+          className="pointer-events-auto absolute left-3 right-3 mx-auto max-w-[360px] overflow-y-auto rounded-[8px] border border-gold-2/60 bg-surface p-2.5 shadow-2xl shadow-black/60"
+          style={bocadillo}
         >
           <div className="flex items-start gap-2">
             <div className="shrink-0 rounded-[4px] border border-line-2 bg-surface-2 p-0.5">
@@ -135,7 +139,7 @@ export function Foco({ sel, tab, suave = false, tambien = [], children }: { sel:
             </div>
           </div>
           <div className="mt-1.5 text-right">
-            <SaltarTutorial />
+            {saltar ?? <SaltarTutorial />}
           </div>
         </div>
       )}

@@ -16,6 +16,7 @@ export function EquipoTab() {
   const staff = visibleUpgrades('equipo', s);
   const auto = visibleUpgrades('automatizacion', s);
   const enc = hasEncargado(s);
+  const todas = AUTO_CATS.every((c) => s.settings.autobuy[c]);
   return (
     <div className="@container">
       <div className="mb-2 flex items-center justify-between">
@@ -36,6 +37,7 @@ export function EquipoTab() {
             ))}
             {auto.hidden > 0 && <div className="px-2 pb-1.5 pt-1 text-[11.5px] text-ink-4">Más automatización más adelante: quedan {auto.hidden}.</div>}
           </Card>
+          <div data-tuto="ordenes">
           <Card
             title={
               <>
@@ -45,7 +47,16 @@ export function EquipoTab() {
           >
             {enc ? (
               <>
-                <p className="mb-2 text-[11.5px] text-ink-3">Marca qué secciones puede comprar. Va comprando cada poco, primero lo que antes se amortiza; si lo mejor aún no llega, espera.</p>
+                <div className="mb-2 flex items-start justify-between gap-2">
+                  <p className="text-[11.5px] text-ink-3">Marca qué secciones puede comprar; lo que no marques no lo toca. Va comprando cada poco, primero lo que antes se amortiza; si lo mejor aún no llega, espera.</p>
+                  <button
+                    type="button"
+                    onClick={() => g.setAutobuyTodas(!todas)}
+                    className="press shrink-0 whitespace-nowrap rounded-[5px] border border-line-2 px-2 py-1 text-[11px] text-ink-2 hover:text-ink"
+                  >
+                    {todas ? 'Desmarcar todo' : 'Marcar todo'}
+                  </button>
+                </div>
                 <div className="grid grid-cols-2 gap-1.5 @lg:grid-cols-3">
                   {AUTO_CATS.map((c) => {
                     const on = !!s.settings.autobuy[c];
@@ -66,6 +77,7 @@ export function EquipoTab() {
               <p className="text-[11.5px] text-ink-3">Contrata un encargado (Automatización) y podrás dejar el bar en sus manos mientras trabajas.</p>
             )}
           </Card>
+          </div>
         </div>
       </div>
     </div>

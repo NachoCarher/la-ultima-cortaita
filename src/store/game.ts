@@ -1,5 +1,5 @@
 // Store externo: motor + bucle + persistencia. React solo se suscribe.
-import { autobuy, AUTO_CATS, type AutoCat } from '../engine/autobuy';
+import { autobuy, AUTO_CATS, ENCARGADO_CADA, type AutoCat } from '../engine/autobuy';
 import * as A from '../engine/actions';
 import { calendar, type Calendar } from '../engine/calendar';
 import { elegirGuion, elegirOpcion } from '../engine/eventos';
@@ -17,7 +17,7 @@ import { hasEncargado } from '../engine/util';
 const TICK_MS = 100;
 const NOTIFY_MS = 200;
 const SAVE_MS = 10_000;
-const AUTOBUY_MS = 2_000;
+const AUTOBUY_MS = ENCARGADO_CADA * 1000;
 /** Si la pestaña estuvo dormida más que esto, se enseña informe al volver. */
 const REPORT_AFTER_S = 120;
 
@@ -208,6 +208,12 @@ class GameStore {
 
   toggleAutobuy(cat: AutoCat) {
     this.state.settings.autobuy[cat] = !this.state.settings.autobuy[cat];
+    this.notify();
+  }
+
+  /** Marca (o desmarca) de una vez todas las secciones que puede comprar el Encargado. */
+  setAutobuyTodas(on: boolean) {
+    for (const c of AUTO_CATS) this.state.settings.autobuy[c] = on;
     this.notify();
   }
 
