@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BARRIOS } from '../../src/content/barrios';
 import { buyRecipe, buyUpgrade, pourAction, unlockProduct, upgradeCost } from '../../src/engine/actions';
-import { calendar } from '../../src/engine/calendar';
+import { anio, calendar, eventsAtQ } from '../../src/engine/calendar';
 import { maxAffordable, seriesCost } from '../../src/engine/costs';
 import { computeFlows, served } from '../../src/engine/economy';
 import { fmt, money } from '../../src/engine/format';
@@ -160,6 +160,17 @@ describe('offline', () => {
     const s = abierta(5);
     const rep = simulateOffline(s, 3600);
     expect(s.stats.cobradoSinConexion).toBeCloseTo(rep.earned);
+  });
+});
+
+describe('«Ver el año» (#23)', () => {
+  it('son las 24 quincenas de septiembre a septiembre, con los eventos del motor', () => {
+    const a = anio();
+    expect(a.length).toBe(24);
+    expect(new Set(a.map((x) => x.q)).size).toBe(24);
+    expect(a[0].corta).toBe('1ª sep');
+    expect(a[23].corta).toBe('2ª ago');
+    for (const x of a) expect([...x.eventos, ...(x.estacion ? [x.estacion] : [])].sort()).toEqual([...eventsAtQ(x.q)].sort());
   });
 });
 

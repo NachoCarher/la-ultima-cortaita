@@ -3,6 +3,8 @@ import { duration } from '../../engine/format';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
 import { opcionElegida } from '../../engine/eventos';
+import { useState } from 'react';
+import { AnioSheet } from './AnioSheet';
 import { EventoPanel } from './EventoPanel';
 import { EVENT_CHIP, SKY } from './sky';
 
@@ -16,6 +18,7 @@ export function CalendarCard({ soloElegida = false }: { soloElegida?: boolean })
   const left = (1 - cal.progress) * JORNADA;
   const p = cal.progress;
   const sky = SKY[cal.franjaIndex];
+  const [verAnio, setVerAnio] = useState(false);
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
@@ -90,7 +93,13 @@ export function CalendarCard({ soloElegida = false }: { soloElegida?: boolean })
         <span className="num absolute right-0">02:00</span>
       </div>
 
-      <div className="text-[11px] text-ink-3">Cierra en {duration(left)} reales. Cada jornada dura 30 min y cuenta como una quincena.</div>
+      <div className="flex items-baseline justify-between gap-2 text-[11px] text-ink-3">
+        <span>Cierra en {duration(left)} reales. Cada jornada dura 30 min y cuenta como una quincena.</span>
+        <button type="button" onClick={() => setVerAnio(true)} className="shrink-0 font-semibold text-gold underline-offset-2 hover:underline">
+          Ver el año
+        </button>
+      </div>
+      {verAnio && <AnioSheet onClose={() => setVerAnio(false)} />}
       {cal.events.length > 0 && (
         <ul className="space-y-0.5 text-[11px] text-ink-3">
           {cal.events.map((e) => (
