@@ -699,6 +699,10 @@ Una sola PR, antes de Fama. Sale de recorrer el tutorial entero con Playwright (
     1. Categoría `fama` en Mejoras: Limpieza, Reseñas, Trato de la casa y Refuerzos de mediodía y de noche.
     2. Carta: especialidad (la elige el jugador, nunca el Encargado) y variedad. Tope del +1 fijo, con test.
     3. Empujones: «Invita la casa» (espera de una jornada, también sin conexión) y quejas (`rand(s)`, más en hora punta, caducan a los 30 s, con cliente en cámara).
+    - **Fama y el tutorial (decidido el 9 de diciembre, tras el Bloque F):**
+      - La categoría `fama` se ve en Mejoras desde el principio, también durante el tutorial. No es un limitador, así que no cuenta para la comanda del cuello (`ayudaAlCuello`).
+      - Manolo la presenta con una charla por estado (`charlas.ts`), una vez por partida y nunca durante el tutorial. Salta la primera vez que alcanza para una mejora de Fama y señala esa compra; si están ya la especialidad de la Carta o «Invita la casa», los presenta también.
+      - Las quejas no salen mientras queden comandas (`tutorialEnCurso`).
 
 ### Decisiones tomadas (9 de diciembre)
 
