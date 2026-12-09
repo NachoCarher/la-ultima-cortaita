@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { traspaso } from '../../src/engine/prestige';
 import { cuandoCompensa, multTraspaso, soleraGain, traspasoCompensa } from '../../src/engine/solera';
 import { createInitialState } from '../../src/engine/state';
-import { charlaId, charlaPendiente } from '../../src/ui/tutorial/charlas';
+import { BARRIOS } from '../../src/content/barrios';
+import { BARRIO_CHARLA, CHARLAS, charlaId, charlaPendiente } from '../../src/ui/tutorial/charlas';
 
 const hecha = (seed = 1) => {
   const s = createInitialState(seed);
@@ -51,5 +52,26 @@ describe('charlas de Er Manolo', () => {
     expect(soleraGain(s)).toBe(c.puntos);
     expect(multTraspaso(s)).toBeCloseTo(c.mult);
     expect(charlaPendiente(s)?.id).toBe('traspasar');
+  });
+
+  it('al llegar a Triana avisa una vez de los parroquianos y logros de cada barrio, y en ningún otro barrio', () => {
+    expect(BARRIOS[BARRIO_CHARLA].id).toBe('triana');
+    for (let b = 0; b < BARRIOS.length; b++) {
+      const s = hecha();
+      s.barrio = b;
+      s.seenBarrioIntro = b * 100 + s.season;
+      s.ui.push('libreta');
+      expect(charlaPendiente(s)?.id === 'barrios').toBe(b === BARRIO_CHARLA);
+    }
+    const s = hecha();
+    s.barrio = BARRIO_CHARLA;
+    s.seenBarrioIntro = BARRIO_CHARLA * 100 + s.season;
+    s.ui.push('libreta');
+    s.tutorial.tips.push(charlaId('barrios'));
+    expect(charlaPendiente(s)).toBeNull();
+    // los textos salen del contenido, con el ejemplo de Curro y de la Madrugá
+    const say = CHARLAS.find((c) => c.id === 'barrios')!.pasos.map((p) => p.say(s)).join(' ');
+    expect(say).toContain('«Cambia el aceite 10 veces en Triana.»');
+    expect(say).toContain('Toda la Madrugá abierto');
   });
 });

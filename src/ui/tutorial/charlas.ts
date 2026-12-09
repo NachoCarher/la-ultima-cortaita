@@ -1,6 +1,9 @@
 // Charlas de Er Manolo que saltan por el estado de la partida (no por abrir una pestaña): contratar al
 // Encargado, cuando por fin compensa traspasar… Cada una sale una vez por partida: se apunta en
 // `tutorial.tips`, que no se borra al traspasar (así, con `encargadoFijo`, no se repite).
+import { ACHIEVEMENTS } from '../../content/achievements';
+import { BARRIOS } from '../../content/barrios';
+import { PARROQUIANOS } from '../../content/parroquianos';
 import { ENCARGADO_CADA } from '../../engine/autobuy';
 import { clockAt } from '../../engine/calendar';
 import { ENCARGADO_ELIGE } from '../../engine/eventos';
@@ -27,6 +30,12 @@ export interface Charla {
 
 /** Marca de charla ya oída (en `tutorial.tips`). */
 export const charlaId = (id: string) => `charla:${id}`;
+
+/** Triana, el segundo barrio: la charla de lo que sale según el barrio solo salta aquí. */
+export const BARRIO_CHARLA = BARRIOS.findIndex((b) => b.id === 'triana');
+
+/** «Cambia el aceite 10 veces en Triana.» → «cambia el aceite 10 veces en Triana» (para citarlo en una frase). */
+const cita = (t: string) => t.charAt(0).toLowerCase() + t.slice(1).replace(/\.$/, '');
 
 export const CHARLAS: Charla[] = [
   {
@@ -63,6 +72,30 @@ export const CHARLAS: Charla[] = [
         },
         target: '[data-tuto="traspaso"]',
         tab: 'solera',
+      },
+    ],
+  },
+  {
+    id: 'barrios',
+    cuando: (s) => s.barrio === BARRIO_CHARLA && hasFeature(s, 'libreta'),
+    pasos: [
+      {
+        goal: 'Cada barrio trae su gente',
+        say: () => {
+          const curro = PARROQUIANOS.find((p) => p.id === 'trianero')!;
+          return `¡Bienvenido a Triana, niño! Aquí hay gente que en el barrio de antes no se dejaba ver. Hay parroquianos que solo vienen si haces algo en un barrio concreto. Para que venga ${curro.name}: «${curro.hint}» En la Libreta tienes a todos con lo que pide cada uno.`;
+        },
+        target: '[data-tuto="parroquianos"]',
+        tab: 'libreta',
+      },
+      {
+        goal: 'Y los logros, igual',
+        say: () => {
+          const l = ACHIEVEMENTS.find((a) => a.id === 'madruga')!;
+          return `Con los logros pasa lo mismo: algunos solo se ganan en su barrio. «${l.name}», por ejemplo: ${cita(l.blurb)}. Échale un ojo a la lista antes de traspasar, no vayas a irte sin lo que había aquí.`;
+        },
+        target: '[data-tuto="logros"]',
+        tab: 'libreta',
       },
     ],
   },

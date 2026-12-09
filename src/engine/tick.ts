@@ -2,7 +2,7 @@
 import { LAST_BARRIO } from '../content/barrios';
 import { CARTA_IDS } from '../content/products';
 import { calendar, JORNADA, type Calendar } from './calendar';
-import { CIERRE_CUOTA, computeFlows, SHARE_TO_WIN } from './economy';
+import { CIERRE_CUOTA, CINCO_ESTRELLAS, computeFlows, SHARE_TO_WIN } from './economy';
 import { collectMods, type Mods } from './mods';
 import { applyPour } from './pour';
 import { rivalTick } from './rival';
@@ -54,7 +54,9 @@ export function tick(s: GameState, dt: number): TickResult {
   st.playTime += dt;
 
   // ── Reputación, cuota y servicio ──
-  s.reputation += (flows.repTarget - s.reputation) * Math.min(1, (dt / 150) * mods.repSpeed);
+  const bajando = flows.repTarget < s.reputation;
+  s.reputation += (flows.repTarget - s.reputation) * Math.min(1, (dt / 150) * mods.repSpeed * (bajando ? mods.repBajada : 1));
+  cincoTick(s, events);
   // con la persiana de Brunchify echada, la cuota se queda en el 100 % (#26)
   if (s.cerrados[s.barrio]) s.share = 1;
   else s.share += (flows.shareTarget - s.share) * Math.min(1, dt / 20);
@@ -64,7 +66,7 @@ export function tick(s: GameState, dt: number): TickResult {
   cierreTick(s, events);
 
   // ── Giros, rival y cortaita automática ──
-  aceiteTick(s, dt, flows);
+  aceiteTick(s, dt, flows, mods);
   eventoTick(s, cal, events);
   guionTick(s, events);
   twistTick(s, dt, flows, events);
@@ -190,4 +192,15 @@ export function cierreTick(s: GameState, events: GameEvent[]) {
   }
   events.push({ type: 'cierre', barrio: b });
   grantAchievement(s, 'persiana', events);
+}
+
+/** #38: gana o pierde «Cinco estrellas», con histéresis (se gana en `gana` y se pierde por debajo de `pierde`). */
+export function cincoTick(s: GameState, events: GameEvent[]) {
+  if (!s.cincoEstrellas && s.reputation >= CINCO_ESTRELLAS.gana) {
+    s.cincoEstrellas = true;
+    events.push({ type: 'cincoEstrellas', gana: true });
+  } else if (s.cincoEstrellas && s.reputation < CINCO_ESTRELLAS.pierde) {
+    s.cincoEstrellas = false;
+    events.push({ type: 'cincoEstrellas', gana: false });
+  }
 }

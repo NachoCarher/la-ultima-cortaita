@@ -46,8 +46,11 @@ export const CRIADERAS: CriaderaDef[] = [
     blurb: 'Los productos desbloqueados se quedan en la carta al traspasar.' },
   { id: 'encargadoFijo', tier: 2, name: 'Encargado de toda la vida', cost: 3, growth: 1, maxLevel: 1, per: 0,
     blurb: 'El encargado viene contigo a cada barrio desde el primer día.' },
-  { id: 'aceiteGranel', tier: 2, name: 'Aceite a granel', cost: 2, growth: 1, maxLevel: 1, per: 0,
-    blurb: 'El aceite de la freidora se cambia solo cuando hace falta.' },
+  leveled(
+    { id: 'aceiteGranel', tier: 2, name: 'Aceite a granel', cost: 2, growth: 1, maxLevel: 1, per: 0.4 },
+    (p) => `Compras el aceite de la freidora por bidones: cambiarlo cuesta un ${pct(p)} menos.`,
+    (n, p) => `cambiar el aceite cuesta un ${pct(Math.min(1, p * n))} menos`,
+  ),
   leveled(
     { id: 'gabinete', tier: 2, name: 'Gabinete de prensa', cost: 2, growth: 1.35, maxLevel: 4, per: 0.2 },
     (p) => `Las campañas de Brunchify pegan un ${pct(p)} menos por nivel. Desde el nivel 1 contraprograma solo al empezar la campaña, si hay caja.`,

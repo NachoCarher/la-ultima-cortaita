@@ -1,6 +1,7 @@
 import { PRODUCT_MAP } from '../content/products';
 import { FRANJAS, has, type Calendar } from './calendar';
 import { eventoMods } from './eventos';
+import { BENDICION, CINCO_ESTRELLAS } from './economy';
 import { aceiteMods } from './freidora';
 import { soleraMult } from './solera';
 import { twistMods } from './twists';
@@ -25,6 +26,10 @@ export interface Mods {
   rival: number;
   /** penalización a la reputación por clientes perdidos (multiplicador) */
   lostPenalty: number;
+  /** a qué velocidad baja la reputación cuando está por encima de su objetivo (multiplica a `repSpeed`) */
+  repBajada: number;
+  /** lo que cuesta cambiar el aceite de la freidora (multiplicador) */
+  aceite: number;
   pourBonus: number;
   elasticity: number; // >0 si se pueden tocar precios
   available: Partial<Record<ProductId, boolean>>; // forzar disponibilidad (paella)
@@ -46,6 +51,8 @@ export function baseMods(): Mods {
     repSpeed: 1,
     rival: 1,
     lostPenalty: 1,
+    repBajada: 1,
+    aceite: 1,
     pourBonus: 1,
     elasticity: 0,
     available: {},
@@ -144,6 +151,7 @@ export function collectMods(s: GameState, cal: Calendar): Mods {
   allStations(m, 1 + crPer('manoSanto') * crl(s, 'manoSanto'));
   m.repBonus += crPer('fama') * crl(s, 'fama');
   m.pourBonus *= 1 + crPer('pulso') * crl(s, 'pulso');
+  m.aceite *= Math.max(0, 1 - crPer('aceiteGranel') * crl(s, 'aceiteGranel'));
 
   // ── Solera criada: cada punto multiplica (compuesto) ──
   m.income *= soleraMult(s.soleraTotal);
@@ -172,7 +180,8 @@ export function collectMods(s: GameState, cal: Calendar): Mods {
   if (hasP(s, 'becario')) m.rival *= 0.95;
   if (hasP(s, 'sevici')) mulP(m, 'tinto', 1.15);
   if (hasP(s, 'inspector')) m.cost *= 0.95;
-  if (hasP(s, 'parroco')) m.repBonus += 0.1;
+  if (hasP(s, 'parroco')) m.repBajada *= BENDICION;
+  if (s.cincoEstrellas) m.income *= 1 + CINCO_ESTRELLAS.ingresos;
 
   // ── Temporadas de "Brunchify contraataca" ──
   for (const mu of s.mutators) {

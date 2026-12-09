@@ -6,8 +6,8 @@ import { EVENTO_MAP, EVENTO_TUTORIAL } from '../../content/eventos';
 import { EVENT_LABEL } from '../../engine/calendar';
 import { efectoTexto, GUION_SIN_EFECTO } from '../../engine/eventos';
 import { PARROQUIANO_MAP } from '../../content/parroquianos';
-import { SHARE_TO_WIN } from '../../engine/economy';
-import { fmt, pct } from '../../engine/format';
+import { CINCO_ESTRELLAS, SHARE_TO_WIN } from '../../engine/economy';
+import { dec, fmt, pct } from '../../engine/format';
 import type { GameEvent } from '../../engine/types';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGameEvent } from '../../store/useGame';
@@ -44,6 +44,10 @@ function toToast(e: GameEvent): Omit<Toast, 'id'> | null {
       return { sprite: 'giralda', title: `¡${BARRIOS[e.barrio].name} liberado!`, text: 'Brunchify hace las maletas. Ya puedes traspasar (en Solera) y abrir en el siguiente barrio.', tone: 'gold' };
     case 'cierre':
       return { sprite: 'aguacate', title: `Brunchify cierra en ${BARRIOS[e.barrio].name}`, text: 'Persiana abajo: la cuota se queda en el 100 % y no vuelven hasta la próxima temporada.', tone: 'gold' };
+    case 'cincoEstrellas':
+      return e.gana
+        ? { sprite: 'star', title: '¡Cinco estrellas!', text: `Media Sevilla habla de tu bar: +${pct(CINCO_ESTRELLAS.ingresos)} de ingresos mientras la reputación no baje de ${dec(CINCO_ESTRELLAS.pierde)}.`, tone: 'gold' }
+        : { sprite: 'star', title: 'Adiós a las cinco estrellas', text: `La reputación ha bajado de ${dec(CINCO_ESTRELLAS.pierde)}. Vuelve a ${dec(CINCO_ESTRELLAS.gana)} para recuperar el +${pct(CINCO_ESTRELLAS.ingresos)}.`, tone: 'muted' };
     case 'defensa': {
       const b = BARRIOS[e.barrio].name;
       switch (e.fase) {

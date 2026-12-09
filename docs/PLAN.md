@@ -62,7 +62,7 @@ Proyecto personal, en español, para público sevillano y español. Se juega en 
 | Globo del parroquiano (fase 5) | La frase del momento: su variante del evento o del barrio si la tiene; si no, la de siempre. |
 | Repetición (fase 5) | No se repite ninguna de las 8 últimas frases de la barra. |
 | Quién habla (fase 5) | Si hay parroquianos en la barra, uno de cada tres bocadillos es suyo. |
-| Quién cambia el aceite (fase 6) | El Encargado, si lleva la Cocina, al bajar del 30 %; antes, a mano o con «Aceite a granel». |
+| Quién cambia el aceite (fase 6) | El Encargado, si lleva la Cocina, al bajar del 30 %; antes, a mano. Desde #41, «Aceite a granel» solo abarata el cambio. |
 | Desgaste del aceite (fase 6) | Por lo que se fríe: unos 40 minutos en Triana; quien fríe el doble lo gasta el doble de rápido. |
 | Cuadro flamenco (fase 6) | Cada artista da una cosa: cantaor, reputación; guitarrista, bebida; bailaora, clientes. Solo de noche y ocupan aforo. |
 | Curro (fase 6) | Sale con 10 cambios de aceite hechos en Triana. |
@@ -424,7 +424,7 @@ Cambio de motor. Requiere migración y rebalanceo.
 > Cambios sobre lo previsto:
 > - El aceite vive en [engine/freidora.ts](../src/engine/freidora.ts), fuera de los giros. Sus tramos (nuevo, aguanta, sucio, quemado) están en `ACEITE_TRAMOS`, y el panel lee de ahí sus textos.
 > - El desgaste va por la parte de fritos entre las tapas servidas. Con un 35 % (Triana con freidora) dura 40 minutos; con el 50 % de El Arenal, unos 28. Por mucho que se fría, nunca dura menos de 20. Con un número de fritos absoluto, en los barrios grandes se quemaría en segundos.
-> - Lo cambian solos el aceite a granel o el Encargado, si lleva la Cocina, al bajar del 30 %. También sin conexión.
+> - Lo cambia solo el Encargado, si lleva la Cocina, al bajar del 30 %. También sin conexión. (Hasta #41 también lo hacía el aceite a granel, que ahora abarata el cambio.)
 > - Sin conexión el aceite se gasta, pero no baja de «sucio» (el tramo que antes se llamaba «cansado»): con la freidora desde San Bernardo, quien cierra el juego sin Encargado no se encuentra el bar hundido. Si ya estaba quemado al irse, se queda así.
 > - El aviso de «toca cambiarlo» pasa de la pestaña Barrio a Mejoras, y solo sale si nadie lo cambia por ti.
 > - Curro sale con 10 cambios hechos en Triana (`stats.aceiteChangesTriana`). La migración v3 → v4 da por hechos en Triana los cambios de antes, porque solo se podía cambiar allí.
@@ -602,13 +602,15 @@ Decidido con `/grilling` el 2026-12-07.
 
 ## Issues abiertas (diciembre 2026): orden de trabajo
 
-Las 14 issues abiertas (#15–#35) se agrupan en cinco bloques; #38 y #39, que llegaron después, van en los bloques E y D. El orden sale de tres cosas: **primero el motor y el balance, luego la UI que depende de ellos**; los archivos que tocan varias issues (para no pisarse), y que lo que cambia el ritmo se mida una sola vez al final de cada bloque.
+Las 14 issues abiertas (#15–#35) se agrupan en cinco bloques; #38 y #39, que llegaron después, van en los bloques E y D, y #41 y #43 (9 de diciembre, tras el bloque D) abren el bloque E. #35 pasa a un bloque F propio. El orden sale de tres cosas: **primero el motor y el balance, luego la UI que depende de ellos**; los archivos que tocan varias issues (para no pisarse), y que lo que cambia el ritmo se mida una sola vez al final de cada bloque.
 
 **Dónde chocan las issues:**
 
 | Archivo | Issues |
 |---|---|
 | [steps.ts](../src/ui/tutorial/steps.ts) y [Tutorial.tsx](../src/ui/tutorial/Tutorial.tsx) | #15, #16, #17, #18, #21, #33 |
+| [charlas.ts](../src/ui/tutorial/charlas.ts) (Manolo por estado) | #33, #21, #41, #43 |
+| [criaderas.ts](../src/content/criaderas.ts) y `SAVE_VERSION` | #41 |
 | [Toasts.tsx](../src/ui/overlays/Toasts.tsx) (lo que añade avisos) | #20, y después #17, #22, #26, #33, #35 |
 | [RivalCard.tsx](../src/ui/panels/RivalCard.tsx) y [KpiStrip.tsx](../src/ui/layout/KpiStrip.tsx) | #15, #16, #26, #38, #39 |
 | `liberated`, la cuota en [tick.ts](../src/engine/tick.ts) y [prestige.ts](../src/engine/prestige.ts) | #26, #39 |
@@ -646,10 +648,17 @@ Las 14 issues abiertas (#15–#35) se agrupan en cinco bloques; #38 y #39, que l
 13. **#39** · Un barrio liberado hay que mantenerlo: por debajo del 51 % empieza una cuenta atrás de una jornada (en tiempo de juego), y si se acaba, se pierde «liberado» y el traspaso al siguiente. La libreta, los logros y el final visto se conservan; reconquistar da un aviso corto, sin celebración. También sin conexión y al cargar partidas viejas. **Antes que #26**, porque cambia la regla de `liberated` sobre la que #26 pone su excepción. Comprobar el ritmo (el bot traspasa en cuanto libera, así que no debería cambiar). ☑ *Hecha: `defensaTick` en el motor. Con el barrio liberado y la cuota por debajo del 50,5 % (medio punto de margen para que no salte con cada vaivén) empieza una jornada de cuenta atrás. Mientras dura se puede traspasar; al volver al 51 % se cancela, y si se acaba, Brunchify recupera el barrio. Reconquistarlo en el mismo bar da un aviso corto, sin confeti ni logros. Se ve en la casilla de cuota, en la tarjeta de Brunchify, en Solera y en el informe sin conexión. Las partidas de antes empiezan la cuenta atrás al cargar, sin que corra mientras no estabas.*
 14. **#26** · Brunchify cierra al 100 %: marca por barrio, cuota fija, escena de la persiana una vez y logro. Un barrio cerrado al 100 % ya no puede entrar en la cuenta atrás de #39. Va después de #16 (RivalCard) y **antes que #35**, porque la reputación alimenta la cuota. Comprobar que el ritmo no cambia. ☑ *Hecha: con el barrio liberado y la cuota en el 99,5 % (se ve como «100 %»), Brunchify cierra (`cierreTick`). En `cerrados[barrio]` la cuota queda fija al 100 %, no hay campañas ni cuenta atrás, y se gana el logro «Echa la persiana, Pelayo». La escena «Cám 2 · Brunchify» con la persiana bajando sale una vez (`persiana`, también si pasa sin conexión), después del informe y del final. La temporada nueva borra las persianas.*
 
-### Bloque E · Reputación: Cinco estrellas (#38) y Fama (#35), al final
+### Bloque E · Avisos y freidora (#43, #41) y Cinco estrellas (#38)
 
-15. **#38** · Premio a las 5 estrellas: +15 % de ingresos con histéresis (se gana con ≥ 4,9 y se pierde con < 4,8), avisos y nota en el KPI; el Párroco pasa a «Bendición» (la reputación baja a mitad de velocidad). **Antes que #35**: es el premio por el que merece la pena cuidar la reputación, y así el ritmo de #35 se mide ya con él. Como la reputación vuelve a 3 al traspasar, la marca se apaga en `resetRun`. Ritmo medido en la PR.
-16. **#35** es la más grande, toca el balance y casi todo (mods, estado, acciones, Mejoras, Carta, escena y avisos). Va al final, con la economía de #18 ya asentada, los avisos de #20, las estadísticas de #22 y la cuota fija de #26. Se parte en tres PR, midiendo el ritmo en cada una:
+Una sola PR. Las dos issues nuevas son pequeñas y tocan sitios que #35 no toca, así que van primero y el ritmo se mide una vez al final, ya con #38.
+
+15. **#43** · Charla de Manolo al llegar por primera vez a Triana: hay parroquianos y logros que solo salen en ciertos barrios, y se ven en la Libreta. Reutiliza `charlaPendiente` de #33 (una vez por partida, nunca en el tutorial ni con la bienvenida del barrio). El ejemplo sale del `hint` de Curro, que es de Triana, sin texto nuevo con números. ☑ *Hecha: la charla «barrios» salta solo en Triana (`BARRIO_CHARLA`), con la Libreta ya a la vista, y señala la cabecera de Parroquianos (con la pista de Curro tal cual) y la de Logros (con «Toda la Madrugá abierto»). `Card` acepta `tuto` para marcar su cabecera.*
+16. **#41** · Verificar con tests que el Encargado cambia el aceite con la Cocina marcada (también sin conexión) y que sin ella nadie lo hace. Después, «Aceite a granel» deja de cambiar el aceite solo y pasa a **abaratar el cambio** (cifra en `per`, entre el 30 y el 40 %), aplicado por `Mods`. Se queda el nombre y el id (comprar a granel es comprar más barato), así que quien ya la tiene la conserva con el efecto nuevo, sin migración. El cambio automático queda solo para el Encargado, que se contrata antes que la Solera. ☑ *Hecha: tests de que el Encargado con la Cocina lo cambia al bajar del 30 % y lo paga, que sin caja o sin la Cocina nadie lo hace, y que sin conexión sigue cambiándolo. «Aceite a granel» abarata el cambio un 40 % (`mods.aceite`, que usa `aceiteChangeCost`); se elige el tope del rango porque el cambio es unos 20 s de ingresos cada ~40 min y el ahorro apenas mueve el ritmo.*
+17. **#38** · Premio a las 5 estrellas: +15 % de ingresos con histéresis (se gana con ≥ 4,9 y se pierde con < 4,8), avisos y nota en el KPI; el Párroco pasa a «Bendición» (la reputación baja a mitad de velocidad). **Antes que #35**: es el premio por el que merece la pena cuidar la reputación, y así el ritmo de #35 se mide ya con él. Como la reputación vuelve a 3 al traspasar, la marca se apaga en `resetRun`. Ritmo medido en la PR. ☑ *Hecha: `cincoEstrellas` en el estado y `cincoTick` en el motor (umbrales en `CINCO_ESTRELLAS`, en economy.ts); el +15 % va por `m.income`. Avisa al ganarlo (dorado) y al perderlo (discreto); el KPI de Reputación lo dice en la etiqueta («5★ · +15 %»), también en móvil, y la estrella compacta se pone dorada. El Párroco da la Bendición (`mods.repBajada` = `BENDICION`), que solo frena la bajada, también en la Alameda. Textos de `FEATURE_INFO.reputacion` y del Párroco generados o revisados. Ritmo: oficina igual (El Salvador día 38,11, antes 38,12); casual llega antes a todos los barrios (Cartuja día 62,04, antes 66,75) y libera El Salvador por primera vez el día 84,75 (antes 87,75), pero lo pierde y recupera varias veces hasta el 96,75 (antes 89,75): con la regla de #39, quien mira cada hora no llega a defenderlo. Queda apuntado para revisar con #35.*
+
+### Bloque F · Fama (#35), al final
+
+18. **#35** es la más grande, toca el balance y casi todo (mods, estado, acciones, Mejoras, Carta, escena y avisos). Va al final, con la economía de #18 ya asentada, los avisos de #20, las estadísticas de #22, la cuota fija de #26 y el premio de #38. Se parte en tres PR, midiendo el ritmo en cada una:
     1. Categoría `fama` en Mejoras: Limpieza, Reseñas, Trato de la casa y Refuerzos de mediodía y de noche.
     2. Carta: especialidad (la elige el jugador, nunca el Encargado) y variedad. Tope del +1 fijo, con test.
     3. Empujones: «Invita la casa» (espera de una jornada, también sin conexión) y quejas (`rand(s)`, más en hora punta, caducan a los 30 s, con cliente en cámara).

@@ -11,6 +11,7 @@ export function Card({
   bodyClass = '',
   id,
   skin = 'os',
+  tuto,
 }: {
   title?: ReactNode;
   right?: ReactNode;
@@ -19,12 +20,14 @@ export function Card({
   bodyClass?: string;
   id?: string;
   skin?: CardSkin;
+  /** `data-tuto` de la cabecera, para que el foco de Manolo la señale */
+  tuto?: string;
 }) {
   const base = skin === 'os' ? 'card' : skin;
   return (
     <section id={id} className={`${base} flex min-w-0 flex-col ${className}`}>
       {(title || right) && (
-        <header className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
+        <header data-tuto={tuto} className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
           <h3 className="pixel flex min-w-0 items-center gap-2 text-[10px] uppercase leading-[16px] tracking-[0.06em] text-ink-3">{title}</h3>
           {right}
         </header>

@@ -266,6 +266,8 @@ export interface GameState {
   products: Record<ProductId, ProductState>;
   upgrades: Record<string, number>;
   reputation: number; // 0..5
+  /** #38: «Cinco estrellas» activo (se gana con `CINCO_ESTRELLAS.gana` y se pierde por debajo de `.pierde`). Se apaga al traspasar. */
+  cincoEstrellas: boolean;
   share: number;
   service: number; // % de servicio de la última lectura (0..1)
   solera: number;
@@ -313,6 +315,7 @@ export type GameEvent =
   | { type: 'liberated'; barrio: number }
   /** el barrio liberado se defiende: empieza la cuenta atrás, se aguanta, se pierde o se reconquista */
   | { type: 'cierre'; barrio: number }
+  | { type: 'cincoEstrellas'; gana: boolean }
   | { type: 'defensa'; fase: 'empieza' | 'aguanta' | 'pierde' | 'reconquista'; barrio: number }
   | { type: 'parroquiano'; id: string }
   | { type: 'achievement'; id: string }

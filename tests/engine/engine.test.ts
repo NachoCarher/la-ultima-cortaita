@@ -3,7 +3,7 @@ import { BARRIOS } from '../../src/content/barrios';
 import { buyRecipe, buyUpgrade, pourAction, unlockProduct, upgradeCost } from '../../src/engine/actions';
 import { anio, calendar, eventsAtQ, JORNADA } from '../../src/engine/calendar';
 import { maxAffordable, seriesCost } from '../../src/engine/costs';
-import { computeFlows, served } from '../../src/engine/economy';
+import { BENDICION, CINCO_ESTRELLAS, computeFlows, served } from '../../src/engine/economy';
 import { fmt, money } from '../../src/engine/format';
 import { collectMods } from '../../src/engine/mods';
 import { offlineCap, simulateOffline } from '../../src/engine/offline';
@@ -11,7 +11,7 @@ import { applyPour, scorePour } from '../../src/engine/pour';
 import { canTraspasar, nextBarrio, soleraGain, startSeason, traspaso } from '../../src/engine/prestige';
 import { deserialize, exportSave, importSave, serialize } from '../../src/engine/save';
 import { createInitialState, migrate } from '../../src/engine/state';
-import { cierreTick, defensaTick, peek, tick } from '../../src/engine/tick';
+import { cierreTick, cincoTick, defensaTick, peek, tick } from '../../src/engine/tick';
 import type { GameEvent } from '../../src/engine/types';
 
 /** Partida nueva con el bar ya abierto (la primera cortaita tirada). */
@@ -508,3 +508,70 @@ describe('tutorial', () => {
     expect(migrate(old).tutorial.done).toBe(false);
   });
 });
+
+describe('Cinco estrellas y la Bendición del Párroco (#38)', () => {
+  const abierto = () => {
+    const s = createInitialState(3);
+    s.stats.pours = 1;
+    s.products.cafe.unlocked = true;
+    return s;
+  };
+
+  it('se gana con 4,9, no se pierde hasta bajar de 4,8 y avisa en cada cambio', () => {
+    const s = abierto();
+    const ev: GameEvent[] = [];
+    s.reputation = CINCO_ESTRELLAS.gana - 0.01;
+    cincoTick(s, ev);
+    expect(s.cincoEstrellas).toBe(false);
+    s.reputation = CINCO_ESTRELLAS.gana;
+    cincoTick(s, ev);
+    expect(s.cincoEstrellas).toBe(true);
+    expect(ev).toEqual([{ type: 'cincoEstrellas', gana: true }]);
+    // entre 4,8 y 4,9 se mantiene, sin avisos
+    s.reputation = CINCO_ESTRELLAS.pierde;
+    cincoTick(s, ev);
+    expect(s.cincoEstrellas).toBe(true);
+    expect(ev).toHaveLength(1);
+    s.reputation = CINCO_ESTRELLAS.pierde - 0.01;
+    cincoTick(s, ev);
+    expect(s.cincoEstrellas).toBe(false);
+    expect(ev[1]).toEqual({ type: 'cincoEstrellas', gana: false });
+    // y se recupera otra vez
+    s.reputation = 5;
+    cincoTick(s, ev);
+    expect(ev[2]).toEqual({ type: 'cincoEstrellas', gana: true });
+  });
+
+  it('da +15 % de ingresos y se apaga al traspasar', () => {
+    const s = abierto();
+    const cal = calendar(s.time);
+    const sin = computeFlows(s, collectMods(s, cal), cal).revenue;
+    s.cincoEstrellas = true;
+    const con = computeFlows(s, collectMods(s, cal), cal).revenue;
+    expect(con / sin).toBeCloseTo(1 + CINCO_ESTRELLAS.ingresos);
+    s.liberated[0] = true;
+    traspaso(s, []);
+    expect(s.cincoEstrellas).toBe(false);
+    expect(migrate(JSON.parse(serialize(createInitialState(1)).replace('"cincoEstrellas":false,', ''))).cincoEstrellas).toBe(false);
+  });
+
+  it('con el Párroco la reputación baja a mitad de velocidad y sube igual', () => {
+    const baja = (parroco: boolean, desde: number) => {
+      const s = abierto();
+      if (parroco) s.parroquianos.parroco = 0;
+      s.reputation = desde;
+      const objetivo = peek(s).flows.repTarget;
+      tick(s, 1);
+      return { paso: s.reputation - desde, objetivo };
+    };
+    const a = baja(false, 5);
+    const b = baja(true, 5);
+    expect(a.objetivo).toBeLessThan(5);
+    expect(b.paso / a.paso).toBeCloseTo(BENDICION, 2);
+    const c = baja(false, 0);
+    const d = baja(true, 0);
+    expect(c.objetivo).toBeGreaterThan(0);
+    expect(d.paso).toBeCloseTo(c.paso);
+  });
+});
+

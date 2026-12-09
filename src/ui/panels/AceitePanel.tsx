@@ -25,11 +25,11 @@ export function AceitePanel() {
   if (!hasFreidora(s)) return null;
   const a = s.twist.aceite;
   const t = aceiteTramo(a);
-  const cost = aceiteChangeCost(g.flows);
+  const cost = aceiteChangeCost(g.flows, g.mods);
   const wear = aceiteWear(g.flows);
   const toca = a < ACEITE_TRAMOS.aguanta.from;
   const auto = aceiteAuto(s);
-  const quien = auto === 'granel' ? 'El aceite a granel lo cambia solo' : auto === 'encargado' ? 'El Encargado lo cambia' : null;
+  const quien = auto === 'encargado' ? 'El Encargado lo cambia' : null;
   return (
     <div className="mx-1 mb-1.5 mt-1 rounded-[5px] border border-line bg-bg-2/60 px-2 py-1.5">
       <div className="flex items-center justify-between gap-2 text-[12px]">

@@ -80,7 +80,7 @@ export const PARROQUIANOS: ParroquianoDef[] = [
     frase: 'No, no, yo vengo a comer. ¿Eso de ahí es un trapo?' },
   { id: 'parroco', name: 'Don Ignacio, el párroco', sprite: 'p_parroco',
     blurb: 'Bendice el grifo cada Domingo de Ramos. Por si acaso.',
-    bonusText: '+0,1 al objetivo de reputación', hint: 'Llega a 5 estrellas de reputación.',
+    bonusText: 'Bendición: la reputación baja a mitad de velocidad (sube igual)', hint: 'Llega a 5 estrellas de reputación.',
     frase: 'El grifo bendecido tira mejor. Está más que comprobado.' },
 ];
 
