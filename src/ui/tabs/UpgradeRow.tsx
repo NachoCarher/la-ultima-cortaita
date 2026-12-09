@@ -1,8 +1,8 @@
 import { useRef } from 'react';
 import { MILESTONE_MULT, MILESTONES, UPGRADE_MAP } from '../../content/upgrades';
-import { previewDelta, upgradeBuyCount, upgradeCost, upgradeLevelCap } from '../../engine/actions';
+import { previewDelta, previewRep, upgradeBuyCount, upgradeCost, upgradeLevelCap } from '../../engine/actions';
 import { additiveAt, milestonesAt, nextMilestone } from '../../engine/costs';
-import { fmt, mult } from '../../engine/format';
+import { dec, fmt, mult, pct } from '../../engine/format';
 import { game } from '../../store/game';
 import { useGame } from '../../store/useGame';
 import { PixelSprite } from '../../sprites/PixelSprite';
@@ -43,8 +43,15 @@ const ETAPA: Record<string, string> = {
   trafico: 'más gente en la puerta',
 };
 
+/** 2,5 % con su decimal; 25 % sin él. */
+const pctFino = (x: number) => pct(x, Number.isInteger(Math.round(x * 1000) / 10) ? 0 : 1);
+
+const FRANJA_TXT: Record<string, string> = { mediodia: 'a mediodía', noche: 'de noche' };
+
 export function effectText(id: string, level: number): string {
   const u = UPGRADE_MAP[id];
+  if (u.fama?.rep) return `+${dec(u.fama.rep)} de reputación por nivel · siempre`;
+  if (u.fama?.perdon) return `Perdona un ${pctFino(u.fama.perdon)} más del servicio que falla por nivel · ${u.fama.franja ? `solo ${FRANJA_TXT[u.fama.franja]}` : 'siempre'}`;
   if (u.station && u.perLevel)
     return `+${fmt(additiveAt(Math.max(1, level), u.perLevel) / Math.max(1, level), true)} ${UNIT[u.station]} por nivel · ${ETAPA[u.station]}`;
   if (u.mult && u.mult.factor !== 1) {
@@ -58,6 +65,8 @@ export function effectText(id: string, level: number): string {
 export function totalText(id: string, level: number): string {
   const u = UPGRADE_MAP[id];
   if (!level) return '';
+  if (u.fama?.rep) return `+${dec(u.fama.rep * level)} ★`;
+  if (u.fama?.perdon) return `${pctFino(u.fama.perdon * level)} perdonado`;
   if (u.station && u.perLevel) return `${fmt(additiveAt(level, u.perLevel), true)} ${UNIT[u.station]}`;
   if (u.mult && u.mult.factor !== 1) return mult(Math.pow(u.mult.factor, level));
   return '';
@@ -73,7 +82,9 @@ export function UpgradeRow({ id, extra }: { id: string; extra?: string }) {
   const n = maxed ? 0 : upgradeBuyCount(s, id, s.settings.buyAmount);
   const cost = maxed ? 0 : upgradeCost(s, id, n);
   const can = !maxed && s.cash >= cost;
-  const delta = maxed ? 0 : previewDelta(s, g.cal, g.flows, (d) => (d.upgrades[id] = (d.upgrades[id] ?? 0) + n));
+  const fama = u.category === 'fama';
+  const delta = maxed || fama ? 0 : previewDelta(s, g.cal, g.flows, (d) => (d.upgrades[id] = (d.upgrades[id] ?? 0) + n));
+  const estrellas = fama && !maxed ? previewRep(s, g.cal, id, n) : undefined;
   const rowRef = useRef<HTMLDivElement>(null);
   const additive = !!(u.station && u.perLevel);
   const nextM = nextMilestone(lvl);
@@ -121,7 +132,7 @@ export function UpgradeRow({ id, extra }: { id: string; extra?: string }) {
           }}
           className={BUY_BUTTON_CLASS}
         >
-          <BuyLabel verb={buyVerb(id, lvl, oneShot)} n={n} delta={delta} cost={cost} can={can} />
+          <BuyLabel verb={buyVerb(id, lvl, oneShot)} n={n} delta={delta} cost={cost} can={can} estrellas={estrellas} />
         </PressButton>
       )}
     </div>

@@ -51,7 +51,7 @@ export interface ProductDef {
   blurb: string;
 }
 
-export type UpgradeCategory = 'barra' | 'cocina' | 'aforo' | 'sala' | 'clientela' | 'equipo' | 'automatizacion';
+export type UpgradeCategory = 'barra' | 'cocina' | 'aforo' | 'sala' | 'clientela' | 'equipo' | 'automatizacion' | 'fama';
 
 export interface UpgradeDef {
   id: string;
@@ -69,6 +69,8 @@ export interface UpgradeDef {
   maxLevel?: number;
   /** solo existe en estos barrios */
   onlyBarrio?: number[];
+  /** Fama: reputación fija por nivel, o «perdón» por nivel (parte del servicio que falla y no resta reputación), solo en `franja` si la lleva */
+  fama?: { rep?: number; perdon?: number; franja?: Franja };
 }
 
 export interface BarrioDef {

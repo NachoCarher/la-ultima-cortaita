@@ -8,11 +8,11 @@ import type { GameEvent, GameState } from './types';
 export type Feature = 'mejoras' | 'cuello' | 'equipo' | 'barrio' | 'reputacion' | 'calendario' | 'datos' | 'libreta' | 'solera';
 
 export const FEATURE_INFO: Record<Feature, { title: string; text: string }> = {
-  mejoras: { title: 'Mejoras', text: 'Más grifos, fogones, mesas y camareros. El «+… €/s» verde de cada botón es el beneficio extra que te deja cada segundo.' },
+  mejoras: { title: 'Mejoras', text: 'Más grifos, fogones, mesas y camareros. El «+… €/s» verde de cada botón es el beneficio extra que te deja cada segundo; en la Fama, el «+… ★» es la reputación que ganas.' },
   cuello: { title: 'Cuello de botella', text: 'Te dice qué frena el bar: aforo, barra, cocina, sala o falta de gente.' },
   equipo: { title: 'Equipo', text: 'Cocineros, camarero de barra y, más adelante, un encargado que compra por ti.' },
   barrio: { title: 'Barrio y Brunchify', text: `Arriba ves cuánto te falta vender para echar a Brunchify. Cuenta lo que vendes, y tu reputación, frente a lo que venden ellos. Al ${pct(SHARE_TO_WIN)}, el barrio es tuyo, mientras no bajes de ahí: si bajas, tienes una jornada para recuperarlo.` },
-  reputacion: { title: 'Reputación', text: `Si nadie se queda sin servir, sube la reputación: viene más gente y ganas cuota. Con ${dec(CINCO_ESTRELLAS.gana)} estrellas, «Cinco estrellas»: +${pct(CINCO_ESTRELLAS.ingresos)} de ingresos mientras no bajes de ${dec(CINCO_ESTRELLAS.pierde)}.` },
+  reputacion: { title: 'Reputación', text: `Si nadie se queda sin servir, sube la reputación: viene más gente y ganas cuota. En Mejoras, la Fama la sube aunque no des abasto. Con ${dec(CINCO_ESTRELLAS.gana)} estrellas, «Cinco estrellas»: +${pct(CINCO_ESTRELLAS.ingresos)} de ingresos mientras no bajes de ${dec(CINCO_ESTRELLAS.pierde)}.` },
   calendario: { title: 'Calendario', text: 'Cada media hora de juego pasa una quincena. Por la mañana tira más el café y la tostá; a mediodía y de noche, la cortaita. En Semana Santa, Feria y Navidad decides qué hace el bar.' },
   datos: { title: 'Datos', text: 'Gráficas, cuenta de resultados y qué se vende más.' },
   libreta: { title: 'La libreta', text: 'Barrios, carta, parroquianos y logros. Complétala entera.' },

@@ -4,6 +4,8 @@
 import { ACHIEVEMENTS } from '../../content/achievements';
 import { BARRIOS } from '../../content/barrios';
 import { PARROQUIANOS } from '../../content/parroquianos';
+import { UPGRADES } from '../../content/upgrades';
+import { isUpgradeOffered, upgradeCost, upgradeLevelCap } from '../../engine/actions';
 import { ENCARGADO_CADA } from '../../engine/autobuy';
 import { clockAt } from '../../engine/calendar';
 import { ENCARGADO_ELIGE } from '../../engine/eventos';
@@ -59,6 +61,19 @@ export const CHARLAS: Charla[] = [
     ],
   },
   {
+    id: 'fama',
+    cuando: (s) => famaAsequible(s),
+    pasos: [
+      {
+        goal: 'La fama también se compra',
+        say: () =>
+          'Oye, niño, que las estrellas no solo salen de servir rápido. Limpieza y Reseñas suben la reputación siempre un poco. El Trato de la casa y los Refuerzos hacen que la gente perdone cuando no das abasto, que en la hora punta se nota. No suben la caja, pero con más estrellas viene más gente y ganas cuota. Y esto el Encargado no lo toca: es cosa tuya.',
+        target: '[data-up="limpieza"]',
+        tab: 'mejoras',
+      },
+    ],
+  },
+  {
     id: 'traspasar',
     cuando: (s) => hasFeature(s, 'solera') && traspasoCompensa(s) !== null,
     pasos: [
@@ -100,6 +115,11 @@ export const CHARLAS: Charla[] = [
     ],
   },
 ];
+
+/** Hay alguna mejora de Fama que se puede pagar ya. */
+function famaAsequible(s: GameState) {
+  return UPGRADES.some((u) => u.category === 'fama' && isUpgradeOffered(s, u.id) && (s.upgrades[u.id] ?? 0) < upgradeLevelCap(u.id) && upgradeCost(s, u.id, 1) <= s.cash);
+}
 
 /** La primera charla que toca y no se ha oído. Nunca durante el tutorial ni con la bienvenida del barrio delante. */
 export function charlaPendiente(s: GameState): Charla | null {
