@@ -38,6 +38,14 @@ export const SHARE_TO_WIN = 0.51;
 export const CIERRE_CUOTA = 0.995;
 
 /**
+ * #38 «Cinco estrellas»: con la reputación en `gana` o más, +`ingresos` a lo que se factura (y, con ello, a la cuota).
+ * Se pierde por debajo de `pierde`, para que no parpadee con cada vaivén.
+ */
+export const CINCO_ESTRELLAS = { gana: 4.9, pierde: 4.8, ingresos: 0.15 } as const;
+/** #38: la Bendición del Párroco: la reputación baja a esta velocidad (sube igual). */
+export const BENDICION = 0.5;
+
+/**
  * Lo que falta facturar (€/s) para que la cuota tienda al 51 %, con la reputación de ahora.
  * Sale de despejar `shareTarget = atracción / (atracción + Brunchify)` con atracción = facturación × reputación / 3.
  * 0 si ya basta (la cuota sube sola hacia el objetivo).

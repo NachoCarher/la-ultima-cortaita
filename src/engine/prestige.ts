@@ -38,6 +38,7 @@ function resetRun(s: GameState, barrio: number) {
   s.ultimaCompra = 0;
   s.barrio = barrio;
   s.reputation = 3;
+  s.cincoEstrellas = false;
   s.share = 0;
   s.defensa = { quedan: 0, perdido: false, alCargar: false };
   s.persiana = null;

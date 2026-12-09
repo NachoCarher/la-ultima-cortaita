@@ -1,4 +1,4 @@
-import { LIMITER_LABEL, SHARE_TO_WIN } from '../../engine/economy';
+import { CINCO_ESTRELLAS, LIMITER_LABEL, SHARE_TO_WIN } from '../../engine/economy';
 import { fmt, mult, pct, perMin, rate, reloj } from '../../engine/format';
 import { SOLERA_POR_PUNTO, soleraMult } from '../../engine/solera';
 import { hasFeature } from '../../engine/reveal';
@@ -75,7 +75,7 @@ function KpiLinea({ onOpen }: { onOpen: () => void }) {
         )}
         {hasFeature(s, 'reputacion') && (
           <span data-kpi="reputacion" className="shrink-0 text-[11px] text-ink-2">
-            <span className="text-gold">★</span> <span className="num">{s.reputation.toFixed(1).replace('.', ',')}</span>
+            <span className="text-gold">★</span> <span className={`num ${s.cincoEstrellas ? 'text-gold' : ''}`}>{s.reputation.toFixed(1).replace('.', ',')}</span>
           </span>
         )}
         {hasFeature(s, 'calendario') && (
@@ -163,7 +163,7 @@ function KpiTarjetas({ onClose }: { onClose?: () => void }) {
       </Tile>
       )}
       {hasFeature(s, 'reputacion') && (
-      <Tile data-kpi="reputacion" className="animate-rise" label="Reputación" foot={<>Tiende a {f.repTarget.toFixed(1).replace('.', ',')} (objetivo) · sirve a todos</>}>
+      <Tile data-kpi="reputacion" className="animate-rise" label={s.cincoEstrellas ? <>Reputación <span className="num normal-case tracking-normal text-gold">5★ · +{pct(CINCO_ESTRELLAS.ingresos)}</span></> : 'Reputación'} foot={s.cincoEstrellas ? <span className="text-gold">Cinco estrellas · +{pct(CINCO_ESTRELLAS.ingresos)} de ingresos · tiende a {f.repTarget.toFixed(1).replace('.', ',')}</span> : <>Tiende a {f.repTarget.toFixed(1).replace('.', ',')} (objetivo) · sirve a todos</>}>
         <span className={`${KPI_NUM} text-ink`}>{s.reputation.toFixed(2).replace('.', ',')}</span>
         <span className="mb-1">
           <Stars value={s.reputation} />

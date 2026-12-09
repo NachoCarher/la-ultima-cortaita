@@ -61,6 +61,7 @@ export function createInitialState(seed = Date.now() % 2147483647): GameState {
     defensa: { quedan: 0, perdido: false, alCargar: false },
     cerrados: BARRIOS.map(() => false),
     persiana: null,
+    cincoEstrellas: false,
     products: freshProducts(),
     upgrades: freshUpgrades(),
     reputation: 3,
