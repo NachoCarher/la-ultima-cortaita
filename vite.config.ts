@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
@@ -39,7 +40,18 @@ function serviceWorker(): Plugin {
   };
 }
 
+/** Versión de la app para los avisos de fallo: la del package.json y el commit, si hay git. */
+function appVersion() {
+  const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
+  try {
+    return `${version}+${execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()}`;
+  } catch {
+    return version;
+  }
+}
+
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(appVersion()) },
   base: './', // rutas relativas: funciona en GitHub Pages sea cual sea el nombre del repo
   plugins: [react(), tailwindcss(), serviceWorker()],
   test: {

@@ -31,12 +31,26 @@ const TARGET_LABEL: Record<string, string> = {
   precio: 'precios',
 };
 
+/**
+ * A qué etapa del flujo afecta (engine/economy.ts): la barra despacha todas las bebidas,
+ * la cocina todas las tapas y la sala lleva las dos cosas a las mesas.
+ */
+const ETAPA: Record<string, string> = {
+  aforo: 'más sitio en el bar',
+  barra: 'toda la barra: todas las bebidas',
+  cocina: 'toda la cocina: todas las tapas',
+  sala: 'la sala: bebidas y tapas a las mesas',
+  trafico: 'más gente en la puerta',
+};
+
 export function effectText(id: string, level: number): string {
   const u = UPGRADE_MAP[id];
-  if (u.station && u.perLevel) return `+${fmt(additiveAt(Math.max(1, level), u.perLevel) / Math.max(1, level), true)} ${UNIT[u.station]} por nivel`;
+  if (u.station && u.perLevel)
+    return `+${fmt(additiveAt(Math.max(1, level), u.perLevel) / Math.max(1, level), true)} ${UNIT[u.station]} por nivel · ${ETAPA[u.station]}`;
   if (u.mult && u.mult.factor !== 1) {
     const f = u.mult.factor;
-    return f > 1 ? `${mult(f)} ${TARGET_LABEL[u.mult.target]} por nivel` : `−${Math.round((1 - f) * 100)} % ${TARGET_LABEL[u.mult.target]} por nivel`;
+    const etapa = ETAPA[u.mult.target] ? ` · ${ETAPA[u.mult.target]}` : '';
+    return f > 1 ? `${mult(f)} ${TARGET_LABEL[u.mult.target]} por nivel${etapa}` : `−${Math.round((1 - f) * 100)} % ${TARGET_LABEL[u.mult.target]} por nivel`;
   }
   return '';
 }

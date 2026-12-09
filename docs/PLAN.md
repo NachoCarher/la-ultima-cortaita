@@ -600,6 +600,93 @@ Decidido con `/grilling` el 2026-12-07.
 > - **Ritmo** (oficina / casual): final de la temporada 1, día 38,1 / 89,75 (antes, 38 / 88,75); hueco máximo, 3,0 h / 2,0 h (antes, 2,3 / 2,0). Con la racha a cero al romper, el casual se iba al día 95,75.
 > - Sin nadie en la barra, en la ventana se le desliza a Er Manolo; en la cámara se la sigue bebiendo el camarero, porque Er Manolo no siempre está en la escena.
 
+## Issues abiertas (diciembre 2026): orden de trabajo
+
+Las 14 issues abiertas (#15–#35) se agrupan en cinco bloques. El orden sale de tres cosas: **primero el motor y el balance, luego la UI que depende de ellos**; los archivos que tocan varias issues (para no pisarse), y que lo que cambia el ritmo se mida una sola vez al final de cada bloque.
+
+**Dónde chocan las issues:**
+
+| Archivo | Issues |
+|---|---|
+| [steps.ts](../src/ui/tutorial/steps.ts) y [Tutorial.tsx](../src/ui/tutorial/Tutorial.tsx) | #15, #16, #17, #18, #21, #33 |
+| [Toasts.tsx](../src/ui/overlays/Toasts.tsx) (lo que añade avisos) | #20, y después #17, #22, #26, #33, #35 |
+| [RivalCard.tsx](../src/ui/panels/RivalCard.tsx) y [KpiStrip.tsx](../src/ui/layout/KpiStrip.tsx) | #15, #16, #26 |
+| `types.ts` y `createInitialState` (campos nuevos) | #17, #22, #26, #33, #35 |
+| [BarraTab.tsx](../src/ui/tabs/BarraTab.tsx) (la Carta) | #27, #35 |
+| [upgrades.ts](../src/content/upgrades.ts) y MejorasTab | #24, #35 |
+| Balance (`npm run simulate` y `npm run ritmo`) | #18, #35 (y comprobar #26) |
+
+### Bloque A · Arreglos rápidos (sin estado ni balance)
+
+1. **#24** · La cafetera y el resto del equipo dicen a qué etapa afectan. Solo textos; mejor si se generan desde `station`. ☑ *Hecha: la línea de efecto de cada mejora dice su etapa (se genera desde `station`/`mult.target` en UpgradeRow); la cafetera y la cámara lo dicen también en su texto.*
+2. **#27** · Aviso de temporada antes de comprar. `seasonText` ya existe; solo se cambia la tarjeta de la Carta. Va antes que #23, que lo reutiliza. ☑ *Hecha: la tarjeta sin comprar avisa en dorado de cuándo se sirve y en cuántas jornadas empieza a venderse; ya en la carta, se sigue viendo en pequeño.*
+3. **#20** · Toasts de 30 s y en cola mientras se tira. **Va antes que todo lo que añade avisos** (#17, #22, #26, #33, #35) y que el tutorial nuevo (#15), cuyos anuncios de sección salen como toasts. ☑ *Hecha: duran 30 s desde que se ven, como mucho 3 a la vez; mientras la tirada no ha acabado esperan en cola, y con más de uno sale «Cerrar todos».*
+4. **#29** · «Avisar de un fallo o dar ideas» en Ajustes y en «Más». Aislado; se puede hacer en cualquier momento. ☑ *Hecha: tarjeta en Ajustes con «Avisar de un fallo» y «Dar una idea», y entrada en «Más» que lleva a ella; la versión sale del package.json y el commit al compilar.*
+
+### Bloque B · Fase 11: primeros minutos sin agobios (épica #19)
+
+5. **#18** · 0 € hasta la primera cortaita y que la carta pese más que Mejoras al principio. **Primero**, porque cambia la economía de los cinco primeros minutos, y de ella cuelgan los umbrales de `reveal.ts` y los `alcanza` de cada paso. Hoy se empieza con `START_CASH = 10` y los clientes cobran solos desde el segundo 0. Ritmo medido en la PR.
+6. **#15 + #16 juntas** · Tutorial por partes, foco más oscuro, calendario antes, paso del widget de Brunchify y objetivo del 51 % claro (marca en el medidor y lo que falta). Las dos reescriben el orden de `STEPS` y los `data-tuto` de RivalCard y KpiStrip, así que es una sola PR. La revelación pasa a depender del paso del tutorial en partidas nuevas; las viejas siguen con las reglas de `RULES`. Hay que revisar `FEATURE_INFO`, `SECTION_TIPS` y `hints.ts`.
+7. **#17** · Evento con guion como último paso. Depende del orden final de #15. Marca de «ya salió» en el estado; las partidas que `migrate` da por tutoriales hechos no lo ven. Con test.
+8. Cerrar **#19** después de probarlo con 2–3 personas que no hayan jugado nunca, en móvil.
+
+### Bloque C · Er Manolo explica lo que llega después
+
+9. **#33** · El Encargado: comanda al contratarlo, foco en «Órdenes al encargado» y botón «Marcar todo / Desmarcar todo» (método nuevo en `GameStore`). Crea el **disparador por estado** de Manolo, no por abrir una pestaña. Para que salga una vez por partida basta `tutorial.tips` (no se borra al traspasar), así que con `encargadoFijo` no se repite.
+10. **#21** · Consejo de Solera («aún no te compensa / ahora sí») con los umbrales de `traspasoCompensa` y cuánto multiplicaría traspasar ahora. Reutiliza el disparador de #33.
+
+### Bloque D · Estadísticas, calendario y Brunchify
+
+11. **#22** · Estadísticas nuevas (desperdiciadas, barrios liberados, eventos, cobrado sin conexión). Solo campos nuevos en `Stats`: `migrate` los rellena y no hace falta subir `SAVE_VERSION`. Va antes que #26 y #35 para que lo nuevo ya se cuente desde el principio.
+12. **#23** · «Ver el año» en el calendario, con los datos del motor. Después de #27.
+13. **#26** · Brunchify cierra al 100 %: marca por barrio, cuota fija, escena de la persiana una vez y logro. Va después de #16 (RivalCard) y **antes que #35**, porque la reputación alimenta la cuota. Comprobar que el ritmo no cambia.
+
+### Bloque E · Fama (#35), al final
+
+14. **#35** es la más grande, toca el balance y casi todo (mods, estado, acciones, Mejoras, Carta, escena y avisos). Va al final, con la economía de #18 ya asentada, los avisos de #20, las estadísticas de #22 y la cuota fija de #26. Se parte en tres PR, midiendo el ritmo en cada una:
+    1. Categoría `fama` en Mejoras: Limpieza, Reseñas, Trato de la casa y Refuerzos de mediodía y de noche.
+    2. Carta: especialidad (la elige el jugador, nunca el Encargado) y variedad. Tope del +1 fijo, con test.
+    3. Empujones: «Invita la casa» (espera de una jornada, también sin conexión) y quejas (`rand(s)`, más en hora punta, caducan a los 30 s, con cliente en cámara).
+
+### Decisiones tomadas (9 de diciembre)
+
+- **#18**: la partida empieza con **0 €** (`START_CASH = 0`) y **nadie paga hasta tirar la primera cortaita**: hasta entonces los clientes entran y esperan, pero la caja no se mueve. Hay que mirar en qué afecta a la reputación de esos primeros segundos (que no cuenten como perdidos) y ajustar los `alcanza` del tutorial.
+- **#15**: la revelación ligada al tutorial vale **solo para partidas nuevas**. Las que ya existen, también las que van a mitad del tutorial, siguen con las reglas de `RULES` en `reveal.ts`. Hace falta una marca en el estado (por ejemplo `tutorial.v2`) que `createInitialState` pone y `migrate` deja apagada en las viejas.
+- **#17**: **evento nuevo**, escrito para el tutorial, fuera del calendario. Borrador abajo.
+- **#26**: la cuota fija al 100 % **se mantiene también en las temporadas** de «Brunchify contraataca»: un barrio cerrado al 100 % no vuelve a bajar en esa temporada. Al empezar una temporada nueva la marca **se borra**, como `liberated`: el barrio vuelve a estar en juego.
+
+#### Borrador del evento del tutorial (#17)
+
+Sale una vez por partida, como último paso del tutorial, y dura hasta el final de la franja en curso. Aún no está el Encargado, así que no se elige solo: el paso no se cumple hasta que el jugador elige. Las cifras son orientativas; el texto del efecto lo genera `efectoTexto`, como en los demás.
+
+```ts
+{
+  id: 'derbi', // fuera de DecisionEvent: va en su propio tipo o en una lista aparte
+  sprite: 'tele',
+  entrada: '¡Que hay derbi esta noche y en el barrio no se habla de otra cosa! ¿Qué hace el bar?',
+  salida: 'Se acaba el partido. Unos cantan, otros pagan la ronda.',
+  temporada: [],
+  opciones: [
+    {
+      id: 'tele',
+      nombre: 'Sacar la tele a la puerta',
+      lore: 'Pantalla grande y sillas en la acera. Se llena hasta la bandera, pero hay que poner más manos.',
+      efecto: { clientes: 1.4, aforo: 1.2, coste: 1.15 },
+    },
+    {
+      id: 'tapa',
+      nombre: 'Tapa del derbi',
+      lore: 'Montaito y cortaita a precio de partido. Lo seguro: el que entra, repite.',
+      segura: true,
+      efecto: { bebidas: 1.15, rep: 0.2 },
+    },
+    NADA,
+  ],
+}
+```
+
+Er Manolo lo presenta: «Esto es un evento, niño. Cada uno trae su apaño: elige una opción y mira lo que hace antes de tocar. En Semana Santa, Feria y Navidad vendrán más». Usa el sprite `tele` que ya existe (el de la «Tele con el fúrbol»).
+
 ## Cómo se trabaja cada fase
 
 1. Rama `fase-N-tema` desde `main` y PR en GitHub. No se fusiona sin tu revisión. Las fases 6, 7 y 8 no se fusionan hasta probarlas en el móvil.

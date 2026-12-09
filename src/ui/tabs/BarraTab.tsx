@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { BARRIOS } from '../../content/barrios';
 import { PRODUCTS } from '../../content/products';
 import { recipeBuyCount, recipeCost, unlockCost, previewDelta } from '../../engine/actions';
-import { seasonText } from '../../engine/calendar';
+import { seasonText, vuelveText } from '../../engine/calendar';
 import { MILESTONE_MULT, MILESTONES } from '../../content/upgrades';
 import { milestonesAt, nextMilestone, recipeDemand, recipeMult } from '../../engine/costs';
 import { isAvailable, isOffered, unitPrice } from '../../engine/economy';
@@ -149,12 +149,17 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
           {noKitchen ? (
             <p className="text-[11.5px] leading-snug text-bad">Sin fogones no sale ni una. Cómpralos en Mejoras → Cocina.</p>
           ) : !available && p.seasonal ? (
-            <p className="text-[11.5px] leading-snug text-ink-3">Fuera de temporada: se sirve {seasonText(p.seasonal)}.</p>
+            <p className="text-[11.5px] leading-snug text-ink-3">
+              Fuera de temporada: se sirve {seasonText(p.seasonal)}. Vuelve {vuelveText(p.seasonal, g.cal.q)}.
+            </p>
           ) : (
-            <Tip tip={p.blurb} className="block w-full">
-              {/* pb: que line-clamp no corte el subrayado punteado */}
-              <p className={`mt-1 line-clamp-1 pb-[3px] text-[11.5px] text-ink-3 ${TIP_MARK}`}>{p.blurb}</p>
-            </Tip>
+            <>
+              <Tip tip={p.blurb} className="block w-full">
+                {/* pb: que line-clamp no corte el subrayado punteado */}
+                <p className={`mt-1 line-clamp-1 pb-[3px] text-[11.5px] text-ink-3 ${TIP_MARK}`}>{p.blurb}</p>
+              </Tip>
+              {p.seasonal && <p className="text-[10.5px] leading-snug text-ink-4">De temporada: se sirve {seasonText(p.seasonal)}.</p>}
+            </>
           )}
         </div>
         <div className="shrink-0 text-right">
@@ -263,7 +268,9 @@ function LockedCard({ p }: { p: ProductDef }) {
   const cost = unlockCost(s, p.id);
   const can = s.cash >= cost;
   const ref = useRef<HTMLDivElement>(null);
-  const seasonal = p.seasonal ? ` · ${seasonText(p.seasonal)}` : '';
+  // de temporada: se avisa antes de comprar; si ahora no se sirve, bien a la vista
+  const fuera = !!p.seasonal && !p.seasonal.includes(g.cal.q);
+  const seasonal = p.seasonal && !fuera ? ` · ${seasonText(p.seasonal)}` : '';
   return (
     <div
       ref={ref}
@@ -285,6 +292,11 @@ function LockedCard({ p }: { p: ProductDef }) {
           </span>
           {p.kind !== 'bebida' && g.flows.capacity.cocina <= 0 && <SinCocina />}
         </div>
+        {fuera && p.seasonal && (
+          <p className="mt-0.5 text-[11.5px] leading-snug text-gold-2">
+            Se sirve {seasonText(p.seasonal)}. Si la pones ahora, no empieza a venderse {vuelveText(p.seasonal, g.cal.q)}.
+          </p>
+        )}
       </div>
       <PressButton
         data-tuto={`carta-${p.id}`}

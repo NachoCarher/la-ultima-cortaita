@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ACHIEVEMENT_MAP } from '../../content/achievements';
 import { BARRIOS } from '../../content/barrios';
 import { CAMPAIGN_MAP } from '../../content/brunchify';
@@ -11,6 +11,7 @@ import type { GameEvent } from '../../engine/types';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGameEvent } from '../../store/useGame';
 import { burst, confetti, PALETTES, shake, stamp } from '../kit/fx';
+import { tiradaActual, useTirada } from '../panels/tirada';
 
 interface Toast {
   id: number;
@@ -21,6 +22,11 @@ interface Toast {
 }
 
 let seq = 0;
+
+/** Cuánto dura un aviso en pantalla (se puede cerrar antes). */
+export const TOAST_MS = 30_000;
+/** Cuántos se ven a la vez; los demás esperan su turno sin caducar. */
+const VISIBLES = 3;
 
 function toToast(e: GameEvent): Omit<Toast, 'id'> | null {
   switch (e.type) {
@@ -90,19 +96,65 @@ const TONE: Record<Toast['tone'], string> = {
 
 export function Toasts() {
   const [items, setItems] = useState<Toast[]>([]);
-  useGameEvent((e) => {
+  // mientras se tira (grifo abierto, vaso deslizando o el resultado en pantalla) los avisos esperan en cola
+  const tirando = useTirada().fase !== 'quieto';
+  const cola = useRef<GameEvent[]>([]);
+  const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
+
+  const close = (id: number) => {
+    clearTimeout(timers.current.get(id));
+    timers.current.delete(id);
+    setItems((xs) => xs.filter((x) => x.id !== id));
+  };
+  const closeAll = () => {
+    timers.current.forEach((t) => clearTimeout(t));
+    timers.current.clear();
+    setItems([]);
+  };
+
+  const show = (e: GameEvent) => {
     juice(e);
     const t = toToast(e);
     if (!t) return;
     const id = ++seq;
-    setItems((xs) => [...xs.slice(-2), { ...t, id }]);
+    setItems((xs) => [...xs, { ...t, id }]);
     if (e.type === 'liberated') burst(window.innerWidth - 160, window.innerHeight - 120, { count: 24, colors: PALETTES.oro, up: 230, spread: 200 });
-    setTimeout(() => close(id), e.type === 'liberated' ? 7000 : e.type === 'evento' ? 6500 : 4200);
+  };
+
+  // el manejador se apunta una vez: lee la tirada en el momento, no la del primer render
+  useGameEvent((e) => {
+    if (tiradaActual().fase !== 'quieto') cola.current.push(e);
+    else show(e);
   });
-  const close = (id: number) => setItems((xs) => xs.filter((x) => x.id !== id));
+
+  // al acabar la tirada sale lo que estaba esperando
+  useEffect(() => {
+    if (tirando || !cola.current.length) return;
+    const pend = cola.current;
+    cola.current = [];
+    pend.forEach(show);
+  });
+
+  // el reloj de cada aviso empieza cuando se ve, no cuando llega
+  const visibles = items.slice(0, VISIBLES);
+  useEffect(() => {
+    for (const t of visibles) if (!timers.current.has(t.id)) timers.current.set(t.id, setTimeout(() => close(t.id), TOAST_MS));
+  });
+  useEffect(() => () => timers.current.forEach((t) => clearTimeout(t)), []);
+
+  const esperan = items.length - visibles.length;
   return (
     <div className="pointer-events-none fixed bottom-[136px] right-3 z-50 flex w-[300px] max-w-[calc(100vw-24px)] flex-col gap-2 md:bottom-16">
-      {items.map((t) => (
+      {items.length > 1 && (
+        <button
+          type="button"
+          onClick={closeAll}
+          className="pointer-events-auto self-end rounded-[4px] border border-line-2 bg-surface px-2 py-1 text-[11px] text-ink-2 shadow-lg shadow-black/40 transition-colors hover:bg-surface-3 hover:text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
+        >
+          Cerrar todos{esperan > 0 ? ` (${esperan} más esperando)` : ''}
+        </button>
+      )}
+      {visibles.map((t) => (
         <div key={t.id} className={`card animate-rise pointer-events-auto relative flex items-start gap-2.5 border px-3 py-2.5 shadow-2xl shadow-black/50 ${TONE[t.tone]}`}>
           <div className="rounded-[4px] border border-line bg-surface-2 p-0.5">
             <PixelSprite name={t.sprite} size={32} />

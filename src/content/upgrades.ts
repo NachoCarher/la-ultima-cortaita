@@ -24,9 +24,9 @@ export const UPGRADES: UpgradeDef[] = [
   { id: 'grifos', name: 'Grifos de Cruzcarpo', category: 'barra', sprite: 'grifo', station: 'barra', perLevel: 6, base: 10, growth: 1.14,
     blurb: 'Un grifo más, una cola menos (capacidad de barra). La espuma no se tira sola.' },
   { id: 'cafetera', name: 'Cafetera profesional', category: 'barra', sprite: 'cafetera', station: 'barra', perLevel: 5, base: 45, growth: 1.15,
-    blurb: 'Dos brazos, presión de submarino y un ruido que despierta a San Bernardo entero.' },
+    blurb: 'Sube la capacidad de toda la barra: todas las bebidas, no solo el café. Dos brazos, presión de submarino y un ruido que despierta a San Bernardo entero.' },
   { id: 'camara', name: 'Cámara de botellines', category: 'barra', sprite: 'camara', station: 'barra', perLevel: 45, base: 6_000, growth: 1.16,
-    blurb: 'Tercios a temperatura de “se me congela la mano”.' },
+    blurb: 'Sube la capacidad de toda la barra, no solo los botellines. Tercios a temperatura de “se me congela la mano”.' },
   { id: 'serpentin', name: 'Serpentín nuevo', category: 'barra', sprite: 'serpentin', mult: { target: 'barra', factor: 1.4 }, base: 150_000, growth: 12, maxLevel: 30,
     blurb: 'Enfría la cortaita desde el barril. Multiplica lo que despacha la barra.' },
 
