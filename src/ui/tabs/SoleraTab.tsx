@@ -31,15 +31,15 @@ export function SoleraTab() {
   const cuando = cuandoCompensa(s);
   const consejo =
     compensa === 'liberado' ? (
-      <>¡Barrio liberado! Traspasa cuando quieras: ahora te multiplica los ingresos {ahora} para siempre y abres en {BARRIOS[nb].name}. Cuanto más ganes antes aquí, más Solera te llevas.</>
+      <>¡Barrio liberado, olé! Traspasa cuando quieras: ahora te multiplica lo que ganas {ahora} para siempre y abres en {BARRIOS[nb].name}. Sin prisa: cuanto más ganes aquí antes, más Solera te llevas.</>
     ) : compensa ? (
       <>
-        Ahora sí, niño: {compensa === 'atasco' ? 'llevas un rato sin poder comprar nada y' : 'esta apertura ya ha criado mucha Solera y'} traspasar te multiplica los ingresos {ahora} para siempre. El bar nuevo arranca más rápido y recuperas lo de aquí en un rato.
+        Ahora sí, niño: {compensa === 'atasco' ? 'llevas un rato sin poder comprar nada, así que' : 'aquí ya has criado mucha Solera:'} traspasar te multiplica lo que ganas {ahora} para siempre. El bar nuevo arranca más rápido y recuperas lo de aquí enseguida.
       </>
     ) : (
       <>
-        Aún no te compensa.{gain >= 1 && <> Traspasar ahora daría {ahora}: poco, porque la Solera sale de la raíz cúbica de lo ganado, y traspasar pronto y muchas veces da poco.</>} Aguanta: cuando hayas ganado{' '}
-        <span className="num text-ink">{money(cuando.ganado)}</span> en esta apertura (te faltan <span className="num text-ink">{money(cuando.falta)}</span>), traspasar dará{' '}
+        Aún no merece la pena.{gain >= 1 && <> Traspasar ahora solo daría {ahora}: con poco ganado se cría poquita Solera, y por ganar el doble no te llevas el doble.</>} Aguanta: cuando lleves{' '}
+        <span className="num text-ink">{money(cuando.ganado)}</span> ganados desde el último traspaso (te faltan <span className="num text-ink">{money(cuando.falta)}</span>), traspasar dará{' '}
         <span className="num text-olive">{mult(cuando.mult)}</span>. Si te atascas una hora sin poder comprar nada, puede compensar antes.
       </>
     );

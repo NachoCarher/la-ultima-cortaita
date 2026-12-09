@@ -36,14 +36,14 @@ export const CHARLAS: Charla[] = [
       {
         goal: 'Tu Encargado ya trabaja',
         say: () =>
-          `¡Ya tienes Encargado! Compra por ti cada ${ENCARGADO_CADA} segundos, mires o no, y también con la pestaña cerrada. Empieza por lo que antes se amortiza y, si lo mejor aún no llega, espera a juntarlo. En los eventos, si no has elegido a las ${clockAt(ENCARGADO_ELIGE)}, coge la opción segura. Y si le dejas la Cocina, cambia él el aceite de la freidora.`,
+          `Ya tienes Encargado, niño. Compra por ti cada ${ENCARGADO_CADA} segundos, estés mirando o no, y hasta con el juego cerrado. Primero lo que antes se paga solo y, si lo bueno aún es caro, espera a juntar. En los eventos, si a las ${clockAt(ENCARGADO_ELIGE)} no has decidido, elige él lo seguro. Y si le dejas la Cocina, te cambia el aceite de la freidora.`,
         target: '[data-up="encargado"]',
         tab: 'equipo',
       },
       {
         goal: 'Dale sus órdenes',
         say: () =>
-          'Aquí le dices qué puede tocar: marca o desmarca cada sección. Lo que no marques no lo compra. Con «Marcar todo» se lo dejas todo de una vez; si ya está todo marcado, el botón dice «Desmarcar todo».',
+          'Aquí le das las órdenes: marca lo que puede comprar, que lo que no marques no lo toca. Con «Marcar todo» le das carta blanca; si ya está todo marcado, el botón dice «Desmarcar todo».',
         target: '[data-tuto="ordenes"]',
         tab: 'equipo',
       },
@@ -58,8 +58,8 @@ export const CHARLAS: Charla[] = [
         say: (s) => {
           const x = mult(multTraspaso(s));
           return traspasoCompensa(s) === 'liberado'
-            ? `¡Barrio liberado! Ya puedes traspasar y abrir en el siguiente: la Solera que críes (${x} a los ingresos, para siempre) se va contigo. Si aguantas un poco más aquí, críes más.`
-            : `Ahora sí, niño: traspasar te multiplica los ingresos ${x} para siempre. El bar nuevo arranca más rápido y recuperas lo de aquí en un rato. Antes no te compensaba: la Solera es la raíz cúbica de lo ganado, y traspasar pronto da poco.`;
+            ? `¡Barrio liberado, olé! Ya puedes traspasar y abrir en el siguiente, y la Solera que críes (${x} a lo que ganas, para siempre) se viene contigo. Sin prisa: cuanto más ganes aquí antes, más te llevas.`
+            : `Ahora sí, niño: traspasar te multiplica lo que ganas ${x} para siempre. El bar nuevo arranca más rápido y recuperas lo de aquí enseguida. Antes no merecía la pena: con poco ganado se cría poquita Solera.`;
         },
         target: '[data-tuto="traspaso"]',
         tab: 'solera',

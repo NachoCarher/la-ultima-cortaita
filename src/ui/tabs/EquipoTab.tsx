@@ -48,7 +48,7 @@ export function EquipoTab() {
             {enc ? (
               <>
                 <div className="mb-2 flex items-start justify-between gap-2">
-                  <p className="text-[11.5px] text-ink-3">Marca qué secciones puede comprar; lo que no marques no lo toca. Va comprando cada poco, primero lo que antes se amortiza; si lo mejor aún no llega, espera.</p>
+                  <p className="text-[11.5px] text-ink-3">Marca qué secciones puede comprar; lo que no marques no lo toca. Compra cada poco: primero lo que antes se paga solo y, si lo bueno aún es caro, espera a juntar.</p>
                   <button
                     type="button"
                     onClick={() => g.setAutobuyTodas(!todas)}
