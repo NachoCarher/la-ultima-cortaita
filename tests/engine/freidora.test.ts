@@ -3,7 +3,9 @@ import { CANTE } from '../../src/content/upgrades';
 import { changeAceite } from '../../src/engine/actions';
 import { calendar, JORNADA } from '../../src/engine/calendar';
 import { computeFlows } from '../../src/engine/economy';
-import { ACEITE_LIFE, ACEITE_TRAMOS, aceiteTick, aceiteWear, FRIED_SHARE_REF, MAX_WEAR } from '../../src/engine/freidora';
+import { CRIADERA_MAP } from '../../src/content/criaderas';
+import { pct } from '../../src/engine/format';
+import { ACEITE_AUTO, ACEITE_LIFE, ACEITE_TRAMOS, aceiteChangeCost, aceiteTick, aceiteWear, FRIED_SHARE_REF, MAX_WEAR } from '../../src/engine/freidora';
 import { collectMods } from '../../src/engine/mods';
 import { simulateOffline } from '../../src/engine/offline';
 import { serialize } from '../../src/engine/save';
@@ -53,29 +55,74 @@ describe('freidora en la Cocina', () => {
     expect(aceiteWear(flowsWith(10, 0))).toBeCloseTo(MAX_WEAR / ACEITE_LIFE);
   });
 
-  it('a mano no se cambia solo; con el Encargado en Cocina o el aceite a granel, sí', () => {
+  it('a mano no se cambia solo; con el Encargado en Cocina, sí, mientras haya caja (#41)', () => {
     const f = flowsWith(2, 8);
     const s = conFreidora();
     s.cash = 1e6;
     s.twist.aceite = 0.2;
-    aceiteTick(s, 1, f);
+    aceiteTick(s, 1, f, modsAt(s));
     expect(s.twist.aceite).toBeLessThan(0.2);
 
     s.upgrades.encargado = 1;
     s.settings.autobuy.cocina = false;
-    aceiteTick(s, 1, f);
+    aceiteTick(s, 1, f, modsAt(s));
     expect(s.twist.aceite).toBeLessThan(0.2);
 
     s.settings.autobuy.cocina = true;
-    aceiteTick(s, 1, f);
-    expect(s.twist.aceite).toBe(1);
+    s.cash = 0;
+    aceiteTick(s, 1, f, modsAt(s));
+    expect(s.twist.aceite).toBeLessThan(0.2);
 
+    s.cash = 1e6;
+    aceiteTick(s, 1, f, modsAt(s));
+    expect(s.twist.aceite).toBe(1);
+    expect(s.cash).toBeCloseTo(1e6 - aceiteChangeCost(f, modsAt(s)));
+
+    // el aceite a granel ya no lo cambia solo: abarata el cambio
     const g = conFreidora();
     g.cash = 1e6;
     g.twist.aceite = 0.2;
     g.criaderas.aceiteGranel = 1;
-    aceiteTick(g, 1, f);
-    expect(g.twist.aceite).toBe(1);
+    aceiteTick(g, 1, f, modsAt(g));
+    expect(g.twist.aceite).toBeLessThan(0.2);
+  });
+
+  it('el aceite a granel abarata el cambio de aceite lo que dice su texto (#41)', () => {
+    const f = flowsWith(2, 8);
+    const s = conFreidora();
+    const sin = aceiteChangeCost(f, modsAt(s));
+    s.criaderas.aceiteGranel = 1;
+    const per = CRIADERA_MAP.aceiteGranel.per;
+    expect(per).toBeGreaterThanOrEqual(0.3);
+    expect(per).toBeLessThanOrEqual(0.4);
+    expect(aceiteChangeCost(f, modsAt(s))).toBeCloseTo(sin * (1 - per));
+    expect(CRIADERA_MAP.aceiteGranel.blurb).toContain(pct(per));
+    s.cash = 1e6;
+    s.twist.aceite = 0.5;
+    changeAceite(s, f, modsAt(s));
+    expect(s.cash).toBeCloseTo(1e6 - sin * (1 - per));
+  });
+
+  it('sin conexión, el Encargado con la Cocina sigue cambiando el aceite y lo paga (#41)', () => {
+    const s = conFreidora(0);
+    s.upgrades.encargado = 1;
+    s.settings.autobuy.cocina = true;
+    s.cash = 1e9;
+    s.products.croquetas.unlocked = true;
+    s.twist.aceite = 0.35;
+    simulateOffline(s, 6 * 3600);
+    // cada cambio pasa por changeAceite, que lo cobra (ver el test de arriba)
+    expect(s.stats.aceiteChanges).toBeGreaterThan(0);
+    expect(s.twist.aceite).toBeGreaterThan(ACEITE_AUTO - 0.05);
+    // sin la Cocina marcada, nadie lo cambia
+    const n = conFreidora(0);
+    n.upgrades.encargado = 1;
+    n.settings.autobuy.cocina = false;
+    n.cash = 1e9;
+    n.products.croquetas.unlocked = true;
+    n.twist.aceite = 0.35;
+    simulateOffline(n, 6 * 3600);
+    expect(n.stats.aceiteChanges).toBe(0);
   });
 
   it('sin conexión el aceite no baja de «sucio» (y si ya estaba quemado, no mejora)', () => {
@@ -98,7 +145,7 @@ describe('freidora en la Cocina', () => {
     fuera.cash = 1e9;
     for (let i = 0; i < 12; i++) {
       fuera.twist.aceite = 0.5;
-      changeAceite(fuera, f);
+      changeAceite(fuera, f, modsAt(fuera));
     }
     expect(fuera.stats.aceiteChanges).toBe(12);
     expect(fuera.stats.aceiteChangesTriana).toBe(0);
@@ -110,7 +157,7 @@ describe('freidora en la Cocina', () => {
     triana.cash = 1e9;
     for (let i = 0; i < 10; i++) {
       triana.twist.aceite = 0.5;
-      changeAceite(triana, f);
+      changeAceite(triana, f, modsAt(triana));
     }
     checkUnlocks(triana, flowsAt(triana), at(0.1), ev);
     expect(triana.parroquianos.trianero).toBeDefined();

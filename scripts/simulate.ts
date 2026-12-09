@@ -82,7 +82,7 @@ function botCheck() {
     if ((s.upgrades[id] ?? 0) === 0 && upgradeCost(s, id, 1) <= s.cash * 0.6) buyUpgrade(s, id, 1, ev);
   }
   // Giros
-  if (s.twist.aceite < 0.5) changeAceite(s, flows);
+  if (s.twist.aceite < 0.5) changeAceite(s, flows, mods);
   elegirSegura(s, cal, 'tu');
   if (twistLevel(s, 'huerto')) CROPS.forEach((_, i) => (cropProgress(s, i) >= 1 ? harvest(s, i, ev) : plant(s, i)));
   if (twistLevel(s, 'guiris')) {

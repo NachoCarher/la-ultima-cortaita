@@ -25,6 +25,8 @@ export interface Mods {
   rival: number;
   /** penalización a la reputación por clientes perdidos (multiplicador) */
   lostPenalty: number;
+  /** lo que cuesta cambiar el aceite de la freidora (multiplicador) */
+  aceite: number;
   pourBonus: number;
   elasticity: number; // >0 si se pueden tocar precios
   available: Partial<Record<ProductId, boolean>>; // forzar disponibilidad (paella)
@@ -46,6 +48,7 @@ export function baseMods(): Mods {
     repSpeed: 1,
     rival: 1,
     lostPenalty: 1,
+    aceite: 1,
     pourBonus: 1,
     elasticity: 0,
     available: {},
@@ -144,6 +147,7 @@ export function collectMods(s: GameState, cal: Calendar): Mods {
   allStations(m, 1 + crPer('manoSanto') * crl(s, 'manoSanto'));
   m.repBonus += crPer('fama') * crl(s, 'fama');
   m.pourBonus *= 1 + crPer('pulso') * crl(s, 'pulso');
+  m.aceite *= Math.max(0, 1 - crPer('aceiteGranel') * crl(s, 'aceiteGranel'));
 
   // ── Solera criada: cada punto multiplica (compuesto) ──
   m.income *= soleraMult(s.soleraTotal);

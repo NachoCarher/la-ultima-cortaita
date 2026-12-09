@@ -64,7 +64,7 @@ export function tick(s: GameState, dt: number): TickResult {
   cierreTick(s, events);
 
   // ── Giros, rival y cortaita automática ──
-  aceiteTick(s, dt, flows);
+  aceiteTick(s, dt, flows, mods);
   eventoTick(s, cal, events);
   guionTick(s, events);
   twistTick(s, dt, flows, events);

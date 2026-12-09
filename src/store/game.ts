@@ -220,7 +220,7 @@ class GameStore {
   }
 
   changeAceite() {
-    const ok = A.changeAceite(this.state, this.flows);
+    const ok = A.changeAceite(this.state, this.flows, this.mods);
     if (ok) this.commit();
     return ok;
   }

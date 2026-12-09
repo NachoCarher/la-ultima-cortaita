@@ -62,7 +62,7 @@ Proyecto personal, en español, para público sevillano y español. Se juega en 
 | Globo del parroquiano (fase 5) | La frase del momento: su variante del evento o del barrio si la tiene; si no, la de siempre. |
 | Repetición (fase 5) | No se repite ninguna de las 8 últimas frases de la barra. |
 | Quién habla (fase 5) | Si hay parroquianos en la barra, uno de cada tres bocadillos es suyo. |
-| Quién cambia el aceite (fase 6) | El Encargado, si lleva la Cocina, al bajar del 30 %; antes, a mano o con «Aceite a granel». |
+| Quién cambia el aceite (fase 6) | El Encargado, si lleva la Cocina, al bajar del 30 %; antes, a mano. Desde #41, «Aceite a granel» solo abarata el cambio. |
 | Desgaste del aceite (fase 6) | Por lo que se fríe: unos 40 minutos en Triana; quien fríe el doble lo gasta el doble de rápido. |
 | Cuadro flamenco (fase 6) | Cada artista da una cosa: cantaor, reputación; guitarrista, bebida; bailaora, clientes. Solo de noche y ocupan aforo. |
 | Curro (fase 6) | Sale con 10 cambios de aceite hechos en Triana. |
@@ -424,7 +424,7 @@ Cambio de motor. Requiere migración y rebalanceo.
 > Cambios sobre lo previsto:
 > - El aceite vive en [engine/freidora.ts](../src/engine/freidora.ts), fuera de los giros. Sus tramos (nuevo, aguanta, sucio, quemado) están en `ACEITE_TRAMOS`, y el panel lee de ahí sus textos.
 > - El desgaste va por la parte de fritos entre las tapas servidas. Con un 35 % (Triana con freidora) dura 40 minutos; con el 50 % de El Arenal, unos 28. Por mucho que se fría, nunca dura menos de 20. Con un número de fritos absoluto, en los barrios grandes se quemaría en segundos.
-> - Lo cambian solos el aceite a granel o el Encargado, si lleva la Cocina, al bajar del 30 %. También sin conexión.
+> - Lo cambia solo el Encargado, si lleva la Cocina, al bajar del 30 %. También sin conexión. (Hasta #41 también lo hacía el aceite a granel, que ahora abarata el cambio.)
 > - Sin conexión el aceite se gasta, pero no baja de «sucio» (el tramo que antes se llamaba «cansado»): con la freidora desde San Bernardo, quien cierra el juego sin Encargado no se encuentra el bar hundido. Si ya estaba quemado al irse, se queda así.
 > - El aviso de «toca cambiarlo» pasa de la pestaña Barrio a Mejoras, y solo sale si nadie lo cambia por ti.
 > - Curro sale con 10 cambios hechos en Triana (`stats.aceiteChangesTriana`). La migración v3 → v4 da por hechos en Triana los cambios de antes, porque solo se podía cambiar allí.
@@ -653,7 +653,7 @@ Las 14 issues abiertas (#15–#35) se agrupan en cinco bloques; #38 y #39, que l
 Una sola PR. Las dos issues nuevas son pequeñas y tocan sitios que #35 no toca, así que van primero y el ritmo se mide una vez al final, ya con #38.
 
 15. **#43** · Charla de Manolo al llegar por primera vez a Triana: hay parroquianos y logros que solo salen en ciertos barrios, y se ven en la Libreta. Reutiliza `charlaPendiente` de #33 (una vez por partida, nunca en el tutorial ni con la bienvenida del barrio). El ejemplo sale del `hint` de Curro, que es de Triana, sin texto nuevo con números. ☑ *Hecha: la charla «barrios» salta solo en Triana (`BARRIO_CHARLA`), con la Libreta ya a la vista, y señala la cabecera de Parroquianos (con la pista de Curro tal cual) y la de Logros (con «Toda la Madrugá abierto»). `Card` acepta `tuto` para marcar su cabecera.*
-16. **#41** · Verificar con tests que el Encargado cambia el aceite con la Cocina marcada (también sin conexión) y que sin ella nadie lo hace. Después, «Aceite a granel» pasa a ser **«Aceite reciclado»**: el cambio cuesta menos (cifra en `per`, entre el 30 y el 40 %, con el simulador), aplicado por `Mods`. Las partidas que ya tenían la criadera la conservan convertida en la nueva (mismo coste, 2 Solera), con `SAVE_VERSION` y migración explícita. El cambio automático queda solo para el Encargado, que se contrata antes que la Solera.
+16. **#41** · Verificar con tests que el Encargado cambia el aceite con la Cocina marcada (también sin conexión) y que sin ella nadie lo hace. Después, «Aceite a granel» deja de cambiar el aceite solo y pasa a **abaratar el cambio** (cifra en `per`, entre el 30 y el 40 %), aplicado por `Mods`. Se queda el nombre y el id (comprar a granel es comprar más barato), así que quien ya la tiene la conserva con el efecto nuevo, sin migración. El cambio automático queda solo para el Encargado, que se contrata antes que la Solera. ☑ *Hecha: tests de que el Encargado con la Cocina lo cambia al bajar del 30 % y lo paga, que sin caja o sin la Cocina nadie lo hace, y que sin conexión sigue cambiándolo. «Aceite a granel» abarata el cambio un 40 % (`mods.aceite`, que usa `aceiteChangeCost`); se elige el tope del rango porque el cambio es unos 20 s de ingresos cada ~40 min y el ahorro apenas mueve el ritmo.*
 17. **#38** · Premio a las 5 estrellas: +15 % de ingresos con histéresis (se gana con ≥ 4,9 y se pierde con < 4,8), avisos y nota en el KPI; el Párroco pasa a «Bendición» (la reputación baja a mitad de velocidad). **Antes que #35**: es el premio por el que merece la pena cuidar la reputación, y así el ritmo de #35 se mide ya con él. Como la reputación vuelve a 3 al traspasar, la marca se apaga en `resetRun`. Ritmo medido en la PR.
 
 ### Bloque F · Fama (#35), al final
