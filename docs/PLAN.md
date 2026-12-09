@@ -653,7 +653,7 @@ Las 14 issues abiertas (#15–#35) se agrupan en cinco bloques. El orden sale de
 - **#18**: la partida empieza con **0 €** (`START_CASH = 0`) y **nadie paga hasta tirar la primera cortaita**: hasta entonces los clientes entran y esperan, pero la caja no se mueve. Hay que mirar en qué afecta a la reputación de esos primeros segundos (que no cuenten como perdidos) y ajustar los `alcanza` del tutorial.
 - **#15**: la revelación ligada al tutorial vale **solo para partidas nuevas**. Las que ya existen, también las que van a mitad del tutorial, siguen con las reglas de `RULES` en `reveal.ts`. Hace falta una marca en el estado (por ejemplo `tutorial.v2`) que `createInitialState` pone y `migrate` deja apagada en las viejas.
 - **#17**: **evento nuevo**, escrito para el tutorial, fuera del calendario. Borrador abajo.
-- **#26**: la cuota fija al 100 % **se mantiene también en las temporadas** de «Brunchify contraataca»: un barrio cerrado al 100 % no vuelve a bajar en esa temporada. Ojo: hay que decidir en la PR si la marca se borra al empezar una temporada nueva (el barrio vuelve a estar en juego) o si dura para siempre. Por defecto, se borra con la temporada, como `liberated`.
+- **#26**: la cuota fija al 100 % **se mantiene también en las temporadas** de «Brunchify contraataca»: un barrio cerrado al 100 % no vuelve a bajar en esa temporada. Al empezar una temporada nueva la marca **se borra**, como `liberated`: el barrio vuelve a estar en juego.
 
 #### Borrador del evento del tutorial (#17)
 
@@ -685,7 +685,7 @@ Sale una vez por partida, como último paso del tutorial, y dura hasta el final 
 }
 ```
 
-Er Manolo lo presenta: «Esto es un evento, niño. Cada uno trae su apaño: elige una opción y mira lo que hace antes de tocar. En Semana Santa, Feria y Navidad vendrán más». Hace falta un sprite nuevo (`tele`, 16×16) y su test.
+Er Manolo lo presenta: «Esto es un evento, niño. Cada uno trae su apaño: elige una opción y mira lo que hace antes de tocar. En Semana Santa, Feria y Navidad vendrán más». Usa el sprite `tele` que ya existe (el de la «Tele con el fúrbol»).
 
 ## Cómo se trabaja cada fase
 
