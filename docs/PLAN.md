@@ -619,7 +619,7 @@ Las 14 issues abiertas (#15–#35) se agrupan en cinco bloques. El orden sale de
 ### Bloque A · Arreglos rápidos (sin estado ni balance)
 
 1. **#24** · La cafetera y el resto del equipo dicen a qué etapa afectan. Solo textos; mejor si se generan desde `station`. ☑ *Hecha: la línea de efecto de cada mejora dice su etapa (se genera desde `station`/`mult.target` en UpgradeRow); la cafetera y la cámara lo dicen también en su texto.*
-2. **#27** · Aviso de temporada antes de comprar. `seasonText` ya existe; solo se cambia la tarjeta de la Carta. Va antes que #23, que lo reutiliza.
+2. **#27** · Aviso de temporada antes de comprar. `seasonText` ya existe; solo se cambia la tarjeta de la Carta. Va antes que #23, que lo reutiliza. ☑ *Hecha: la tarjeta sin comprar avisa en dorado de cuándo se sirve y en cuántas jornadas empieza a venderse; ya en la carta, se sigue viendo en pequeño.*
 3. **#20** · Toasts de 30 s y en cola mientras se tira. **Va antes que todo lo que añade avisos** (#17, #22, #26, #33, #35) y que el tutorial nuevo (#15), cuyos anuncios de sección salen como toasts.
 4. **#29** · «Avisar de un fallo o dar ideas» en Ajustes y en «Más». Aislado; se puede hacer en cualquier momento.
 

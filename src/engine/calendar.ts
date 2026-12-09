@@ -113,6 +113,18 @@ export const fechaCorta = (c: Calendar) => `${c.q % 2 === 0 ? '1ª' : '2ª'} ${M
 /** Eventos con fecha (sin invierno ni verano, que duran meses): los que merecen chip. */
 export const datedEvents = (c: Calendar) => c.events.filter((e) => e !== 'invierno' && e !== 'verano');
 
+/** Quincenas (jornadas) que faltan para que empiece la temporada: 0 si ya se sirve. */
+export function quincenasHasta(qs: number[], q: number): number {
+  for (let i = 0; i < 24; i++) if (qs.includes((q + i) % 24)) return i;
+  return Infinity;
+}
+
+/** "dentro de 5 jornadas", para avisar de cuándo vuelve un producto de temporada. */
+export function vuelveText(qs: number[], q: number) {
+  const n = quincenasHasta(qs, q);
+  return n <= 1 ? 'en la próxima jornada' : `dentro de ${n} jornadas`;
+}
+
 /** "solo de mayo a junio": meses que cubren las quincenas de temporada. */
 export function seasonText(qs: number[]) {
   const from = MESES[Math.floor(Math.min(...qs) / 2)];
