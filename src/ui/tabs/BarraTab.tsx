@@ -1,12 +1,13 @@
 import { useRef } from 'react';
 import { BARRIOS } from '../../content/barrios';
-import { PRODUCTS } from '../../content/products';
+import { PRODUCT_MAP, PRODUCTS } from '../../content/products';
 import { recipeBuyCount, recipeCost, unlockCost, previewDelta } from '../../engine/actions';
 import { seasonText, vuelveText } from '../../engine/calendar';
-import { MILESTONE_MULT, MILESTONES } from '../../content/upgrades';
+import { FAMA, MILESTONE_MULT, MILESTONES } from '../../content/upgrades';
+import { cartaDelBarrio, cartaRep, especialidadRep, esperaEspecialidad, puedeSerEspecialidad, variedadRep } from '../../engine/carta';
 import { milestonesAt, nextMilestone, recipeDemand, recipeMult } from '../../engine/costs';
 import { isAvailable, isOffered, unitPrice } from '../../engine/economy';
-import { fmt, money, mult, rate } from '../../engine/format';
+import { dec, duration, fmt, money, mult, rate } from '../../engine/format';
 import { deTemporada } from '../../engine/eventos';
 import { pricingEnabled } from '../../engine/mods';
 import { hasFeature } from '../../engine/reveal';
@@ -73,6 +74,7 @@ export function BarraTab({ showBottleneck }: { showBottleneck: boolean }) {
         <p className="mb-2 px-1 text-[11.5px] leading-snug text-ink-3">
           Mejorar una receta sube el precio y lo que se pide, pero también lo que cuesta el género. En los niveles {MILESTONES.slice(0, 3).join(', ')}… precio y coste saltan {mult(MILESTONE_MULT)}.
         </p>
+        <FamaDeLaCarta />
         <div className="@container">
           <div className="grid grid-cols-1 gap-2 @2xl:grid-cols-2 @6xl:grid-cols-3">
             {unlocked.map((p) => (
@@ -102,6 +104,59 @@ export function BarraTab({ showBottleneck }: { showBottleneck: boolean }) {
         </div>
       </Card>
     </div>
+  );
+}
+
+/** Lo que la Carta aporta a la reputación: la especialidad de la casa y la variedad. */
+function FamaDeLaCarta() {
+  const g = useGame();
+  const s = g.state;
+  const esp = s.especialidad.id ? PRODUCT_MAP[s.especialidad.id] : null;
+  const { puestos, total } = cartaDelBarrio(s);
+  const espera = esperaEspecialidad(s);
+  const nivel = esp ? Math.min(FAMA.especialidadNiveles, s.products[esp.id].recipe) : 0;
+  return (
+    <div data-tuto="carta-fama" className="mb-2 rounded-[6px] border border-line bg-bg-2/60 px-2.5 py-2 text-[11.5px] leading-snug text-ink-3">
+      <div className="flex items-center gap-1.5">
+        <PixelSprite name="star" size={16} />
+        <span className="font-semibold text-ink-2">La Carta también da fama</span>
+        <span className="num ml-auto whitespace-nowrap text-olive">+{dec(cartaRep(s))} ★</span>
+      </div>
+      {esp ? (
+        <p className="mt-1">
+          Especialidad: <span className="text-ink-2">{esp.name}</span>, +{dec(especialidadRep(s))} ★ (receta {nivel} de {FAMA.especialidadNiveles}).{' '}
+          {espera > 0 ? `Podrás cambiarla dentro de ${duration(espera)}.` : 'Puedes cambiarla con el «☆ Especialidad» de otro producto.'}
+        </p>
+      ) : (
+        <p className="mt-1">
+          Elige tu especialidad con el botón «☆ Especialidad» de un producto: cada nivel de su receta suma +{dec(FAMA.especialidad)} de reputación, hasta +{dec(FAMA.especialidad * FAMA.especialidadNiveles)}. Si luego la cambias, hay que esperar una jornada para volver a cambiarla.
+        </p>
+      )}
+      <p className="mt-0.5">
+        Variedad: {puestos} de {total} productos del barrio en carta, +{dec(variedadRep(s))} ★ (hasta +{dec(FAMA.variedad)}).
+      </p>
+    </div>
+  );
+}
+
+/** La ★ de cada producto: hacerlo especialidad de la casa. */
+function BotonEspecialidad({ id }: { id: ProductDef['id'] }) {
+  const g = useGame();
+  const s = g.state;
+  if (s.especialidad.id === id) return <Badge tone="gold">★ Especialidad</Badge>;
+  const espera = esperaEspecialidad(s);
+  const puede = puedeSerEspecialidad(s, id);
+  return (
+    <button
+      type="button"
+      data-tuto={`esp-${id}`}
+      disabled={!puede}
+      onClick={() => g.elegirEspecialidad(id)}
+      title={puede ? 'Hacerla especialidad de la casa' : `Podrás cambiar de especialidad dentro de ${duration(espera)}`}
+      className="pixel shrink-0 whitespace-nowrap rounded-[4px] border border-line px-1.5 py-0.5 text-[9px] text-ink-3 transition-colors hover:border-gold-2 hover:text-gold disabled:opacity-40 disabled:hover:border-line disabled:hover:text-ink-3"
+    >
+      ☆ Especialidad
+    </button>
   );
 }
 
@@ -141,6 +196,7 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
             <span className="text-[13px] font-semibold leading-tight text-ink">{p.name}</span>
             {!special && lvl > 0 && <span className="pixel shrink-0 whitespace-nowrap text-[9px] text-gold-2">Nv {lvl}</span>}
+            {!special && <BotonEspecialidad id={p.id} />}
             {special && <Badge tone="bad">Guiris</Badge>}
             {!available && <Badge>Fuera de temporada</Badge>}
             {available && deTemporada(g.cal, p.id) && <Badge tone="gold">De temporada</Badge>}

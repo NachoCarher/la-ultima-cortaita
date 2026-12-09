@@ -44,6 +44,7 @@ function resetRun(s: GameState, barrio: number) {
   s.persiana = null;
   s.service = 1;
   s.twist = freshTwist(s.twist.bando);
+  s.especialidad = { id: null, cambio: null }; // bar nuevo, carta nueva: se elige otra
   s.eventos = {}; // bar nuevo: lo que hace en el evento se elige otra vez
   s.pour.streak = 0;
   s.pour.buffUntil = 0;

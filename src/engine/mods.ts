@@ -3,6 +3,7 @@ import { UPGRADES } from '../content/upgrades';
 import { FRANJAS, has, type Calendar } from './calendar';
 import { eventoMods } from './eventos';
 import { BENDICION, CINCO_ESTRELLAS } from './economy';
+import { cartaRep } from './carta';
 import { aceiteMods } from './freidora';
 import { soleraMult } from './solera';
 import { twistMods } from './twists';
@@ -238,4 +239,6 @@ export function famaMods(s: GameState, franja: Franja, m: Mods) {
     m.perdon += (u.fama.perdon ?? 0) * lvl;
   }
   m.perdon = Math.min(1, m.perdon);
+  // la Carta: especialidad y variedad
+  m.repBonus += cartaRep(s);
 }

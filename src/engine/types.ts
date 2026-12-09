@@ -276,6 +276,8 @@ export interface GameState {
   soleraTotal: number;
   /** runTime de la última compra (mejora, receta o producto): para avisar cuando el bar se atasca */
   ultimaCompra: number;
+  /** Especialidad de la casa (Carta → Fama): el producto que eligió el jugador y cuándo la cambió (s.time), para la espera */
+  especialidad: { id: ProductId | null; cambio: number | null };
   /** partidas de antes de la fase 8: cuánta Solera había y en cuánta se ha convertido (Er Manolo lo cuenta una vez) */
   soleraConvertida: { antes: number; despues: number } | null;
   criaderas: Record<string, number>;
@@ -328,6 +330,7 @@ export type GameEvent =
   | { type: 'harvest'; crop: number }
   | { type: 'traspaso'; solera: number }
   | { type: 'ending' }
+  | { type: 'especialidad'; id: ProductId }
   | { type: 'autobuy'; id: string }
   | { type: 'feature'; id: string }
   | { type: 'evento'; id: DecisionEvent; fase: 'entrada' | 'salida' }
