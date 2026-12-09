@@ -38,7 +38,9 @@ export const FEATURES = Object.keys(RULES) as Feature[];
  * Pasos del tutorial por partes, en orden (los mismos `id` que STEPS en ui/tutorial/steps.ts; un test lo comprueba).
  * En partidas nuevas, mientras dura el tutorial, cada sección sale cuando Er Manolo llega a su paso y no antes.
  */
-export const TUTO_PASOS = ['tirar', 'pasar', 'libro', 'objetivo', 'receta', 'fogones', 'cuello', 'sala', 'calendario', 'cuota', 'evento'] as const;
+export const TUTO_PASOS = ['tirar', 'pasar', 'libro', 'objetivo', 'receta', 'fogones', 'tosta', 'cuello', 'calendario', 'cuota', 'evento'] as const;
+/** El paso que se guarda cuando ya están todos hechos y solo falta el «¡Vamos!». */
+export const TUTO_FIN = 'fin';
 export type TutoPaso = (typeof TUTO_PASOS)[number];
 
 /** La sección que presenta cada paso. Las demás esperan a que acabe el tutorial y siguen sus reglas. */
@@ -55,9 +57,23 @@ export function tutorialGuiado(s: GameState) {
   return s.tutorial.v2 && !s.tutorial.done;
 }
 
+/** Marca de una comanda de leer (o de la del cuello) ya cumplida: va en `tutorial.tips`, que no se borra al traspasar. */
+export const leidoId = (id: string) => `paso:${id}`;
+
+/** ¿Quedan comandas por hacer? (con todas hechas, solo falta el «¡Vamos!») */
+export function tutorialEnCurso(s: GameState) {
+  return !s.tutorial.done && s.tutorial.paso !== TUTO_FIN;
+}
+
 /** ¿Ha llegado el tutorial a este paso? */
 export function pasoAlcanzado(s: GameState, paso: TutoPaso) {
-  return s.tutorial.step >= TUTO_PASOS.indexOf(paso);
+  return pasoIndex(s.tutorial.paso) >= TUTO_PASOS.indexOf(paso);
+}
+
+/** Posición de un paso guardado ('fin', o cualquier id que ya no exista, cuenta como todos hechos). */
+export function pasoIndex(paso: string) {
+  const i = TUTO_PASOS.indexOf(paso as TutoPaso);
+  return i < 0 ? TUTO_PASOS.length : i;
 }
 
 function toca(s: GameState, f: Feature) {

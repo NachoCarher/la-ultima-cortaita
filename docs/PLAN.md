@@ -673,17 +673,18 @@ Una sola PR, antes de Fama. Sale de recorrer el tutorial entero con Playwright (
 
 **Decisiones:**
 
-18. **Bloqueo solo al principio.** El foco que bloquea queda solo para la primera cortaita y la primera deslizada. En las comandas de comprar no hay velo, tampoco mientras llega la caja. Mientras se junta el dinero, la comanda dice qué hace falta y una marca dorada late en el objetivo o en su pestaña. Cuando alcanza, la comanda dice «Ya te alcanza» con un botón **«Llévame»**, que cambia de pestaña y baja hasta la compra. Allí brilla con el bocadillo de Manolo. La pantalla nunca se mueve sola. Si se gasta la caja en otra cosa, vuelve a esperar sin parpadeos.
+18. **Bloqueo solo al principio.** El foco que bloquea queda solo para la primera cortaita y la primera deslizada. En las comandas de comprar no hay velo, tampoco mientras llega la caja. Mientras se junta el dinero, la comanda dice qué hace falta y una marca dorada late en el objetivo o en su pestaña. Cuando alcanza, la comanda dice «Ya te alcanza» con un botón **«Llévame»**, que cambia de pestaña y baja hasta la compra. Allí brilla con el bocadillo de Manolo. La pantalla nunca se mueve sola. Si se gasta la caja en otra cosa, vuelve a esperar sin parpadeos. ☑ *Hecha: cada paso tiene un `modo` (`bloquea`, `leer`, `compra`, `accion`, `espera`) y solo `tirar` y `pasar` bloquean (con test). Sin bloquear, `Foco` ya no pinta velo: solo el bocadillo, alineado con lo señalado y nunca fuera de pantalla, y el marco lo pone `data-spot`. Manolo habla a su lado si se ve al menos 48 px de él; si no, en la comanda con «Llévame» (`senalar`). En las de comprar sale cuando alcanza, y en las demás siempre que no se vea. El foco que bloquea se monta de nuevo en cada paso (`key`), así que siempre baja hasta el objetivo: se acabó el bloqueo sin salida.*
 19. **Pasos:** tirar → pasar → de libro → objetivo → receta ×2 → fogones → **Tostá** → **comprar lo que marca el Cuello de botella** → calendario → cuota del 10 % → derbi.
     - Fogones explica que marca +0 €/s porque aún no hay tapa, y la Tostá (40 €, sin tocar el precio: 1½–2 min tirando, y el beneficio pasa de 0,12 a 0,19 €/s) vuelve como paso.
     - El paso del cuello se cumple al comprar la mejora que marca el limitador. Lleva `tab` para que se señale desde cualquier pestaña.
     - Se quita el paso de la Sala, porque ya lo enseña el cuello.
-20. **Sin duplicados.** Mientras hay bocadillo, la comanda se pliega al objetivo. La bienvenida del barrio deja de explicar el grifo. Las tarjetas de sección no salen durante el tutorial.
-21. **Avisos en cola** durante todo el tutorial (no solo con el foco que bloquea). Salen juntos con el «¡Vamos!» final.
-22. **Pasos de leer:** el hueco no es pulsable; solo vale «Entendido».
-23. **Términos:** «raya dorada» solo para la del vaso (también en la bienvenida); la meta es «la marca del 51 %».
-24. **Partidas a mitad del tutorial:** el estado guarda el id del paso, no su número. Una migración traduce el número viejo y los pasos ya hechos se saltan solos.
-25. **Textos:** antes de programar se pasa un borrador de todos los textos de Manolo (paso, objetivo, lo que dice) para ajustarlos: cortos, claros y con gracia.
+    ☑ *Hecha: la Tostá vuelve como compra (`carta-tosta`) y el cuello pasa a ser una compra. `mejoraDelCuello` elige la mejora entre las que se ven y la comanda se cumple cuando `GameStore.buyUpgrade` compra algo que `ayudaAlCuello`. Tutorial completo, hasta el derbi: 3,4 min tirando cada 4 s y 6,4 min cada 8 s (antes, de 10 a 19 min).*
+20. **Sin duplicados.** Mientras hay bocadillo, la comanda se pliega al objetivo. La bienvenida del barrio deja de explicar el grifo. Las tarjetas de sección no salen durante el tutorial. ☑ *Hecha. Además, Mejoras se da por presentada al acabar, para que su tarjeta no se sume a los avisos del final.*
+21. **Avisos en cola** durante todo el tutorial (no solo con el foco que bloquea). Salen juntos con el «¡Vamos!» final. ☑ *Hecha: `tutorialEnCurso` (reveal.ts) los retiene hasta que se cumplen todas las comandas.*
+22. **Pasos de leer:** el hueco no es pulsable; solo vale «Entendido». ☑ *Hecha: `Foco` con `tapa` pone una capa transparente encima de lo señalado.*
+23. **Términos:** «raya dorada» solo para la del vaso (también en la bienvenida); la meta es «la marca del 51 %». ☑ *Hecha: la bienvenida y la ventana de la tirada dicen «raya dorada».*
+24. **Partidas a mitad del tutorial:** el estado guarda el id del paso, no su número. Una migración traduce el número viejo y los pasos ya hechos se saltan solos. ☑ *Hecha: `tutorial.paso` (o `'fin'`), `SAVE_VERSION` 7 y `pasoPorId` en la migración, con test.*
+25. **Textos:** antes de programar se pasa un borrador de todos los textos de Manolo (paso, objetivo, lo que dice) para ajustarlos: cortos, claros y con gracia. ☑ *Hecha: borrador aprobado el 9 de diciembre.*
 26. **Comprobaciones:**
     - Test de que ninguna comanda de comprar bloquea.
     - Recorrido con Playwright a 390×664 y en escritorio: el hueco siempre en pantalla y nada encima.

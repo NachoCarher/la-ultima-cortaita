@@ -34,7 +34,7 @@ function base(): GameState {
   const s = createInitialState(SEED);
   s.ui = [...FEATURES];
   s.uiSeen = [...FEATURES];
-  s.tutorial = { step: 99, done: true, tips: [...TABS.map((t) => t.id), ...CHARLAS.map((c) => charlaId(c.id))], v2: true };
+  s.tutorial = { paso: 'fin', done: true, tips: [...TABS.map((t) => t.id), ...CHARLAS.map((c) => charlaId(c.id))], v2: true };
   s.stats.pours = 1; // el bar ya abierto
   return s;
 }

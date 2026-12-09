@@ -5,9 +5,10 @@ import { JORNADA } from './calendar';
 import { SHARE_TO_WIN } from './economy';
 import { soleraDesdeAntigua } from './solera';
 import { POUR_TARGET } from './pour';
+import { TUTO_FIN, TUTO_PASOS } from './reveal';
 import type { GameState, ProductId, ProductState, TwistState } from './types';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 /** Con lo que abre cada bar tras un traspaso (la criadera «lata» lo multiplica). */
 export const START_CASH = 10;
 /** La partida nueva empieza a cero: lo primero que entra en caja es la primera cortaita. */
@@ -117,7 +118,7 @@ export function createInitialState(seed = Date.now() % 2147483647): GameState {
     seenBarrioIntro: -1,
     ui: [],
     uiSeen: [],
-    tutorial: { step: 0, done: false, tips: [], v2: true },
+    tutorial: { paso: TUTO_PASOS[0], done: false, tips: [], v2: true },
   };
 }
 
@@ -130,11 +131,12 @@ export function migrate(raw: unknown): GameState {
   aceiteDeTriana(raw as Record<string, unknown>);
   soleraNueva(raw as Record<string, unknown>);
   seccionesVistas(raw as Record<string, unknown>);
+  pasoPorId(raw as Record<string, unknown>);
   const hadTutorial = 'tutorial' in (raw as Record<string, unknown>);
   const merged = deepMerge(base, raw as Record<string, unknown>) as GameState;
   // Partidas de antes del tutorial: quien ya ha jugado un rato no lo necesita
   if (!hadTutorial && (merged.totalEarned > 100 || merged.barrio > 0 || merged.season > 0)) {
-    merged.tutorial = { step: 99, done: true, tips: [...merged.ui], v2: false };
+    merged.tutorial = { paso: TUTO_FIN, done: true, tips: [...merged.ui], v2: false };
   }
   // el tutorial por partes es solo para partidas nuevas: las de antes (también a medias) siguen como estaban
   const rawTuto = (raw as { tutorial?: Record<string, unknown> }).tutorial;
@@ -237,6 +239,20 @@ function deepMerge(base: unknown, over: unknown): unknown {
  * Lo que ya estaba abierto se avisó en su día con el aviso viejo: se da por visto, para no soltar
  * de golpe una tarjeta por cada sección que el jugador ya conoce.
  */
+/**
+ * v6 → v7: el tutorial guarda el `id` de su paso y no su número (el Bloque F cambió los pasos: vuelve la Tostá,
+ * el cuello pasa a ser una compra y se va la Sala). El número viejo se traduce al paso equivalente;
+ * los que ya estén hechos se saltan solos al cargar.
+ */
+const PASOS_V6 = ['tirar', 'pasar', 'libro', 'objetivo', 'receta', 'fogones', 'tosta', 'calendario', 'calendario', 'cuota', 'evento'];
+function pasoPorId(raw: Record<string, unknown>) {
+  if (typeof raw.version === 'number' && raw.version >= 7) return;
+  const t = raw.tutorial as { step?: unknown; paso?: unknown } | undefined;
+  if (!t || typeof t !== 'object' || typeof t.step !== 'number') return;
+  t.paso = PASOS_V6[t.step] ?? TUTO_FIN;
+  delete t.step;
+}
+
 function seccionesVistas(raw: Record<string, unknown>) {
   if (typeof raw.version === 'number' && raw.version >= 6) return;
   if (!Array.isArray(raw.ui)) return;

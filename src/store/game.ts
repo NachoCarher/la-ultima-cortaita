@@ -1,5 +1,5 @@
 // Store externo: motor + bucle + persistencia. React solo se suscribe.
-import { autobuy, AUTO_CATS, ENCARGADO_CADA, type AutoCat } from '../engine/autobuy';
+import { autobuy, AUTO_CATS, ayudaAlCuello, ENCARGADO_CADA, type AutoCat } from '../engine/autobuy';
 import * as A from '../engine/actions';
 import { calendar, type Calendar } from '../engine/calendar';
 import { elegirGuion, elegirOpcion } from '../engine/eventos';
@@ -8,7 +8,7 @@ import { simulateOffline, type OfflineReport } from '../engine/offline';
 import { startSeason, traspaso } from '../engine/prestige';
 import { counterRival } from '../engine/rival';
 import { backupLocal, clearLocal, exportSave, importSave, loadBackup, loadLocal, saveLocal, setFixtureMark } from '../engine/save';
-import { revealFeatures } from '../engine/reveal';
+import { leidoId, revealFeatures, TUTO_PASOS } from '../engine/reveal';
 import { createInitialState } from '../engine/state';
 import { peek, tick } from '../engine/tick';
 import type { Flows, GameEvent, GameState, ProductId, PourQuality, SlideQuality } from '../engine/types';
@@ -167,7 +167,10 @@ class GameStore {
     const n = A.upgradeBuyCount(s, id, s.settings.buyAmount);
     const delta = A.previewDelta(s, this.cal, this.flows, (d) => (d.upgrades[id] = (d.upgrades[id] ?? 0) + n));
     const ev: GameEvent[] = [];
+    const limiter = this.flows.limiter;
     const ok = A.buyUpgrade(s, id, n, ev, delta);
+    // la comanda del cuello se cumple al comprar algo que quite lo que frenaba
+    if (ok && s.tutorial.paso === 'cuello' && ayudaAlCuello(id, limiter)) this.tipSeen(leidoId('cuello'));
     if (ok) this.commit(ev);
     return ok;
   }
@@ -303,20 +306,22 @@ class GameStore {
   }
 
   // ── Tutorial ──
-  tutorialStep(step: number) {
-    if (step === this.state.tutorial.step) return;
-    this.state.tutorial.step = step;
+  tutorialStep(paso: string) {
+    if (paso === this.state.tutorial.paso) return;
+    this.state.tutorial.paso = paso;
     this.notify();
   }
 
   tutorialDone() {
     this.state.tutorial.done = true;
+    // Mejoras ya la ha presentado Manolo (fogones, cuello): su tarjeta no se suma a los avisos que salen al acabar
+    if (this.state.tutorial.v2 && !this.state.tutorial.tips.includes('mejoras')) this.state.tutorial.tips.push('mejoras');
     this.save();
     this.notify();
   }
 
   tutorialRestart() {
-    this.state.tutorial = { step: 0, done: false, tips: [], v2: this.state.tutorial.v2 };
+    this.state.tutorial = { paso: TUTO_PASOS[0], done: false, tips: [], v2: this.state.tutorial.v2 };
     this.save();
     this.notify();
   }
