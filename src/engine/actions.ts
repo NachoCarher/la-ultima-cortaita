@@ -1,8 +1,9 @@
 // Acciones del jugador sobre el estado. Todas devuelven eventos para la UI.
 import { CRIADERA_MAP } from '../content/criaderas';
 import { PRODUCT_MAP } from '../content/products';
+import { BARRIOS } from '../content/barrios';
 import { UPGRADE_MAP } from '../content/upgrades';
-import type { Calendar } from './calendar';
+import { FRANJAS, type Calendar } from './calendar';
 import { maxAffordable, milestonesAt, seriesCost } from './costs';
 import { computeFlows, isOffered } from './economy';
 import { collectMods, type Mods } from './mods';
@@ -18,6 +19,16 @@ export const RECIPE_GROWTH = 1.18;
 
 export function costDiscount(s: GameState) {
   return Math.pow(crPer('costalero'), crl(s, 'costalero'));
+}
+
+/**
+ * Lo que cuesta una mejora de nivel 0. Las de Fama van en segundos de lo que factura Brunchify
+ * en el barrio (y la temporada): así cuestan lo mismo, en proporción, en San Bernardo que en El Salvador.
+ */
+export function upgradeBase(s: GameState, id: string) {
+  const u = UPGRADE_MAP[id];
+  const escala = u.category === 'fama' ? BARRIOS[s.barrio].rival * Math.pow(60, s.season) : 1;
+  return u.base * escala * costDiscount(s);
 }
 
 export function isUpgradeOffered(s: GameState, id: string) {
@@ -37,13 +48,13 @@ export function upgradeBuyCount(s: GameState, id: string, amount: GameState['set
   const lvl = s.upgrades[id] ?? 0;
   const room = upgradeLevelCap(id) - lvl;
   if (room <= 0) return 0;
-  if (amount === 'max') return Math.max(1, maxAffordable(u.base * costDiscount(s), u.growth, lvl, s.cash, room));
+  if (amount === 'max') return Math.max(1, maxAffordable(upgradeBase(s, id), u.growth, lvl, s.cash, room));
   return Math.min(amount, room);
 }
 
 export function upgradeCost(s: GameState, id: string, n: number) {
   const u = UPGRADE_MAP[id];
-  return seriesCost(u.base * costDiscount(s), u.growth, s.upgrades[id] ?? 0, n);
+  return seriesCost(upgradeBase(s, id), u.growth, s.upgrades[id] ?? 0, n);
 }
 
 export function buyUpgrade(s: GameState, id: string, n: number, events: GameEvent[], delta = 0): boolean {
@@ -57,7 +68,7 @@ export function buyUpgrade(s: GameState, id: string, n: number, events: GameEven
   s.stats.purchases += n;
   s.ultimaCompra = s.runTime;
   events.push({ type: 'purchase', id, levels: n, delta });
-  if (milestonesAt(lvl + n) > milestonesAt(lvl)) events.push({ type: 'milestone', id, level: lvl + n });
+  if (UPGRADE_MAP[id].category !== 'fama' && milestonesAt(lvl + n) > milestonesAt(lvl)) events.push({ type: 'milestone', id, level: lvl + n });
   return true;
 }
 
@@ -159,6 +170,18 @@ export function buyCriadera(s: GameState, id: string): boolean {
 }
 
 // ───── Previsión de impacto (para la UI y el encargado) ─────
+/**
+ * Cuánto sube la reputación objetivo al comprar `n` niveles de una mejora de Fama.
+ * Los Refuerzos se miden en su franja (a mediodía o de noche), aunque ahora sea otra hora.
+ */
+export function previewRep(s: GameState, cal: Calendar, id: string, n: number): number {
+  const fr = UPGRADE_MAP[id].fama?.franja;
+  const c: Calendar = fr ? { ...cal, franja: fr, franjaIndex: FRANJAS.findIndex((x) => x.id === fr) } : cal;
+  const antes = computeFlows(s, collectMods(s, c), c).repTarget;
+  const draft: GameState = { ...s, upgrades: { ...s.upgrades, [id]: (s.upgrades[id] ?? 0) + n } };
+  return computeFlows(draft, collectMods(draft, c), c).repTarget - antes;
+}
+
 export function previewDelta(s: GameState, cal: Calendar, base: Flows, mutate: (draft: GameState) => void): number {
   const draft: GameState = {
     ...s,

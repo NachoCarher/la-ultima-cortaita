@@ -18,6 +18,21 @@ export const CANTE = {
   aforoMin: 0.6,
 };
 
+/**
+ * Fama: lo que da cada mejora de la categoría `fama`. El motor (mods.ts) y los textos leen estos números.
+ * Los costes base van en segundos de lo que factura Brunchify en el barrio (actions.ts los escala).
+ */
+export const FAMA = {
+  /** reputación fija por nivel de Limpieza y de Reseñas */
+  rep: 0.03,
+  niveles: 10,
+  nivelesRefuerzo: 5,
+  /** perdón por nivel: Trato hasta el 25 % siempre; cada Refuerzo otro 25 % en su franja */
+  perdon: { trato: 0.025, refuerzo: 0.05 },
+  base: { limpieza: 20, resenas: 40, trato: 30, refuerzo: 60 },
+  growth: 1.45,
+  growthRefuerzo: 1.8,
+};
 
 export const UPGRADES: UpgradeDef[] = [
   // ───── Barra ─────
@@ -87,6 +102,18 @@ export const UPGRADES: UpgradeDef[] = [
   { id: 'bailaora', name: 'Bailaora', category: 'equipo', sprite: 'bailaora', base: 6_000, growth: 2.2, maxLevel: 10, onlyBarrio: [1, 10],
     blurb: `De noche, +${pct(CANTE.bailaora)} de clientes por nivel. Taconea y medio barrio se asoma a la puerta.` },
 
+  // ───── Fama (no suben la caja: suben la reputación; el Encargado no las compra) ─────
+  { id: 'limpieza', name: 'Limpieza y azulejos', category: 'fama', sprite: 'azulejo', fama: { rep: FAMA.rep }, base: FAMA.base.limpieza, growth: FAMA.growth, maxLevel: FAMA.niveles,
+    blurb: `+${dec(FAMA.rep)} de reputación por nivel, siempre. Azulejo de Triana fregado con lejía: que se vea la cara en la pared.` },
+  { id: 'resenas', name: 'Reseñas y cartelería', category: 'fama', sprite: 'resena', fama: { rep: FAMA.rep }, base: FAMA.base.resenas, growth: FAMA.growth, maxLevel: FAMA.niveles,
+    blurb: `+${dec(FAMA.rep)} de reputación por nivel, siempre. Un cartel con letra bonita y tu prima poniendo cinco estrellas desde tres móviles.` },
+  { id: 'trato', name: 'Trato de la casa', category: 'fama', sprite: 'bandeja', fama: { perdon: FAMA.perdon.trato }, base: FAMA.base.trato, growth: FAMA.growth, maxLevel: FAMA.niveles,
+    blurb: `Cada nivel perdona un ${pct(FAMA.perdon.trato, 1)} del servicio que falla: quien se queda sin mesa o sin tapa se va menos enfadado. «Perdona, mi arma, ahora mismo te pongo».` },
+  { id: 'refuerzoMediodia', name: 'Refuerzo de mediodía', category: 'fama', sprite: 'sol', fama: { perdon: FAMA.perdon.refuerzo, franja: 'mediodia' }, base: FAMA.base.refuerzo, growth: FAMA.growthRefuerzo, maxLevel: FAMA.nivelesRefuerzo,
+    blurb: `Solo a mediodía, cada nivel perdona otro ${pct(FAMA.perdon.refuerzo)} del servicio que falla. Un sobrino que echa una mano en la hora punta.` },
+  { id: 'refuerzoNoche', name: 'Refuerzo de noche', category: 'fama', sprite: 'luna', fama: { perdon: FAMA.perdon.refuerzo, franja: 'noche' }, base: FAMA.base.refuerzo, growth: FAMA.growthRefuerzo, maxLevel: FAMA.nivelesRefuerzo,
+    blurb: `Solo de noche, cada nivel perdona otro ${pct(FAMA.perdon.refuerzo)} del servicio que falla. Alguien que recoge vasos y pone buena cara hasta el cierre.` },
+
   // ───── Automatización ─────
   { id: 'proveedor', name: 'Automatización de pedidos', category: 'automatizacion', sprite: 'camion', mult: { target: 'coste', factor: 0.92 }, base: 20_000, growth: 6, maxLevel: 10,
     blurb: 'El proveedor viene solo. Con el albarán ya firmado y un chascarrillo.' },
@@ -108,6 +135,7 @@ export const CATEGORY_LABEL: Record<UpgradeCategory, string> = {
   clientela: 'Clientela',
   equipo: 'Equipo',
   automatizacion: 'Automatización',
+  fama: 'Fama',
 };
 
 /** Niveles en los que una mejora (o receta) multiplica su aporte por MILESTONE_MULT. */

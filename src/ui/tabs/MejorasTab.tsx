@@ -16,7 +16,10 @@ const GROUPS: { cat: UpgradeCategory; station?: Station; sprite: string; unit: s
   { cat: 'aforo', station: 'aforo', sprite: 'mesa', unit: 'clientes/min' },
   { cat: 'sala', station: 'sala', sprite: 'camarero', unit: 'comandas/min' },
   { cat: 'clientela', sprite: 'pizarra', unit: 'clientes/min' },
+  { cat: 'fama', sprite: 'star', unit: '' },
 ];
+
+const uno = (x: number) => x.toFixed(1).replace('.', ',');
 
 export function MejorasTab() {
   const g = useGame();
@@ -34,7 +37,8 @@ export function MejorasTab() {
           const st = gr.station;
           const load = st ? f.load[st] : f.arrivals;
           const cap = st ? f.capacity[st] : f.capacity.aforo;
-          const isLim = st ? f.limiter === st : f.limiter === 'clientela';
+          const fama = gr.cat === 'fama';
+          const isLim = !fama && (st ? f.limiter === st : f.limiter === 'clientela');
           return (
             <Card
               key={gr.cat}
@@ -46,7 +50,7 @@ export function MejorasTab() {
               }
               right={
                 <span className="num text-[11px] text-ink-3">
-                  {st ? `${fmt(Math.min(load, cap), true)} / ${fmt(cap, true)} ${gr.unit}` : `Llegan ${fmt(f.arrivals, true)} ${gr.unit}`}
+                  {fama ? `Reputación ${uno(s.reputation)} ★ · tiende a ${uno(f.repTarget)}` : st ? `${fmt(Math.min(load, cap), true)} / ${fmt(cap, true)} ${gr.unit}` : `Llegan ${fmt(f.arrivals, true)} ${gr.unit}`}
                 </span>
               }
               bodyClass="p-1.5"
@@ -58,6 +62,7 @@ export function MejorasTab() {
               {ids.map((id) => (
                 <UpgradeRow key={id} id={id} />
               ))}
+              {fama && <div className="px-2 pb-1.5 pt-1 text-[11.5px] text-ink-4">No suben la caja: suben la reputación, que atrae clientes y cuota. El Encargado no las compra: son cosa tuya.</div>}
               {hidden > 0 && <div className="px-2 pb-1.5 pt-1 text-[11.5px] text-ink-4">Más mejoras cuando la caja dé pa’ tanto: quedan {hidden}.</div>}
               {gr.staff && hasFeature(s, 'equipo') && <div className="px-2 pb-1.5 pt-1 text-[11.5px] text-ink-4">{gr.staff}</div>}
             </Card>

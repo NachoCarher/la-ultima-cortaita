@@ -178,7 +178,7 @@ export const FINAL_SAY = 'Ya sabes lo básico, niño. Lo demás te lo cuento cua
 /** Explicación de cada sección la primera vez que se abre (en boca de Manolo). */
 export const SECTION_TIPS: Partial<Record<TabId, string>> = {
   mejoras:
-    'Aquí se compra lo que hace crecer el bar: grifos, fogones, mesas, camareros y reclamos para que venga gente. El número verde de cada botón es lo que ganas de más cada segundo; si sale en gris, eso ahora no te hace falta. Compra lo que te frena, no lo más bonito.',
+    'Aquí se compra lo que hace crecer el bar: grifos, fogones, mesas, camareros y reclamos para que venga gente. El número verde de cada botón es lo que ganas de más cada segundo; si sale en gris, eso ahora no te hace falta. Compra lo que te frena, no lo más bonito. Abajo, la Fama: no da dinero, da estrellas.',
   equipo:
     'Aquí está el personal que no es de sala: los cocineros sacan tapas y el camarero de barra echa una mano en el grifo. Más adelante podrás contratar un encargado que compra por ti. Los camareros de sala están en Mejoras.',
   barrio:

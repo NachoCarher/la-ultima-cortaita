@@ -71,6 +71,16 @@ export function isOffered(s: GameState, p: ProductDef): boolean {
   return p.fromBarrio <= s.barrio || s.season > 0;
 }
 
+/**
+ * La reputación a la que tiende el bar. El perdón (Fama) quita parte de lo que falla del servicio,
+ * y de los clientes perdidos, antes de la fórmula: la fórmula no cambia, cambia lo que le llega.
+ */
+export function reputacionObjetivo(serviceRatio: number, lostRatio: number, m: Mods) {
+  const servicio = 1 - (1 - serviceRatio) * (1 - m.perdon);
+  const perdidos = lostRatio * (1 - m.perdon);
+  return Math.max(0, Math.min(5, 0.6 + 4.4 * Math.pow(servicio, 1.5) - perdidos * (m.lostPenalty - 1) * 2 + m.repBonus));
+}
+
 export function rivalStrength(s: GameState, m: Mods) {
   return BARRIOS[s.barrio].rival * Math.pow(60, s.season) * m.rival;
 }
@@ -251,7 +261,7 @@ function flowsAbiertos(s: GameState, m: Mods, cal: Calendar): Flows {
   const attraction = Math.max(0, revenue) * reputationFactor(s);
   const shareTarget = attraction / (attraction + rivalB);
   const lostRatio = arrivals > 0 ? Math.max(0, lost) / arrivals : 0;
-  const repTarget = Math.max(0, Math.min(5, 0.6 + 4.4 * Math.pow(serviceRatio, 1.5) - lostRatio * (m.lostPenalty - 1) * 2 + m.repBonus));
+  const repTarget = reputacionObjetivo(serviceRatio, lostRatio, m);
 
   return {
     arrivals,

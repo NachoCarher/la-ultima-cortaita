@@ -696,7 +696,12 @@ Una sola PR, antes de Fama. Sale de recorrer el tutorial entero con Playwright (
 ### Bloque G · Fama (#35), al final
 
 27. **#35** es la más grande, toca el balance y casi todo (mods, estado, acciones, Mejoras, Carta, escena y avisos). Va al final, con la economía de #18 ya asentada, los avisos de #20, las estadísticas de #22, la cuota fija de #26 y el premio de #38. Se parte en tres PR, midiendo el ritmo en cada una:
-    1. Categoría `fama` en Mejoras: Limpieza, Reseñas, Trato de la casa y Refuerzos de mediodía y de noche.
+    1. ☑ Categoría `fama` en Mejoras: Limpieza, Reseñas, Trato de la casa y Refuerzos de mediodía y de noche.
+       - Limpieza y Reseñas: +0,03 de reputación por nivel, 10 niveles cada una (+0,6 entre las dos).
+       - «Perdón»: Trato y Refuerzos perdonan parte del servicio que falla antes de la fórmula de la reputación, que no cambia: `servicio' = 1 − (1 − servicio)·(1 − perdón)`, y lo mismo con los clientes perdidos. Trato, hasta el 25 % siempre (10 niveles); cada Refuerzo, otro 25 % en su franja (5 niveles). En hora punta, hasta el 50 %.
+       - Los costes van en segundos de lo que factura Brunchify en el barrio (`upgradeBase` en actions.ts), así que escalan con el barrio y la temporada. Las cifras viven en `FAMA` (content/upgrades.ts).
+       - El Encargado no las compra (no están en `AUTO_CATS`) y no dan saltos de hito. El botón dice las estrellas que ganas (`previewRep`), y los Refuerzos se miden en su franja.
+       - Charla `fama` de Manolo (charlas.ts): la primera vez que alcanza para una, señala Limpieza.
     2. Carta: especialidad (la elige el jugador, nunca el Encargado) y variedad. Tope del +1 fijo, con test.
     3. Empujones: «Invita la casa» (espera de una jornada, también sin conexión) y quejas (`rand(s)`, más en hora punta, caducan a los 30 s, con cliente en cámara).
     - **Fama y el tutorial (decidido el 9 de diciembre, tras el Bloque F):**

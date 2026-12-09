@@ -1,4 +1,5 @@
 import { PRODUCT_MAP } from '../content/products';
+import { UPGRADES } from '../content/upgrades';
 import { FRANJAS, has, type Calendar } from './calendar';
 import { eventoMods } from './eventos';
 import { BENDICION, CINCO_ESTRELLAS } from './economy';
@@ -6,7 +7,7 @@ import { aceiteMods } from './freidora';
 import { soleraMult } from './solera';
 import { twistMods } from './twists';
 import { crl, crPer, hasP, mulP, mulPrice } from './util';
-import type { GameState, ProductId, ProductKind, Station } from './types';
+import type { Franja, GameState, ProductId, ProductKind, Station } from './types';
 
 
 /** Todos los modificadores activos en un instante, de cualquier fuente. */
@@ -24,6 +25,8 @@ export interface Mods {
   repBonus: number;
   repSpeed: number;
   rival: number;
+  /** parte del servicio que falla que no resta reputación (Fama: Trato y Refuerzos), de 0 a 1 */
+  perdon: number;
   /** penalización a la reputación por clientes perdidos (multiplicador) */
   lostPenalty: number;
   /** a qué velocidad baja la reputación cuando está por encima de su objetivo (multiplica a `repSpeed`) */
@@ -50,6 +53,7 @@ export function baseMods(): Mods {
     repBonus: 0,
     repSpeed: 1,
     rival: 1,
+    perdon: 0,
     lostPenalty: 1,
     repBajada: 1,
     aceite: 1,
@@ -145,6 +149,9 @@ export function collectMods(s: GameState, cal: Calendar): Mods {
     }
   }
 
+  // ── Fama (Mejoras) ──
+  famaMods(s, cal.franja, m);
+
   // ── Criaderas (Solera) ──
   m.income *= 1 + crPer('barril') * crl(s, 'barril');
   m.traffic *= 1 + crPer('fieles') * crl(s, 'fieles');
@@ -219,4 +226,16 @@ export function collectMods(s: GameState, cal: Calendar): Mods {
 
 export function isFried(id: ProductId) {
   return !!PRODUCT_MAP[id].fried;
+}
+
+/** Mejoras de Fama: reputación fija y perdón (el de los Refuerzos, solo en su franja). El perdón nunca pasa del 100 %. */
+export function famaMods(s: GameState, franja: Franja, m: Mods) {
+  for (const u of UPGRADES) {
+    const lvl = s.upgrades[u.id] ?? 0;
+    if (!u.fama || !lvl) continue;
+    if (u.fama.franja && u.fama.franja !== franja) continue;
+    m.repBonus += (u.fama.rep ?? 0) * lvl;
+    m.perdon += (u.fama.perdon ?? 0) * lvl;
+  }
+  m.perdon = Math.min(1, m.perdon);
 }
