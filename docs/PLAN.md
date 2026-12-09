@@ -648,12 +648,44 @@ Las 14 issues abiertas (#15–#35) se agrupan en cinco bloques. El orden sale de
     2. Carta: especialidad (la elige el jugador, nunca el Encargado) y variedad. Tope del +1 fijo, con test.
     3. Empujones: «Invita la casa» (espera de una jornada, también sin conexión) y quejas (`rand(s)`, más en hora punta, caducan a los 30 s, con cliente en cámara).
 
-### Por decidir antes de empezar
+### Decisiones tomadas (9 de diciembre)
 
-- **#18**: ¿se queda `START_CASH = 10` o se empieza con 0 € y los clientes no pagan hasta tirar? ¿Se mide «la mayor parte de lo ganado» con un test del motor o con el simulador?
-- **#15**: ¿la revelación ligada al tutorial vale solo para partidas nuevas, o también para las que van a mitad del tutorial?
-- **#17**: ¿evento nuevo escrito para el tutorial o uno de los de la Fase 7 forzado?
-- **#26**: ¿la cuota fija al 100 % cuenta también para las temporadas de «Brunchify contraataca»?
+- **#18**: la partida empieza con **0 €** (`START_CASH = 0`) y **nadie paga hasta tirar la primera cortaita**: hasta entonces los clientes entran y esperan, pero la caja no se mueve. Hay que mirar en qué afecta a la reputación de esos primeros segundos (que no cuenten como perdidos) y ajustar los `alcanza` del tutorial.
+- **#15**: la revelación ligada al tutorial vale **solo para partidas nuevas**. Las que ya existen, también las que van a mitad del tutorial, siguen con las reglas de `RULES` en `reveal.ts`. Hace falta una marca en el estado (por ejemplo `tutorial.v2`) que `createInitialState` pone y `migrate` deja apagada en las viejas.
+- **#17**: **evento nuevo**, escrito para el tutorial, fuera del calendario. Borrador abajo.
+- **#26**: la cuota fija al 100 % **se mantiene también en las temporadas** de «Brunchify contraataca»: un barrio cerrado al 100 % no vuelve a bajar en esa temporada. Ojo: hay que decidir en la PR si la marca se borra al empezar una temporada nueva (el barrio vuelve a estar en juego) o si dura para siempre. Por defecto, se borra con la temporada, como `liberated`.
+
+#### Borrador del evento del tutorial (#17)
+
+Sale una vez por partida, como último paso del tutorial, y dura hasta el final de la franja en curso. Aún no está el Encargado, así que no se elige solo: el paso no se cumple hasta que el jugador elige. Las cifras son orientativas; el texto del efecto lo genera `efectoTexto`, como en los demás.
+
+```ts
+{
+  id: 'derbi', // fuera de DecisionEvent: va en su propio tipo o en una lista aparte
+  sprite: 'tele',
+  entrada: '¡Que hay derbi esta noche y en el barrio no se habla de otra cosa! ¿Qué hace el bar?',
+  salida: 'Se acaba el partido. Unos cantan, otros pagan la ronda.',
+  temporada: [],
+  opciones: [
+    {
+      id: 'tele',
+      nombre: 'Sacar la tele a la puerta',
+      lore: 'Pantalla grande y sillas en la acera. Se llena hasta la bandera, pero hay que poner más manos.',
+      efecto: { clientes: 1.4, aforo: 1.2, coste: 1.15 },
+    },
+    {
+      id: 'tapa',
+      nombre: 'Tapa del derbi',
+      lore: 'Montaito y cortaita a precio de partido. Lo seguro: el que entra, repite.',
+      segura: true,
+      efecto: { bebidas: 1.15, rep: 0.2 },
+    },
+    NADA,
+  ],
+}
+```
+
+Er Manolo lo presenta: «Esto es un evento, niño. Cada uno trae su apaño: elige una opción y mira lo que hace antes de tocar. En Semana Santa, Feria y Navidad vendrán más». Hace falta un sprite nuevo (`tele`, 16×16) y su test.
 
 ## Cómo se trabaja cada fase
 
