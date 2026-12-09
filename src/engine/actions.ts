@@ -16,6 +16,8 @@ import { crl, crPer } from './util';
 export { changeAceite } from './freidora';
 // y la especialidad de la casa, en carta.ts
 export { elegirEspecialidad } from './carta';
+// y los empujones de Fama, en empujones.ts
+export { atenderQueja, invitar, quejaTick } from './empujones';
 
 export const RECIPE_GROWTH = 1.18;
 

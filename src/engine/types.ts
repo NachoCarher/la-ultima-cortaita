@@ -278,6 +278,18 @@ export interface GameState {
   ultimaCompra: number;
   /** Especialidad de la casa (Carta → Fama): el producto que eligió el jugador y cuándo la cambió (s.time), para la espera */
   especialidad: { id: ProductId | null; cambio: number | null };
+  /** Empujones de Fama (engine/empujones.ts): «Invita la casa» y las quejas. Todo en s.time */
+  empujones: {
+    /** +rep de la ronda hasta aquí */
+    invitaHasta: number;
+    /** cuándo se invitó por última vez (para la espera de una jornada) */
+    invitaEn: number | null;
+    /** la queja que espera a que la atiendan; `n` la distingue en la escena */
+    queja: { n: number; desde: number } | null;
+    quejas: number;
+    /** lo que dejó la última queja: + si se atendió, − si no */
+    efecto: { rep: number; hasta: number } | null;
+  };
   /** partidas de antes de la fase 8: cuánta Solera había y en cuánta se ha convertido (Er Manolo lo cuenta una vez) */
   soleraConvertida: { antes: number; despues: number } | null;
   criaderas: Record<string, number>;
@@ -331,6 +343,8 @@ export type GameEvent =
   | { type: 'traspaso'; solera: number }
   | { type: 'ending' }
   | { type: 'especialidad'; id: ProductId }
+  | { type: 'invita' }
+  | { type: 'queja'; fase: 'llega' | 'atendida' | 'caduca' }
   | { type: 'autobuy'; id: string }
   | { type: 'feature'; id: string }
   | { type: 'evento'; id: DecisionEvent; fase: 'entrada' | 'salida' }

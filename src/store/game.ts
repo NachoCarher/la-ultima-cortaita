@@ -8,7 +8,7 @@ import { simulateOffline, type OfflineReport } from '../engine/offline';
 import { startSeason, traspaso } from '../engine/prestige';
 import { counterRival } from '../engine/rival';
 import { backupLocal, clearLocal, exportSave, importSave, loadBackup, loadLocal, saveLocal, setFixtureMark } from '../engine/save';
-import { leidoId, revealFeatures, TUTO_PASOS } from '../engine/reveal';
+import { leidoId, revealFeatures, TUTO_PASOS, tutorialEnCurso } from '../engine/reveal';
 import { createInitialState } from '../engine/state';
 import { peek, tick } from '../engine/tick';
 import type { Flows, GameEvent, GameState, ProductId, PourQuality, SlideQuality } from '../engine/types';
@@ -129,11 +129,14 @@ class GameStore {
     }
 
     const events: GameEvent[] = [];
+    // las quejas, solo con el juego a la vista y fuera del tutorial (nunca sin conexión)
+    const quejas = !tutorialEnCurso(s) && document.visibilityState === 'visible';
     while (elapsed > 0) {
       const dt = Math.min(elapsed, 1);
       elapsed -= dt;
       const r = tick(s, dt);
       events.push(...r.events);
+      if (quejas) A.quejaTick(s, r.flows, r.cal, dt, events);
     }
     this.refresh();
 
@@ -226,6 +229,22 @@ class GameStore {
   elegirEspecialidad(id: ProductId) {
     const ev: GameEvent[] = [];
     const ok = A.elegirEspecialidad(this.state, id, ev);
+    if (ok) this.commit(ev);
+    return ok;
+  }
+
+  /** «Invita la casa»: una ronda que sube la reputación hasta que acaba la franja. */
+  invitar() {
+    const ev: GameEvent[] = [];
+    const ok = A.invitar(this.state, this.flows, this.cal, ev);
+    if (ok) this.commit(ev);
+    return ok;
+  }
+
+  /** Atender la queja de ahora, si aún está a tiempo. */
+  atenderQueja() {
+    const ev: GameEvent[] = [];
+    const ok = A.atenderQueja(this.state, ev);
     if (ok) this.commit(ev);
     return ok;
   }

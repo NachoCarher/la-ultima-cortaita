@@ -1,14 +1,18 @@
-import { CATEGORY_LABEL } from '../../content/upgrades';
+import { CATEGORY_LABEL, EMPUJONES } from '../../content/upgrades';
 import { PRODUCT_MAP } from '../../content/products';
 import { especialidadRep, variedadRep } from '../../engine/carta';
-import { dec, fmt } from '../../engine/format';
+import { costeInvita, esperaInvita, invitaActiva, puedeInvitar } from '../../engine/empujones';
+import { dec, duration, fmt, money } from '../../engine/format';
+import { PixelSprite } from '../../sprites/PixelSprite';
+import { BUY_BUTTON_CLASS } from '../kit/BuyLabel';
+import { PressButton } from '../kit/PressButton';
 import { senalar } from '../nav';
 import { hasFeature } from '../../engine/reveal';
 import type { Station, UpgradeCategory } from '../../engine/types';
 import { useGame } from '../../store/useGame';
 import { ProgressBar } from '../kit/ProgressBar';
 import { AceitePanel } from '../panels/AceitePanel';
-import { Card } from '../kit/Primitives';
+import { Badge, Card } from '../kit/Primitives';
 import { BuyAmount } from './BarraTab';
 import { UpgradeRow } from './UpgradeRow';
 import { visibleUpgrades } from './visibleUpgrades';
@@ -63,6 +67,7 @@ export function MejorasTab() {
               {st && <ProgressBar value={cap > 0 ? Math.min(1, load / cap) : 0} tone={isLim ? 'gold' : 'olive'} height={3} className="mx-2 mb-1 mt-1 !w-auto" />}
               {gr.cat === 'cocina' && <AceitePanel />}
               {fama && <FamaEnLaCarta />}
+              {fama && <InvitaLaCasa />}
               {ids.map((id) => (
                 <UpgradeRow key={id} id={id} />
               ))}
@@ -89,6 +94,41 @@ function FamaEnLaCarta() {
       <button type="button" onClick={() => senalar('[data-tuto="carta-fama"]', 'barra')} className="ml-auto whitespace-nowrap text-gold hover:underline">
         {esp ? 'Mejorar en la Carta →' : 'Elegirla en la Carta →'}
       </button>
+    </div>
+  );
+}
+
+/** «Invita la casa»: una ronda que sube la reputación hasta que acaba la franja; luego, una jornada de espera. */
+function InvitaLaCasa() {
+  const g = useGame();
+  const s = g.state;
+  const coste = costeInvita(g.flows);
+  const espera = esperaInvita(s);
+  const activa = invitaActiva(s);
+  const puede = puedeInvitar(s, g.flows);
+  return (
+    <div data-tuto="invita" className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-[6px] px-2 py-2">
+      <div className="rounded-[5px] border border-line bg-surface-2 p-1">
+        <PixelSprite name="cortaita" size={32} muted={!activa && !puede} />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-x-1.5">
+          <span className="text-[13px] font-semibold leading-tight text-ink">Invita la casa</span>
+          {activa && <Badge tone="olive">Ronda en marcha</Badge>}
+        </div>
+        <div className="mt-1 text-[11.5px] leading-snug text-ink-3">
+          {activa
+            ? `+${dec(EMPUJONES.invita.rep)} ★ hasta que acabe la franja (${duration(s.empujones.invitaHasta - s.time)}).`
+            : `Una ronda pa’ to’ el bar: +${dec(EMPUJONES.invita.rep)} ★ hasta que acabe la franja. Cuesta ${EMPUJONES.invita.segundos} s de lo que facturas.`}
+          {espera > 0 && <span className="text-ink-4"> Otra ronda dentro de {duration(espera)}.</span>}
+        </div>
+      </div>
+      <PressButton affordable={puede} disabled={espera > 0} onPress={() => g.invitar()} particles className={BUY_BUTTON_CLASS}>
+        <div className="flex items-center justify-between gap-2">
+          <span className="pixel whitespace-nowrap text-[11px] leading-[15px]">Invitar</span>
+          <span className={`num whitespace-nowrap text-[11px] ${puede ? 'text-gold' : 'text-ink-3'}`}>{money(coste)}</span>
+        </div>
+      </PressButton>
     </div>
   );
 }
