@@ -20,8 +20,9 @@ export const FEATURE_INFO: Record<Feature, { title: string; text: string }> = {
 };
 
 const RULES: Record<Feature, (s: GameState) => boolean> = {
-  mejoras: (s) => s.stats.purchases >= 1 || s.totalEarned >= 12 || s.stats.pours >= 3,
-  cuello: (s) => s.stats.purchases >= 2 || s.totalEarned >= 30,
+  // primero la carta: Mejoras sale cuando ya se ha subido la cortaita (o si se ha ganado bastante sin hacerlo)
+  mejoras: (s) => s.products.cortaita.recipe >= 2 || s.stats.purchases >= 3 || s.totalEarned >= 60,
+  cuello: (s) => s.stats.purchases >= 3 || s.totalEarned >= 60,
   barrio: (s) => s.totalEarned >= 45 || s.share >= 0.1 || s.barrio > 0 || s.season > 0,
   equipo: (s) => s.totalEarned >= 90,
   reputacion: (s) => s.totalEarned >= 150,
@@ -33,16 +34,51 @@ const RULES: Record<Feature, (s: GameState) => boolean> = {
 
 export const FEATURES = Object.keys(RULES) as Feature[];
 
+/**
+ * Pasos del tutorial por partes, en orden (los mismos `id` que STEPS en ui/tutorial/steps.ts; un test lo comprueba).
+ * En partidas nuevas, mientras dura el tutorial, cada sección sale cuando Er Manolo llega a su paso y no antes.
+ */
+export const TUTO_PASOS = ['tirar', 'pasar', 'libro', 'objetivo', 'receta', 'carta', 'fogones', 'cuello', 'sala', 'calendario', 'cuota', 'evento'] as const;
+export type TutoPaso = (typeof TUTO_PASOS)[number];
+
+/** La sección que presenta cada paso. Las demás esperan a que acabe el tutorial y siguen sus reglas. */
+export const TUTO_FEATURE: Partial<Record<Feature, TutoPaso>> = {
+  barrio: 'objetivo',
+  mejoras: 'fogones',
+  cuello: 'cuello',
+  calendario: 'calendario',
+  reputacion: 'cuota',
+};
+
+/** ¿Va el tutorial por partes? Solo en partidas nuevas y hasta que acaba (o se salta). */
+export function tutorialGuiado(s: GameState) {
+  return s.tutorial.v2 && !s.tutorial.done;
+}
+
+/** ¿Ha llegado el tutorial a este paso? */
+export function pasoAlcanzado(s: GameState, paso: TutoPaso) {
+  return s.tutorial.step >= TUTO_PASOS.indexOf(paso);
+}
+
+function toca(s: GameState, f: Feature) {
+  if (!tutorialGuiado(s)) return RULES[f](s);
+  const paso = TUTO_FEATURE[f];
+  return !!paso && pasoAlcanzado(s, paso);
+}
+
 export function hasFeature(s: GameState, f: Feature) {
   return s.ui.includes(f);
 }
 
 /** Desbloquea lo que toque. `silent` para partidas cargadas (sin avisos). */
 export function revealFeatures(s: GameState, events: GameEvent[] | null) {
+  const guiado = tutorialGuiado(s);
   for (const f of FEATURES) {
-    if (s.ui.includes(f) || !RULES[f](s)) continue;
+    if (s.ui.includes(f) || !toca(s, f)) continue;
     s.ui.push(f);
-    if (events) events.push({ type: 'feature', id: f });
+    // la presenta Er Manolo en su paso: no hace falta la tarjeta de «Nueva sección» (salvo la reputación, que no tiene paso propio)
+    if (guiado && f !== 'reputacion') s.uiSeen.push(f);
+    else if (events) events.push({ type: 'feature', id: f });
     else s.uiSeen.push(f);
   }
 }

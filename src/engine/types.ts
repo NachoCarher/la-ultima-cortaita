@@ -264,14 +264,23 @@ export interface GameState {
   twist: TwistState;
   /** opción elegida en cada evento con decisión, y en qué año (solo cuenta la del año en curso) */
   eventos: Partial<Record<DecisionEvent, { year: number; opcion: string }>>;
+  /**
+   * El evento con guion del final del tutorial: si ya salió (una vez por partida), qué se eligió
+   * y hasta cuándo dura (0 cuando no ha empezado o ya se acabó).
+   */
+  tutoEvento: { salio: boolean; opcion: string | null; hasta: number };
   history: { samples: Sample[]; jornadas: JornadaSummary[]; acc: JornadaAcc; lastSampleAt: number };
   settings: Settings;
   ending: { seen: boolean; pending: boolean };
   seenBarrioIntro: number;
   ui: string[]; // secciones del dashboard ya desbloqueadas
   uiSeen: string[]; // secciones que el jugador ya ha abierto
-  /** tutorial de Er Manolo: paso actual, si terminó y qué explicaciones de sección ya se han leído */
-  tutorial: { step: number; done: boolean; tips: string[] };
+  /**
+   * tutorial de Er Manolo: paso actual, si terminó y qué explicaciones de sección ya se han leído.
+   * `v2`: partida empezada con el tutorial por partes (las secciones salen cuando Manolo llega a ellas);
+   * las partidas de antes lo tienen apagado y siguen con las reglas de siempre.
+   */
+  tutorial: { step: number; done: boolean; tips: string[]; v2: boolean };
 }
 
 // ───────── Eventos que el motor emite para la UI ─────────
@@ -294,7 +303,8 @@ export type GameEvent =
   | { type: 'autobuy'; id: string }
   | { type: 'feature'; id: string }
   | { type: 'evento'; id: DecisionEvent; fase: 'entrada' | 'salida' }
-  | { type: 'eventoOpcion'; id: DecisionEvent; opcion: string; quien: QuienElige };
+  | { type: 'eventoOpcion'; id: DecisionEvent; opcion: string; quien: QuienElige }
+  | { type: 'eventoGuion'; fase: 'entrada' | 'eleccion' | 'salida'; opcion?: string };
 
 export type PourQuality = 'perfecta' | 'buena' | 'corta' | 'pasada';
 /** Cómo llega la cortaita al cliente al deslizarla por la barra. */

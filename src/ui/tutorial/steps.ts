@@ -21,43 +21,58 @@ export interface Step {
   tab?: TabId;
   /** comanda de esperar (no de tocar): sin foco, se señala y ya */
   espera?: boolean;
+  /** comanda de leer: Manolo presenta algo y se cumple con «Entendido» (solo en partidas con el tutorial por partes) */
+  leer?: boolean;
   /** comanda de comprar: hasta que llega la caja es de esperar (sin foco, que hay que poder tirar cortaitas) */
   alcanza?: (s: GameState) => boolean;
   done: (s: GameState, f: Flows) => boolean;
 }
 
+/** Marca de una comanda de leer ya leída (va en `tutorial.tips`, que no se borra al traspasar). */
+export const leidoId = (id: string) => `paso:${id}`;
+/** Las partidas de antes no tienen pasos de leer: se dan por leídos (lo explican sus tarjetas de «Nueva sección»). */
+const leido = (s: GameState, id: string) => !s.tutorial.v2 || s.tutorial.tips.includes(leidoId(id));
+
 export const STEPS: Step[] = [
   {
     id: 'tirar',
     goal: 'Tira tu primera cortaita',
-    say: '¡Bienvenío, niño! Yo soy Er Manolo, de esta esquina desde el 82. Lo primero: mantén pulsado el grifo (o la barra espaciadora) y suelta cuando la espuma llegue a la franja dorada del vaso.',
-    sayTouch: '¡Bienvenío, niño! Yo soy Er Manolo, de esta esquina desde el 82. Lo primero: mantén el dedo en el botón de tirar y suéltalo cuando la espuma llegue a la franja dorada del vaso.',
+    say: '¡Bienvenío, niño! Soy Er Manolo. Aquí no cobra nadie hasta que tires la primera. Mantén pulsado el grifo (o la barra espaciadora) y suelta cuando la espuma llegue a la franja dorada.',
+    sayTouch: '¡Bienvenío, niño! Soy Er Manolo. Aquí no cobra nadie hasta que tires la primera. Mantén el dedo en el botón de tirar y suelta cuando la espuma llegue a la franja dorada.',
     target: '[data-tuto="grifo"]',
     done: (s) => s.stats.pours >= 1,
   },
   {
     id: 'pasar',
     goal: 'Desliza una cortaita hasta el cliente',
-    say: `Ahora pásamela, que estoy seco. Cuando sueltes el grifo, el vaso sale corriendo por la barra: pulsa otra vez (o la barra espaciadora) para frenarlo delante del cliente. Justo delante te deja propina (×${TIP_MULT.toString().replace('.', ',')}); un poco antes, cobras lo normal. Si te pasas, se cae, se rompe, no cobras y la racha se queda a la mitad.`,
-    sayTouch: `Ahora pásamela, que estoy seco. Cuando sueltes el botón, el vaso sale corriendo por la barra: toca otra vez para frenarlo delante del cliente. Justo delante te deja propina (×${TIP_MULT.toString().replace('.', ',')}); un poco antes, cobras lo normal. Si te pasas, se cae, se rompe, no cobras y la racha se queda a la mitad.`,
+    say: `¡Ya está abierto el bar! Tira otra: al soltar, el vaso corre por la barra. Pulsa otra vez para frenarlo delante del cliente. Justo delante, propina (×${TIP_MULT.toString().replace('.', ',')}). Si te pasas, se rompe.`,
+    sayTouch: `¡Ya está abierto el bar! Tira otra: al soltar, el vaso corre por la barra. Toca otra vez para frenarlo delante del cliente. Justo delante, propina (×${TIP_MULT.toString().replace('.', ',')}). Si te pasas, se rompe.`,
     target: '[data-tuto="grifo"]',
     done: (s) => s.stats.pours - s.stats.vasosRotos >= 2,
   },
   {
     id: 'libro',
     goal: 'Tira una cortaita de libro',
-    say: 'Si sueltas con el borde de la espuma dentro de la franja, sale de libro: paga más del doble que una buena y suma racha. Cada una de la racha te da +1 % de ingresos durante un minuto (hasta +25 %). Si te quedas corto o te pasas, se acaba la racha, y si se te cae el vaso, se queda a la mitad. Ojo, que la franja cambia de sitio en cada tirada y el grifo acelera al final.',
+    say: 'Tira otra. Si la espuma acaba dentro de la franja, sale de libro: paga más del doble y suma racha. Ojo, que la franja cambia de sitio y el grifo acelera al final.',
     target: '[data-tuto="grifo"]',
     done: (s) => s.stats.perfectPours >= 1,
   },
   {
+    id: 'objetivo',
+    goal: 'Mira a quién hay que echar',
+    say: `Ahí arriba está Brunchify, el del brunch, que quiere cerrarnos. El objetivo es uno: llega al ${pct(SHARE_TO_WIN)} del negocio del barrio y se van. Lo verde es lo tuyo; la raya dorada, el ${pct(SHARE_TO_WIN)}.`,
+    target: '[data-kpi="cuota"]',
+    leer: true,
+    done: (s) => leido(s, 'objetivo'),
+  },
+  {
     id: 'receta',
-    goal: 'En la Carta, mejora la receta de la cortaita',
-    say: 'Con lo que vayas haciendo, mejora la receta (botón «Mejorar» de la Cortaita): se cobra más y se pide más. Eso sí, también gasta más género. El «+… €/s» verde del botón es el beneficio extra que te deja cada segundo.',
+    goal: 'En la Carta, mejora dos veces la receta de la cortaita',
+    say: 'Lo que más deja al principio es la cortaita. Sigue tirando y, con lo que saques, dale dos veces a «Mejorar» en la Cortaita: se cobra más y se pide más. El «+… €/s» verde es lo que te deja de más cada segundo.',
     target: '[data-tuto="receta-cortaita"]',
     tab: 'barra',
     alcanza: (s) => s.cash >= recipeCost(s, 'cortaita', 1),
-    done: (s) => s.products.cortaita.recipe >= 1,
+    done: (s) => s.products.cortaita.recipe >= 2,
   },
   {
     id: 'carta',
@@ -96,12 +111,28 @@ export const STEPS: Step[] = [
     done: (s) => (s.upgrades.camareros ?? 0) >= 2 || (s.upgrades.pda ?? 0) >= 1,
   },
   {
+    id: 'calendario',
+    goal: 'Mira el calendario',
+    say: 'Esto es el calendario. Cada jornada dura media hora de verdad y cuenta como una quincena. Desayuno, mediodía, tarde y noche cambian lo que se pide, y en Semana Santa, Feria o Navidad eliges qué hace el bar.',
+    target: '[data-kpi="calendario"]',
+    leer: true,
+    done: (s) => leido(s, 'calendario'),
+  },
+  {
     id: 'cuota',
-    goal: 'Quítale a Brunchify un 10 % de cuota (arriba)',
-    say: `Y lo importante: el Brunchify quiere cerrarnos. Arriba, en «Contra Brunchify», ves cuánto te falta facturar para echarlos: cuenta lo que facturas y tu reputación, frente a lo que facturan ellos. Cuando te lleves el ${pct(SHARE_TO_WIN)} del negocio del barrio, se van. Empieza por el 10 %.`,
+    goal: `Quítale a Brunchify el primer 10 % (arriba)`,
+    say: `Y ahora, a lo que vamos: esa barra es tu cuota contra Brunchify. Al ${pct(SHARE_TO_WIN)} se van del barrio. Sube cuanto más factures y mejor sirvas (las estrellas son la reputación). Quítales el primer 10 %.`,
     target: '[data-kpi="cuota"]',
     espera: true,
     done: (s) => s.share >= 0.1 || s.liberated[s.barrio],
+  },
+  {
+    id: 'evento',
+    goal: 'Elige qué hace el bar en el derbi',
+    say: 'Esto es un evento, niño. Cada uno trae su apaño: elige una opción y mira lo que hace antes de tocar. Dura hasta que acabe la franja. En Semana Santa, Feria y Navidad vendrán más.',
+    target: '[data-tuto="evento-guion"]',
+    // las partidas de antes no lo ven
+    done: (s) => !s.tutorial.v2 || s.tutoEvento.opcion !== null,
   },
 ];
 

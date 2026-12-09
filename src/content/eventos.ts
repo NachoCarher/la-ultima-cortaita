@@ -134,4 +134,38 @@ export const EVENTOS: EventoDef[] = [
   },
 ];
 
+/** Evento con guion del final del tutorial: sale una vez por partida, fuera del calendario. */
+export interface EventoGuion {
+  id: 'derbi';
+  sprite: string;
+  nombre: string;
+  entrada: string;
+  salida: string;
+  opciones: OpcionEvento[];
+}
+
+export const EVENTO_TUTORIAL: EventoGuion = {
+  id: 'derbi',
+  sprite: 'tele',
+  nombre: 'Noche de derbi',
+  entrada: '¡Que hay derbi esta noche y en el barrio no se habla de otra cosa! ¿Qué hace el bar?',
+  salida: 'Se acaba el partido. Unos cantan, otros pagan la ronda.',
+  opciones: [
+    {
+      id: 'tele',
+      nombre: 'Sacar la tele a la puerta',
+      lore: 'Pantalla grande y sillas en la acera. Se llena hasta la bandera, pero hay que poner más manos.',
+      efecto: { clientes: 1.4, aforo: 1.2, coste: 1.15 },
+    },
+    {
+      id: 'tapa',
+      nombre: 'Tapa del derbi',
+      lore: 'Montaito y cortaita a precio de partido. Lo seguro: el que entra, repite.',
+      segura: true,
+      efecto: { bebidas: 1.15, rep: 0.2 },
+    },
+    NADA,
+  ],
+};
+
 export const EVENTO_MAP = Object.fromEntries(EVENTOS.map((e) => [e.id, e])) as Record<DecisionEvent, EventoDef>;

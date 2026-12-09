@@ -7,7 +7,7 @@ import { useGame } from '../../store/useGame';
 import { TOUCH } from '../kit/touch';
 import type { TabId } from '../tabs';
 import { Foco, objetivo, SaltarTutorial } from './Foco';
-import { FINAL_SAY, SECTION_TIPS, STEPS } from './steps';
+import { FINAL_SAY, leidoId, SECTION_TIPS, STEPS } from './steps';
 import { FEATURE_INFO, type Feature } from '../../engine/reveal';
 import { goToTab, senalar } from '../nav';
 import { TABS } from '../tabs';
@@ -64,11 +64,24 @@ export function Tutorial() {
   // antes de nada, la bienvenida del barrio: se lee y se le da a «Al lío»
   const intro = s.seenBarrioIntro !== s.barrio * 100 + s.season;
   const foco = !!cur && !cur.espera && (cur.alcanza?.(s) ?? true) && !min;
-  useSpotlight(cur && !min && !foco ? cur.target : null, cur?.tab);
+  // en partidas nuevas, también las de esperar apagan lo demás (sin bloquear: hay que seguir tirando)
+  const suave = !!cur && !foco && !min && !intro && t.v2;
+  useSpotlight(cur && !min && !foco && !suave ? cur.target : null, cur?.tab);
   if (t.done) return null;
   const finished = step >= STEPS.length;
   const say = finished ? FINAL_SAY : TOUCH ? (cur!.sayTouch ?? cur!.say) : cur!.say;
-  const focoEl = !foco ? null : intro ? (
+  const entendido = cur?.leer ? (
+    <button
+      type="button"
+      onClick={() => game.tipSeen(leidoId(cur.id))}
+      className="press press-3d pixel mt-2 rounded-[5px] border border-gold-2/70 bg-gold-3/60 px-3 py-1 text-[11px] text-gold"
+    >
+      Entendido
+    </button>
+  ) : null;
+  const focoEl = suave ? (
+    <Foco sel={cur!.target} tab={cur!.tab} suave tambien={['[data-tuto="grifo"]', '[data-tuto="comanda"]']} />
+  ) : !foco ? null : intro ? (
     <Foco sel='[data-tuto="intro"]'>
       {() => <p>Lee lo que pasa en el barrio y dale a «Al lío».</p>}
     </Foco>
@@ -78,6 +91,7 @@ export function Tutorial() {
         <>
           <p className="font-semibold text-ink">{cur!.goal}</p>
           {!via && <p className="mt-0.5 text-ink-3">{say}</p>}
+          {!via && entendido}
         </>
       )}
     </Foco>
@@ -97,7 +111,7 @@ export function Tutorial() {
   return (
     <div className="mb-1">
     {focoEl}
-    <section aria-label="Comandas del aprendiz" className="comanda animate-rise">
+    <section aria-label="Comandas del aprendiz" data-tuto="comanda" className="comanda animate-rise">
       <header className="flex items-center justify-between gap-2 px-3 py-1.5">
         <h3 className="pixel text-[10px] uppercase leading-[16px] tracking-[0.06em]">
           Comandas del aprendiz · {Math.min(step, STEPS.length)}/{STEPS.length}
@@ -110,6 +124,7 @@ export function Tutorial() {
       </header>
       <div className="space-y-2 px-3 pb-2.5 pt-2">
         <Manolo>{say}</Manolo>
+        {entendido && <div className="text-right">{entendido}</div>}
         <ol className="space-y-0.5 text-[12px]">
           {STEPS.map((st, i) => {
             const doneI = i < step;

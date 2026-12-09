@@ -1,6 +1,7 @@
 import { BARRIOS, LAST_BARRIO } from '../../content/barrios';
 import { EVENT_LABEL } from '../../engine/calendar';
-import { efectoTexto, eventoActual, opcionElegida, opcionesDe, opcionNivel, sinElegirTexto } from '../../engine/eventos';
+import { EVENTO_TUTORIAL, type OpcionEvento } from '../../content/eventos';
+import { efectoTexto, eventoActual, GUION_SIN_EFECTO, guionPendiente, opcionElegida, opcionesDe, opcionNivel, sinElegirTexto } from '../../engine/eventos';
 import { barrioDelGiro } from '../../engine/twists';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
@@ -47,21 +48,19 @@ export function EventoPanel() {
         {opcionesDe(s, def).map((o) => {
           const nivel = opcionNivel(s, o);
           return (
-            <PressButton key={o.id} variant={o.giro ? 'gold' : 'olive'} onPress={() => g.elegirOpcionEvento(o.id)} className="w-full text-left">
-              <span className="block">
-                <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                  <span className="font-semibold">{o.nombre}</span>
-                  {o.segura && <span className="rounded-[3px] bg-olive-3/60 px-1 text-[10px] text-olive">la segura</span>}
-                  {o.giro && (
-                    <span className="rounded-[3px] bg-wood-2/70 px-1 text-[10px] text-gold">
-                      {enSalvador ? `de ${BARRIOS[barrioDelGiro(o.giro)].name}, a medias` : `solo en ${BARRIOS[s.barrio].name}`}
-                    </span>
-                  )}
-                </span>
-                <span className="mt-0.5 block text-[11px] font-normal leading-snug text-ink-3">{o.lore}</span>
-                <span className="mt-0.5 block text-[11px] font-normal leading-snug text-ink-2">{efectoTexto(o, nivel)}</span>
-              </span>
-            </PressButton>
+            <OpcionBoton
+              key={o.id}
+              o={o}
+              nivel={nivel}
+              onPress={() => g.elegirOpcionEvento(o.id)}
+              extra={
+                o.giro && (
+                  <span className="rounded-[3px] bg-wood-2/70 px-1 text-[10px] text-gold">
+                    {enSalvador ? `de ${BARRIOS[barrioDelGiro(o.giro)].name}, a medias` : `solo en ${BARRIOS[s.barrio].name}`}
+                  </span>
+                )
+              }
+            />
           );
         })}
       </div>
@@ -73,13 +72,57 @@ export function EventoPanel() {
   );
 }
 
+/** Una opción para elegir: nombre, «la segura», lo que cuenta y lo que hace (texto generado de los números). */
+function OpcionBoton({ o, nivel = 1, extra, sinEfecto, onPress }: { o: OpcionEvento; nivel?: number; extra?: React.ReactNode; sinEfecto?: string; onPress: () => void }) {
+  return (
+    <PressButton variant={o.giro ? 'gold' : 'olive'} onPress={onPress} className="w-full text-left">
+      <span className="block">
+        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+          <span className="font-semibold">{o.nombre}</span>
+          {o.segura && <span className="rounded-[3px] bg-olive-3/60 px-1 text-[10px] text-olive">la segura</span>}
+          {extra}
+        </span>
+        <span className="mt-0.5 block text-[11px] font-normal leading-snug text-ink-3">{o.lore}</span>
+        <span className="mt-0.5 block text-[11px] font-normal leading-snug text-ink-2">{efectoTexto(o, nivel, sinEfecto)}</span>
+      </span>
+    </PressButton>
+  );
+}
+
+/** El evento con guion del final del tutorial: una vez por partida, hasta que acaba la franja. */
+export function EventoGuionPanel() {
+  const g = useGame();
+  if (!guionPendiente(g.state)) return null;
+  const ev = EVENTO_TUTORIAL;
+  return (
+    <div data-tuto="evento-guion" className="rounded-[6px] border border-gold-2/60 bg-wood-2/25 p-2.5">
+      <div className="flex items-start gap-2">
+        <PixelSprite name={ev.sprite} size={32} className="shrink-0" />
+        <div className="min-w-0">
+          <div className="text-[13px] font-semibold text-ink">{ev.nombre}</div>
+          <p className="text-[11.5px] leading-snug text-ink-3">{ev.entrada}</p>
+        </div>
+      </div>
+      <div className="mt-2 space-y-1.5">
+        {ev.opciones.map((o) => (
+          <OpcionBoton key={o.id} o={o} sinEfecto={GUION_SIN_EFECTO} onPress={() => g.elegirGuion(o.id)} />
+        ))}
+      </div>
+      <p className="mt-1.5 text-[10.5px] leading-snug text-ink-4">Lo que elijas dura hasta que acabe la franja.</p>
+    </div>
+  );
+}
+
 /** La tarjeta para elegir sale arriba de cada pestaña mientras no hayas elegido (en móvil y en escritorio). */
 export function EventoPendiente() {
   const g = useGame();
-  if (!eventoActual(g.cal) || opcionElegida(g.state, g.cal)) return null;
+  const guion = guionPendiente(g.state);
+  const evento = !!eventoActual(g.cal) && !opcionElegida(g.state, g.cal);
+  if (!guion && !evento) return null;
   return (
-    <div className="mb-3 animate-rise">
-      <EventoPanel />
+    <div className="mb-3 space-y-3 animate-rise">
+      {guion && <EventoGuionPanel />}
+      {evento && <EventoPanel />}
     </div>
   );
 }

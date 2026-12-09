@@ -27,6 +27,7 @@ function conFreidora(barrio = 0) {
   const s = createInitialState(5);
   s.barrio = barrio;
   s.upgrades.freidora = 1;
+  s.stats.pours = 1; // bar abierto
   return s;
 }
 

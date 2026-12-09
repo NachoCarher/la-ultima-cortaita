@@ -1,18 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { BARRIOS } from '../../src/content/barrios';
-import { buyUpgrade, unlockProduct, upgradeCost } from '../../src/engine/actions';
+import { buyRecipe, buyUpgrade, pourAction, unlockProduct, upgradeCost } from '../../src/engine/actions';
 import { calendar } from '../../src/engine/calendar';
 import { maxAffordable, seriesCost } from '../../src/engine/costs';
 import { computeFlows, served } from '../../src/engine/economy';
 import { fmt, money } from '../../src/engine/format';
 import { collectMods } from '../../src/engine/mods';
 import { offlineCap, simulateOffline } from '../../src/engine/offline';
-import { scorePour } from '../../src/engine/pour';
+import { applyPour, scorePour } from '../../src/engine/pour';
 import { soleraGain, startSeason, traspaso } from '../../src/engine/prestige';
 import { deserialize, exportSave, importSave, serialize } from '../../src/engine/save';
 import { createInitialState, migrate } from '../../src/engine/state';
-import { tick } from '../../src/engine/tick';
+import { peek, tick } from '../../src/engine/tick';
 import type { GameEvent } from '../../src/engine/types';
+
+/** Partida nueva con el bar ya abierto (la primera cortaita tirada). */
+const abierta = (seed: number) => {
+  const s = createInitialState(seed);
+  s.stats.pours = 1;
+  return s;
+};
 
 const flowsOf = (s: ReturnType<typeof createInitialState>) => {
   const cal = calendar(s.time);
@@ -61,7 +68,7 @@ describe('cuello de botella', () => {
     expect(f.served.tosta ?? 0).toBe(0);
   });
   it('mejorar la estación limitante sube el beneficio', () => {
-    const s = createInitialState(1);
+    const s = abierta(1);
     s.cash = 1e9;
     const before = flowsOf(s);
     const st = before.limiter === 'clientela' ? 'pizarra' : ({ aforo: 'mesas', barra: 'grifos', cocina: 'fogones', sala: 'camareros' } as const)[before.limiter];
@@ -82,7 +89,7 @@ describe('tick', () => {
     expect(serialize(a)).toBe(serialize(b));
   });
   it('acumula caja y nunca la deja en negativo', () => {
-    const s = createInitialState(3);
+    const s = abierta(3);
     const c0 = s.cash;
     for (let i = 0; i < 600; i++) tick(s, 1);
     expect(s.cash).toBeGreaterThan(c0);
@@ -90,9 +97,56 @@ describe('tick', () => {
   });
 });
 
+describe('primeros minutos', () => {
+  it('la partida empieza a 0 € y nadie paga hasta la primera cortaita', () => {
+    const s = createInitialState(9);
+    expect(s.cash).toBe(0);
+    for (let i = 0; i < 120; i++) tick(s, 1);
+    expect(s.cash).toBe(0);
+    expect(s.totalEarned).toBe(0);
+    // los que esperan no cuentan como perdidos ni bajan la reputación
+    expect(s.stats.lost).toBe(0);
+    expect(s.reputation).toBe(3);
+    expect(flowsOf(s).profit).toBe(0);
+    const { flows, mods } = peek(s);
+    pourAction(s, s.pour.target, flows, mods, []);
+    expect(s.cash).toBeGreaterThan(0);
+    const c = s.cash;
+    tick(s, 1);
+    expect(s.cash).toBeGreaterThan(c);
+  });
+  it('sin conexión, un bar sin abrir no cobra', () => {
+    const s = createInitialState(9);
+    expect(simulateOffline(s, 3600).earned).toBe(0);
+  });
+  it('en los cinco primeros minutos, lo que más deja es tirar a mano', () => {
+    // un jugador que tira una cada 3 s y compra en el orden del tutorial
+    const s = createInitialState(7);
+    let aMano = 0;
+    let solo = 0;
+    const Q = ['perfecta', 'buena', 'perfecta', 'buena', 'corta'] as const;
+    const SL = ['normal', 'propina', 'normal', 'rota', 'normal'] as const;
+    for (let t = 0; t < 300; t++) {
+      const ev: GameEvent[] = [];
+      if (t >= 5 && t % 3 === 0) {
+        const { flows, mods } = peek(s);
+        aMano += applyPour(s, flows, mods, Q[t % 5], true, ev, s.stats.pours ? SL[t % 5] : 'normal');
+      }
+      if (s.products.cortaita.recipe < 2) buyRecipe(s, 'cortaita', 1, ev);
+      else if (!s.products.tosta.unlocked) unlockProduct(s, 'tosta', ev);
+      else if (!s.upgrades.fogones) buyUpgrade(s, 'fogones', 1, ev);
+      const c = s.cash;
+      tick(s, 1);
+      solo += Math.max(0, s.cash - c);
+    }
+    expect(s.products.cortaita.recipe).toBeGreaterThanOrEqual(2);
+    expect(aMano / (aMano + solo)).toBeGreaterThan(0.5);
+  });
+});
+
 describe('offline', () => {
   it('respeta el tope de horas', () => {
-    const s = createInitialState(5);
+    const s = abierta(5);
     const rep = simulateOffline(s, 48 * 3600);
     expect(rep.simulated).toBe(offlineCap(s));
     expect(rep.earned).toBeGreaterThan(0);
@@ -219,7 +273,7 @@ describe('guardado', () => {
 describe('tutorial', () => {
   it('partida nueva: empieza en el paso 0', async () => {
     const { createInitialState } = await import('../../src/engine/state');
-    expect(createInitialState().tutorial).toEqual({ step: 0, done: false, tips: [] });
+    expect(createInitialState().tutorial).toEqual({ step: 0, done: false, tips: [], v2: true });
   });
   it('partida antigua avanzada: no se le impone el tutorial', async () => {
     const { createInitialState, migrate } = await import('../../src/engine/state');

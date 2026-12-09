@@ -6,7 +6,7 @@ import { hasP } from '../../engine/util';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
 import { PressButton } from '../kit/PressButton';
-import { cuotaHeadline, cuotaState, TugBar } from './CuotaPulse';
+import { cuotaHeadline, cuotaState, faltaTexto, TugBar } from './CuotaPulse';
 
 export function RivalCard() {
   const g = useGame();
@@ -30,8 +30,9 @@ export function RivalCard() {
       <div>
         <p className={`text-[12.5px] font-semibold leading-snug ${cuota.liberated ? 'text-gold' : 'text-ink'}`}>{cuotaHeadline(s, f)}</p>
         <div className="mt-1.5">
-          <TugBar share={s.share} liberated={cuota.liberated} height={8} labels />
+          <TugBar share={s.share} liberated={cuota.liberated} height={8} labels marca />
         </div>
+        {!cuota.liberated && <p className="mt-0.5 text-[11px] font-semibold text-gold">Objetivo: el {pct(SHARE_TO_WIN)} del barrio · {faltaTexto(s.share)}</p>}
         <div className="mt-1 flex justify-between gap-2 text-[11px] text-ink-4">
           <span className="num">Tú: {fmt(f.attraction, true)} €/s</span>
           <span className="num">Brunchify: {fmt(f.rivalStrength, true)} €/s</span>

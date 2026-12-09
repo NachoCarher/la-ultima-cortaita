@@ -1,11 +1,12 @@
 // Eventos con decisión (Semana Santa, Feria y Navidad): una opción por evento y año, que dura todo el evento.
 // Las opciones retocan los `Mods` de siempre. Si no eliges, el Encargado o el modo sin conexión cogen la segura.
-import { EVENTOS, type EfectoEvento, type EventoDef, type OpcionEvento } from '../content/eventos';
+import { EVENTO_TUTORIAL, EVENTOS, type EfectoEvento, type EventoDef, type OpcionEvento } from '../content/eventos';
 import { PRODUCT_MAP } from '../content/products';
 import type { Calendar } from './calendar';
-import { clockAt } from './calendar';
+import { clockAt, FRANJAS, JORNADA } from './calendar';
 import { dec, mult } from './format';
 import type { Mods } from './mods';
+import { pasoAlcanzado, tutorialGuiado } from './reveal';
 import { twistLevel } from './twists';
 import type { GameEvent, GameState, ProductId } from './types';
 import { hasEncargado, mulP } from './util';
@@ -83,10 +84,64 @@ function aplicar(m: Mods, e: EfectoEvento, nivel: number) {
 }
 
 export function eventoMods(s: GameState, cal: Calendar, m: Mods) {
+  const guion = guionActivo(s);
+  if (guion) aplicar(m, guion.efecto, 1);
   const el = opcionElegida(s, cal);
   if (!el) return;
   aplicar(m, el.opcion.efecto, el.nivel);
   if (el.opcion.noche && cal.franja === 'noche') aplicar(m, el.opcion.noche, el.nivel);
+}
+
+// ───────── El evento con guion del tutorial ─────────
+
+/** Lo que dice la opción de no hacer nada en el evento del tutorial (no se repite cada año). */
+export const GUION_SIN_EFECTO = 'Nada cambia: el bar, a lo suyo.';
+
+/** Lo mínimo que dura el evento del tutorial: si la franja está a punto de acabar, sigue en la siguiente. */
+export const GUION_MINIMO = 120;
+
+/** Cuándo acaba la franja en curso (en tiempo de juego). */
+export function finDeFranja(time: number): number {
+  const j = Math.floor(time / JORNADA);
+  const progress = time / JORNADA - j;
+  const sig = FRANJAS.find((f) => f.from > progress);
+  return (j + (sig ? sig.from : 1)) * JORNADA;
+}
+
+/** ¿Está esperando a que elijas? */
+export const guionPendiente = (s: GameState) => s.tutoEvento.salio && !s.tutoEvento.opcion;
+
+/** La opción del evento del tutorial que está dando efecto ahora, si la hay. */
+export function guionActivo(s: GameState): OpcionEvento | null {
+  const t = s.tutoEvento;
+  if (!t.opcion || s.time >= t.hasta) return null;
+  return EVENTO_TUTORIAL.opciones.find((o) => o.id === t.opcion) ?? null;
+}
+
+/** Elige qué hace el bar en el evento del tutorial: dura hasta que acabe la franja (y al menos GUION_MINIMO). */
+export function elegirGuion(s: GameState, opcionId: string, events: GameEvent[] = []): boolean {
+  if (!guionPendiente(s)) return false;
+  const o = EVENTO_TUTORIAL.opciones.find((x) => x.id === opcionId);
+  if (!o) return false;
+  let hasta = finDeFranja(s.time);
+  if (hasta - s.time < GUION_MINIMO) hasta = finDeFranja(hasta);
+  s.tutoEvento.opcion = o.id;
+  s.tutoEvento.hasta = hasta;
+  events.push({ type: 'eventoGuion', fase: 'eleccion', opcion: o.id });
+  return true;
+}
+
+/** Por tick: sale al llegar el tutorial a su paso (una vez por partida) y avisa al acabarse. */
+export function guionTick(s: GameState, events: GameEvent[]) {
+  const t = s.tutoEvento;
+  if (!t.salio && tutorialGuiado(s) && pasoAlcanzado(s, 'evento')) {
+    t.salio = true;
+    events.push({ type: 'eventoGuion', fase: 'entrada' });
+  }
+  if (t.opcion && t.hasta > 0 && s.time >= t.hasta) {
+    t.hasta = 0;
+    events.push({ type: 'eventoGuion', fase: 'salida' });
+  }
 }
 
 /** Por tick: con el Encargado, si no has elegido al llegar el mediodía, elige él la segura. */
@@ -124,10 +179,10 @@ function lista(xs: string[]) {
 }
 
 /** «Todo el evento: coste ×1,1. De noche: clientes ×1,5 y aforo ×1,2.» */
-export function efectoTexto(o: OpcionEvento, nivel = 1): string {
+export function efectoTexto(o: OpcionEvento, nivel = 1, sinEfecto = 'Nada cambia: el evento da lo de cada año.'): string {
   const todo = partes(o.efecto, nivel);
   const noche = o.noche ? partes(o.noche, nivel) : [];
-  if (!todo.length && !noche.length) return 'Nada cambia: el evento da lo de cada año.';
+  if (!todo.length && !noche.length) return sinEfecto;
   const frases: string[] = [];
   if (todo.length) frases.push(`${noche.length ? 'Todo el evento: ' : ''}${lista(todo)}.`);
   if (noche.length) frases.push(`De noche: ${lista(noche)}.`);
