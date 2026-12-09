@@ -20,8 +20,9 @@ export const FEATURE_INFO: Record<Feature, { title: string; text: string }> = {
 };
 
 const RULES: Record<Feature, (s: GameState) => boolean> = {
-  mejoras: (s) => s.stats.purchases >= 1 || s.totalEarned >= 12 || s.stats.pours >= 3,
-  cuello: (s) => s.stats.purchases >= 2 || s.totalEarned >= 30,
+  // primero la carta: Mejoras sale cuando ya se ha subido la cortaita (o si se ha ganado bastante sin hacerlo)
+  mejoras: (s) => s.products.cortaita.recipe >= 2 || s.stats.purchases >= 3 || s.totalEarned >= 60,
+  cuello: (s) => s.stats.purchases >= 3 || s.totalEarned >= 60,
   barrio: (s) => s.totalEarned >= 45 || s.share >= 0.1 || s.barrio > 0 || s.season > 0,
   equipo: (s) => s.totalEarned >= 90,
   reputacion: (s) => s.totalEarned >= 150,

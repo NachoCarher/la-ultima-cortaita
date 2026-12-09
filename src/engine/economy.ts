@@ -97,7 +97,36 @@ export function unitPrice(s: GameState, p: ProductDef, m: Mods) {
   return p.price * recipeMult(ps.recipe) * pm * (m.productPrice[p.id] ?? 1);
 }
 
+/**
+ * El bar abre con la primera cortaita: hasta entonces los clientes entran y esperan, pero nadie paga
+ * (y nadie cuenta como perdido). `totalEarned` cubre las partidas viejas, que ya habían cobrado.
+ */
+export function barAbierto(s: GameState) {
+  return s.stats.pours > 0 || s.totalEarned > 0;
+}
+
 export function computeFlows(s: GameState, m: Mods, cal: Calendar): Flows {
+  const f = flowsAbiertos(s, m, cal);
+  if (barAbierto(s)) return f;
+  return {
+    ...f,
+    lost: 0,
+    served: {},
+    revenueByProduct: {},
+    serviceRatio: 1,
+    revenue: 0,
+    ingredients: 0,
+    wages: 0,
+    rent: 0,
+    costs: 0,
+    profit: 0,
+    attraction: 0,
+    shareTarget: 0,
+    repTarget: s.reputation,
+  };
+}
+
+function flowsAbiertos(s: GameState, m: Mods, cal: Calendar): Flows {
   const barrio = BARRIOS[s.barrio];
   const { cap, traffic: extraTraffic } = capacities(s, m);
 

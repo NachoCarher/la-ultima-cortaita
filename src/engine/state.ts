@@ -7,7 +7,10 @@ import { POUR_TARGET } from './pour';
 import type { GameState, ProductId, ProductState, TwistState } from './types';
 
 export const SAVE_VERSION = 6;
+/** Con lo que abre cada bar tras un traspaso (la criadera «lata» lo multiplica). */
 export const START_CASH = 10;
+/** La partida nueva empieza a cero: lo primero que entra en caja es la primera cortaita. */
+export const START_CASH_PARTIDA = 0;
 
 export function freshProducts(): Record<ProductId, ProductState> {
   const out = {} as Record<ProductId, ProductState>;
@@ -47,7 +50,7 @@ export function createInitialState(seed = Date.now() % 2147483647): GameState {
     time: 0,
     runTime: 0,
     lastSeen: Date.now(),
-    cash: START_CASH,
+    cash: START_CASH_PARTIDA,
     runEarned: 0,
     totalEarned: 0,
     barrio: 0,
