@@ -691,6 +691,8 @@ Una sola PR, antes de Fama. Sale de recorrer el tutorial entero con Playwright (
     - Tiempo del tutorial con el bot (objetivo: menos de 8 min tirando cada 8 s).
     - `npm run ritmo`.
 
+    ☑ *Hecha: test de modos, recorrido de Playwright sin fallos en los dos tamaños, tutorial de 3,4–6,4 min y ritmo sin cambios (oficina: El Salvador el día 38,11; casual: el 96,75; los bots no pasan por el tutorial).*
+
 ### Bloque G · Fama (#35), al final
 
 27. **#35** es la más grande, toca el balance y casi todo (mods, estado, acciones, Mejoras, Carta, escena y avisos). Va al final, con la economía de #18 ya asentada, los avisos de #20, las estadísticas de #22, la cuota fija de #26 y el premio de #38. Se parte en tres PR, midiendo el ritmo en cada una:
