@@ -1,9 +1,12 @@
 // Charlas de Er Manolo que saltan por el estado de la partida (no por abrir una pestaña): contratar al
-// Encargado… Cada una sale una vez por partida: se apunta en
+// Encargado, cuando por fin compensa traspasar… Cada una sale una vez por partida: se apunta en
 // `tutorial.tips`, que no se borra al traspasar (así, con `encargadoFijo`, no se repite).
 import { ENCARGADO_CADA } from '../../engine/autobuy';
 import { clockAt } from '../../engine/calendar';
 import { ENCARGADO_ELIGE } from '../../engine/eventos';
+import { mult } from '../../engine/format';
+import { hasFeature } from '../../engine/reveal';
+import { multTraspaso, traspasoCompensa } from '../../engine/solera';
 import type { GameState } from '../../engine/types';
 import { hasEncargado } from '../../engine/util';
 import type { TabId } from '../tabs';
@@ -43,6 +46,23 @@ export const CHARLAS: Charla[] = [
           'Aquí le dices qué puede tocar: marca o desmarca cada sección. Lo que no marques no lo compra. Con «Marcar todo» se lo dejas todo de una vez; si ya está todo marcado, el botón dice «Desmarcar todo».',
         target: '[data-tuto="ordenes"]',
         tab: 'equipo',
+      },
+    ],
+  },
+  {
+    id: 'traspasar',
+    cuando: (s) => hasFeature(s, 'solera') && traspasoCompensa(s) !== null,
+    pasos: [
+      {
+        goal: 'Ahora sí compensa traspasar',
+        say: (s) => {
+          const x = mult(multTraspaso(s));
+          return traspasoCompensa(s) === 'liberado'
+            ? `¡Barrio liberado! Ya puedes traspasar y abrir en el siguiente: la Solera que críes (${x} a los ingresos, para siempre) se va contigo. Si aguantas un poco más aquí, críes más.`
+            : `Ahora sí, niño: traspasar te multiplica los ingresos ${x} para siempre. El bar nuevo arranca más rápido y recuperas lo de aquí en un rato. Antes no te compensaba: la Solera es la raíz cúbica de lo ganado, y traspasar pronto da poco.`;
+        },
+        target: '[data-tuto="traspaso"]',
+        tab: 'solera',
       },
     ],
   },

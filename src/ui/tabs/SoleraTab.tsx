@@ -4,7 +4,7 @@ import { MUTATOR_MAP } from '../../content/brunchify';
 import { CRIADERAS, TIER_LABEL } from '../../content/criaderas';
 import { criaderaCost } from '../../engine/actions';
 import { duration, fmt, money, mult, pct } from '../../engine/format';
-import { SOLERA_DECADA, SOLERA_POR_PUNTO, soleraMult, traspasoCompensa } from '../../engine/solera';
+import { cuandoCompensa, SOLERA_DECADA, SOLERA_POR_PUNTO, soleraMult, traspasoCompensa } from '../../engine/solera';
 import { canTraspasar, earnedForSolera, nextBarrio, soleraGain } from '../../engine/prestige';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
@@ -26,6 +26,23 @@ export function SoleraTab() {
   // Lo que hay que ganar en la apertura para criar el primer punto (la Bodega lo rebaja).
   const missing = Math.max(0, earnedForSolera(s, 1) - s.runEarned);
   const compensa = traspasoCompensa(s);
+  // Er Manolo: «ahora sí» con los mismos umbrales que traspasoCompensa; si no, cuánto aguantar y cuánto dará entonces
+  const ahora = <span className="num text-gold">{mult(passiveAfter / passiveNow)}</span>;
+  const cuando = cuandoCompensa(s);
+  const consejo =
+    compensa === 'liberado' ? (
+      <>¡Barrio liberado! Traspasa cuando quieras: ahora te multiplica los ingresos {ahora} para siempre y abres en {BARRIOS[nb].name}. Cuanto más ganes antes aquí, más Solera te llevas.</>
+    ) : compensa ? (
+      <>
+        Ahora sí, niño: {compensa === 'atasco' ? 'llevas un rato sin poder comprar nada y' : 'esta apertura ya ha criado mucha Solera y'} traspasar te multiplica los ingresos {ahora} para siempre. El bar nuevo arranca más rápido y recuperas lo de aquí en un rato.
+      </>
+    ) : (
+      <>
+        Aún no te compensa.{gain >= 1 && <> Traspasar ahora daría {ahora}: poco, porque la Solera sale de la raíz cúbica de lo ganado, y traspasar pronto y muchas veces da poco.</>} Aguanta: cuando hayas ganado{' '}
+        <span className="num text-ink">{money(cuando.ganado)}</span> en esta apertura (te faltan <span className="num text-ink">{money(cuando.falta)}</span>), traspasar dará{' '}
+        <span className="num text-olive">{mult(cuando.mult)}</span>. Si te atascas una hora sin poder comprar nada, puede compensar antes.
+      </>
+    );
 
   const doTraspaso = () => {
     const ok = finale ? g.startSeason() : g.traspaso();
@@ -40,6 +57,7 @@ export function SoleraTab() {
     <div className="@container">
       <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-[380px_1fr]">
         <div className="space-y-3">
+          <div data-tuto="traspaso">
           <Card skin="comanda" title={<><PixelSprite name="bota" size={16} /> {finale ? 'Brunchify contraataca' : 'Traspaso'}</>}>
             {finale ? (
               <p className="text-[12.5px] leading-relaxed text-ink-2">
@@ -73,11 +91,11 @@ export function SoleraTab() {
             <div className="mt-2 text-[11.5px] text-ink-4">
               Esta apertura (desde el último traspaso): {duration(s.runTime)} · ganado {fmt(s.runEarned)} €. Cada punto de Solera cuesta algo más de ganar que el anterior.
             </div>
-            {!finale && (compensa === 'mucho' || compensa === 'atasco') && (
-              <p className="mt-2 rounded-[6px] border border-gold-2/50 bg-gold-3/10 px-2.5 py-2 text-[12px] leading-snug text-ink-2">
-                {compensa === 'atasco' ? 'Llevas un rato sin poder comprar nada.' : 'Esta apertura ya ha criado mucha Solera.'} Traspasar ahora multiplica tus ingresos{' '}
-                <span className="num text-gold">{mult(passiveAfter / passiveNow)}</span> para siempre: el bar nuevo arranca más rápido y recuperas lo de aquí en un rato.
-              </p>
+            {!finale && (
+              <div className={`mt-2 flex items-start gap-2 rounded-[6px] border px-2.5 py-2 ${compensa ? 'border-gold-2/50 bg-gold-3/10' : 'border-line bg-bg-2/40'}`}>
+                <PixelSprite name="p_manolo" size={24} className="shrink-0" />
+                <p className="text-[12px] leading-snug text-ink-2">{consejo}</p>
+              </div>
             )}
             {s.mutators.length > 0 && (
               <div className="mt-2 space-y-1">
@@ -105,6 +123,7 @@ export function SoleraTab() {
               {!can && !finale ? `Aún no compensa: te falta ganar ${money(missing)} en esta apertura` : armed ? 'Pulsa otra vez para confirmar' : finale ? 'Empezar nueva temporada' : lib ? `Traspasar y abrir en ${BARRIOS[nb].name}` : 'Traspasar y reabrir'}
             </PressButton>
           </Card>
+          </div>
           <Card title="Solera">
             <div className="flex items-end justify-between">
               <div>

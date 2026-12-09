@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { traspaso } from '../../src/engine/prestige';
+import { cuandoCompensa, multTraspaso, soleraGain, traspasoCompensa } from '../../src/engine/solera';
 import { createInitialState } from '../../src/engine/state';
 import { charlaId, charlaPendiente } from '../../src/ui/tutorial/charlas';
 
@@ -35,5 +36,20 @@ describe('charlas de Er Manolo', () => {
     s.tutorial.done = true;
     s.seenBarrioIntro = -1;
     expect(charlaPendiente(s)).toBeNull();
+  });
+
+  it('avisa cuando por fin compensa traspasar, con los umbrales de traspasoCompensa', () => {
+    const s = hecha();
+    s.ui.push('solera');
+    s.soleraTotal = 30;
+    const c = cuandoCompensa(s);
+    s.runEarned = c.ganado * 0.99;
+    expect(traspasoCompensa(s)).toBeNull();
+    expect(charlaPendiente(s)).toBeNull();
+    s.runEarned = c.ganado;
+    expect(traspasoCompensa(s)).toBe('mucho');
+    expect(soleraGain(s)).toBe(c.puntos);
+    expect(multTraspaso(s)).toBeCloseTo(c.mult);
+    expect(charlaPendiente(s)?.id).toBe('traspasar');
   });
 });

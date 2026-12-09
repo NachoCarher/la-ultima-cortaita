@@ -92,3 +92,20 @@ export function traspasoCompensa(s: GameState): 'liberado' | 'mucho' | 'atasco' 
   if (s.runTime - s.ultimaCompra >= ATASCO_SIN_COMPRAR && cria >= Math.max(CRIA_MINIMA, total * CRIA_ATASCO)) return 'atasco';
   return null;
 }
+
+/** Lo que multiplica los ingresos traspasar con `gain` puntos (frente a la Solera que ya tienes). */
+export const multTraspaso = (s: GameState, gain = soleraGain(s)) => soleraMult(s.soleraTotal + gain) / soleraMult(s.soleraTotal);
+
+/**
+ * Para el consejo de Er Manolo cuando aún no compensa: cuántos puntos hacen falta para que traspasar
+ * compense sin estar atascado (el umbral 'mucho' de `traspasoCompensa`), cuánto hay que haber ganado en
+ * la apertura para criarlos y cuánto multiplicarían entonces.
+ */
+export function cuandoCompensa(s: GameState): { puntos: number; ganado: number; falta: number; mult: number } {
+  const total = crianzaDe(s.soleraTotal);
+  const objetivo = total + Math.max(CRIA_MINIMA, total * CRIA_MUCHO);
+  let puntos = Math.max(1, Math.ceil(totalDeCrianza(objetivo) - s.soleraTotal - 1e-9));
+  while (crianzaDe(s.soleraTotal + puntos) - total < objetivo - total - 1e-9) puntos++;
+  const ganado = earnedForSolera(s, puntos);
+  return { puntos, ganado, falta: Math.max(0, ganado - s.runEarned), mult: multTraspaso(s, puntos) };
+}
