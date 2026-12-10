@@ -54,7 +54,7 @@ export const CHARLAS: Charla[] = [
       {
         goal: 'Dale sus órdenes',
         say: () =>
-          'Aquí le das las órdenes: marca lo que puede comprar, que lo que no marques no lo toca. Con «Marcar todo» le das carta blanca; si ya está todo marcado, el botón dice «Desmarcar todo».',
+          'Aquí le das las órdenes. De primeras le dejo todo marcado, que si no, no compra nada; lo que desmarques no lo toca. Debajo te dice qué compró la última vez y para qué está juntando, que a veces se tira un rato ahorrando para algo gordo.',
         target: '[data-tuto="ordenes"]',
         tab: 'equipo',
       },

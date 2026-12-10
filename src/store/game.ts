@@ -1,5 +1,5 @@
 // Store externo: motor + bucle + persistencia. React solo se suscribe.
-import { autobuy, AUTO_CATS, ayudaAlCuello, ENCARGADO_CADA, type AutoCat } from '../engine/autobuy';
+import { autobuy, AUTO_CATS, ayudaAlCuello, ENCARGADO_CADA, metaDelEncargado, ordenes, ordenesPorDefecto, type AutoCat, type Candidate } from '../engine/autobuy';
 import * as A from '../engine/actions';
 import { calendar, type Calendar } from '../engine/calendar';
 import { elegirGuion, elegirOpcion } from '../engine/eventos';
@@ -38,6 +38,8 @@ class GameStore {
   cal!: Calendar;
   version = 0;
   offlineReport: OfflineReport | null = null;
+  /** Lo que ha hecho el Encargado con la pestaña abierta: su última compra (`at`, en tiempo de juego) y para qué junta. */
+  encargado: { ultima: { compra: Pick<Candidate, 'kind' | 'id' | 'n'>; at: number } | null; meta: Candidate | null; profit: number } = { ultima: null, meta: null, profit: 0 };
 
   private listeners = new Set<Listener>();
   private eventListeners = new Set<EventListener>();
@@ -142,11 +144,18 @@ class GameStore {
 
     if (now - this.lastAutobuy > AUTOBUY_MS && hasEncargado(s)) {
       this.lastAutobuy = now;
-      const cats = new Set<AutoCat>(AUTO_CATS.filter((c) => s.settings.autobuy[c]));
+      ordenesPorDefecto(s);
+      const cats = ordenes(s);
       if (cats.size) {
-        autobuy(s, this.cal, cats, events, 5);
-        this.refresh();
+        const ev: GameEvent[] = [];
+        if (autobuy(s, this.cal, cats, ev, 5)) {
+          for (const e of ev) if (e.type === 'autobuy') this.encargado.ultima = { compra: e, at: s.time };
+          events.push(...ev);
+          this.refresh();
+        }
       }
+      this.encargado.meta = metaDelEncargado(s, this.cal, cats);
+      this.encargado.profit = this.flows.profit;
     }
 
     this.emit(events);
@@ -402,6 +411,7 @@ class GameStore {
     next.defensa.alCargar = false;
     this.state = next;
     this.offlineReport = null;
+    this.encargado = { ultima: null, meta: null, profit: 0 };
     this.save();
     this.commit();
   }

@@ -1,5 +1,7 @@
 import { CATEGORY_LABEL } from '../../content/upgrades';
-import { AUTO_CATS, type AutoCat } from '../../engine/autobuy';
+import { AUTO_CATS, nombreCompra, type AutoCat } from '../../engine/autobuy';
+import { duration, money } from '../../engine/format';
+import { game } from '../../store/game';
 import { useGame } from '../../store/useGame';
 import { Card } from '../kit/Primitives';
 import { PixelSprite } from '../../sprites/PixelSprite';
@@ -72,6 +74,7 @@ export function EquipoTab() {
                     );
                   })}
                 </div>
+                <EstadoEncargado />
               </>
             ) : (
               <p className="text-[11.5px] text-ink-3">Contrata un encargado (Automatización) y podrás dejar el bar en sus manos mientras trabajas.</p>
@@ -80,6 +83,37 @@ export function EquipoTab() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Qué está haciendo el Encargado: su última compra y para qué junta. Si no, parece que no hace nada. */
+function EstadoEncargado() {
+  const g = useGame();
+  const s = g.state;
+  const { ultima, meta, profit } = game.encargado;
+  const marcadas = AUTO_CATS.some((c) => s.settings.autobuy[c]);
+  if (!marcadas) {
+    return <p className="mt-2 text-[11.5px] text-bad">Sin órdenes no compra nada: marca alguna sección.</p>;
+  }
+  const falta = meta ? meta.cost - s.cash : 0;
+  return (
+    <div className="mt-2 space-y-0.5 border-t border-line pt-2 text-[11.5px] leading-snug text-ink-3">
+      <p>
+        {ultima ? (
+          <>
+            Última compra: <span className="text-ink-2">{nombreCompra(ultima.compra)}</span>, hace {duration(s.time - ultima.at)}.
+          </>
+        ) : (
+          'Aún no ha comprado nada desde que abriste el bar.'
+        )}
+      </p>
+      {meta && falta > 0 && (
+        <p>
+          Junta para <span className="text-ink-2">{nombreCompra(meta)}</span> ({money(meta.cost)})
+          {profit > 0 ? <>: faltan unos {duration(falta / profit)}.</> : '.'} Antes no ve nada que se pague solo.
+        </p>
+      )}
     </div>
   );
 }

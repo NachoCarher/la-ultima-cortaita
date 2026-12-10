@@ -17,6 +17,7 @@ import { useGame, useGameEvent } from '../../store/useGame';
 import { Bottleneck } from '../panels/Bottleneck';
 import { BarScene } from '../../scene/BarScene';
 import { purchaseFeedback } from '../kit/feedback';
+import { useDestelloEncargado } from '../kit/useDestelloEncargado';
 import { burstAt, floatAt, PALETTES, pulse } from '../kit/fx';
 import { HopSprite } from '../kit/HopSprite';
 import { PixelSprite } from '../../sprites/PixelSprite';
@@ -164,7 +165,7 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
   const g = useGame();
   const s = g.state;
   const ps = s.products[p.id];
-  const rowRef = useRef<HTMLDivElement>(null);
+  const rowRef = useDestelloEncargado<HTMLDivElement>(p.id);
   const served = g.flows.served[p.id] ?? 0;
   const demand = g.flows.demand[p.id] ?? 0;
   const available = isAvailable(s, p, g.cal, g.mods);

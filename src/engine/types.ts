@@ -345,7 +345,7 @@ export type GameEvent =
   | { type: 'especialidad'; id: ProductId }
   | { type: 'invita' }
   | { type: 'queja'; fase: 'llega' | 'atendida' | 'caduca' }
-  | { type: 'autobuy'; id: string }
+  | { type: 'autobuy'; id: string; kind: 'up' | 'recipe' | 'unlock' | 'bundle'; n?: number }
   | { type: 'feature'; id: string }
   | { type: 'evento'; id: DecisionEvent; fase: 'entrada' | 'salida' }
   | { type: 'eventoOpcion'; id: DecisionEvent; opcion: string; quien: QuienElige }

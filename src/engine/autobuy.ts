@@ -1,20 +1,36 @@
 // El Encargado: compra por ti con criterio de retorno (lo mismo que usa el simulador).
-import { PRODUCTS } from '../content/products';
-import { MILESTONE_STEP, UPGRADES } from '../content/upgrades';
+import { PRODUCT_MAP, PRODUCTS } from '../content/products';
+import { MILESTONE_STEP, UPGRADE_MAP, UPGRADES } from '../content/upgrades';
 import { buyRecipe, buyUpgrade, isUpgradeOffered, previewDelta, recipeCost, unlockCost, unlockProduct, upgradeCost, upgradeLevelCap } from './actions';
 import type { Calendar } from './calendar';
 import { nextMilestone } from './costs';
 import { computeFlows, isOffered } from './economy';
 import { collectMods } from './mods';
 import type { GameEvent, GameState, Limiter, ProductId, UpgradeCategory } from './types';
+import { hasEncargado } from './util';
 
 export type AutoCat = UpgradeCategory | 'recetas';
 export const AUTO_CATS: AutoCat[] = ['barra', 'cocina', 'aforo', 'sala', 'clientela', 'equipo', 'recetas'];
 /** Cada cuántos segundos compra el Encargado con la pestaña abierta (el store lo usa y Er Manolo lo cuenta). */
 export const ENCARGADO_CADA = 2;
 
+/**
+ * Con el Encargado recién llegado (contratado o fijo por la Solera) y sin órdenes tocadas nunca,
+ * se le dejan todas las secciones: si no, no compra nada y parece que no hace nada.
+ * Si ya has marcado o desmarcado alguna, se respeta lo tuyo.
+ */
+export function ordenesPorDefecto(s: GameState) {
+  if (!hasEncargado(s) || Object.keys(s.settings.autobuy).length > 0) return;
+  for (const c of AUTO_CATS) s.settings.autobuy[c] = true;
+}
+
+/** Las secciones que tiene marcadas el Encargado. */
+export function ordenes(s: GameState) {
+  return new Set<AutoCat>(AUTO_CATS.filter((c) => s.settings.autobuy[c]));
+}
+
 /** `n`: niveles de una vez (hasta el siguiente hito); si no, uno. */
-type Candidate = { kind: 'up' | 'recipe' | 'unlock' | 'bundle'; id: string; cost: number; delta: number; ids?: string[]; n?: number };
+export type Candidate = { kind: 'up' | 'recipe' | 'unlock' | 'bundle'; id: string; cost: number; delta: number; ids?: string[]; n?: number };
 
 /** Hasta cuántos niveles se miran de golpe para llegar a un hito. */
 const HASTA_HITO = MILESTONE_STEP;
@@ -88,39 +104,43 @@ function paybackScore(c: Candidate, cash: number, profit: number) {
   return Math.max(0, c.cost - cash) / Math.max(1e-6, profit) + c.cost / c.delta;
 }
 
+/** Lo que el Encargado compraría ahora, o para lo que junta si aún no llega. */
+function elegir(s: GameState, list: Candidate[], profit: number, util: Record<string, number>): Candidate | null {
+  let best: Candidate | null = null;
+  let bestScore = Infinity;
+  for (const c of list) {
+    if (c.delta <= 0) continue;
+    const score = paybackScore(c, s.cash, profit);
+    if (score < bestScore) {
+      bestScore = score;
+      best = c;
+    }
+  }
+  if (best) return best;
+  // Empate de cuellos de botella: compra lo más barato de una estación saturada
+  const sat = list
+    .filter((c) => c.kind === 'up' && c.cost <= s.cash)
+    .filter((c) => {
+      const u = UPGRADES.find((x) => x.id === c.id)!;
+      const st = u.station ?? (u.mult?.target as string);
+      if (st === 'trafico') return (util.aforo ?? 0) < 0.97;
+      return (util[st] ?? 0) >= 0.97;
+    })
+    .sort((a, b) => a.cost - b.cost);
+  return sat[0] ?? null;
+}
+
 /**
  * Compra paso a paso eligiendo lo que antes se amortiza (tiempo hasta poder pagarlo + recuperación).
- * Si lo mejor aún no se puede pagar, espera (no malgasta en migajas).
+ * Si lo mejor aún no se puede pagar, espera (no malgasta en migajas): nada de lo que ya podría pagar
+ * se recupera antes de llegar a ello, o habría salido elegido. Devuelve cuántas compras ha hecho.
  */
 export function autobuy(s: GameState, cal: Calendar, cats: Set<AutoCat>, events: GameEvent[], maxSteps = 25): number {
   let bought = 0;
   for (let step = 0; step < maxSteps; step++) {
     const { list, profit, util } = bestCandidates(s, cal, cats);
-    let best: Candidate | null = null;
-    let bestScore = Infinity;
-    for (const c of list) {
-      if (c.delta <= 0) continue;
-      const score = paybackScore(c, s.cash, profit);
-      if (score < bestScore) {
-        bestScore = score;
-        best = c;
-      }
-    }
-    if (!best) {
-      // Empate de cuellos de botella: compra lo más barato de una estación saturada
-      const sat = list
-        .filter((c) => c.kind === 'up' && c.cost <= s.cash)
-        .filter((c) => {
-          const u = UPGRADES.find((x) => x.id === c.id)!;
-          const st = u.station ?? (u.mult?.target as string);
-          if (st === 'trafico') return (util.aforo ?? 0) < 0.97;
-          return (util[st] ?? 0) >= 0.97;
-        })
-        .sort((a, b) => a.cost - b.cost);
-      best = sat[0] ?? null;
-      if (!best) break;
-    }
-    if (best.cost > s.cash) break;
+    const best = elegir(s, list, profit, util);
+    if (!best || best.cost > s.cash) break;
     const ok =
       best.kind === 'bundle'
         ? best.ids!.every((id) => buyUpgrade(s, id, 1, events, 0))
@@ -130,10 +150,27 @@ export function autobuy(s: GameState, cal: Calendar, cats: Set<AutoCat>, events:
           ? buyRecipe(s, best.id as ProductId, best.n ?? 1, events, best.delta)
           : unlockProduct(s, best.id as ProductId, events);
     if (!ok) break;
-    events.push({ type: 'autobuy', id: best.id });
+    events.push({ type: 'autobuy', id: best.id, kind: best.kind, n: best.n });
     bought++;
   }
   return bought;
+}
+
+/** Para qué junta el Encargado ahora (lo que compraría si tuviera la caja), o null si no espera nada. */
+export function metaDelEncargado(s: GameState, cal: Calendar, cats: Set<AutoCat>): Candidate | null {
+  if (!cats.size) return null;
+  const { list, profit, util } = bestCandidates(s, cal, cats);
+  const best = elegir(s, list, profit, util);
+  return best && best.cost > s.cash ? best : null;
+}
+
+/** Cómo se llama una compra del Encargado para el jugador: «Grifos ×8», «receta de Café», «poner Pescaíto en la carta»… */
+export function nombreCompra(c: Pick<Candidate, 'kind' | 'id' | 'n'>): string {
+  const veces = c.n && c.n > 1 ? ` ×${c.n}` : '';
+  if (c.kind === 'bundle') return c.id.split('+').map((id) => UPGRADE_MAP[id]?.name ?? id).join(' y ');
+  if (c.kind === 'up') return `${UPGRADE_MAP[c.id]?.name ?? c.id}${veces}`;
+  const prod = PRODUCT_MAP[c.id as ProductId]?.name ?? c.id;
+  return c.kind === 'recipe' ? `receta de ${prod}${veces}` : `poner ${prod} en la carta`;
 }
 
 /** ¿Esta mejora quita (algo de) el cuello de botella `limiter`? Las del grupo que se llama igual y el personal de esa estación. */
