@@ -85,7 +85,7 @@ export function quejaTick(s: GameState, f: Flows, cal: Calendar, dt: number, eve
   }
 }
 
-/** Atender la queja a tiempo: +rep un rato. */
+/** Atender la queja a tiempo: +rep un rato. Se atiende tirándole una cortaita que le llegue (`pourAction`). */
 export function atenderQueja(s: GameState, events: GameEvent[]): boolean {
   const e = s.empujones;
   if (!e.queja || quedaQueja(s) <= 0) return false;

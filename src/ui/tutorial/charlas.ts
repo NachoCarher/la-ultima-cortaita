@@ -74,7 +74,7 @@ export const CHARLAS: Charla[] = [
       {
         goal: 'Y de vez en cuando, invita',
         say: () =>
-          `Si la hora punta se pone fea, invita la casa: una ronda pa’ to’ el bar y +${dec(EMPUJONES.invita.rep)} de reputación hasta que acabe la franja. Luego hay que esperar una jornada pa’ la siguiente. Y si alguien se queja, atiéndelo rápido, que la gente habla.`,
+          `Si la hora punta se pone fea, invita la casa: una ronda pa’ to’ el bar y +${dec(EMPUJONES.invita.rep)} de reputación hasta que acabe la franja. Luego hay que esperar una jornada pa’ la siguiente. Y si alguien se queja, tírale una cortaita rápido y frénasela delante, que la gente habla.`,
         target: '[data-tuto="invita"]',
         tab: 'mejoras',
       },

@@ -221,6 +221,15 @@ export const QUEJAS = [
   '¡Esta mesa está pegajosa, illo!',
 ];
 
+/** Lo que dice el que se quejaba cuando por fin le llega su cortaita. */
+export const GRACIAS = [
+  '¡Ahora sí! Esto es otra cosa, jefe.',
+  'Bueno… pues ya está. Me la apunto como buena.',
+  'Con esta espuma se me ha pasao el berrinche.',
+  'Perdona, illo, que hoy vengo calentito.',
+  '¡Así sí! Le voy a poner cinco estrellas en el Google.',
+];
+
 export const ENFADADOS = ['¡Me voy al Brunchify!', '¡Esto es más lento que un paso en la Campana!', 'Pa’ esperar, me quedo en mi casa.', '¡Ni una cortaita me ponen!'];
 
 const ev = (evento: Momento, frase: string) => ({ cuando: { evento }, frase });

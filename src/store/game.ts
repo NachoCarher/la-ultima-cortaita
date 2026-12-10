@@ -204,7 +204,7 @@ class GameStore {
     this.commit();
   }
 
-  pour(fill: number, desliz: A.Deslizada | null = null): { quality: PourQuality; slide: SlideQuality; amount: number } | null {
+  pour(fill: number, desliz: A.Deslizada | null = null): { quality: PourQuality; slide: SlideQuality; amount: number; atendida: boolean } | null {
     const ev: GameEvent[] = [];
     const r = A.pourAction(this.state, fill, this.flows, this.mods, ev, desliz);
     if (!r) return null;
@@ -241,14 +241,6 @@ class GameStore {
   invitar() {
     const ev: GameEvent[] = [];
     const ok = A.invitar(this.state, this.flows, this.cal, ev);
-    if (ok) this.commit(ev);
-    return ok;
-  }
-
-  /** Atender la queja de ahora, si aún está a tiempo. */
-  atenderQueja() {
-    const ev: GameEvent[] = [];
-    const ok = A.atenderQueja(this.state, ev);
     if (ok) this.commit(ev);
     return ok;
   }

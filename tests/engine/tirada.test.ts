@@ -34,7 +34,7 @@ describe('tirar y deslizar', () => {
     const ev: GameEvent[] = [];
     // la primera no se desliza aunque se le pase un deslizamiento
     const r = pourAction(s, POUR_TARGET, f, m, ev, { stop: null, cliente: 0.5 });
-    expect(r).toEqual({ quality: 'perfecta', slide: 'normal' });
+    expect(r).toEqual({ quality: 'perfecta', slide: 'normal', atendida: false });
     const vistas = new Set<number>();
     for (let i = 0; i < 20; i++) {
       s.time = s.pour.readyAt;

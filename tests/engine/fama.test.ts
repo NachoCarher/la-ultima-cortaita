@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BARRIOS } from '../../src/content/barrios';
 import { PRODUCTS } from '../../src/content/products';
 import { EMPUJONES, FAMA, UPGRADES } from '../../src/content/upgrades';
-import { buyUpgrade, previewRep, upgradeCost } from '../../src/engine/actions';
+import { buyUpgrade, pourAction, previewRep, upgradeCost } from '../../src/engine/actions';
 import { AUTO_CATS, autobuy } from '../../src/engine/autobuy';
 import { calendar, FRANJAS, JORNADA } from '../../src/engine/calendar';
 import { cartaDelBarrio, elegirEspecialidad, especialidadRep, esperaEspecialidad, puedeSerEspecialidad, variedadRep } from '../../src/engine/carta';
@@ -249,6 +249,38 @@ describe('Empujones de Fama', () => {
     expect(collectMods(t, calendar(t.time)).repBonus - collectMods(abierto(), calendar(t.time)).repBonus).toBeCloseTo(-EMPUJONES.queja.rep);
     t.time += EMPUJONES.queja.dura;
     expect(collectMods(t, calendar(t.time)).repBonus - collectMods(abierto(), calendar(t.time)).repBonus).toBeCloseTo(0);
+  });
+
+  it('la queja se atiende tirándole una cortaita que le llegue; si se cae, sigue esperando', () => {
+    const s = abierto();
+    const f = { ...flowsOf(s), arrivals: 100, lost: 50 };
+    const m = collectMods(s, calendar(s.time));
+    quejaTick(s, f, enFranja('noche'), EMPUJONES.queja.cada * 2, []);
+    s.stats.pours = Math.max(1, s.stats.pours);
+
+    // a otro cliente: la queja sigue ahí
+    let ev: GameEvent[] = [];
+    expect(pourAction(s, s.pour.target, f, m, ev, { stop: 0.5, cliente: 0.5 })?.atendida).toBe(false);
+    expect(s.empujones.queja).not.toBeNull();
+
+    // se le cae por la punta: se enfada más, pero aún se puede
+    s.time = s.pour.readyAt;
+    ev = [];
+    expect(pourAction(s, s.pour.target, f, m, ev, { stop: null, cliente: 0.5, queja: true })?.atendida).toBe(false);
+    expect(ev).toContainEqual({ type: 'queja', fase: 'falla' });
+    expect(s.empujones.queja).not.toBeNull();
+
+    // le llega (sin propina vale): atendida
+    s.time = s.pour.readyAt;
+    ev = [];
+    expect(pourAction(s, s.pour.target, f, m, ev, { stop: 0.3, cliente: 0.6, queja: true })?.atendida).toBe(true);
+    expect(ev).toContainEqual({ type: 'queja', fase: 'atendida' });
+    expect(s.empujones.queja).toBeNull();
+    expect(s.empujones.efecto?.rep).toBe(EMPUJONES.queja.rep);
+
+    // ya no hay queja: una tirada «a la queja» no hace nada más
+    s.time = s.pour.readyAt;
+    expect(pourAction(s, s.pour.target, f, m, [], { stop: 0.6, cliente: 0.6, queja: true })?.atendida).toBe(false);
   });
 
   it('el tope de 5 estrellas se mantiene con todos los empujones', () => {

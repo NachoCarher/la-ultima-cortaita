@@ -6,6 +6,7 @@ import { UPGRADE_MAP } from '../content/upgrades';
 import { FRANJAS, type Calendar } from './calendar';
 import { maxAffordable, milestonesAt, seriesCost } from './costs';
 import { computeFlows, isOffered } from './economy';
+import { atenderQueja, quedaQueja } from './empujones';
 import { collectMods, type Mods } from './mods';
 import { applyPour, deslizaActivo, scoreSlide, scorePour } from './pour';
 import { harvestCrop, plantCrop } from './twists';
@@ -146,6 +147,8 @@ export function chooseBando(s: GameState, b: 'betis' | 'sevilla') {
 export interface Deslizada {
   stop: number | null;
   cliente: number;
+  /** va al cliente que se queja: si le llega (con propina o sin ella), queda atendido */
+  queja?: boolean;
 }
 
 export function pourAction(s: GameState, fill: number, flows: Flows, m: Mods, events: GameEvent[], desliz: Deslizada | null = null) {
@@ -154,7 +157,10 @@ export function pourAction(s: GameState, fill: number, flows: Flows, m: Mods, ev
   // la primera cortaita (la del tutorial) llega sola
   const slide = deslizaActivo(s) && desliz ? scoreSlide(s, desliz.stop, desliz.cliente) : 'normal';
   applyPour(s, flows, m, q, true, events, slide);
-  return { quality: q, slide };
+  // la queja solo se atiende tirándole una cortaita que le llegue; si se cae, sigue esperando
+  const atendida = !!desliz?.queja && slide !== 'rota' && atenderQueja(s, events);
+  if (desliz?.queja && slide === 'rota' && quedaQueja(s) > 0) events.push({ type: 'queja', fase: 'falla' });
+  return { quality: q, slide, atendida };
 }
 
 // ───── Criaderas ─────

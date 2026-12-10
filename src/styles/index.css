@@ -446,6 +446,28 @@ input[type='range'].slider::-moz-range-thumb {
   box-shadow: 0 0 24px 4px rgb(184 106 79 / 0.35);
 }
 
+/* el «¡Atendido!» del cliente que se quejaba, encima de él en la tira */
+.sello-atendido {
+  z-index: 3;
+  font-size: 14px;
+  padding: 4px 7px 3px;
+  border-width: 2px;
+  background: var(--color-surface);
+  color: var(--color-olive);
+  border-color: var(--color-olive);
+  text-shadow: none;
+  box-shadow: 0 0 18px 3px rgb(138 154 85 / 0.35);
+}
+
+/* ── El grifo señalado: «tírale una cortaita al que se queja» ── */
+.grifo-senal {
+  animation: grifo-senal 520ms ease-in-out 3;
+}
+@keyframes grifo-senal {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(184 106 79 / 0); }
+  50% { box-shadow: 0 0 0 5px rgb(184 106 79 / 0.55), 0 0 20px 4px rgb(184 106 79 / 0.4); }
+}
+
 /* ── Señalado del tutorial ── */
 /* el marco va por dentro: por fuera pisaba lo de alrededor (p. ej. la barra de arriba de la sección) */
 [data-spot] {
