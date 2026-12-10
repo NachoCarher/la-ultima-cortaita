@@ -718,6 +718,25 @@ Una sola PR, antes de Fama. Sale de recorrer el tutorial entero con Playwright (
       - Manolo la presenta con una charla por estado (`charlas.ts`), una vez por partida y nunca durante el tutorial. Salta la primera vez que alcanza para una mejora de Fama y señala esa compra; si están ya la especialidad de la Carta o «Invita la casa», los presenta también.
       - Las quejas no salen mientras queden comandas (`tutorialEnCurso`).
 
+### Bloque H · Racha para compartir y la reseña de Vera (10 de diciembre)
+
+Sale del [informe de tendencias del 10 de diciembre](../reports/2026-12-10-social-trends.md). Lo decidido en la ronda de preguntas va aquí. Son dos PR; en cada una se mide el ritmo.
+
+28. ☑ **Mejor racha y tarjeta para compartirla.** (v1.12.0)
+    - Récord de por vida: `s.stats.mejorRachaAMano`, que el traspaso no borra. La racha actual sí se sigue reiniciando.
+    - **Solo a mano** (decidido al medir): el grifo automático también suma a `s.pour.streak`, así que el récord, los avisos, la tarjeta y «El grifo es tuyo» cuentan aparte las tiradas a mano (`s.pour.aMano`). Si no, el bot del simulador se llevaba el logro sin tocar el grifo y el perfil casual tardaba 8 días más. El bonus de ingresos y los logros de 10 y 25 siguen como antes, con el tirador incluido: así el ritmo no cambia (oficina 39,00, casual 84,75). En las partidas viejas, el récord a mano empieza de cero.
+    - Aviso al romperse la racha (con una corta, una pasada o un vaso roto), solo si pasa un peldaño que no se había pasado nunca: 10, 25, 50, 75, 100 y, después, cada 50. Dice «Nueva mejor racha: ×N» y lleva «Compartir». No sale mientras se tira.
+    - La tarjeta es la de siempre (`drawShareCard`), con otro título («Racha de libro ×N»), el barrio y una frase de cañas. `ShareInfo` gana una variante para la racha, y `shareText` cambia en consonancia.
+    - Logro nuevo `racha100`, «El grifo es tuyo»: «Racha de 100 cortaitas de libro. Cruzcarpo pregunta por ti.» Además del +1 % de todos los logros, sube el tope del bonus de la racha de +25 % a +30 %. Hay que actualizar `RACHA_TIP` (Grifo.tsx), el tope en `VentanaTirada.tsx` y el motor, con su test.
+29. ☑ **«Lunch en mi barrio»: Vera Filter reseña el bar.** (v1.13.0)
+    - Vera entra a grabar y pide una cortaita. La siguiente que se tire es la suya: de libro da 5 ★, buena da 4 ★, y corta, pasada o caída da 1 ★ («la peor cortaita de Sevilla»). Si en 30 s no se tira, se va sin reseñar y no pasa nada.
+    - Reutiliza lo de las quejas tras #50: mientras dura, la tirada va a Vera (con el aviso «Tírale una cortaita» y la cuenta atrás). La diferencia es que aquí cuenta la calidad del llenado, no solo que el vaso llegue.
+    - Efecto temporal, unos minutos: 5 ★ da más clientes («se ha hecho viral»), 4 ★ da menos que eso, y 1 ★ resta un poco de reputación. Las cifras se ajustan con `npm run ritmo` y van en `Mods`, con un objeto de cifras como `EMPUJONES`.
+    - Sale de media una vez por jornada (`rand(s)`), desde el principio de la partida (aunque Vera aún no sea parroquiana), solo con la pestaña visible y nunca durante el tutorial. Lo comprueba el store, como `quejaTick`. Nunca coincide con una queja. Ni el Encargado ni el bot del simulador la atienden.
+    - En la cámara entra Vera con su caricatura del evento, `influencerSelfie` (regulars.ts): camiseta verde y un palo selfie el doble de largo, en diagonal, con el móvil, el piloto de grabar y un aro de luz que destella. No cabe en los 16×24, así que esa caricatura lleva `lienzo` (10 filas más arriba y 10 columnas por delante) y la cámara y la ventana de la tirada la colocan con `lienzoDe`. Si ya estaba de parroquiana en la barra, saca el palo allí mismo. Como parroquiana normal sigue con su caricatura de siempre, sin palo. Sale con un aviso con cuenta atrás.
+    - Cifras en `EMPUJONES.resena`: 5 ★, +25 % de clientes; 4 ★, +10 %; 1 ★, −0,15 de reputación; 4 min. Motor en `engine/empujones.ts` (`resenaTick`, `resenar`). La reseña sale en un aviso y en el teletipo, y no lleva tarjeta para compartir.
+    - Al traspasar, la visita se queda en el bar viejo.
+
 ### Decisiones tomadas (9 de diciembre)
 
 - **#18**: la partida empieza con **0 €** (`START_CASH = 0`) y **nadie paga hasta tirar la primera cortaita**: hasta entonces los clientes entran y esperan, pero la caja no se mueve. Hay que mirar en qué afecta a la reputación de esos primeros segundos (que no cuenten como perdidos) y ajustar los `alcanza` del tutorial.

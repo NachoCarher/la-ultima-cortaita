@@ -21,7 +21,7 @@ export function canTraspasar(s: GameState) {
   return soleraGain(s) >= 1 || s.liberated[s.barrio];
 }
 
-function resetRun(s: GameState, barrio: number) {
+export function resetRun(s: GameState, barrio: number) {
   const keepCarta = crl(s, 'carta') > 0;
   const keepRecipe = crPer('recetario') * crl(s, 'recetario');
   const old = s.products;
@@ -46,10 +46,11 @@ function resetRun(s: GameState, barrio: number) {
   s.service = 1;
   s.twist = freshTwist(s.twist.bando);
   s.especialidad = { id: null, cambio: null }; // bar nuevo, carta nueva: se elige otra
-  // la ronda y las quejas se quedan en el bar viejo; la espera para volver a invitar, no
-  s.empujones = { ...s.empujones, invitaHasta: 0, queja: null, efecto: null };
+  // la ronda, las quejas y la visita de Vera se quedan en el bar viejo; la espera para volver a invitar, no
+  s.empujones = { ...s.empujones, invitaHasta: 0, queja: null, efecto: null, resena: null, resenaEfecto: null };
   s.eventos = {}; // bar nuevo: lo que hace en el evento se elige otra vez
   s.pour.streak = 0;
+  s.pour.aMano = 0;
   s.pour.buffUntil = 0;
   resetRival(s);
 }

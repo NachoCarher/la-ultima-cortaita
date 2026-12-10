@@ -6,7 +6,7 @@ import { UPGRADE_MAP } from '../content/upgrades';
 import { FRANJAS, type Calendar } from './calendar';
 import { maxAffordable, milestonesAt, seriesCost } from './costs';
 import { computeFlows, isOffered } from './economy';
-import { atenderQueja, quedaQueja } from './empujones';
+import { atenderQueja, quedaQueja, resenar } from './empujones';
 import { collectMods, type Mods } from './mods';
 import { applyPour, deslizaActivo, scoreSlide, scorePour } from './pour';
 import { harvestCrop, plantCrop } from './twists';
@@ -18,7 +18,7 @@ export { changeAceite } from './freidora';
 // y la especialidad de la casa, en carta.ts
 export { elegirEspecialidad } from './carta';
 // y los empujones de Fama, en empujones.ts
-export { atenderQueja, invitar, quejaTick } from './empujones';
+export { atenderQueja, invitar, quejaTick, resenaTick } from './empujones';
 
 export const RECIPE_GROWTH = 1.18;
 
@@ -149,6 +149,8 @@ export interface Deslizada {
   cliente: number;
   /** va al cliente que se queja: si le llega (con propina o sin ella), queda atendido */
   queja?: boolean;
+  /** va a Vera Filter, que graba: la cortaita se reseña según salga */
+  resena?: boolean;
 }
 
 export function pourAction(s: GameState, fill: number, flows: Flows, m: Mods, events: GameEvent[], desliz: Deslizada | null = null) {
@@ -160,7 +162,8 @@ export function pourAction(s: GameState, fill: number, flows: Flows, m: Mods, ev
   // la queja solo se atiende tirándole una cortaita que le llegue; si se cae, sigue esperando
   const atendida = !!desliz?.queja && slide !== 'rota' && atenderQueja(s, events);
   if (desliz?.queja && slide === 'rota' && quedaQueja(s) > 0) events.push({ type: 'queja', fase: 'falla' });
-  return { quality: q, slide, atendida };
+  const estrellas = desliz?.resena ? resenar(s, q, slide, events) : null;
+  return { quality: q, slide, atendida, estrellas };
 }
 
 // ───── Criaderas ─────

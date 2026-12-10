@@ -22,28 +22,41 @@ export const FRASES_COMPARTIR = [
   'Si no hay cola en la barra, no es un bar de verdad.',
 ];
 
+/** Frases para la tarjeta de la mejor racha. */
+export const FRASES_RACHA = [
+  'Esa la tira mi padre. — Er Manolo',
+  'Dos deos de espuma, ni uno más.',
+  'Aquí la cortaita no se sirve: se tira.',
+  'El grifo y yo nos entendemos.',
+  'Ni una con espuma de más.',
+];
+
 export interface ShareInfo {
   barrio: number;
   /** jornada, contando desde 0 como el calendario */
   j: number;
   liberated: boolean;
+  /** si viene de una racha: cuántas de libro seguidas */
+  racha?: number;
 }
 
 const nombre = (barrio: number) => BARRIOS[barrio].name;
 
 /** La frase grande de la tarjeta. */
-export function shareTitle({ barrio, liberated }: ShareInfo) {
+export function shareTitle({ barrio, liberated, racha }: ShareInfo) {
+  if (racha) return `Racha de libro ×${racha}`;
   return liberated ? `${nombre(barrio)}, libre de brunch` : `Plantando cara en ${nombre(barrio)}`;
 }
 
 /** La frase sevillana de la tarjeta: de victoria si el barrio es tuyo; si no, una de la casa. */
-export function shareQuote({ barrio, j, liberated }: ShareInfo) {
-  const frases = liberated ? FRASES_LIBERADO : FRASES_COMPARTIR;
+export function shareQuote({ barrio, j, liberated, racha }: ShareInfo) {
+  const frases = racha ? FRASES_RACHA : liberated ? FRASES_LIBERADO : FRASES_COMPARTIR;
   return frases[(barrio * 7 + j) % frases.length];
 }
 
 /** Lo que acompaña a la imagen al compartir (el enlace va aparte). */
-export function shareText({ barrio, j, liberated }: ShareInfo) {
+export function shareText({ barrio, j, liberated, racha }: ShareInfo) {
+  if (racha) return `He tirado ${racha} cortaitas de libro seguidas en ${nombre(barrio)}, con dos deos de espuma. ¿Te echas una?`;
   const hecho = liberated ? `He echado a Brunchify de ${nombre(barrio)} en la jornada ${j + 1}` : `Plantándole cara a Brunchify en ${nombre(barrio)}, jornada ${j + 1}`;
   return `${hecho}. ¿Te echas una cortaita?`;
 }

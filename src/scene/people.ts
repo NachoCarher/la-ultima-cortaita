@@ -343,8 +343,21 @@ export function regularSprite(id: string, cfg: PersonCfg, pose: Pose, flip: bool
   const drinking = pose === 'drink' || pose === 'sitDrink';
   const key = `r:${id}:${cfgKey(cfg)}:${drinking ? 1 : 0}:${frame}`;
   const g = new Grid(buildGrid(cfg, drinking ? 'drink' : 'stand').rows().map((r) => `..${r}..`));
-  REGULAR_LOOK[id]?.draw(g, { frame, drinking });
-  return bake(key, colorize(g, cfg).rows(), PALETTE, flip);
+  const look = REGULAR_LOOK[id];
+  look?.draw(g, { frame, drinking });
+  const L = look?.lienzo;
+  if (!L || drinking) return bake(key, colorize(g, cfg).rows(), PALETTE, flip);
+  // lienzo grande: filas vacías arriba y columnas vacías por delante (a la derecha, antes de voltear)
+  const ancho = g.rows()[0].length + L.right;
+  const big = new Grid([...Array.from({ length: L.top }, () => '.'.repeat(ancho)), ...g.rows().map((r) => r + '.'.repeat(L.right))]);
+  look.drawLienzo?.(big, { frame, drinking });
+  return bake(key, colorize(big, cfg).rows(), PALETTE, flip);
+}
+
+/** Lo que sobresale el sprite de un parroquiano de sus 16×24 (para colocarlo): filas arriba y columnas por delante. */
+export function lienzoDe(id: string, pose: Pose): { top: number; right: number } {
+  const drinking = pose === 'drink' || pose === 'sitDrink';
+  return (!drinking && REGULAR_LOOK[id]?.lienzo) || { top: 0, right: 0 };
 }
 
 const PARROQUIANO_PANTS: Record<string, string> = {

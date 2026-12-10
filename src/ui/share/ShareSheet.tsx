@@ -65,9 +65,13 @@ export function ShareSheet() {
   if (!info) return null;
   const close = () => setInfo(null);
   return (
-    <Sheet title={info.liberated ? 'Barrio liberado' : 'Compartir'} onClose={close}>
+    <Sheet title={info.racha ? 'Mejor racha' : info.liberated ? 'Barrio liberado' : 'Compartir'} onClose={close}>
       <p className="mb-2.5 text-[12.5px] leading-snug text-ink-2">
-        {info.liberated ? 'Que se entere media Sevilla. Mándasela a los tuyos:' : 'Así va tu bar. Mándasela a los tuyos:'}
+        {info.racha
+          ? 'Esa la tira mi padre. Mándasela a los tuyos:'
+          : info.liberated
+            ? 'Que se entere media Sevilla. Mándasela a los tuyos:'
+            : 'Así va tu bar. Mándasela a los tuyos:'}
       </p>
       <div className="mx-auto aspect-square w-full max-w-[360px] overflow-hidden rounded-[6px] border border-line bg-bg-2">
         {img ? (

@@ -140,6 +140,9 @@ export interface ProductState {
   priceMult: number; // ajustable desde El Arenal
 }
 
+/** Estrellas de la reseña de Vera Filter: de libro, buena o desastre. */
+export type Estrellas = 1 | 4 | 5;
+
 export interface PourState {
   streak: number;
   readyAt: number; // tiempo de juego en que el vaso vuelve a estar listo
@@ -148,6 +151,10 @@ export interface PourState {
   autoAt: number; // próximo tiro automático
   /** altura de la franja de libro de la próxima tirada (0 a 1): cambia en cada tirada */
   target: number;
+  /** el peldaño de racha más alto que ya se avisó para compartir (de por vida: el traspaso no lo borra) */
+  rachaAvisada: number;
+  /** racha contando solo las tiradas a mano: el tirador automático no la mueve */
+  aMano: number;
 }
 
 export interface RivalState {
@@ -211,6 +218,8 @@ export interface Stats {
   /** cortaitas que llegaron justo delante del cliente */
   propinas: number;
   bestStreak: number;
+  /** la mejor racha tirando a mano (sin el grifo automático): la del récord, la tarjeta y los logros de racha */
+  mejorRachaAMano: number;
   customers: number;
   lost: number;
   sold: Partial<Record<ProductId, number>>;
@@ -300,6 +309,11 @@ export interface GameState {
     quejas: number;
     /** lo que dejó la última queja: + si se atendió, − si no */
     efecto: { rep: number; hasta: number } | null;
+    /** Vera Filter grabando: espera su cortaita desde `desde`; `n` la distingue en la escena */
+    resena: { n: number; desde: number } | null;
+    resenas: number;
+    /** lo que dejó la última reseña, hasta cuándo */
+    resenaEfecto: { estrellas: Estrellas; hasta: number } | null;
   };
   /** partidas de antes de la fase 8: cuánta Solera había y en cuánta se ha convertido (Er Manolo lo cuenta una vez) */
   soleraConvertida: { antes: number; despues: number } | null;
@@ -339,6 +353,8 @@ export type GameEvent =
   | { type: 'purchase'; id: string; levels: number; delta: number }
   | { type: 'milestone'; id: string; level: number }
   | { type: 'pour'; quality: PourQuality; amount: number; streak: number; slide: SlideQuality }
+  /** se ha roto una racha que pasa un peldaño nunca pasado: se ofrece compartirla */
+  | { type: 'racha'; n: number }
   | { type: 'liberated'; barrio: number }
   /** el barrio liberado se defiende: empieza la cuenta atrás, se aguanta, se pierde o se reconquista */
   | { type: 'cierre'; barrio: number }
@@ -356,6 +372,8 @@ export type GameEvent =
   | { type: 'especialidad'; id: ProductId }
   | { type: 'invita' }
   | { type: 'queja'; fase: 'llega' | 'atendida' | 'falla' | 'caduca' }
+  | { type: 'resena'; fase: 'llega' | 'caduca' }
+  | { type: 'resena'; fase: 'hecha'; estrellas: Estrellas }
   | { type: 'autobuy'; id: string; kind: 'up' | 'recipe' | 'unlock' | 'bundle'; n?: number }
   | { type: 'feature'; id: string }
   | { type: 'evento'; id: DecisionEvent; fase: 'entrada' | 'salida' }

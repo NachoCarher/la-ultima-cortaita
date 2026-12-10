@@ -6,16 +6,16 @@ import type { Calendar } from '../engine/calendar';
 import { OPEN_HOUR, SERVICE_HOURS } from '../engine/calendar';
 import { barLevel } from '../engine/level';
 import { BARRIOS } from '../content/barrios';
-import { GRACIAS, QUEJAS, REPERTORIO } from '../content/dialogos';
+import { GRACIAS, QUEJAS, REPERTORIO, VERA_GRABA, VERA_RESENA, VERA_SE_VA } from '../content/dialogos';
 import { EMPUJONES } from '../content/upgrades';
 import { cuadroLevels, isDerbiDay, twistLevel } from '../engine/twists';
-import type { Flows, Franja, GameState, ProductId, SlideQuality } from '../engine/types';
+import type { Estrellas, Flows, Franja, GameState, ProductId, SlideQuality } from '../engine/types';
 import { bake, type Baked } from './bake';
 import { sceneBus } from './bus';
 import { AZULEJO, SP } from './pal';
-import { frontSprite, parroquianoCfg, personSprite, randomCfg, regularSprite, staffSprite, type Kind, type PersonCfg, type Pose, type StaffPose } from './people';
+import { frontSprite, lienzoDe, parroquianoCfg, personSprite, randomCfg, regularSprite, staffSprite, type Kind, type PersonCfg, type Pose, type StaffPose } from './people';
 import { angryLine, chatCtx, NO_REPETIR, pickLine } from './chatter';
-import { regularFrame } from './regulars';
+import { REGULAR_LOOK, regularFrame } from './regulars';
 import { BARRIO_PICTURES, NAZARENO } from './pictures';
 import { PALETTE } from '../sprites/palette';
 import { SPRITES } from '../sprites/sprites';
@@ -771,6 +771,8 @@ interface Actor {
   drinkUntil: number;
   regular?: string;
   waitTotal: number;
+  /** Vera grabando la reseña: entró para eso (`visita`) o ya estaba de parroquiana y sacó el palo (`parroquiana`) */
+  vera?: 'visita' | 'parroquiana';
 }
 interface Waiter {
   x: number;
@@ -834,6 +836,12 @@ export class BarWorld {
   /** el que se quejaba y ya está atendido: se queda un rato dando las gracias */
   agradecido = 0;
   quejica = 0;
+  /** la visita de Vera que ya está en la cámara, y quién es */
+  veraN = 0;
+  veraId = 0;
+  /** la reseña que dirá cuando le llegue el vaso, y hasta cuándo se queda hablando antes de despedirse */
+  veraPendiente: Estrellas | null = null;
+  veraHasta = 0;
   /** últimas frases dichas en la barra, para no repetirlas */
   private recentLines: string[] = [];
   /** el camarero se bebe la cortaita que nadie ha recogido */
@@ -924,11 +932,13 @@ export class BarWorld {
   private syncRegulars(force: boolean) {
     const want = this.look.parroquianos;
     // fuera los que ya no tocan hoy
-    for (const a of this.actors) if (a.regular && (force || !want.includes(a.regular))) this.leave(a, true);
-    this.actors = this.actors.filter((a) => !(a.regular && (force || !want.includes(a.regular))));
+    // Vera grabando no se va por esto: ya se irá al acabar la reseña
+    const fuera = (a: Actor) => !!a.regular && !a.vera && (force || !want.includes(a.regular));
+    for (const a of this.actors) if (fuera(a)) this.leave(a, true);
+    this.actors = this.actors.filter((a) => !fuera(a));
     const regSpots = this.L.spots.filter((s) => s.regular);
     for (const id of want) {
-      if (this.actors.some((a) => a.regular === id)) continue;
+      if (this.actors.some((a) => a.regular === id || (id === 'influencer' && a.vera === 'parroquiana'))) continue;
       const def = PARROQUIANO_MAP[id];
       const cfg = def && parroquianoCfg(def);
       if (!cfg) continue;
@@ -1213,6 +1223,7 @@ export class BarWorld {
         this.speechVersion++;
       }
     this.quejas(snap);
+    this.vera(snap);
     this.speakIn -= dt;
     if (this.speakIn > 0) return;
     this.speakIn = (this.reduced ? 12 : 5) + this.rnd() * 6;
@@ -1267,6 +1278,112 @@ export class BarWorld {
     a.stay = Math.max(a.stay, a.t + secs + 1);
     a.bubble = { icon: 'bang', until: this.time + secs };
     this.say(a, QUEJAS[Math.floor(this.rnd() * QUEJAS.length)], secs);
+  }
+
+  /**
+   * «Lunch en mi barrio»: Vera entra con el palo selfie y espera su cortaita en la barra. Si ya estaba de
+   * parroquiana, saca el palo allí mismo. Al acabar (reseña o se cansa) vuelve a ser la de siempre o se va.
+   */
+  private vera(snap: Snapshot) {
+    const r = snap.state.empujones.resena;
+    const a = this.actors.find((x) => x.id === this.veraId);
+    if (!r) {
+      sceneBus.vera = null;
+      if (!a) {
+        this.veraId = 0;
+        return;
+      }
+      // primero le llega el vaso; luego dice la reseña (o que se va sin ella) y, al rato, se despide
+      if (this.slides.some((s) => s.actor === a.id)) return;
+      if (!this.veraHasta) {
+        const est = this.veraPendiente;
+        const lineas = est ? VERA_RESENA[est] : VERA_SE_VA;
+        a.bubble = { icon: est === 1 ? 'bang' : est ? 'heart' : 'wait', until: this.time + 3.5 };
+        this.say(a, lineas[Math.floor(this.rnd() * lineas.length)], 3.5);
+        this.veraHasta = this.time + 3.6;
+        this.veraPendiente = null;
+        return;
+      }
+      if (this.time < this.veraHasta) return;
+      this.despedirVera(a);
+      this.veraId = 0;
+      this.veraHasta = 0;
+      return;
+    }
+    if (this.veraN === r.n) {
+      sceneBus.vera = a ? a.id : null;
+      return;
+    }
+    // si la anterior aún se estaba despidiendo, que se vaya ya
+    if (a) this.despedirVera(a);
+    this.veraN = r.n;
+    this.veraHasta = 0;
+    this.veraPendiente = null;
+    const secs = Math.max(1, r.desde + EMPUJONES.resena.esperar - snap.state.time);
+    const def = PARROQUIANO_MAP.influencer;
+    const base = def && parroquianoCfg(def);
+    if (!base) return;
+    const cfg: PersonCfg = { ...base, ...REGULAR_LOOK.influencerSelfie.cfg };
+    let v = this.actors.find((x) => x.regular === 'influencer' && x.phase === 'stay');
+    if (v) {
+      v.regular = 'influencerSelfie';
+      v.cfg = cfg;
+      v.vera = 'parroquiana';
+    } else {
+      // un hueco en la barra, a la derecha del grifo; si no hay, que se aparte un cliente
+      const barra = this.L.spots.filter((s) => s.kind === 'barra' && !s.regular && s.x > GRIFO_X);
+      let spot = barra.find((s) => !s.taken);
+      if (!spot) {
+        const quita = this.actors.find((x) => !x.regular && x.id !== this.quejica && x.spot && barra.includes(x.spot));
+        if (quita) {
+          this.leave(quita);
+          spot = barra.find((s) => !s.taken);
+        }
+      }
+      if (!spot) return;
+      const door = this.L.doorX + 14;
+      v = {
+        id: this.nextId++,
+        cfg,
+        x: this.reduced ? spot.x : door,
+        target: spot.x,
+        phase: this.reduced ? 'stay' : 'in',
+        pose: 'walk',
+        face: true,
+        t: 0,
+        stay: Infinity,
+        spot,
+        drinkAt: Infinity,
+        drinkUntil: 0,
+        regular: 'influencerSelfie',
+        waitTotal: 0,
+        vera: 'visita',
+      };
+      spot.taken = v.id;
+      this.actors.push(v);
+    }
+    this.veraId = v.id;
+    sceneBus.vera = v.id;
+    this.regularsVersion++;
+    this.say(v, VERA_GRABA[Math.floor(this.rnd() * VERA_GRABA.length)], Math.min(secs, 6));
+  }
+
+  /** La reseña ya está: la dice cuando le llega el vaso (ver `vera`). Lo llama BarScene. */
+  onResena(estrellas: Estrellas) {
+    this.veraPendiente = estrellas;
+  }
+
+  /** Acaba la visita: si es parroquiana, guarda el palo; si vino a grabar, se va. */
+  private despedirVera(a: Actor) {
+    const era = a.vera;
+    a.vera = undefined;
+    if (era === 'parroquiana') {
+      const def = PARROQUIANO_MAP.influencer;
+      const cfg = def && parroquianoCfg(def);
+      a.regular = 'influencer';
+      if (cfg) a.cfg = cfg;
+    } else this.leave(a);
+    this.regularsVersion++;
   }
 
   /**
@@ -1454,7 +1571,9 @@ export class BarWorld {
       if (a.regular) {
         // parroquiano: dos columnas más a cada lado, y su animación a su ritmo
         const frame = this.reduced ? 0 : regularFrame(a.regular, this.time, (hash(a.regular) % 97) / 10);
-        spr(ctx, regularSprite(a.regular, a.cfg, pose, a.face, frame), a.x - 2, PERSON_Y + bob(a));
+        // si sobresale (el palo selfie), se coloca para que el cuerpo quede donde siempre
+        const L = lienzoDe(a.regular, pose);
+        spr(ctx, regularSprite(a.regular, a.cfg, pose, a.face, frame), a.x - 2 - (a.face ? L.right : 0), PERSON_Y - L.top + bob(a));
       } else spr(ctx, personSprite(a.cfg, pose, a.face), a.x, PERSON_Y + bob(a));
     }
     for (const w of this.waiters) {

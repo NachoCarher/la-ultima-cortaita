@@ -5,9 +5,10 @@ import { EMPUJONES } from '../content/upgrades';
 import { FRANJAS, JORNADA, type Calendar } from './calendar';
 import type { Mods } from './mods';
 import { rand } from './rng';
-import type { Flows, GameEvent, GameState } from './types';
+import type { Estrellas, Flows, GameEvent, GameState, PourQuality, SlideQuality } from './types';
 
 const Q = EMPUJONES.queja;
+const R = EMPUJONES.resena;
 
 /** Segundos de juego hasta que acaba la franja de ahora. */
 export function finDeFranja(cal: Calendar) {
@@ -45,6 +46,12 @@ export function empujonMods(s: GameState, m: Mods) {
   const e = s.empujones;
   if (invitaActiva(s)) m.repBonus += EMPUJONES.invita.rep;
   if (e.efecto && s.time < e.efecto.hasta) m.repBonus += e.efecto.rep;
+  const r = e.resenaEfecto;
+  if (r && s.time < r.hasta) {
+    if (r.estrellas === 5) m.traffic *= 1 + R.clientes5;
+    else if (r.estrellas === 4) m.traffic *= 1 + R.clientes4;
+    else m.repBonus -= R.rep1;
+  }
 }
 
 /** Hora punta: mediodía y noche. */
@@ -77,6 +84,8 @@ export function quejaTick(s: GameState, f: Flows, cal: Calendar, dt: number, eve
     }
     return;
   }
+  // con Vera grabando no se queja nadie: un aviso cada vez
+  if (e.resena) return;
   const p = ritmoQuejas(f, cal) * dt;
   if (p > 0 && rand(s) < p) {
     e.quejas++;
@@ -93,4 +102,50 @@ export function atenderQueja(s: GameState, events: GameEvent[]): boolean {
   e.efecto = { rep: Q.rep, hasta: s.time + Q.dura };
   events.push({ type: 'queja', fase: 'atendida' });
   return true;
+}
+
+// ── «Lunch en mi barrio»: Vera Filter reseña el bar ──
+
+/** Segundos que le quedan a Vera esperando su cortaita (0 si no está grabando). */
+export function quedaResena(s: GameState) {
+  const r = s.empujones.resena;
+  return r ? Math.max(0, r.desde + R.esperar - s.time) : 0;
+}
+
+/**
+ * Vera entra a grabar de media una vez por jornada con el bar a la vista, nunca con una queja esperando.
+ * Si en `R.esperar` s no le llega su cortaita, se va sin reseñar (no pasa nada). La llama el store, como las quejas.
+ */
+export function resenaTick(s: GameState, dt: number, events: GameEvent[]) {
+  const e = s.empujones;
+  if (e.resena) {
+    if (quedaResena(s) <= 0) {
+      e.resena = null;
+      events.push({ type: 'resena', fase: 'caduca' });
+    }
+    return;
+  }
+  if (e.queja) return;
+  if (rand(s) < dt / R.cada) {
+    e.resenas++;
+    e.resena = { n: e.resenas, desde: s.time };
+    events.push({ type: 'resena', fase: 'llega' });
+  }
+}
+
+/** Las estrellas de la cortaita: de libro, 5; buena, 4; corta, pasada o en el suelo, 1. */
+export function estrellasDe(q: PourQuality, slide: SlideQuality): Estrellas {
+  if (slide === 'rota') return 1;
+  return q === 'perfecta' ? 5 : q === 'buena' ? 4 : 1;
+}
+
+/** Vera prueba la cortaita y publica la reseña: lo que deja dura `R.dura` s. */
+export function resenar(s: GameState, q: PourQuality, slide: SlideQuality, events: GameEvent[]): Estrellas | null {
+  const e = s.empujones;
+  if (!e.resena || quedaResena(s) <= 0) return null;
+  const estrellas = estrellasDe(q, slide);
+  e.resena = null;
+  e.resenaEfecto = { estrellas, hasta: s.time + R.dura };
+  events.push({ type: 'resena', fase: 'hecha', estrellas });
+  return estrellas;
 }

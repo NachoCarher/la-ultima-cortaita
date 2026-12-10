@@ -59,6 +59,19 @@ export const EMPUJONES = {
     rep: 0.2,
     dura: 180,
   },
+  /** «Lunch en mi barrio»: Vera Filter entra a grabar y reseña la cortaita que le tiras */
+  resena: {
+    /** de media, una visita cada tanto (s de juego con el bar a la vista): una por jornada */
+    cada: 1800,
+    /** segundos que espera su cortaita; si no llega, se va sin reseñar */
+    esperar: 30,
+    /** cuánto dura lo que deja la reseña */
+    dura: 240,
+    /** 5 ★ (de libro) y 4 ★ (buena): más clientes; 1 ★ (corta, pasada o rota): menos reputación */
+    clientes5: 0.25,
+    clientes4: 0.1,
+    rep1: 0.15,
+  },
 };
 
 export const UPGRADES: UpgradeDef[] = [

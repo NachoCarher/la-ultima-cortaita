@@ -6,7 +6,9 @@ import { offlineCap } from '../../engine/offline';
 import { useGame } from '../../store/useGame';
 import { PressButton } from '../kit/PressButton';
 import { Card } from '../kit/Primitives';
-import { TIP_MULT } from '../../engine/pour';
+import { RACHA_PASO, RACHA_TOPE, RACHA_TOPE_LOGRO, TIP_MULT } from '../../engine/pour';
+import { NOVEDADES } from '../../content/novedades';
+import { NOVEDADES_ID, VERSION } from '../version';
 import { aparatoActual, urlAviso, type TipoAviso } from '../fallo';
 import { installHowTo, IOS_SAVE_NOTE, isIOS, isStandalone, promptInstall, usePwa } from '../../pwa/register';
 
@@ -71,7 +73,7 @@ export function AjustesTab() {
             <ul className="space-y-1.5 text-[12px] leading-snug text-ink-2">
               <li>· El bar factura solo. Tú decides en qué se invierte. El «+… €/s» verde de cada botón es el beneficio extra que deja cada segundo.</li>
               <li>· Mira el Cuello de botella (aforo, barra, cocina, sala o falta de gente) y mejora eso.</li>
-              <li>· Cada cortaita que tiras a mano deja un dinerillo. Las de libro, más, y seguidas hacen racha: +1 % de ingresos cada una durante un minuto (hasta +25 %). Después se desliza por la barra: frenada justo delante del cliente deja propina (×{fmtMult(TIP_MULT)}); si te pasas, se cae, no cobras y la racha se queda a la mitad.</li>
+              <li>· Cada cortaita que tiras a mano deja un dinerillo. Las de libro, más, y seguidas hacen racha: +{pct(RACHA_PASO)} de ingresos cada una durante un minuto (hasta +{pct(RACHA_TOPE)}, o +{pct(RACHA_TOPE_LOGRO)} con el logro «El grifo es tuyo»). Después se desliza por la barra: frenada justo delante del cliente deja propina (×{fmtMult(TIP_MULT)}); si te pasas, se cae, no cobras y la racha se queda a la mitad.</li>
               <li>· Tu cuota es lo que facturas (ajustado por tu reputación) frente a lo que factura Brunchify. Al {pct(SHARE_TO_WIN)}, se va del barrio y queda liberado. Arriba, en «Contra Brunchify», ves cuánto te falta facturar.</li>
               <li>· Traspasa (pestaña Solera) para criar Solera: cada punto multiplica los ingresos un {pct(SOLERA_POR_PUNTO, 2)} más, para siempre. Si el barrio está liberado, abres en el siguiente; si no, en el mismo.</li>
               <li>· Con la pestaña cerrada el bar sigue abierto hasta {Math.round(offlineCap(g.state) / 3600)} h.</li>
@@ -79,6 +81,7 @@ export function AjustesTab() {
             </ul>
           </Card>
           <AvisoCard />
+          <NovedadesCard />
           <Card title="Tutorial">
             <p className="text-[12px] text-ink-3">Er Manolo te vuelve a contar lo básico desde el principio, sin tocar tu partida.</p>
             <PressButton variant="gold" className="mt-2" onPress={() => { g.tutorialRestart(); return true; }}>
@@ -105,7 +108,7 @@ export function AjustesTab() {
             </PressButton>
           </Card>
           <p className="px-1 text-[11px] leading-snug text-ink-4">
-            La Última Cortaita · TabernaOS v1.0. Cualquier parecido con cervezas, cafés, equipos o startups reales es pura guasa. Sin sonido a propósito: aquí se viene a trabajar.
+            La Última Cortaita · TabernaOS v{VERSION}. Cualquier parecido con cervezas, cafés, equipos o startups reales es pura guasa. Sin sonido a propósito: aquí se viene a trabajar.
           </p>
         </div>
       </div>
@@ -166,5 +169,41 @@ function AvisoCard() {
         </div>
       </Card>
     </div>
+  );
+}
+
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+/** «2026-12-10» → «10 de diciembre». */
+const fechaCorta = (f: string) => {
+  const [, m, d] = f.split('-').map(Number);
+  return `${d} de ${MESES[m - 1]}`;
+};
+
+/** Lo nuevo de las últimas versiones, en palabras de jugador (el registro completo está en CHANGELOG.md). */
+function NovedadesCard() {
+  const [todas, setTodas] = useState(false);
+  const lista = todas ? NOVEDADES : NOVEDADES.slice(0, 2);
+  return (
+    <Card id={NOVEDADES_ID} title="Novedades" right={<span className="num text-[11px] text-ink-3">v{VERSION}</span>}>
+      <ul className="space-y-2.5">
+        {lista.map((n) => (
+          <li key={n.version}>
+            <div className="text-[11.5px] text-gold">
+              <span className="num font-semibold">v{n.version}</span> <span className="text-ink-4">· {fechaCorta(n.fecha)}</span>
+            </div>
+            <ul className="mt-0.5 space-y-1 text-[12px] leading-snug text-ink-2">
+              {n.cambios.map((c) => (
+                <li key={c}>· {c}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+      {NOVEDADES.length > 2 && (
+        <button type="button" onClick={() => setTodas((x) => !x)} className="mt-2 text-[11.5px] text-ink-3 underline-offset-2 hover:text-gold hover:underline">
+          {todas ? 'Ver menos' : 'Ver versiones anteriores'}
+        </button>
+      )}
+    </Card>
   );
 }

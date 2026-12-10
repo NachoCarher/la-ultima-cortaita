@@ -102,3 +102,10 @@ export const TICKER_BARRIO: Record<number, string[]> = {
     'Pelayo Brunchez mira tu terraza desde la suya. Lleva chaleco. Hace 31 grados.',
   ],
 };
+
+/** Lo que cuenta el teletipo de la última reseña de Vera Filter, según sus estrellas. */
+export const TICKER_RESENA: Record<1 | 4 | 5, string[]> = {
+  5: ['Última hora: Vera Filter da cinco estrellas a la cortaita del barrio. Cola hasta la esquina.', 'Viral: «Dos deos de espuma exactos», dice Vera Filter. Brunchify sube un story llorando.'],
+  4: ['Vera Filter, cuatro estrellas: «Rica, pero la espuma no era de foto». El barrio lo da por bueno.', 'Cuatro estrellas de Vera Filter. Er Manolo opina que la quinta es por envidia.'],
+  1: ['Vera Filter, una estrella: «La peor cortaita de Sevilla». Pelayo Brunchez lo comparte tres veces.', 'Polémica: Vera Filter graba un vaso en el suelo. El vídeo lleva dos millones de visitas.'],
+};

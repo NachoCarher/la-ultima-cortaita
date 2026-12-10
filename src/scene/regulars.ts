@@ -24,6 +24,10 @@ export interface RegularLook {
   every: number;
   dur: number;
   draw: (g: Grid, f: RegularFrame) => void;
+  /** si pinta fuera de los 16×24 (el palo selfie de Vera): filas de más por arriba y columnas por delante */
+  lienzo?: { top: number; right: number };
+  /** lo que va en el lienzo grande, en sus coordenadas (las del 16×24 desplazadas `top` filas) */
+  drawLienzo?: (g: Grid, f: RegularFrame) => void;
 }
 
 /** Pega un dibujo pequeño; '_' es transparente. */
@@ -290,6 +294,53 @@ export const REGULAR_LOOK: Record<string, RegularLook> = {
         g.set(3, 14, 'h');
         g.set(4, 15, 'h');
         g.set(4, 13, 'h');
+      }
+    },
+  },
+  // Vera grabando la reseña («Lunch en mi barrio»): la misma melena, pero de amarillo chillón y con
+  // palo selfie: el móvil en la punta, el punto rojo de grabar y un aro de luz que destella a menudo.
+  // Solo sale en la visita; de parroquiana normal va con el móvil en la mano (arriba).
+  influencerSelfie: {
+    cfg: { pants: 'x', shirt: 'e' },
+    every: 1.4,
+    dur: 0.35,
+    draw(g, f) {
+      g.row(2, 4, 'k@@');
+      for (let r = 3; r <= 13; r++) {
+        g.set(r, 2, 'k');
+        g.set(r, 3, '@');
+        g.set(r, 4, '%');
+      }
+      g.row(14, 3, 'kk');
+      g.set(5, 9, 'r');
+      g.set(5, 11, 'r');
+      g.row(6, 9, 'rrr');
+      g.set(7, 10, 'r');
+      g.set(8, 11, 'r');
+      if (f.drinking) return;
+      armRaise(g, 9);
+    },
+    // el palo selfie no cabe en los 16×24: va en un lienzo con 10 filas más arriba y 10 columnas más por delante
+    lienzo: { top: 10, right: 10 },
+    drawLienzo(g, f) {
+      // la mano queda en (18-19, 13): de ahí sale el palo en diagonal, claro y con su sombra
+      for (let i = 0; i <= 10; i++) {
+        const r = 17 - i;
+        const c = 14 + i;
+        g.set(r, c, 'l');
+        if (g.get(r + 1, c) === '.') g.set(r + 1, c, 'S');
+      }
+      // el móvil en la punta, con el piloto de grabar
+      put(g, 3, 23, ['kkk', 'kxk', 'kxk', 'krk']);
+      // el aro de luz alrededor: destella
+      const aro = f.frame ? 'h' : 'i';
+      for (let r = 3; r <= 6; r++) g.set(r, 22, aro);
+      g.row(2, 23, aro.repeat(3));
+      if (f.frame) {
+        g.set(1, 21, 'i');
+        g.set(8, 21, 'i');
+        g.set(0, 25, 'i');
+        g.set(4, 18, 'h');
       }
     },
   },

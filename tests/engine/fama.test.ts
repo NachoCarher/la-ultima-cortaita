@@ -304,6 +304,6 @@ describe('Empujones de Fama', () => {
   it('una partida vieja recibe los empujones vacíos', () => {
     const old = JSON.parse(serialize(createInitialState(3)));
     delete old.empujones;
-    expect(migrate(old).empujones).toEqual({ invitaHasta: 0, invitaEn: null, queja: null, quejas: 0, efecto: null });
+    expect(migrate(old).empujones).toEqual({ invitaHasta: 0, invitaEn: null, queja: null, quejas: 0, efecto: null, resena: null, resenas: 0, resenaEfecto: null });
   });
 });

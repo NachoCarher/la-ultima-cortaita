@@ -51,7 +51,10 @@ function appVersion() {
 }
 
 export default defineConfig({
-  define: { __APP_VERSION__: JSON.stringify(appVersion()) },
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion()),
+    __VERSION__: JSON.stringify((JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version),
+  },
   base: './', // rutas relativas: funciona en GitHub Pages sea cual sea el nombre del repo
   plugins: [react(), tailwindcss(), serviceWorker()],
   test: {

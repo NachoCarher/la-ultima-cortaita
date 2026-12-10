@@ -6,6 +6,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'primeraCana', name: 'Dos deos de espuma', blurb: 'Tira tu primera cortaita de libro.' },
   { id: 'racha10', name: 'Mano de tirador', blurb: 'Racha de 10 cortaitas de libro.' },
   { id: 'racha25', name: 'El grifo te habla', blurb: 'Racha de 25 cortaitas de libro.' },
+  { id: 'racha100', name: 'El grifo es tuyo', blurb: 'Racha de 100 cortaitas de libro, a mano. Cruzcarpo pregunta por ti. La racha llega hasta +30 %.' },
   { id: 'tendinitis', name: 'Tendinitis de tirador', blurb: 'Tira 500 cortaitas a mano.' },
   { id: 'mantequilla', name: 'Manos de mantequilla', blurb: 'Se te caen 25 cortaitas de la barra.' },
   { id: 'cash1k', name: 'La cuenta en tiza', blurb: 'Junta 1.000 € en caja.' },
