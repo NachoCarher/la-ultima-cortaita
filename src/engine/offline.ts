@@ -1,5 +1,5 @@
 // Progreso con la pestaña cerrada: se simula en trozos, con tope.
-import { autobuy, AUTO_CATS, type AutoCat } from './autobuy';
+import { autobuy, ordenes, ordenesPorDefecto } from './autobuy';
 import { calendar } from './calendar';
 import { tick } from './tick';
 import type { GameEvent, GameState } from './types';
@@ -63,7 +63,8 @@ export function simulateOffline(s: GameState, away: number, capped = true, chunk
   let sinceBuy = 0;
   // si te fuiste a mitad de un evento sin elegir, a la vuelta aún puedes elegir; si empieza mientras estás fuera, se queda la segura
   const eventoAlIrte = eventoActual(calendar(s.time));
-  const cats = new Set<AutoCat>(AUTO_CATS.filter((c) => s.settings.autobuy[c]));
+  ordenesPorDefecto(s);
+  const cats = ordenes(s);
   while (left > 0) {
     const dt = Math.min(chunk, left);
     left -= dt;

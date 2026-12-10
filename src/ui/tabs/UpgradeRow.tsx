@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import { MILESTONE_MULT, MILESTONES, UPGRADE_MAP } from '../../content/upgrades';
 import { previewDelta, previewRep, upgradeBuyCount, upgradeCost, upgradeLevelCap } from '../../engine/actions';
 import { additiveAt, milestonesAt, nextMilestone } from '../../engine/costs';
@@ -7,6 +6,7 @@ import { game } from '../../store/game';
 import { useGame } from '../../store/useGame';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { purchaseFeedback } from '../kit/feedback';
+import { useDestelloEncargado } from '../kit/useDestelloEncargado';
 import { PressButton } from '../kit/PressButton';
 import { ProgressBar } from '../kit/ProgressBar';
 import { BUY_BUTTON_CLASS, BuyLabel } from '../kit/BuyLabel';
@@ -85,7 +85,7 @@ export function UpgradeRow({ id, extra }: { id: string; extra?: string }) {
   const fama = u.category === 'fama';
   const delta = maxed || fama ? 0 : previewDelta(s, g.cal, g.flows, (d) => (d.upgrades[id] = (d.upgrades[id] ?? 0) + n));
   const estrellas = fama && !maxed ? previewRep(s, g.cal, id, n) : undefined;
-  const rowRef = useRef<HTMLDivElement>(null);
+  const rowRef = useDestelloEncargado<HTMLDivElement>(id);
   const additive = !!(u.station && u.perLevel);
   const nextM = nextMilestone(lvl);
   const prevM = MILESTONES.filter((m) => m <= lvl).pop() ?? 0;

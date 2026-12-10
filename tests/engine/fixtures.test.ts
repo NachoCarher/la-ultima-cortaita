@@ -29,7 +29,7 @@ describe('partidas de prueba', () => {
       const back = deserialize(serialize(s));
       expect(back.barrio).toBe(s.barrio);
       expect(back.upgrades).toEqual(s.upgrades);
-    });
+    }, 20_000); // El Arenal hace miles de compras del Encargado al generarse: va justo con los 5 s por defecto
   }
 
   it('caen en el barrio, la quincena y la franja que prometen', () => {

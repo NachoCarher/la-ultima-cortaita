@@ -242,6 +242,15 @@ export interface Settings {
   autobuy: Partial<Record<UpgradeCategory | 'recetas', boolean>>;
 }
 
+/** Una compra del Encargado. `n`: niveles; `t`: runTime de la compra. */
+export interface CompraEncargado {
+  kind: 'up' | 'recipe' | 'unlock' | 'bundle';
+  id: string;
+  n: number;
+  coste: number;
+  t: number;
+}
+
 export interface GameState {
   version: number;
   rng: number;
@@ -276,6 +285,8 @@ export interface GameState {
   soleraTotal: number;
   /** runTime de la última compra (mejora, receta o producto): para avisar cuando el bar se atasca */
   ultimaCompra: number;
+  /** Lo que ha comprado el Encargado en este barrio (se vacía al traspasar). `compras`, las últimas, de la más vieja a la más nueva. */
+  encargadoLog: { compras: CompraEncargado[]; total: number; gastado: number };
   /** Especialidad de la casa (Carta → Fama): el producto que eligió el jugador y cuándo la cambió (s.time), para la espera */
   especialidad: { id: ProductId | null; cambio: number | null };
   /** Empujones de Fama (engine/empujones.ts): «Invita la casa» y las quejas. Todo en s.time */
@@ -345,7 +356,7 @@ export type GameEvent =
   | { type: 'especialidad'; id: ProductId }
   | { type: 'invita' }
   | { type: 'queja'; fase: 'llega' | 'atendida' | 'caduca' }
-  | { type: 'autobuy'; id: string }
+  | { type: 'autobuy'; id: string; kind: 'up' | 'recipe' | 'unlock' | 'bundle'; n?: number }
   | { type: 'feature'; id: string }
   | { type: 'evento'; id: DecisionEvent; fase: 'entrada' | 'salida' }
   | { type: 'eventoOpcion'; id: DecisionEvent; opcion: string; quien: QuienElige }

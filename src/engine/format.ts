@@ -105,6 +105,15 @@ export function reloj(seconds: number): string {
   return h > 0 ? `${h}:${mmss}` : mmss;
 }
 
+/** Duración en una pieza, para listas estrechas: «12 s», «4 min», «3 h», «2 d». */
+export function durationCorta(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  if (s < 60) return `${s} s`;
+  if (s < 3600) return `${Math.floor(s / 60)} min`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h`;
+  return `${Math.floor(s / 86400)} d`;
+}
+
 export function duration(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
   const h = Math.floor(s / 3600);
