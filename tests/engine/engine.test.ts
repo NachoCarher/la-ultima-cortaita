@@ -13,6 +13,7 @@ import { deserialize, exportSave, importSave, serialize } from '../../src/engine
 import { createInitialState, migrate } from '../../src/engine/state';
 import { cierreTick, cincoTick, defensaTick, peek, tick } from '../../src/engine/tick';
 import type { GameEvent } from '../../src/engine/types';
+import { buildFixture } from '../../src/dev/fixtures';
 
 /** Partida nueva con el bar ya abierto (la primera cortaita tirada). */
 const abierta = (seed: number) => {
@@ -575,3 +576,22 @@ describe('Cinco estrellas y la Bendición del Párroco (#38)', () => {
   });
 });
 
+
+describe('clientes que llegan, atendidos y perdidos', () => {
+  it('atendidos y perdidos suman los que llegan, también con la cocina o la sala atascadas', () => {
+    for (const id of ['triana', 'macarena', 'arenal', 'temporada2']) {
+      const s = buildFixture(id)!;
+      const f = flowsOf(s);
+      expect(f.lost).toBeGreaterThan(0);
+      expect(f.customers + f.lost).toBeCloseTo(f.arrivals, 6);
+      expect(f.customers / f.arrivals).toBeCloseTo(f.serviceRatio, 9);
+    }
+  }, 60_000);
+
+  it('con el bar sin abrir, nadie cuenta como atendido ni como perdido', () => {
+    const f = flowsOf(createInitialState(1));
+    expect(f.arrivals).toBeGreaterThan(0);
+    expect(f.customers).toBe(0);
+    expect(f.lost).toBe(0);
+  });
+});

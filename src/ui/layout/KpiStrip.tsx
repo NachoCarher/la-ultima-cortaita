@@ -1,4 +1,4 @@
-import { CINCO_ESTRELLAS, LIMITER_LABEL, SHARE_TO_WIN } from '../../engine/economy';
+import { barAbierto, CINCO_ESTRELLAS, LIMITER_LABEL, SHARE_TO_WIN } from '../../engine/economy';
 import { fmt, mult, pct, perMin, rate, reloj } from '../../engine/format';
 import { SOLERA_POR_PUNTO, soleraMult } from '../../engine/solera';
 import { hasFeature } from '../../engine/reveal';
@@ -118,7 +118,7 @@ function KpiTarjetas({ onClose }: { onClose?: () => void }) {
         <AnimatedNumber value={f.profit} format={rateFmt} className={`${KPI_NUM} ${f.profit >= 0 ? 'text-ink' : 'text-bad'}`} />
         <span className="hidden sm:inline-flex"><Sparkline data={profitSeries} color="var(--color-olive)" /></span>
       </Tile>
-      <Tile label="Clientes" foot={<PieClientes f={f} />}>
+      <Tile label="Clientes" foot={<PieClientes f={f} abierto={barAbierto(s)} />}>
         <AnimatedNumber value={f.customers} format={perMin} className={`${KPI_NUM} text-ink`} />
         <span className="hidden sm:inline-flex"><Sparkline data={custSeries} color="var(--color-beer)" /></span>
       </Tile>
@@ -203,8 +203,12 @@ function KpiTarjetas({ onClose }: { onClose?: () => void }) {
   );
 }
 
-/** Pie de Clientes: cuánta gente se va y por dónde, con el mismo criterio que el cuello de botella. */
-function PieClientes({ f }: { f: Flows }) {
+/**
+ * Pie de Clientes: cuánta gente se va y por dónde, con el mismo criterio que el cuello de botella.
+ * El número grande son los atendidos; con lo que se va, suman los que llegan.
+ */
+function PieClientes({ f, abierto }: { f: Flows; abierto: boolean }) {
+  if (!abierto) return <>Esperan a que tires la primera.</>;
   const p = perdidas(f);
   if (f.lost <= 0.05) return <>Nadie se va. Así da gusto.</>;
   const donde = LIMITER_LABEL[p.donde].toLowerCase();
