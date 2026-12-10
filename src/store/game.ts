@@ -38,7 +38,7 @@ class GameStore {
   cal!: Calendar;
   version = 0;
   offlineReport: OfflineReport | null = null;
-  /** Lo que ha hecho el Encargado con la pestaña abierta: su última compra (`at`, en tiempo de juego) y para qué junta. */
+  /** Lo que ha hecho el Encargado con la pestaña abierta: su última compra (`at`, en tiempo de juego) y para qué ahorra. */
   encargado: { ultima: { compra: Pick<Candidate, 'kind' | 'id' | 'n'>; at: number } | null; meta: Candidate | null; profit: number } = { ultima: null, meta: null, profit: 0 };
 
   private listeners = new Set<Listener>();

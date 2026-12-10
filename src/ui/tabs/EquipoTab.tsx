@@ -87,7 +87,7 @@ export function EquipoTab() {
   );
 }
 
-/** Qué está haciendo el Encargado: su última compra y para qué junta. Si no, parece que no hace nada. */
+/** Qué está haciendo el Encargado: su última compra y para qué ahorra. Si no, parece que no hace nada. */
 function EstadoEncargado() {
   const g = useGame();
   const s = g.state;
@@ -110,8 +110,8 @@ function EstadoEncargado() {
       </p>
       {meta && falta > 0 && (
         <p>
-          Junta para <span className="text-ink-2">{nombreCompra(meta)}</span> ({money(meta.cost)})
-          {profit > 0 ? <>: faltan unos {duration(falta / profit)}.</> : '.'} Antes no ve nada que se pague solo.
+          Ahorra para <span className="text-ink-2">{nombreCompra(meta)}</span> ({money(meta.cost)})
+          {profit > 0 ? <>: faltan unos {duration(falta / profit)}.</> : '.'} Le compensa más esperar que gastar en algo más barato.
         </p>
       )}
     </div>
