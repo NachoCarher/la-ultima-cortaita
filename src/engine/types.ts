@@ -148,6 +148,10 @@ export interface PourState {
   autoAt: number; // próximo tiro automático
   /** altura de la franja de libro de la próxima tirada (0 a 1): cambia en cada tirada */
   target: number;
+  /** el peldaño de racha más alto que ya se avisó para compartir (de por vida: el traspaso no lo borra) */
+  rachaAvisada: number;
+  /** racha contando solo las tiradas a mano: el tirador automático no la mueve */
+  aMano: number;
 }
 
 export interface RivalState {
@@ -211,6 +215,8 @@ export interface Stats {
   /** cortaitas que llegaron justo delante del cliente */
   propinas: number;
   bestStreak: number;
+  /** la mejor racha tirando a mano (sin el grifo automático): la del récord, la tarjeta y los logros de racha */
+  mejorRachaAMano: number;
   customers: number;
   lost: number;
   sold: Partial<Record<ProductId, number>>;
@@ -339,6 +345,8 @@ export type GameEvent =
   | { type: 'purchase'; id: string; levels: number; delta: number }
   | { type: 'milestone'; id: string; level: number }
   | { type: 'pour'; quality: PourQuality; amount: number; streak: number; slide: SlideQuality }
+  /** se ha roto una racha que pasa un peldaño nunca pasado: se ofrece compartirla */
+  | { type: 'racha'; n: number }
   | { type: 'liberated'; barrio: number }
   /** el barrio liberado se defiende: empieza la cuenta atrás, se aguanta, se pierde o se reconquista */
   | { type: 'cierre'; barrio: number }

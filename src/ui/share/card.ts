@@ -176,7 +176,7 @@ export function gameUrl() {
 /** La tarjeta como PNG listo para compartir (se prepara al pintarla, antes de que se pulse el botón). */
 export async function cardFile(card: HTMLCanvasElement, info: ShareInfo): Promise<File | null> {
   const blob = await new Promise<Blob | null>((r) => card.toBlob(r, 'image/png'));
-  return blob && new File([blob], `cortaita-${BARRIOS[info.barrio].id}-jornada-${info.j + 1}.png`, { type: 'image/png' });
+  return blob && new File([blob], info.racha ? `cortaita-racha-${info.racha}.png` : `cortaita-${BARRIOS[info.barrio].id}-jornada-${info.j + 1}.png`, { type: 'image/png' });
 }
 
 export type ShareResult = 'shared' | 'cancelled' | 'downloaded' | 'downloadedCopied';

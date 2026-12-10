@@ -6,8 +6,11 @@ import { collectMods } from '../../src/engine/mods';
 import {
   applyPour,
   llenadoAt,
+  peldanoRacha,
   perfectHalfWidth,
   POUR_TARGET,
+  RACHA_TOPE,
+  RACHA_TOPE_LOGRO,
   scoreSlide,
   slideAt,
   TARGET_MAX,
@@ -16,7 +19,7 @@ import {
   TIP_MULT,
 } from '../../src/engine/pour';
 import { deserialize } from '../../src/engine/save';
-import { createInitialState } from '../../src/engine/state';
+import { createInitialState, migrate } from '../../src/engine/state';
 import { checkUnlocks } from '../../src/engine/unlocks';
 import type { GameEvent, GameState } from '../../src/engine/types';
 
@@ -112,5 +115,79 @@ describe('tirar y deslizar', () => {
     expect(s.stats.vasosRotos).toBe(0);
     expect(s.stats.propinas).toBe(0);
     expect(s.stats.pours).toBe(40);
+  });
+});
+
+describe('la mejor racha se comparte', () => {
+  const racha = (ev: GameEvent[]) => ev.filter((e) => e.type === 'racha');
+
+  it('los peldaños: 10, 25, 50, 75, 100 y después cada 50', () => {
+    expect([9, 10, 24, 25, 49, 50, 74, 75, 99, 100, 149, 150, 260].map(peldanoRacha)).toEqual([0, 10, 10, 25, 25, 50, 50, 75, 75, 100, 100, 150, 250]);
+  });
+
+  it('avisa al romperse una racha que pasa un peldaño nuevo, y solo una vez por peldaño', () => {
+    const s = createInitialState();
+    const { m, f } = ctx(s);
+    const ev: GameEvent[] = [];
+    s.pour.streak = s.pour.aMano = 9;
+    applyPour(s, f, m, 'corta', true, ev);
+    expect(racha(ev)).toEqual([]);
+    s.pour.streak = s.pour.aMano = 12;
+    applyPour(s, f, m, 'pasada', true, ev);
+    expect(racha(ev)).toEqual([{ type: 'racha', n: 12 }]);
+    // otra de 12, y una de 20: mismo peldaño, no se repite
+    s.pour.streak = s.pour.aMano = 20;
+    applyPour(s, f, m, 'corta', true, ev);
+    expect(racha(ev)).toHaveLength(1);
+    // un vaso roto también la rompe
+    s.pour.streak = s.pour.aMano = 30;
+    applyPour(s, f, m, 'perfecta', true, ev, 'rota');
+    expect(racha(ev).at(-1)).toEqual({ type: 'racha', n: 30 });
+    expect(s.pour.rachaAvisada).toBe(25);
+    // mientras se tira bien, no avisa
+    applyPour(s, f, m, 'perfecta', true, ev);
+    applyPour(s, f, m, 'buena', true, ev);
+    expect(racha(ev)).toHaveLength(2);
+  });
+
+  it('el grifo automático suma al bonus, pero no a la racha a mano ni a «El grifo es tuyo»', () => {
+    const s = createInitialState();
+    const { m, f } = ctx(s);
+    const ev: GameEvent[] = [];
+    for (let i = 0; i < 120; i++) applyPour(s, f, m, 'perfecta', false, ev);
+    expect(s.pour.streak).toBe(120);
+    expect(s.pour.aMano).toBe(0);
+    expect(s.stats.mejorRachaAMano).toBe(0);
+    checkUnlocks(s, f, calendar(s.time), ev);
+    expect(s.achievements.racha10).toBeDefined(); // los de 10 y 25 cuentan el grifo automático, como siempre
+    expect(s.achievements.racha100).toBeUndefined();
+    // una a mano mala rompe las dos, pero no hay racha a mano que avisar
+    applyPour(s, f, m, 'corta', true, ev);
+    expect(s.pour.streak).toBe(0);
+    expect(ev.filter((e) => e.type === 'racha')).toEqual([]);
+  });
+
+  it('las partidas viejas empiezan la racha a mano de cero', () => {
+    const viejo = JSON.parse(JSON.stringify(createInitialState()));
+    delete viejo.pour.rachaAvisada;
+    delete viejo.pour.aMano;
+    delete viejo.stats.mejorRachaAMano;
+    viejo.stats.bestStreak = 300;
+    const s = migrate(viejo);
+    expect([s.pour.rachaAvisada, s.pour.aMano, s.stats.mejorRachaAMano]).toEqual([0, 0, 0]);
+  });
+
+  it('«El grifo es tuyo» a las 100 seguidas sube el tope de la racha al 30 %', () => {
+    const s = createInitialState();
+    const { m, f } = ctx(s);
+    const ev: GameEvent[] = [];
+    s.pour.streak = 40;
+    applyPour(s, f, m, 'perfecta', true, ev);
+    expect(s.pour.buffPct).toBeCloseTo(RACHA_TOPE);
+    s.stats.mejorRachaAMano = 100;
+    checkUnlocks(s, f, calendar(s.time), ev);
+    expect(s.achievements.racha100).toBeDefined();
+    applyPour(s, f, m, 'perfecta', true, ev);
+    expect(s.pour.buffPct).toBeCloseTo(RACHA_TOPE_LOGRO);
   });
 });

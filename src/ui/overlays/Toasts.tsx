@@ -18,6 +18,7 @@ import { tutorialEnCurso } from '../../engine/reveal';
 import { burst, confetti, PALETTES, shake, stamp } from '../kit/fx';
 import { PressButton } from '../kit/PressButton';
 import { senalarGrifo, tiradaActual, useTirada } from '../panels/tirada';
+import { openShare } from '../share/ShareSheet';
 import { focoBloquea, useFocoBloquea } from '../tutorial/Foco';
 
 interface Toast {
@@ -26,6 +27,8 @@ interface Toast {
   title: string;
   text: string;
   tone: 'gold' | 'olive' | 'bad' | 'muted';
+  /** botón opcional del aviso (p. ej., compartir la racha) */
+  accion?: { label: string; run: () => void };
 }
 
 let seq = 0;
@@ -100,6 +103,16 @@ function toToast(e: GameEvent): Omit<Toast, 'id'> | null {
       if (e.fase === 'atendida')
         return { sprite: 'cortaita', title: 'Atendido', text: `Le llegó su cortaita y se le pasó el berrinche: +${dec(EMPUJONES.queja.rep)} ★ durante ${EMPUJONES.queja.dura / 60} min.`, tone: 'olive' };
       return null;
+    case 'racha': {
+      const n = e.n;
+      return {
+        sprite: 'cortaita',
+        title: `Nueva mejor racha: ×${n}`,
+        text: `${n} cortaitas de libro seguidas. Er Manolo dice que esa la tira su padre.`,
+        tone: 'gold',
+        accion: { label: 'Compartir', run: () => openShare({ barrio: game.state.barrio, j: game.cal.j, liberated: false, racha: n }) },
+      };
+    }
     case 'traspaso':
       return { sprite: 'bota', title: 'Bar traspasado', text: `+${fmt(e.solera)} de Solera criada. A empezar con más arte.`, tone: 'gold' };
     default:
@@ -212,6 +225,18 @@ export function Toasts() {
           <div className="min-w-0 flex-1 pr-4">
             <div className="text-[12.5px] font-semibold text-ink">{t.title}</div>
             <div className="text-[11.5px] leading-snug text-ink-3">{t.text}</div>
+            {t.accion && (
+              <PressButton
+                variant="gold"
+                onPress={() => {
+                  t.accion!.run();
+                  close(t.id);
+                }}
+                className="mt-1.5 w-full"
+              >
+                <span className="pixel text-[11px]">{t.accion.label}</span>
+              </PressButton>
+            )}
           </div>
           <button
             type="button"

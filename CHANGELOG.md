@@ -1,0 +1,81 @@
+# Registro de versiones
+
+Lo que cambia en cada versión de *La Última Cortaita* (TabernaOS). La versión vive en `package.json` y el juego la enseña bajo el título del menú y en Ajustes («Novedades», en [src/content/novedades.ts](src/content/novedades.ts)).
+
+**Numeración `1.x.y`:**
+- el segundo número sube con contenido o sistemas nuevos;
+- el tercero, con arreglos, textos y ajustes de balance;
+- el 2.0 se guarda para un salto grande.
+
+## [1.12.0] · 2026-12-10
+
+- La mejor racha de cortaitas de libro se guarda de por vida. Al romperse una que pasa un peldaño nuevo (10, 25, 50, 75, 100 y después cada 50), un aviso ofrece compartirla con su tarjeta, «Racha de libro ×N».
+- Logro nuevo, «El grifo es tuyo»: 100 de libro seguidas. Además del +1 % de ingresos, sube el tope de la racha de +25 % a +30 %.
+- La cuenta de logros de la Libreta ya no está escrita a mano.
+- Bloque H del plan apuntado, con el informe de tendencias del 10 de diciembre.
+
+## [1.11.0] · 2026-12-10 (#49, #50, #51)
+
+- El Encargado sale con todas las órdenes marcadas al contratarlo. Se ve lo que compra y para qué ahorra, y lleva un historial del barrio que se vacía al traspasar.
+- Al cliente que se queja se le atiende tirándole una cortaita que le llegue. Cuando se le pasa el berrinche, cambia el «!» por un corazón.
+- Los clientes atendidos y los que se van sin servir suman ya los que llegan.
+
+## [1.10.0] · 2026-12-09 (#46, #47, #48) · Fama
+
+- Categoría Fama en Mejoras: Limpieza, Reseñas, Trato de la casa y Refuerzos de mediodía y de noche.
+- La Carta da fama: especialidad de la casa y variedad.
+- Empujones: «Invita la casa» y clientes que se quejan.
+
+## [1.9.0] · 2026-12-09 (#44, #45) · Bloques E y F
+
+- Manolo en Triana, aceite a granel más barato y el premio de las cinco estrellas.
+- El tutorial deja de bloquear, vuelve la Tostá y el cuello de botella se enseña comprando.
+
+## [1.8.0] · 2026-12-09 (#40, #42) · Bloques C y D
+
+- Er Manolo explica el Encargado y cuándo traspasar. El tutorial es más claro y sin la espera de la Tostá.
+- Estadísticas, el año en el calendario, defender el barrio liberado y la persiana de Brunchify al 100 %.
+
+## [1.7.0] · 2026-12-09 (#36, #37) · Bloques A y B
+
+- Los avisos esperan a que acabe la tirada y duran 30 s. Se ve la temporada antes de comprar y la etapa de cada mejora, y hay aviso de fallos.
+- La partida empieza con 0 € y nadie paga hasta la primera cortaita. Tutorial por partes, con el objetivo del 51 %, y el evento «Noche de derbi».
+
+## [1.6.1] · 2026-12-09 (#14, #34)
+
+- Limpieza del repo.
+- La barra de carga de la cocina va arriba, encima de la freidora.
+
+## [1.6.0] · 2026-12-07 (#11, #12, #13) · Fases 9, 9b y 10
+
+- Pensado para móviles pequeños (iPhone 13 con las barras de Safari).
+- El grifo pasa al centro de la barra de pestañas en móvil.
+- Tirar y deslizar: la cortaita se frena delante del cliente para la propina; si te pasas, se cae.
+
+## [1.5.0] · 2026-12-07 (#10) · Fase 8
+
+- Balance del ritmo y de la Solera.
+
+## [1.4.0] · 2026-12-07 (#8, #9) · Fases 6 y 7
+
+- La freidora pasa a la Cocina y Triana gana la Noche de cante.
+- Eventos con decisión en Semana Santa, Feria y Navidad.
+
+## [1.3.0] · 2026-12-07 (#6, #7) · Fases 4 y 5
+
+- La barra cobra vida: parroquianos con caricatura, objeto y animación, y tarjeta para compartir.
+- Los parroquianos hablan con voz propia.
+
+## [1.2.0] · 2026-12-07 (#4, #5) · Fases 2b y 3
+
+- El bar se instala en el móvil y abre sin cobertura, con icono en pixel art.
+- Explicaciones de cada sección y efecto.
+
+## [1.1.0] · 2026-12-06 (#1, #2, #3) · Fases 0 a 2
+
+- Banco de pruebas y medición del ritmo (partidas de prueba, simulador).
+- Legibilidad en móvil y calendario en móvil.
+
+## [1.0.0] · 2026-12-02
+
+- Primera versión jugable: la taberna, Brunchify, los barrios, el traspaso y la Solera.

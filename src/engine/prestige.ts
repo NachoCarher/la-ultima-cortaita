@@ -50,6 +50,7 @@ function resetRun(s: GameState, barrio: number) {
   s.empujones = { ...s.empujones, invitaHasta: 0, queja: null, efecto: null };
   s.eventos = {}; // bar nuevo: lo que hace en el evento se elige otra vez
   s.pour.streak = 0;
+  s.pour.aMano = 0;
   s.pour.buffUntil = 0;
   resetRival(s);
 }

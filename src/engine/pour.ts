@@ -73,6 +73,38 @@ export function scoreSlide(s: GameState, stop: number | null, cliente: number): 
   return d < 0 ? 'normal' : 'rota';
 }
 
+// ── Racha ──
+/** Bonus de ingresos por cortaita de libro seguida, y su tope (más alto con el logro «El grifo es tuyo»). */
+export const RACHA_PASO = 0.01;
+export const RACHA_TOPE = 0.25;
+export const RACHA_TOPE_LOGRO = 0.3;
+
+export function topeRacha(s: GameState) {
+  return s.achievements.racha100 !== undefined ? RACHA_TOPE_LOGRO : RACHA_TOPE;
+}
+
+/** Peldaños de racha que se avisan para compartir: 10, 25, 50, 75, 100 y, después, cada 50. */
+const PELDANOS = [10, 25, 50, 75, 100];
+export function peldanoRacha(n: number) {
+  if (n >= 100) return 100 + 50 * Math.floor((n - 100) / 50);
+  let p = 0;
+  for (const x of PELDANOS) if (n >= x) p = x;
+  return p;
+}
+
+/**
+ * La racha a mano se rompe (a 0, o a la mitad con el vaso roto). Si la que se acaba pasa un peldaño
+ * que no se había pasado nunca, se ofrece compartirla. El grifo automático no cuenta: la tarjeta es de quien tira.
+ */
+function rompeAMano(s: GameState, queda: number, events: GameEvent[]) {
+  const antes = s.pour.aMano;
+  s.pour.aMano = queda;
+  const p = peldanoRacha(antes);
+  if (p <= s.pour.rachaAvisada) return;
+  s.pour.rachaAvisada = p;
+  events.push({ type: 'racha', n: antes });
+}
+
 const QUALITY_MULT: Record<PourQuality, number> = { perfecta: 1, buena: 0.45, corta: 0.15, pasada: 0.08 };
 const SLIDE_MULT: Record<SlideQuality, number> = { propina: TIP_MULT, normal: 1, rota: 0 };
 
@@ -100,15 +132,21 @@ export function applyPour(s: GameState, flows: Flows, m: Mods, q: PourQuality, m
     // el vaso en el suelo: no se cobra ni se vende, y la racha se queda a la mitad
     s.pour.streak = Math.floor(s.pour.streak / 2);
     s.stats.vasosRotos++;
+    if (manual) rompeAMano(s, Math.floor(s.pour.aMano / 2), events);
   } else {
     if (q === 'perfecta') {
       s.pour.streak++;
       s.stats.perfectPours++;
       s.stats.bestStreak = Math.max(s.stats.bestStreak, s.pour.streak);
-      s.pour.buffPct = Math.min(0.25, 0.01 * s.pour.streak);
+      s.pour.buffPct = Math.min(topeRacha(s), RACHA_PASO * s.pour.streak);
       s.pour.buffUntil = s.time + 60;
+      if (manual) {
+        s.pour.aMano++;
+        s.stats.mejorRachaAMano = Math.max(s.stats.mejorRachaAMano, s.pour.aMano);
+      }
     } else if (q !== 'buena') {
       s.pour.streak = 0;
+      if (manual) rompeAMano(s, 0, events);
     }
     if (slide === 'propina') s.stats.propinas++;
     s.stats.sold.cortaita = (s.stats.sold.cortaita ?? 0) + 1;

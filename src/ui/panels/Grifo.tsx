@@ -2,14 +2,16 @@
 // y el centro de la barra de pestañas (móvil). Lo que pasa al tirar vive en tirada.ts y VentanaTirada.tsx.
 import { useEffect, useState } from 'react';
 import { quedaQueja } from '../../engine/empujones';
-import { perfectHalfWidth, POUR_COOLDOWN } from '../../engine/pour';
+import { pct } from '../../engine/format';
+import { perfectHalfWidth, POUR_COOLDOWN, RACHA_PASO, topeRacha } from '../../engine/pour';
 import { useGame } from '../../store/useGame';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { TOUCH } from '../kit/touch';
 import { apretar, soltar, useTirada } from './tirada';
 import { Vaso } from './VentanaTirada';
 
-const RACHA_TIP = 'Racha: cortaitas de libro seguidas. Cada una te da +1 % de ingresos durante un minuto (hasta +25 %). Una buena no la rompe; si te quedas corto o te pasas, se acaba, y si se te cae el vaso, se queda a la mitad.';
+const rachaTip = (tope: number) =>
+  `Racha: cortaitas de libro seguidas. Cada una te da +${pct(RACHA_PASO)} de ingresos durante un minuto (hasta +${pct(tope)}). Una buena no la rompe; si te quedas corto o te pasas, se acaba, y si se te cae el vaso, se queda a la mitad.`;
 
 /** Tamaño del vaso según dónde va el grifo (en móvil no hay: sale la ventana grande). */
 const VASO = { lateral: 'h-[88px] w-[62px]', franja: 'h-[52px] w-[38px]', barra: '' } as const;
@@ -55,7 +57,7 @@ export function Grifo({ modo }: { modo: keyof typeof VASO }) {
   const pista = ready || tirando ? `Suelta con dos deos de espuma${TOUCH ? '' : ' · tecla espacio'}` : `${cooldownLeft.toFixed(1).replace('.', ',')} s`;
   const enfriado = 1 - cooldownLeft / POUR_COOLDOWN;
   const racha = (
-    <span className="text-ink-3" title={RACHA_TIP}>
+    <span className="text-ink-3" title={rachaTip(topeRacha(s))}>
       Racha <span className="num text-ink-2">{s.pour.streak}</span>
       {buffOn && <span className="text-gold"> · +{Math.round(s.pour.buffPct * 100)} %</span>}
     </span>
@@ -89,7 +91,7 @@ export function Grifo({ modo }: { modo: keyof typeof VASO }) {
           {marcaQueja}
           {/* la racha, en una chapita centrada encima del botón: sin tapar el «Tirar» */}
           {s.pour.streak > 0 && (
-            <span title={RACHA_TIP} className={`num absolute -top-[15px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border px-1.5 text-[9.5px] font-semibold leading-[14px] ${buffOn ? 'border-gold bg-gold-3 text-gold' : 'border-line-2 bg-surface-2 text-ink-2'}`}>
+            <span title={rachaTip(topeRacha(s))} className={`num absolute -top-[15px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border px-1.5 text-[9.5px] font-semibold leading-[14px] ${buffOn ? 'border-gold bg-gold-3 text-gold' : 'border-line-2 bg-surface-2 text-ink-2'}`}>
               Racha {s.pour.streak}
               {buffOn && <> · +{Math.round(s.pour.buffPct * 100)} %</>}
             </span>

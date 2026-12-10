@@ -6,19 +6,30 @@ import { Sheet } from '../kit/Sheet';
 import { Grifo } from '../panels/Grifo';
 import { TABS, TABS_ABAJO, visibleTabs, type TabId } from '../tabs';
 import { senalar } from '../nav';
+import { NOVEDADES_ID, VERSION } from '../version';
 
 export function Sidebar({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => void }) {
   const g = useGame();
   const hints = tabHints(g.state);
   return (
     <nav className="hidden w-[52px] shrink-0 flex-col gap-1 border-r border-line bg-bg-2/80 px-1.5 py-2 md:flex xl:w-[176px] xl:px-2">
-      <div className="mb-2 flex items-center gap-2.5 px-1 py-1.5" title="TabernaOS v1.0 · edición barra">
+      <div className="mb-2 flex items-center gap-2.5 px-1 py-1.5" title={`TabernaOS v${VERSION} · edición barra`}>
         <PixelSprite name="logo" size={32} />
         <div className="hidden leading-tight xl:block">
           <div className="text-[16px] font-semibold tracking-tight text-ink">
             Taberna<span className="font-bold text-gold">OS</span>
           </div>
-          <div className="text-[11px] text-ink-4">v1.0 · edición barra</div>
+          <button
+            type="button"
+            onClick={() => {
+              onTab('ajustes');
+              setTimeout(() => document.getElementById(NOVEDADES_ID)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+            }}
+            title="Edición barra · novedades de esta versión"
+            className="whitespace-nowrap text-[11px] text-ink-4 underline-offset-2 transition-colors hover:text-gold hover:underline focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
+          >
+            v{VERSION} · novedades
+          </button>
         </div>
       </div>
       {visibleTabs(g.state.ui).map((t) => {
