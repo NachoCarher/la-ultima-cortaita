@@ -370,7 +370,7 @@ export type SlideQuality = 'propina' | 'normal' | 'rota';
 
 export interface Flows {
   arrivals: number; // cl/min que querían entrar
-  customers: number; // cl/min atendidos (dentro)
+  customers: number; // cl/min atendidos (servidos); customers + lost = arrivals
   lost: number; // cl/min que se van
   demand: Partial<Record<ProductId, number>>; // u/min
   served: Partial<Record<ProductId, number>>; // u/min

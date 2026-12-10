@@ -119,7 +119,7 @@ export function unitPrice(s: GameState, p: ProductDef, m: Mods) {
 
 /**
  * El bar abre con la primera cortaita: hasta entonces los clientes entran y esperan, pero nadie paga
- * (y nadie cuenta como perdido). `totalEarned` cubre las partidas viejas, que ya habían cobrado.
+ * (ni cuentan como atendidos ni como perdidos). `totalEarned` cubre las partidas viejas, que ya habían cobrado.
  */
 export function barAbierto(s: GameState) {
   return s.stats.pours > 0 || s.totalEarned > 0;
@@ -130,6 +130,7 @@ export function computeFlows(s: GameState, m: Mods, cal: Calendar): Flows {
   if (barAbierto(s)) return f;
   return {
     ...f,
+    customers: 0,
     lost: 0,
     served: {},
     revenueByProduct: {},
@@ -154,7 +155,8 @@ function flowsAbiertos(s: GameState, m: Mods, cal: Calendar): Flows {
   const shareF = 0.75 + 0.5 * s.share;
   const arrivals = (barrio.traffic + extraTraffic) * m.traffic * repF * shareF;
   const rAforo = arrivals > 0 ? cap.aforo / arrivals : Infinity;
-  const customers = arrivals * served(rAforo);
+  // los que pasan el aforo; luego aún pueden quedarse sin servir en barra, cocina o sala
+  const dentro = arrivals * served(rAforo);
 
   // Carta disponible y pesos de demanda
   const avail: ProductDef[] = [];
@@ -190,8 +192,8 @@ function flowsAbiertos(s: GameState, m: Mods, cal: Calendar): Flows {
     const w = weights[p.id]!;
     const d =
       p.kind === 'bebida'
-        ? wDrinks > 0 ? customers * drinkOrders * drinkPull * (w / wDrinks) : 0
-        : wTapas > 0 ? customers * tapaOrders * tapaPull * (w / wTapas) : 0;
+        ? wDrinks > 0 ? dentro * drinkOrders * drinkPull * (w / wDrinks) : 0
+        : wTapas > 0 ? dentro * tapaOrders * tapaPull * (w / wTapas) : 0;
     demand[p.id] = d;
     if (p.kind === 'bebida') dBarra += d;
     else dCocina += d;
@@ -231,10 +233,13 @@ function flowsAbiertos(s: GameState, m: Mods, cal: Calendar): Flows {
   const costs = ingredients + wages + rent;
   const profit = revenue - costs;
 
-  const fAforo = arrivals > 0 ? customers / arrivals : 1;
+  const fAforo = arrivals > 0 ? dentro / arrivals : 1;
   const itemRatio = totalDemand > 0 ? totalServed / totalDemand : 1;
   const serviceRatio = fAforo * itemRatio;
-  const lost = arrivals - customers * itemRatio;
+  // Atendidos y perdidos se reparten a los que llegan: atendidos + perdidos = llegan.
+  // Quien entra pero no le llega lo pedido cuenta como perdido, no como atendido.
+  const customers = dentro * itemRatio;
+  const lost = arrivals - customers;
 
   const utilization: Record<Limiter, number> = {
     clientela: cap.aforo > 0 ? arrivals / cap.aforo : 0,
