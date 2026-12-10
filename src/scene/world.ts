@@ -6,7 +6,7 @@ import type { Calendar } from '../engine/calendar';
 import { OPEN_HOUR, SERVICE_HOURS } from '../engine/calendar';
 import { barLevel } from '../engine/level';
 import { BARRIOS } from '../content/barrios';
-import { QUEJAS, REPERTORIO } from '../content/dialogos';
+import { GRACIAS, QUEJAS, REPERTORIO } from '../content/dialogos';
 import { EMPUJONES } from '../content/upgrades';
 import { cuadroLevels, isDerbiDay, twistLevel } from '../engine/twists';
 import type { Flows, Franja, GameState, ProductId, SlideQuality } from '../engine/types';
@@ -831,6 +831,8 @@ export class BarWorld {
   speakIn = 4;
   /** la queja que ya tiene cliente en la barra, y quién es */
   quejaN = 0;
+  /** el que se quejaba y ya está atendido: se queda un rato dando las gracias */
+  agradecido = 0;
   quejica = 0;
   /** últimas frases dichas en la barra, para no repetirlas */
   private recentLines: string[] = [];
@@ -1168,6 +1170,7 @@ export class BarWorld {
           a.drinkUntil = this.time + 1.3;
           a.drinkAt = this.time + 5;
           a.bubble = { icon: 'heart', until: this.time + 1.2 };
+          if (a.id === this.agradecido) this.agradecer(a);
         }
         s.actor = undefined;
       }
@@ -1228,28 +1231,67 @@ export class BarWorld {
     this.say(a, line);
   }
 
-  /** El cliente de la queja (Fama): se queda en la barra protestando hasta que lo atienden o se cansa. */
+  /** El cliente de la queja (Fama): se queda en la barra protestando hasta que le tiran una cortaita o se cansa. */
   private quejas(snap: Snapshot) {
     const q = snap.state.empujones.queja;
     const quejica = this.actors.find((a) => a.id === this.quejica);
     if (!q) {
-      if (quejica?.speech) {
+      // si se fue atendido, que se le oiga dar las gracias; si no, se calla
+      if (quejica?.speech && this.agradecido !== quejica.id) {
         quejica.speech = undefined;
         this.speechVersion++;
       }
       this.quejica = 0;
+      sceneBus.quejica = null;
       return;
     }
-    if (this.quejaN === q.n) return;
-    const who = this.actors.filter((a) => a.phase === 'stay' && !a.regular && a.x > 4 && a.x < this.W - 16);
+    if (this.quejaN === q.n && quejica) {
+      sceneBus.quejica = quejica.id;
+      return;
+    }
+    if (this.quejaN === q.n) {
+      sceneBus.quejica = null;
+      return;
+    }
+    // mejor uno de la barra, que es donde llega la cortaita
+    const quietos = this.actors.filter((a) => a.phase === 'stay' && !a.regular && a.x > 4 && a.x < this.W - 16);
+    const enBarra = quietos.filter((a) => a.spot?.kind === 'barra' && a.x > GRIFO_X);
+    const who = enBarra.length ? enBarra : quietos;
     if (!who.length) return;
     const a = who[Math.floor(this.rnd() * who.length)];
     this.quejaN = q.n;
     this.quejica = a.id;
+    this.agradecido = 0;
+    sceneBus.quejica = a.id;
     const secs = Math.max(1, q.desde + EMPUJONES.queja.atender - snap.state.time);
     a.stay = Math.max(a.stay, a.t + secs + 1);
     a.bubble = { icon: 'bang', until: this.time + secs };
     this.say(a, QUEJAS[Math.floor(this.rnd() * QUEJAS.length)], secs);
+  }
+
+  /**
+   * La tirada al que se queja: si le llega, da las gracias con un corazón cuando le llega el vaso;
+   * si se cae, protesta otra vez. Lo llama BarScene con los eventos de la queja.
+   */
+  onQueja(fase: 'atendida' | 'falla') {
+    const a = this.actors.find((x) => x.id === this.quejica);
+    if (!a) return;
+    if (fase === 'falla') {
+      const quedan = a.bubble?.until ?? this.time + 5;
+      const otra = QUEJAS.filter((l) => l !== a.speech?.text);
+      this.say(a, otra[Math.floor(this.rnd() * otra.length)], Math.max(2.5, quedan - this.time));
+      return;
+    }
+    this.agradecido = a.id;
+    // si el vaso va de camino, las gracias las da al llegar (ver el bucle de los vasos)
+    if (!this.slides.some((s) => s.actor === a.id)) this.agradecer(a);
+  }
+
+  /** Da las gracias y, al callarse, se queda con su corazón (el bocadillo no se pinta mientras habla). */
+  private agradecer(a: Actor) {
+    a.stay = Math.max(a.stay, a.t + 7);
+    a.bubble = { icon: 'heart', until: this.time + 6 };
+    this.say(a, GRACIAS[Math.floor(this.rnd() * GRACIAS.length)], 3.2);
   }
 
   /** Bocadillos de texto activos, en coordenadas de la escena (centro de la cabeza). */

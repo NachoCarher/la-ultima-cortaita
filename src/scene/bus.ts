@@ -17,4 +17,6 @@ export const sceneBus = {
   barraAt: 0,
   /** a quién va la próxima cortaita que se desliza (id de la escena) */
   destino: null as number | null,
+  /** el cliente que se queja (id de la escena), si la cámara le ha puesto cara: las tiradas van a él */
+  quejica: null as number | null,
 };

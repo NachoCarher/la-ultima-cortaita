@@ -17,7 +17,7 @@ import { useGame, useGameEvent } from '../../store/useGame';
 import { tutorialEnCurso } from '../../engine/reveal';
 import { burst, confetti, PALETTES, shake, stamp } from '../kit/fx';
 import { PressButton } from '../kit/PressButton';
-import { tiradaActual, useTirada } from '../panels/tirada';
+import { senalarGrifo, tiradaActual, useTirada } from '../panels/tirada';
 import { focoBloquea, useFocoBloquea } from '../tutorial/Foco';
 
 interface Toast {
@@ -95,9 +95,11 @@ function toToast(e: GameEvent): Omit<Toast, 'id'> | null {
       return o ? { sprite: ev.sprite, title: `El Encargado elige «${o.nombre}»`, text: `Para ${EVENT_LABEL[e.id]}. ${efectoTexto(o)}`, tone: 'olive' } : null;
     }
     case 'queja':
-      return e.fase === 'caduca'
-        ? { sprite: 'boca', title: 'Se fue quejándose', text: `Nadie le hizo caso: −${dec(EMPUJONES.queja.rep)} ★ durante ${EMPUJONES.queja.dura / 60} min.`, tone: 'bad' }
-        : null;
+      if (e.fase === 'caduca')
+        return { sprite: 'boca', title: 'Se fue quejándose', text: `Nadie le hizo caso: −${dec(EMPUJONES.queja.rep)} ★ durante ${EMPUJONES.queja.dura / 60} min.`, tone: 'bad' };
+      if (e.fase === 'atendida')
+        return { sprite: 'cortaita', title: 'Atendido', text: `Le llegó su cortaita y se le pasó el berrinche: +${dec(EMPUJONES.queja.rep)} ★ durante ${EMPUJONES.queja.dura / 60} min.`, tone: 'olive' };
+      return null;
     case 'traspaso':
       return { sprite: 'bota', title: 'Bar traspasado', text: `+${fmt(e.solera)} de Solera criada. A empezar con más arte.`, tone: 'gold' };
     default:
@@ -245,10 +247,10 @@ function QuejaAviso() {
           <span className="num ml-auto text-[11px] text-bad">{Math.ceil(queda)} s</span>
         </div>
         <div className="text-[11.5px] leading-snug text-ink-3">
-          Atiéndelo y la reputación sube +{dec(Q.rep)} ★ durante {Q.dura / 60} min. Si no, baja lo mismo.
+          Tírale una cortaita y frénala delante de él: si le llega, la reputación sube +{dec(Q.rep)} ★ durante {Q.dura / 60} min. Si no, baja lo mismo.
         </div>
-        <PressButton variant="olive" particles onPress={() => g.atenderQueja()} className="mt-1.5 w-full">
-          <span className="pixel text-[11px]">Atender</span>
+        <PressButton variant="olive" onPress={senalarGrifo} className="mt-1.5 w-full">
+          <span className="pixel text-[11px]">Tírale una cortaita</span>
         </PressButton>
       </div>
     </div>

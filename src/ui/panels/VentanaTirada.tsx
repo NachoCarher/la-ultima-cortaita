@@ -3,7 +3,8 @@
 // o con la barra espaciadora.
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { fmt } from '../../engine/format';
+import { EMPUJONES } from '../../content/upgrades';
+import { dec, fmt } from '../../engine/format';
 import { POUR_GOOD, tipHalfWidth } from '../../engine/pour';
 import type { PourQuality } from '../../engine/types';
 import { personSprite, regularSprite, type Pose } from '../../scene/people';
@@ -187,6 +188,8 @@ export function VentanaTirada() {
       }
       const el = t.desliza ? clienteRef.current : vaso.current;
       setTimeout(() => flyChip(el, '#kpi-caja', txt, () => cajaFloat(txt, res.quality === 'perfecta' || res.slide === 'propina' ? 'gold' : 'money')), 300);
+      // el que se quejaba, atendido: la estrella se va a la reputación
+      if (res.atendida) setTimeout(() => flyChip(el, '[data-kpi="reputacion"]', `+${dec(EMPUJONES.queja.rep)} ★`), 650);
     }
   }, [t]);
 
@@ -207,10 +210,12 @@ export function VentanaTirada() {
     t.fase === 'llenando'
       ? <>Suelta con la espuma en la <span className="text-gold">raya dorada</span></>
       : corriendo
-        ? <>¡Frénala delante {c?.manolo ? 'de Er Manolo' : 'del cliente'}! <span className="text-ink-3">{TOUCH ? 'Toca' : 'Pulsa espacio'}</span></>
+        ? <>¡Frénala delante {c?.manolo ? 'de Er Manolo' : c?.queja ? 'del que se queja' : 'del cliente'}! <span className="text-ink-3">{TOUCH ? 'Toca' : 'Pulsa espacio'}</span></>
         : rota
-          ? <span className="text-bad">Se ha caído de la barra</span>
-          : t.res?.slide === 'propina'
+          ? <span className="text-bad">{c?.queja ? 'Se ha caído… y ahora se queja más' : 'Se ha caído de la barra'}</span>
+          : t.res?.atendida
+            ? <span className="text-olive">¡Atendido! Se le pasa el berrinche</span>
+            : t.res?.slide === 'propina'
             ? <span className="text-gold">¡Justo delante! Propina</span>
             : t.pour
               ? <span className={t.pour === 'perfecta' ? 'text-gold' : 'text-ink-2'}>{VERDICT[t.pour].text}</span>
@@ -263,6 +268,18 @@ export function VentanaTirada() {
           {/* el cliente */}
           <div ref={clienteRef} className="absolute bottom-[22px] -translate-x-1/2" style={{ left: `calc(24px + (100% - 48px) * ${c.frac})` }}>
             <Persona c={c} pose={llega ? 'drink' : 'stand'} />
+            {/* el que se queja lleva su «!» hasta que le llega; luego, el sello */}
+            {c.queja && !(llega && t.res?.atendida) && (
+              <span aria-hidden className="pixel absolute -top-[14px] left-1/2 grid h-[16px] w-[16px] -translate-x-1/2 place-items-center rounded-[3px] border border-bad bg-bad-2 text-[11px] leading-none text-bad">
+                !
+              </span>
+            )}
+            {llega && t.res?.atendida && (
+              // al lado del cliente (por el lado con sitio), que encima sube el dinero
+              <span key={t.n} className={`sello sello-atendido top-[6px] whitespace-nowrap ${c.frac > 0.6 ? 'right-full mr-2' : 'left-full ml-2'}`}>
+                ¡Atendido!
+              </span>
+            )}
           </div>
           {/* la barra de mármol y su frente de madera */}
           <div className="absolute inset-x-0 bottom-0 h-[22px] overflow-hidden rounded-[3px] border border-wood-2 bg-wood">

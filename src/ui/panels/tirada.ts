@@ -1,12 +1,14 @@
 // El mando de la tirada: llenar el vaso, soltar y frenarlo en la barra.
 // Un solo sitio para el botón (en cualquiera de sus tres sitios), la barra espaciadora y la ventana grande.
 import { useSyncExternalStore } from 'react';
+import { quedaQueja } from '../../engine/empujones';
 import { deslizaActivo, llenadoAt, perfectHalfWidth, scorePour, SLIDE_TIME, slideAt } from '../../engine/pour';
 import type { PourQuality, SlideQuality } from '../../engine/types';
 import { sceneBus } from '../../scene/bus';
-import type { PersonCfg } from '../../scene/people';
+import { randomCfg, type PersonCfg } from '../../scene/people';
 import { PORTRAIT_CFG } from '../../sprites/portraits';
 import { game } from '../../store/game';
+import { pulse } from '../kit/fx';
 
 export type Fase = 'quieto' | 'llenando' | 'deslizando' | 'final';
 
@@ -18,6 +20,8 @@ export interface Cliente {
   manolo?: boolean;
   /** id en la escena, para que la cámara se la lleve al mismo */
   id?: number;
+  /** es el que se queja: si le llega, queda atendido */
+  queja?: boolean;
 }
 
 export interface Tirada {
@@ -35,7 +39,7 @@ export interface Tirada {
   /** cómo salió la tirada, en cuanto se suelta */
   pour: PourQuality | null;
   /** lo que dio el motor al acabar */
-  res: { quality: PourQuality; slide: SlideQuality; amount: number } | null;
+  res: { quality: PourQuality; slide: SlideQuality; amount: number; atendida: boolean } | null;
   /** cuenta las tiradas: la ventana lo usa para lanzar los efectos una vez */
   n: number;
 }
@@ -67,16 +71,35 @@ let cerrarT: ReturnType<typeof setTimeout> | undefined;
 
 function elegirCliente(): Cliente {
   const fresco = performance.now() - sceneBus.barraAt < FRESCO_MS;
+  const b = sceneBus.barra;
+  // mientras alguien se queja, todas las tiradas van a él
+  if (quedaQueja(game.state) > 0) {
+    const q = fresco ? b.find((c) => c.id === sceneBus.quejica) : undefined;
+    if (q) return { frac: q.frac, cfg: q.cfg, id: q.id, queja: true };
+    // sin cámara, o no está en la barra: uno cualquiera con su «!», a una distancia cualquiera
+    const otro = b.find((c) => !c.regular);
+    return { frac: 0.3 + Math.random() * 0.62, cfg: otro?.cfg ?? randomCfg(Math.random), id: sceneBus.quejica ?? undefined, queja: true };
+  }
   if (fresco) {
-    const b = sceneBus.barra;
     if (!b.length) return MANOLO;
     const c = b[Math.floor(Math.random() * b.length)];
     return { frac: c.frac, cfg: c.cfg, regular: c.regular, id: c.id };
   }
   // sin cámara (otra pestaña): un cliente de la barra cualquiera, a una distancia cualquiera
-  const b = sceneBus.barra;
   const c = b.length ? b[Math.floor(Math.random() * b.length)] : null;
   return c ? { frac: 0.3 + Math.random() * 0.62, cfg: c.cfg, regular: c.regular } : { ...MANOLO, frac: 0.3 + Math.random() * 0.62 };
+}
+
+/**
+ * «Tírale una cortaita»: trae a la vista el grifo que se ve ahora (hay uno por diseño de pantalla)
+ * y lo hace destellar. Mientras dure la queja, cualquier tirada va al que se queja.
+ */
+export function senalarGrifo() {
+  const grifo = [...document.querySelectorAll<HTMLElement>('[data-tuto="grifo"]')].find((el) => el.getClientRects().length > 0);
+  if (!grifo) return;
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  grifo.scrollIntoView({ block: 'nearest', behavior: quieto ? 'auto' : 'smooth' });
+  pulse(grifo, 'grifo-senal');
 }
 
 function llenar(t: number) {
@@ -110,7 +133,7 @@ function frenar(stop: number | null) {
   cancelAnimationFrame(raf);
   const c = st.cliente;
   sceneBus.destino = c?.id ?? null;
-  const res = game.pour(st.fill, c ? { stop, cliente: c.frac } : null);
+  const res = game.pour(st.fill, c ? { stop, cliente: c.frac, queja: c.queja } : null);
   if (!res) return set({ fase: 'quieto', fill: 0, pos: 0 });
   set({ fase: 'final', pos: stop ?? 1, res });
   // si habla Er Manolo, que dé tiempo a leerlo (se puede cortar tirando otra)

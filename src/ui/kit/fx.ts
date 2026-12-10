@@ -75,7 +75,8 @@ export function floatAt(el: Element | null, text: string, variant: FloatVariant 
 /** Chip que vuela desde un elemento hasta otro (p. ej. del botón al KPI de €/s). */
 export function flyChip(from: Element | null, toSelector: string, text: string, onArrive?: (to: Element | null) => void) {
   if (!from || typeof document === 'undefined') return;
-  const to = document.querySelector(toSelector);
+  // el primero que se vea: algunos KPI salen dos veces (la tira plegada y las tarjetas)
+  const to = [...document.querySelectorAll(toSelector)].find((e) => e.getClientRects().length > 0) ?? null;
   const a = from.getBoundingClientRect();
   const el = document.createElement('div');
   el.textContent = text;
