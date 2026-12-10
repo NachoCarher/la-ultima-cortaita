@@ -1,9 +1,12 @@
 // El mando de la tirada: llenar el vaso, soltar y frenarlo en la barra.
 // Un solo sitio para el botón (en cualquiera de sus tres sitios), la barra espaciadora y la ventana grande.
 import { useSyncExternalStore } from 'react';
-import { quedaQueja } from '../../engine/empujones';
+import { quedaQueja, quedaResena } from '../../engine/empujones';
+import { REGULAR_LOOK } from '../../scene/regulars';
+import { parroquianoCfg } from '../../scene/people';
+import { PARROQUIANO_MAP } from '../../content/parroquianos';
 import { deslizaActivo, llenadoAt, perfectHalfWidth, scorePour, SLIDE_TIME, slideAt } from '../../engine/pour';
-import type { PourQuality, SlideQuality } from '../../engine/types';
+import type { Estrellas, PourQuality, SlideQuality } from '../../engine/types';
 import { sceneBus } from '../../scene/bus';
 import { randomCfg, type PersonCfg } from '../../scene/people';
 import { PORTRAIT_CFG } from '../../sprites/portraits';
@@ -22,6 +25,8 @@ export interface Cliente {
   id?: number;
   /** es el que se queja: si le llega, queda atendido */
   queja?: boolean;
+  /** es Vera Filter grabando: la cortaita se reseña según salga */
+  resena?: boolean;
 }
 
 export interface Tirada {
@@ -39,7 +44,7 @@ export interface Tirada {
   /** cómo salió la tirada, en cuanto se suelta */
   pour: PourQuality | null;
   /** lo que dio el motor al acabar */
-  res: { quality: PourQuality; slide: SlideQuality; amount: number; atendida: boolean } | null;
+  res: { quality: PourQuality; slide: SlideQuality; amount: number; atendida: boolean; estrellas: Estrellas | null } | null;
   /** cuenta las tiradas: la ventana lo usa para lanzar los efectos una vez */
   n: number;
 }
@@ -72,6 +77,14 @@ let cerrarT: ReturnType<typeof setTimeout> | undefined;
 function elegirCliente(): Cliente {
   const fresco = performance.now() - sceneBus.barraAt < FRESCO_MS;
   const b = sceneBus.barra;
+  // mientras Vera graba, la tirada es para ella
+  if (quedaResena(game.state) > 0) {
+    const v = fresco ? b.find((c) => c.id === sceneBus.vera) : undefined;
+    if (v) return { frac: v.frac, cfg: v.cfg, regular: v.regular, id: v.id, resena: true };
+    const base = parroquianoCfg(PARROQUIANO_MAP.influencer);
+    const cfg = { ...(base ?? randomCfg(Math.random)), ...REGULAR_LOOK.influencerSelfie.cfg };
+    return { frac: 0.3 + Math.random() * 0.62, cfg, regular: 'influencerSelfie', id: sceneBus.vera ?? undefined, resena: true };
+  }
   // mientras alguien se queja, todas las tiradas van a él
   if (quedaQueja(game.state) > 0) {
     const q = fresco ? b.find((c) => c.id === sceneBus.quejica) : undefined;
@@ -133,7 +146,7 @@ function frenar(stop: number | null) {
   cancelAnimationFrame(raf);
   const c = st.cliente;
   sceneBus.destino = c?.id ?? null;
-  const res = game.pour(st.fill, c ? { stop, cliente: c.frac, queja: c.queja } : null);
+  const res = game.pour(st.fill, c ? { stop, cliente: c.frac, queja: c.queja, resena: c.resena } : null);
   if (!res) return set({ fase: 'quieto', fill: 0, pos: 0 });
   set({ fase: 'final', pos: stop ?? 1, res });
   // si habla Er Manolo, que dé tiempo a leerlo (se puede cortar tirando otra)

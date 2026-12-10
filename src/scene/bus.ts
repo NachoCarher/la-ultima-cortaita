@@ -19,4 +19,6 @@ export const sceneBus = {
   destino: null as number | null,
   /** el cliente que se queja (id de la escena), si la cámara le ha puesto cara: las tiradas van a él */
   quejica: null as number | null,
+  /** Vera Filter grabando la reseña (id de la escena): las tiradas van a ella */
+  vera: null as number | null,
 };

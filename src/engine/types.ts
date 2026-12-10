@@ -140,6 +140,9 @@ export interface ProductState {
   priceMult: number; // ajustable desde El Arenal
 }
 
+/** Estrellas de la reseña de Vera Filter: de libro, buena o desastre. */
+export type Estrellas = 1 | 4 | 5;
+
 export interface PourState {
   streak: number;
   readyAt: number; // tiempo de juego en que el vaso vuelve a estar listo
@@ -306,6 +309,11 @@ export interface GameState {
     quejas: number;
     /** lo que dejó la última queja: + si se atendió, − si no */
     efecto: { rep: number; hasta: number } | null;
+    /** Vera Filter grabando: espera su cortaita desde `desde`; `n` la distingue en la escena */
+    resena: { n: number; desde: number } | null;
+    resenas: number;
+    /** lo que dejó la última reseña, hasta cuándo */
+    resenaEfecto: { estrellas: Estrellas; hasta: number } | null;
   };
   /** partidas de antes de la fase 8: cuánta Solera había y en cuánta se ha convertido (Er Manolo lo cuenta una vez) */
   soleraConvertida: { antes: number; despues: number } | null;
@@ -364,6 +372,8 @@ export type GameEvent =
   | { type: 'especialidad'; id: ProductId }
   | { type: 'invita' }
   | { type: 'queja'; fase: 'llega' | 'atendida' | 'falla' | 'caduca' }
+  | { type: 'resena'; fase: 'llega' | 'caduca' }
+  | { type: 'resena'; fase: 'hecha'; estrellas: Estrellas }
   | { type: 'autobuy'; id: string; kind: 'up' | 'recipe' | 'unlock' | 'bundle'; n?: number }
   | { type: 'feature'; id: string }
   | { type: 'evento'; id: DecisionEvent; fase: 'entrada' | 'salida' }

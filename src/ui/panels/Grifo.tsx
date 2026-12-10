@@ -1,7 +1,7 @@
 // El botón de tirar, en tres sitios: la columna lateral (escritorio), la franja de abajo (tableta)
 // y el centro de la barra de pestañas (móvil). Lo que pasa al tirar vive en tirada.ts y VentanaTirada.tsx.
 import { useEffect, useState } from 'react';
-import { quedaQueja } from '../../engine/empujones';
+import { quedaQueja, quedaResena } from '../../engine/empujones';
 import { pct } from '../../engine/format';
 import { perfectHalfWidth, POUR_COOLDOWN, RACHA_PASO, topeRacha } from '../../engine/pour';
 import { useGame } from '../../store/useGame';
@@ -38,10 +38,18 @@ export function Grifo({ modo }: { modo: keyof typeof VASO }) {
   const buffOn = s.pour.buffUntil > s.time;
   // alguien se queja: el grifo se marca y la próxima tirada va a él
   const queja = quedaQueja(s) > 0;
-  const marcaQueja = queja && (
+  // Vera graba: el grifo se marca en dorado y la próxima tirada es para su reseña
+  const vera = !queja && quedaResena(s) > 0;
+  const marcaQueja = queja ? (
     <span aria-hidden title="Alguien se queja: tírale una cortaita" className="pixel absolute -right-1 -top-1 z-[1] grid h-[16px] w-[16px] place-items-center rounded-[3px] border border-bad bg-bad-2 text-[11px] leading-none text-bad">
       !
     </span>
+  ) : (
+    vera && (
+      <span aria-hidden title="Vera Filter está grabando: tírale una de libro" className="pixel absolute -right-1 -top-1 z-[1] grid h-[16px] w-[16px] place-items-center rounded-[3px] border border-gold bg-gold-3 text-[10px] leading-none text-gold">
+        ★
+      </span>
+    )
   );
 
   const pointer = {
@@ -74,9 +82,9 @@ export function Grifo({ modo }: { modo: keyof typeof VASO }) {
           data-tuto="grifo"
           {...pointer}
           disabled={!ready && !tirando}
-          aria-label={`${queja ? 'Alguien se queja: tírale una cortaita. ' : ''}${ready ? `Tirar una cortaita: mantén pulsado y suelta con dos deos de espuma. Racha ${s.pour.streak}` : 'Vaso al lavavajillas'}`}
+          aria-label={`${queja ? 'Alguien se queja: tírale una cortaita. ' : vera ? 'Vera Filter está grabando: tírale una de libro. ' : ''}${ready ? `Tirar una cortaita: mantén pulsado y suelta con dos deos de espuma. Racha ${s.pour.streak}` : 'Vaso al lavavajillas'}`}
           className={`press relative -mt-5 grid h-[58px] w-[58px] shrink-0 place-items-center rounded-full border-2 shadow-lg shadow-black/50 ${
-            holding ? 'border-gold bg-gold-3' : queja ? 'border-bad bg-surface-3' : 'border-gold-2/70 bg-surface-3'
+            holding ? 'border-gold bg-gold-3' : queja ? 'border-bad bg-surface-3' : vera ? 'border-gold bg-surface-3' : 'border-gold-2/70 bg-surface-3'
           }`}
           style={{ touchAction: 'none', WebkitTouchCallout: 'none' }}
         >
@@ -107,12 +115,14 @@ export function Grifo({ modo }: { modo: keyof typeof VASO }) {
       {...pointer}
       disabled={!ready && !tirando}
       className={`press press-3d relative w-full overflow-hidden rounded-[6px] border px-3 py-2 text-left disabled:cursor-default ${
-        holding ? 'border-gold-2 bg-gold-3/50' : queja ? 'border-bad bg-surface-3' : 'border-line-2 bg-surface-3 hover:border-gold-2/60'
+        holding ? 'border-gold-2 bg-gold-3/50' : queja ? 'border-bad bg-surface-3' : vera ? 'border-gold bg-surface-3' : 'border-line-2 bg-surface-3 hover:border-gold-2/60'
       }`}
       style={{ touchAction: 'none', WebkitTouchCallout: 'none' }}
     >
       <div className="text-[12.5px] font-semibold text-ink">{estado}</div>
-      <div className={`text-[11px] ${queja && !tirando ? 'text-bad' : 'text-ink-3'}`}>{queja && !tirando ? '¡Tírale una al que se queja!' : pista}</div>
+      <div className={`text-[11px] ${queja && !tirando ? 'text-bad' : vera && !tirando ? 'text-gold' : 'text-ink-3'}`}>
+        {queja && !tirando ? '¡Tírale una al que se queja!' : vera && !tirando ? '¡Una de libro pa’ Vera, que graba!' : pista}
+      </div>
       {cooldownLeft > 0 && !tirando && (
         <div className="absolute inset-x-0 bottom-0 h-[2px] bg-line">
           <div className="h-full bg-olive" style={{ width: `${enfriado * 100}%` }} />

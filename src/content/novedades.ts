@@ -9,6 +9,13 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: '1.13.0',
+    fecha: '2026-12-10',
+    cambios: [
+      '«Lunch en mi barrio»: Vera Filter entra con su palo selfie a grabar. Tírale una cortaita: si es de libro, cinco estrellas y el bar se llena; si se te cae… lo graba todo.',
+    ],
+  },
+  {
     version: '1.12.0',
     fecha: '2026-12-10',
     cambios: [

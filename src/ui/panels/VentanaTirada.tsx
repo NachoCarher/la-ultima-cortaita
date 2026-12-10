@@ -7,7 +7,7 @@ import { EMPUJONES } from '../../content/upgrades';
 import { dec, fmt } from '../../engine/format';
 import { POUR_GOOD, tipHalfWidth } from '../../engine/pour';
 import type { PourQuality } from '../../engine/types';
-import { personSprite, regularSprite, type Pose } from '../../scene/people';
+import { lienzoDe, personSprite, regularSprite, type Pose } from '../../scene/people';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { game } from '../../store/game';
 import { burst, cajaFloat, floatText, flyChip, PALETTES, shake, type FloatVariant } from '../kit/fx';
@@ -105,7 +105,15 @@ function Persona({ c, pose }: { c: Cliente; pose: Pose }) {
     ctx.clearRect(0, 0, b.w, b.h);
     ctx.drawImage(b.c, 0, 0);
   }, [c, pose]);
-  return <canvas ref={ref} className="crisp block h-[72px] w-auto" style={{ imageRendering: 'pixelated' }} />;
+  // 72 px son los 24 de alto de una persona; si sobresale (el palo selfie), el lienzo crece y el cuerpo no se mueve
+  const L = c.regular ? lienzoDe(c.regular, pose) : { top: 0, right: 0 };
+  return (
+    <canvas
+      ref={ref}
+      className="crisp relative block w-auto"
+      style={{ imageRendering: 'pixelated', height: 72 + L.top * 3, left: -L.right * 1.5 }}
+    />
+  );
 }
 
 export function VentanaTirada() {
@@ -210,9 +218,11 @@ export function VentanaTirada() {
     t.fase === 'llenando'
       ? <>Suelta con la espuma en la <span className="text-gold">raya dorada</span></>
       : corriendo
-        ? <>¡Frénala delante {c?.manolo ? 'de Er Manolo' : c?.queja ? 'del que se queja' : 'del cliente'}! <span className="text-ink-3">{TOUCH ? 'Toca' : 'Pulsa espacio'}</span></>
+        ? <>¡Frénala delante {c?.manolo ? 'de Er Manolo' : c?.queja ? 'del que se queja' : c?.resena ? 'de Vera, que graba' : 'del cliente'}! <span className="text-ink-3">{TOUCH ? 'Toca' : 'Pulsa espacio'}</span></>
         : rota
-          ? <span className="text-bad">{c?.queja ? 'Se ha caído… y ahora se queja más' : 'Se ha caído de la barra'}</span>
+          ? <span className="text-bad">{c?.queja ? 'Se ha caído… y ahora se queja más' : c?.resena ? 'Se ha caído… y Vera lo ha grabado todo' : 'Se ha caído de la barra'}</span>
+          : t.res?.estrellas
+            ? <span className={t.res.estrellas === 1 ? 'text-bad' : 'text-gold'}>Vera la reseña: {'★'.repeat(t.res.estrellas)}{'☆'.repeat(5 - t.res.estrellas)}</span>
           : t.res?.atendida
             ? <span className="text-olive">¡Atendido! Se le pasa el berrinche</span>
             : t.res?.slide === 'propina'
@@ -272,6 +282,17 @@ export function VentanaTirada() {
             {c.queja && !(llega && t.res?.atendida) && (
               <span aria-hidden className="pixel absolute -top-[14px] left-1/2 grid h-[16px] w-[16px] -translate-x-1/2 place-items-center rounded-[3px] border border-bad bg-bad-2 text-[11px] leading-none text-bad">
                 !
+              </span>
+            )}
+            {/* Vera graba: su estrella encima hasta que la prueba; luego, las estrellas de la reseña */}
+            {c.resena && !(llega && t.res?.estrellas) && (
+              <span aria-hidden className="pixel absolute -top-[14px] left-1/2 grid h-[16px] w-[16px] -translate-x-1/2 place-items-center rounded-[3px] border border-gold bg-gold-3 text-[10px] leading-none text-gold">
+                ★
+              </span>
+            )}
+            {llega && t.res?.estrellas && (
+              <span key={t.n} className={`sello sello-atendido top-[6px] whitespace-nowrap ${c.frac > 0.6 ? 'right-full mr-2' : 'left-full ml-2'}`}>
+                {'★'.repeat(t.res.estrellas)}
               </span>
             )}
             {llega && t.res?.atendida && (

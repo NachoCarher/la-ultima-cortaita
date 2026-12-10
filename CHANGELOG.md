@@ -7,6 +7,15 @@ Lo que cambia en cada versión de *La Última Cortaita* (TabernaOS). La versión
 - el tercero, con arreglos, textos y ajustes de balance;
 - el 2.0 se guarda para un salto grande.
 
+## [1.13.0] · 2026-12-10
+
+- «Lunch en mi barrio»: Vera Filter entra a grabar, de media una vez por jornada con el bar a la vista, y espera su cortaita 30 s.
+  - De libro da 5 ★ y +25 % de clientes; buena, 4 ★ y +10 %; corta, pasada o rota, 1 ★ y −0,15 de reputación. Todo dura 4 min.
+  - Si no le llega, se va sin reseñar y no pasa nada.
+  - Nunca coincide con una queja; ni el Encargado ni el simulador la atienden.
+- Vera lleva en la visita un sprite propio (`influencerSelfie`): camiseta verde y palo selfie en diagonal con aro de luz, en un lienzo más grande que los 16×24. De parroquiana normal sigue sin palo.
+- La reseña sale en un aviso, en la tirada (con sus estrellas) y abre el teletipo mientras dura.
+
 ## [1.12.0] · 2026-12-10
 
 - La mejor racha de cortaitas de libro se guarda de por vida. Al romperse una que pasa un peldaño nuevo (10, 25, 50, 75, 100 y después cada 50), un aviso ofrece compartirla con su tarjeta, «Racha de libro ×N».

@@ -8,7 +8,7 @@ import { efectoTexto, GUION_SIN_EFECTO } from '../../engine/eventos';
 import { PARROQUIANO_MAP } from '../../content/parroquianos';
 import { CINCO_ESTRELLAS, SHARE_TO_WIN } from '../../engine/economy';
 import { EMPUJONES } from '../../content/upgrades';
-import { quedaQueja } from '../../engine/empujones';
+import { quedaQueja, quedaResena } from '../../engine/empujones';
 import { dec, fmt, pct } from '../../engine/format';
 import type { GameEvent } from '../../engine/types';
 import { PixelSprite } from '../../sprites/PixelSprite';
@@ -112,6 +112,15 @@ function toToast(e: GameEvent): Omit<Toast, 'id'> | null {
         tone: 'gold',
         accion: { label: 'Compartir', run: () => openShare({ barrio: game.state.barrio, j: game.cal.j, liberated: false, racha: n }) },
       };
+    }
+    case 'resena': {
+      const R = EMPUJONES.resena;
+      const min = `${R.dura / 60} min`;
+      if (e.fase === 'caduca') return { sprite: 'p_influencer', title: 'Vera se fue sin reseñar', text: 'No le llegó su cortaita a tiempo. No pasa nada… esta vez.', tone: 'muted' };
+      if (e.fase !== 'hecha') return null;
+      if (e.estrellas === 5) return { sprite: 'p_influencer', title: 'Vera Filter: ★★★★★', text: `«La mejor cortaita de Sevilla.» Se ha hecho viral: +${pct(R.clientes5)} de clientes durante ${min}.`, tone: 'gold' };
+      if (e.estrellas === 4) return { sprite: 'p_influencer', title: 'Vera Filter: ★★★★☆', text: `«Rica, pero la espuma no era de foto.» +${pct(R.clientes4)} de clientes durante ${min}.`, tone: 'olive' };
+      return { sprite: 'p_influencer', title: 'Vera Filter: ★☆☆☆☆', text: `«La peor cortaita de Sevilla.» −${dec(R.rep1)} ★ de reputación durante ${min}.`, tone: 'bad' };
     }
     case 'traspaso':
       return { sprite: 'bota', title: 'Bar traspasado', text: `+${fmt(e.solera)} de Solera criada. A empezar con más arte.`, tone: 'gold' };
@@ -217,6 +226,7 @@ export function Toasts() {
         </button>
       )}
       <QuejaAviso />
+      <ResenaAviso />
       {visibles.map((t) => (
         <div key={t.id} className={`card animate-rise pointer-events-auto relative flex items-start gap-2.5 border px-3 py-2.5 shadow-2xl shadow-black/50 ${TONE[t.tone]}`}>
           <div className="rounded-[4px] border border-line bg-surface-2 p-0.5">
@@ -276,6 +286,33 @@ function QuejaAviso() {
         </div>
         <PressButton variant="olive" onPress={senalarGrifo} className="mt-1.5 w-full">
           <span className="pixel text-[11px]">Tírale una cortaita</span>
+        </PressButton>
+      </div>
+    </div>
+  );
+}
+
+/** Vera Filter grabando: como la queja, no espera en la cola; caduca a los pocos segundos. */
+function ResenaAviso() {
+  const g = useGame();
+  const queda = quedaResena(g.state);
+  if (!g.state.empujones.resena || queda <= 0) return null;
+  const R = EMPUJONES.resena;
+  return (
+    <div data-tuto="resena" className="card animate-rise pointer-events-auto flex items-start gap-2.5 border border-gold-2/70 px-3 py-2.5 shadow-2xl shadow-black/50">
+      <div className="rounded-[4px] border border-line bg-surface-2 p-0.5">
+        <PixelSprite name="p_influencer" size={32} />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <span className="text-[12.5px] font-semibold text-ink">Vera Filter está grabando</span>
+          <span className="num ml-auto text-[11px] text-gold">{Math.ceil(queda)} s</span>
+        </div>
+        <div className="text-[11.5px] leading-snug text-ink-3">
+          «Lunch en mi barrio»: tírale una cortaita. De libro, 5 ★ y +{pct(R.clientes5)} de clientes; buena, 4 ★ y +{pct(R.clientes4)}; si se queda corta, se pasa o se cae, 1 ★ y −{dec(R.rep1)} de reputación.
+        </div>
+        <PressButton variant="gold" onPress={senalarGrifo} className="mt-1.5 w-full">
+          <span className="pixel text-[11px]">Tírale una de libro</span>
         </PressButton>
       </div>
     </div>

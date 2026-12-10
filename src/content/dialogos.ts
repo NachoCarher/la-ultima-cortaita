@@ -221,6 +221,23 @@ export const QUEJAS = [
   '¡Esta mesa está pegajosa, illo!',
 ];
 
+/** Vera Filter entra a grabar la reseña («Lunch en mi barrio»). */
+export const VERA_GRABA = [
+  '¡Hola, mis filtrados! Hoy probamos la cortaita de este bar. ¿Pasará la prueba?',
+  'Lunch en mi barrio, episodio 47. Camarero, ¡una cortaita para la cámara!',
+  'Shhh, que estoy en directo. Ponme una cortaita con luz bonita.',
+];
+
+/** Lo que dice al probarla, según las estrellas. */
+export const VERA_RESENA: Record<1 | 4 | 5, string[]> = {
+  5: ['Cinco estrellas. Dos deos de espuma exactos. Me lo guardo en destacadas.', '¡Esto es arte, chavales! Corred antes de que se llene.'],
+  4: ['Cuatro estrellas: rica, pero la espuma no era de foto.', 'Muy bien… le falta un pelín de brillo para el reel.'],
+  1: ['Una estrella. La peor cortaita de Sevilla, y lo he grabado todo.', 'Esto no lo arregla ni el filtro Valencia.'],
+};
+
+/** Si se cansa de esperar. */
+export const VERA_SE_VA = ['Bueno, me voy al Brunchify, que allí por lo menos hay wifi.', 'Sin cortaita no hay reseña. Ciao.'];
+
 /** Lo que dice el que se quejaba cuando por fin le llega su cortaita. */
 export const GRACIAS = [
   '¡Ahora sí! Esto es otra cosa, jefe.',

@@ -79,6 +79,7 @@ export function BarScene() {
       game.onEvent((e) => {
         if (e.type === 'pour') world.onPour(e.slide);
         else if (e.type === 'queja' && (e.fase === 'atendida' || e.fase === 'falla')) world.onQueja(e.fase);
+        else if (e.type === 'resena' && e.fase === 'hecha') world.onResena(e.estrellas);
       }),
     [world],
   );
