@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { autobuy, AUTO_CATS, metaDelEncargado, nombreCompra, ordenes, ordenesPorDefecto } from '../../src/engine/autobuy';
+import { autobuy, AUTO_CATS, HISTORIAL_ENCARGADO, metaDelEncargado, nombreCompra, ordenes, ordenesPorDefecto } from '../../src/engine/autobuy';
 import { calendar } from '../../src/engine/calendar';
 import { simulateOffline } from '../../src/engine/offline';
-import { createInitialState } from '../../src/engine/state';
+import { traspaso } from '../../src/engine/prestige';
+import { createInitialState, migrate } from '../../src/engine/state';
 import type { GameEvent } from '../../src/engine/types';
 
 describe('Encargado', () => {
@@ -52,5 +53,35 @@ describe('Encargado', () => {
   it('nombra las compras para el jugador', () => {
     expect(nombreCompra({ kind: 'recipe', id: 'cafe', n: 9 })).toBe('receta de Café ×9');
     expect(nombreCompra({ kind: 'up', id: 'grifos' })).toMatch(/\S/);
+  });
+
+  it('apunta en el historial del barrio lo que compra y lo vacía al traspasar', () => {
+    const s = createInitialState(1);
+    s.upgrades.encargado = 1;
+    ordenesPorDefecto(s);
+    s.stats.pours = 1;
+    s.cash = 1e6;
+    const antes = s.cash;
+    const ev: GameEvent[] = [];
+    const n = autobuy(s, calendar(s.time), ordenes(s), ev, 500);
+    const log = s.encargadoLog;
+    expect(log.total).toBe(n);
+    expect(log.gastado).toBeCloseTo(antes - s.cash, 6);
+    expect(log.compras.length).toBeGreaterThan(0);
+    expect(log.compras.length).toBeLessThanOrEqual(HISTORIAL_ENCARGADO);
+    // lo mismo en el mismo instante va en una sola línea
+    for (let i = 1; i < log.compras.length; i++) {
+      const [a, b] = [log.compras[i - 1], log.compras[i]];
+      expect(a.t === b.t && a.kind === b.kind && a.id === b.id).toBe(false);
+    }
+    s.liberated[s.barrio] = true;
+    expect(traspaso(s, [])).toBe(true);
+    expect(s.encargadoLog).toEqual({ compras: [], total: 0, gastado: 0 });
+  });
+
+  it('las partidas de antes del historial cargan con él vacío', () => {
+    const old = JSON.parse(JSON.stringify(createInitialState(1)));
+    delete old.encargadoLog;
+    expect(migrate(old).encargadoLog).toEqual({ compras: [], total: 0, gastado: 0 });
   });
 });

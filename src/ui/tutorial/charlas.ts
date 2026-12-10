@@ -54,7 +54,7 @@ export const CHARLAS: Charla[] = [
       {
         goal: 'Dale sus órdenes',
         say: () =>
-          'Aquí le das las órdenes. De primeras le dejo todo marcado, que si no, no compra nada; lo que desmarques no lo toca. Debajo te dice qué compró la última vez y para qué está ahorrando, que a veces se tira un rato ahorrando para algo gordo.',
+          'Aquí le das las órdenes. De primeras le dejo todo marcado, que si no, no compra nada; lo que desmarques no lo toca. Debajo llevas la cuenta de todo lo que compra en el barrio y para qué está ahorrando, que a veces se tira un rato ahorrando para algo gordo.',
         target: '[data-tuto="ordenes"]',
         tab: 'equipo',
       },

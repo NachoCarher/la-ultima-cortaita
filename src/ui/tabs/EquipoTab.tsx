@@ -1,6 +1,8 @@
+import { useState } from 'react';
+import { BARRIOS } from '../../content/barrios';
 import { CATEGORY_LABEL } from '../../content/upgrades';
 import { AUTO_CATS, nombreCompra, type AutoCat } from '../../engine/autobuy';
-import { duration, money } from '../../engine/format';
+import { duration, durationCorta, fmt, money } from '../../engine/format';
 import { game } from '../../store/game';
 import { useGame } from '../../store/useGame';
 import { Card } from '../kit/Primitives';
@@ -91,28 +93,65 @@ export function EquipoTab() {
 function EstadoEncargado() {
   const g = useGame();
   const s = g.state;
-  const { ultima, meta, profit } = game.encargado;
+  const { meta, profit } = game.encargado;
   const marcadas = AUTO_CATS.some((c) => s.settings.autobuy[c]);
-  if (!marcadas) {
-    return <p className="mt-2 text-[11.5px] text-bad">Sin órdenes no compra nada: marca alguna sección.</p>;
-  }
+  const ultima = s.encargadoLog.compras.at(-1);
   const falta = meta ? meta.cost - s.cash : 0;
   return (
     <div className="mt-2 space-y-0.5 border-t border-line pt-2 text-[11.5px] leading-snug text-ink-3">
+      {!marcadas && <p className="text-bad">Sin órdenes no compra nada: marca alguna sección.</p>}
       <p>
         {ultima ? (
           <>
-            Última compra: <span className="text-ink-2">{nombreCompra(ultima.compra)}</span>, hace {duration(s.time - ultima.at)}.
+            Última compra: <span className="text-ink-2">{nombreCompra(ultima)}</span>, hace {duration(s.runTime - ultima.t)}.
           </>
         ) : (
-          'Aún no ha comprado nada desde que abriste el bar.'
+          `Aún no ha comprado nada en ${BARRIOS[s.barrio].name}.`
         )}
       </p>
-      {meta && falta > 0 && (
+      {marcadas && meta && falta > 0 && (
         <p>
           Ahorra para <span className="text-ink-2">{nombreCompra(meta)}</span> ({money(meta.cost)})
           {profit > 0 ? <>: faltan unos {duration(falta / profit)}.</> : '.'} Le compensa más esperar que gastar en algo más barato.
         </p>
+      )}
+      <HistorialEncargado />
+    </div>
+  );
+}
+
+/** Cuántas compras se ven sin desplegar el historial. */
+const HISTORIAL_PLEGADO = 5;
+
+/** Lo que ha comprado el Encargado en este barrio, de lo más nuevo a lo más viejo. */
+function HistorialEncargado() {
+  const s = useGame().state;
+  const [todo, setTodo] = useState(false);
+  const log = s.encargadoLog;
+  if (!log.compras.length) return null;
+  const compras = [...log.compras].reverse();
+  const vistas = todo ? compras : compras.slice(0, HISTORIAL_PLEGADO);
+  return (
+    <div className="pt-1.5">
+      <div className="mb-1 flex items-baseline justify-between gap-2">
+        <span className="pixel text-[9px] uppercase tracking-wide text-ink-4">Historial en {BARRIOS[s.barrio].name}</span>
+        <span className="num shrink-0 text-[10.5px] text-ink-4">
+          {fmt(log.total)} {log.total === 1 ? 'compra' : 'compras'} · {money(log.gastado)}
+        </span>
+      </div>
+      <ul className="space-y-0.5">
+        {vistas.map((c) => (
+          <li key={`${c.t}-${c.kind}-${c.id}`} className="flex items-baseline gap-2">
+            <span className="min-w-0 flex-1 truncate text-ink-2">{nombreCompra(c)}</span>
+            <span className="num shrink-0 text-ink-3">{money(c.coste)}</span>
+            <span className="num w-[3.6rem] shrink-0 text-right text-ink-4">hace {durationCorta(s.runTime - c.t)}</span>
+          </li>
+        ))}
+      </ul>
+      {compras.length > HISTORIAL_PLEGADO && (
+        <button type="button" onClick={() => setTodo(!todo)} className="press mt-1 text-[11px] text-gold hover:text-ink">
+          {todo ? 'Ver menos' : `Ver las ${compras.length} últimas`}
+        </button>
       )}
     </div>
   );

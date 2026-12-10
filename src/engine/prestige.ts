@@ -36,6 +36,7 @@ function resetRun(s: GameState, barrio: number) {
   s.runEarned = 0;
   s.runTime = 0;
   s.ultimaCompra = 0;
+  s.encargadoLog = { compras: [], total: 0, gastado: 0 }; // el historial del Encargado es del bar viejo
   s.barrio = barrio;
   s.reputation = 3;
   s.cincoEstrellas = false;
