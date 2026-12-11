@@ -17,6 +17,7 @@ import { Charlas } from './ui/tutorial/CharlaManolo';
 import { ShareSheet } from './ui/share/ShareSheet';
 import { AppNotices } from './ui/overlays/AppNotices';
 import { setTabNavigator } from './ui/nav';
+import { efecto } from './audio/sintes';
 import { Bottleneck } from './ui/panels/Bottleneck';
 import { CalendarCard } from './ui/panels/CalendarCard';
 import { EventoPendiente } from './ui/panels/EventoPanel';
@@ -101,6 +102,11 @@ export default function App() {
   }, [tabFeature, tabAbierta]);
 
   // los paneles (cuello de botella) pueden mandar a otra pestaña
+  // la pestaña que pulsa el jugador suena (la que abre el tutorial, no)
+  const pulsarTab = (t: TabId) => {
+    efecto('clic');
+    setTab(t);
+  };
   const setTabRef = useRef(setTab);
   setTabRef.current = setTab;
   useEffect(() => {
@@ -121,7 +127,7 @@ export default function App() {
 
   return (
     <div className="relative z-10 mx-auto flex h-full max-w-[1680px] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] 2xl:border-x 2xl:border-line">
-      <Sidebar tab={tab} onTab={setTab} />
+      <Sidebar tab={tab} onTab={pulsarTab} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Header />
         <KpiStrip plegable={movil} abierto={kpiAbierto} onToggle={toggleKpi} />
@@ -175,7 +181,7 @@ export default function App() {
           </footer>
         )}
         {/* solo en móvil: lleva su propio grifo, y no puede haber dos (la barra espaciadora tiraría dos veces) */}
-        {movil && <BottomNav tab={tab} onTab={setTab} />}
+        {movil && <BottomNav tab={tab} onTab={pulsarTab} />}
       </div>
       <Charlas />
       <Toasts />

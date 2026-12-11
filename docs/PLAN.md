@@ -152,6 +152,7 @@ Añadidas tras la prueba con un amigo en un iPhone 13 (Safari sin instalar, 390�
 | 35 | La cabecera ocupa mucho en móvil | Título, barrio y caja en dos líneas, más la cenefa: 67 px | 9b ✅ |
 | 36 | El vaso que sale al tirar es pequeño, clavarla es fácil y celebrarlo sabe a poco; falta algo que hacer después de tirar | El vaso emergente mide 78×112 px, la franja de libro está siempre al 82 % (±3,5 %) y el vaso se llena a ritmo constante: se tira de memoria. La cortaita ya resbala por la barra hasta un cliente, pero solo como dibujo | 10 ✅ |
 | 37 | El marco de puntos que señala algo pisa la barra de arriba de la sección | `[data-spot]` usa `outline-offset: 3px`, que se sale del elemento | 10 ✅ |
+| 38 | El juego no tiene sonido: tirar, clavarla o romper un vaso sabe a poco | No hay ni una línea de audio y Ajustes lo vende como broma («aquí se viene a trabajar»). Los `GameEvent` del motor ya dan todos los ganchos | 12 |
 
 ## Ritmo y Solera
 
@@ -775,6 +776,55 @@ Sale una vez por partida, como último paso del tutorial, y dura hasta el final 
 ```
 
 Er Manolo lo presenta: «Esto es un evento, niño. Cada uno trae su apaño: elige una opción y mira lo que hace antes de tocar. En Semana Santa, Feria y Navidad vendrán más». Usa el sprite `tele` que ya existe (el de la «Tele con el fúrbol»).
+
+### Fase 12 · Sonido en la taberna — nota 38
+
+Decidido con `/grilling` el 2026-12-11.
+
+**Decisiones**
+
+- **Apagado por defecto y se ofrece.** El disfraz de dashboard es para jugar en la oficina, así que el juego no suena hasta que el jugador quiere. Hay un altavoz en la cabecera y, tras la primera tirada, Er Manolo lo ofrece («¿Le pongo sonío a la barra?»). Al ocultar la pestaña se silencia solo. La broma de Ajustes se reescribe.
+- **Alcance:** efectos y un ambiente de bar opcional. La música queda fuera de esta fase.
+- **Origen híbrido:** la interfaz, las notas, las monedas y las fanfarrias se sintetizan con Web Audio. Unas 6–10 muestras **CC0** (Kenney, Freesound filtrado a CC0) cubren lo orgánico: chorro del grifo, vaso deslizando, cristal roto, murmullo, cucharilla, cafetera. Yo propongo la lista con enlace, licencia y tamaño, y no se descarga nada sin tu OK. Cada archivo queda apuntado en `public/audio/CREDITOS.md` con su origen y licencia. Un script las recorta, las normaliza y las pasa a un formato ligero.
+- **Motor propio** sobre Web Audio nativo, **sin dependencias**. Si hace falta un sintetizador tipo ZzFX (MIT), se copia al repo con su licencia en lugar de instalarlo. El módulo resuelve el desbloqueo en iOS (el contexto se reanuda en el primer gesto), los buses (efectos, ambiente y general con compresor), las variaciones de tono y volumen, y un límite de voces por segundo.
+- **El motor del juego no se toca:** el audio escucha los `GameEvent` desde la UI (`useGameEvent`), como el kit de feedback visual.
+- **Racha en escala andaluza:** cada tirada buena seguida sube una nota del modo frigio y, al completar la octava, suena un rasgueo.
+- **Lo automático no suena** (compras del Encargado, jornadas, ingresos). Solo los hitos, con límite y agrupación.
+- **Vibración** en Android con `navigator.vibrate` (Safari en iPhone no la soporta). Tiene su propio interruptor y viene encendida por defecto, aunque el sonido esté apagado, porque no delata.
+- **Controles:** el altavoz de la cabecera (silenciar al momento) y, en Ajustes, volumen de Efectos, volumen de Ambiente y el interruptor de vibración.
+- **Preferencias por dispositivo:** van en su propia clave de `localStorage`, fuera de `GameState`. No viajan con la exportación `LUC1` ni tocan `SAVE_VERSION`.
+- **Carga perezosa:** las muestras se bajan solo al activar el sonido, y mientras tanto suena la parte sintetizada. Hay que sacarlas de la precarga del service worker ([vite.config.ts](../vite.config.ts) precarga todo el build) y guardarlas en caché cuando se usen, para jugar sin conexión.
+
+**Mapa de sonidos**
+
+| Nivel | Evento | Sonido |
+|---|---|---|
+| Estrella | `pour` perfecta / buena | Chorro del grifo (muestra) + nota de la escala andaluza que sube con la racha; rasgueo al completar la octava |
+| | `pour` corta / pasada | Chorro cortado o espuma que rebosa; nota que baja, «desafinada» |
+| | `slide` propina / normal / rota | Vaso deslizando (muestra) → monedas al platillo / golpe seco / cristal roto (muestra) |
+| Hito | `liberated`, `traspaso`, `ending` | Fanfarria corta en cadencia andaluza (palmas + acorde) |
+| | `milestone`, `achievement`, `parroquiano` | Campanilla o arpegio corto |
+| | `rival` / `rivalEnd` / `derbi` | Sinte «corporativo» frío para Brunchify; olé para el contraataque |
+| Interfaz | `purchase` manual | Caja registradora o moneda con el tono variado (±5 %); las compras «máx» suenan una vez |
+| | Pestañas y botones | Clic de madera muy suave |
+| Silencio | `autobuy`, `jornada`, `feature`, ingresos | Nada |
+| Ambiente | Franja horaria | Mañana: cucharillas y cafetera. Mediodía y noche: murmullo que crece con la cuota del barrio |
+
+**Banco de sonidos:** con `?debug` sale un panel para escuchar cada sonido y la racha entera, y ajustarlos de oído.
+
+**Subfases** (cada una en su rama y su PR)
+
+- [x] **12a · Motor y lo sintetizado**: módulo de audio, buses, desbloqueo en iOS, límite de voces, silencio al ocultar la pestaña; altavoz en la cabecera, oferta de Er Manolo y preferencias en `localStorage`; tirada con racha en escala andaluza, compras e interfaz sintetizadas; banco de sonidos en `?debug`; nueva broma en Ajustes.
+- [ ] **12b · Muestras y ambiente**: lista CC0 aprobada, descarga, script de proceso, `CREDITOS.md`; chorro, deslizamiento y cristal roto; ambiente por franja y cuota; carga perezosa y caché fuera de la precarga; deslizadores de volumen.
+- [ ] **12c · Vibración, hitos y pulido**: vibración con interruptor, fanfarrias e hitos, mezcla final y `prefers-reduced-motion` respetado también en la vibración.
+- [ ] Prueba en un iPhone real (desbloqueo de audio y botón de silencio) y en un Android (vibración) antes de mergear.
+
+> **12a hecha** en la rama `fase-12-sonido` (v1.14.0), a falta del iPhone.
+> - Todo vive en [src/audio/](../src/audio): `motor.ts` (contexto perezoso, bus de efectos, compresor, desbloqueo y silencio al ocultar), `sintes.ts` (las recetas), `escala.ts` (la racha) y `prefs.ts` (la clave `luc.audio`). Solo `escala`, `prefs` y `limite` son puros y tienen tests.
+> - La tirada suena desde su mando ([tirada.ts](../src/ui/panels/tirada.ts)) y no desde el `GameEvent` `pour`, que también lo emite el Tirador automático. Por lo mismo, las compras suenan en `purchaseFeedback` (solo a mano) y no con el evento `purchase`, que también emite el Encargado.
+> - El volumen de Efectos ya está en Ajustes; el de Ambiente llega con la 12b.
+> - Tras escucharlo, se adelantan de la 12b tres muestras CC0 (grifo, vaso deslizando y remate por soleá), cargadas al encender el sonido y fuera de la precarga. La síntesis del grifo, el roce y la guitarra se rehízo (burbujas, resonancia del vaso, Karplus-Strong afinado con caja y sala, rasgueo en abanico). El altavoz pasa a ser una chapita junto a «Nivel».
+> - Pendiente para la 12b: el cristal roto grabado, el ambiente por franja y su deslizador.
 
 ## Cómo se trabaja cada fase
 

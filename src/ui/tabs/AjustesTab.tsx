@@ -10,6 +10,9 @@ import { RACHA_PASO, RACHA_TOPE, RACHA_TOPE_LOGRO, TIP_MULT } from '../../engine
 import { NOVEDADES } from '../../content/novedades';
 import { NOVEDADES_ID, VERSION } from '../version';
 import { aparatoActual, urlAviso, type TipoAviso } from '../fallo';
+import { setAudioPrefs, useAudioPrefs } from '../../audio/prefs';
+import { efecto } from '../../audio/sintes';
+import { encenderSonido } from '../kit/Altavoz';
 import { installHowTo, IOS_SAVE_NOTE, isIOS, isStandalone, promptInstall, usePwa } from '../../pwa/register';
 
 const fmtMult = (x: number) => x.toString().replace('.', ',');
@@ -68,6 +71,7 @@ export function AjustesTab() {
           {msg && <p className={`mt-1 text-[11.5px] ${msg.ok ? 'text-olive' : 'text-bad'}`}>{msg.text}</p>}
         </Card>
         <div className="space-y-3">
+          <SonidoCard />
           <InstallCard />
           <Card title="Cómo se juega">
             <ul className="space-y-1.5 text-[12px] leading-snug text-ink-2">
@@ -108,11 +112,46 @@ export function AjustesTab() {
             </PressButton>
           </Card>
           <p className="px-1 text-[11px] leading-snug text-ink-4">
-            La Última Cortaita · TabernaOS v{VERSION}. Cualquier parecido con cervezas, cafés, equipos o startups reales es pura guasa. Sin sonido a propósito: aquí se viene a trabajar.
+            La Última Cortaita · TabernaOS v{VERSION}. Cualquier parecido con cervezas, cafés, equipos o startups reales es pura guasa. Sale de fábrica callado, que aquí se viene a trabajar: el sonido, en el altavoz de arriba.
           </p>
         </div>
       </div>
     </div>
+  );
+}
+
+/** El sonido: encenderlo o callarlo y el volumen de los efectos. Es de este aparato, no de la partida. */
+function SonidoCard() {
+  const p = useAudioPrefs();
+  return (
+    <Card title="Sonido">
+      <p className="text-[12px] text-ink-3">
+        El chorro del grifo, la guitarra cuando la clavas, las propinas y los vasos al suelo. Se guarda en este aparato: no viaja con el código de la partida. En el iPhone respeta el botón de silencio.
+      </p>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <PressButton variant={p.sonido ? 'ghost' : 'gold'} onPress={() => (p.sonido ? setAudioPrefs({ sonido: false, ofrecido: true }) : encenderSonido())}>
+          {p.sonido ? 'Quitar el sonido' : 'Poner sonido'}
+        </PressButton>
+        <label className={`flex min-w-[180px] flex-1 items-center gap-2 text-[12px] ${p.sonido ? 'text-ink-2' : 'text-ink-4'}`}>
+          Efectos
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={5}
+            value={Math.round(p.efectos * 100)}
+            disabled={!p.sonido}
+            onChange={(e) => setAudioPrefs({ efectos: Number(e.target.value) / 100 })}
+            // al soltar, una muestra del volumen
+            onPointerUp={() => efecto('compra')}
+            onKeyUp={() => efecto('compra')}
+            className="h-[18px] flex-1 accent-gold disabled:opacity-40"
+            aria-label="Volumen de los efectos"
+          />
+          <span className="num w-[34px] text-right">{Math.round(p.efectos * 100)} %</span>
+        </label>
+      </div>
+    </Card>
   );
 }
 

@@ -9,6 +9,14 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: '1.14.0',
+    fecha: '2026-12-11',
+    cambios: [
+      'El bar ya suena… si quieres: viene callado, que aquí se viene a trabajar. Enciéndelo en el altavoz de arriba.',
+      'Se oye el grifo llenando el vaso, la cortaita corriendo por la barra, las propinas y los vasos al suelo. Y cada cortaita de libro seguida sube una nota de guitarra flamenca: completa la escala y te cae un rasgueo.',
+    ],
+  },
+  {
     version: '1.13.0',
     fecha: '2026-12-10',
     cambios: [
