@@ -7,6 +7,16 @@ Lo que cambia en cada versión de *La Última Cortaita* (TabernaOS). La versión
 - el tercero, con arreglos, textos y ajustes de balance;
 - el 2.0 se guarda para un salto grande.
 
+## [1.14.0] · 2026-12-11
+
+- **Sonido** (fase 12a), sintetizado con Web Audio y sin dependencias. Sale de fábrica **callado**: se enciende en la chapita del altavoz (junto a «Nivel»), en Ajustes o cuando Er Manolo lo ofrece tras la primera cortaita fuera del tutorial (una sola vez por aparato).
+  - La tirada suena entera: la cerveza cae con su chorro, sus burbujas (sintetizadas una a una) y el gas de la espuma, y la resonancia del vaso sube de tono a medida que se llena. El vaso roza el mármol con grano, retumbe y tintineos mientras corre, y al final suena el golpe en la barra, las monedas de la propina o los cristales.
+  - La racha es una escala: cada cortaita de libro seguida sube una nota del frigio de Mi en una guitarra de nailon (Karplus-Strong), con caja de resonancia y sala, y al cerrar cada octava suena un rasgueo en abanico (cuatro dedos y golpe) de Mi mayor. Al encender el sonido, el remate de la cadencia andaluza: Fa → Mi. Las buenas repiten nota; las cortas y pasadas desafinan.
+  - Compras a mano con caja registradora (tono variado), salto ×2 con arpegio, clic de madera en botones y pestañas. Lo automático (Encargado, Tirador, jornadas) no suena.
+  - Las preferencias van en `luc.audio`, fuera de la partida: no viajan con el código LUC1. Se calla al ocultar la pestaña y en Safari respeta el botón de silencio (`audioSession` en «ambient»).
+  - Tres muestras grabadas **CC0** de Freesound (unos 320 KB), que se bajan solo con el sonido encendido, en el primer toque (fuera de la precarga del service worker, que las guarda al pedirlas): el grifo de cerveza de zembacraftworks (palanca, chorro y gotas), una pinta deslizándose por la barra de bhweber (dos pasadas recortadas, que se apagan con la velocidad) y el remate por soleá en Mi de miguelgc96 (al encender el sonido y en el rasgueo de cada octava). La síntesis queda de capa y de respaldo mientras llegan. Origen, licencia y huella en `public/audio/CREDITOS.md`; un test exige que cada archivo esté ahí.
+  - Banco de sonidos en el panel `?debug`.
+
 ## [1.13.0] · 2026-12-10
 
 - «Lunch en mi barrio»: Vera Filter entra a grabar, de media una vez por jornada con el bar a la vista, y espera su cortaita 30 s.
