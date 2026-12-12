@@ -12,6 +12,7 @@ import { NOVEDADES_ID, VERSION } from '../version';
 import { aparatoActual, urlAviso, type TipoAviso } from '../fallo';
 import { setAudioPrefs, useAudioPrefs } from '../../audio/prefs';
 import { efecto } from '../../audio/sintes';
+import { puedeVibrar, vibrar } from '../../audio/vibra';
 import { encenderSonido } from '../kit/Altavoz';
 import { installHowTo, IOS_SAVE_NOTE, isIOS, isStandalone, promptInstall, usePwa } from '../../pwa/register';
 
@@ -162,6 +163,26 @@ function SonidoCard() {
           <Volumen nombre="Música" valor={p.musica} activo={p.sonido} onCambio={(v) => setAudioPrefs({ musica: v })} />
         </div>
       </div>
+      <label className={`mt-2 flex items-center gap-2 text-[12px] ${puedeVibrar() ? 'text-ink-2' : 'text-ink-4'}`}>
+        <input
+          type="checkbox"
+          checked={p.vibrar && puedeVibrar()}
+          disabled={!puedeVibrar()}
+          onChange={(e) => {
+            setAudioPrefs({ vibrar: e.target.checked });
+            if (e.target.checked) vibrar('campanilla');
+          }}
+          className="h-4 w-4 accent-gold"
+        />
+        <span>
+          Vibración{' '}
+          <span className="text-ink-4">
+            {puedeVibrar()
+              ? '· un toque al clavarla, al romper un vaso y en los hitos. Va aparte del sonido: no se oye en la oficina.'
+              : '· este navegador no vibra (en el iPhone, Safari no lo permite).'}
+          </span>
+        </span>
+      </label>
     </Card>
   );
 }

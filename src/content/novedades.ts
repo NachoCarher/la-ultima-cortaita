@@ -9,6 +9,14 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: '1.16.0',
+    fecha: '2026-12-12',
+    cambios: [
+      'Los grandes momentos suenan: palmas y cadencia andaluza al liberar un barrio o traspasar, campanillas con cada logro y parroquiano, y un ¡olé! cuando le paras los pies a Brunchify (que también tiene su sintonía, fría como su café de avena).',
+      'En Android, el móvil da un toque al clavarla, al romper un vaso y en los hitos. No se oye, así que viene puesto; se quita en Ajustes.',
+    ],
+  },
+  {
     version: '1.15.0',
     fecha: '2026-12-12',
     cambios: [

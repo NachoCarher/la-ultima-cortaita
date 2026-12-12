@@ -97,6 +97,24 @@ function crear(): Buses | null {
   return b;
 }
 
+/** Cuánto baja el fondo (ambiente y música) mientras suena un hito: unos −8 dB. */
+const AGACHE = 0.4;
+
+/**
+ * Mezcla: mientras suena un hito (una fanfarria, la sintonía de Brunchify), el ambiente y la música se
+ * agachan `seg` segundos y vuelven poco a poco, para que el hito se oiga sin subir los efectos.
+ */
+export function agacharFondo(seg: number) {
+  if (!b) return;
+  const t = b.ctx.currentTime;
+  const p = audioPrefs();
+  for (const [g, vol] of [[b.ambiente, p.ambiente], [b.musica, p.musica * MUSICA]] as const) {
+    g.gain.cancelScheduledValues(t);
+    g.gain.setTargetAtTime(vol * AGACHE, t, 0.08);
+    g.gain.setTargetAtTime(vol, t + seg, 0.6);
+  }
+}
+
 /** Bucles que suenan mientras dura algo (el grifo abierto, el vaso corriendo): se cortan al ocultar o apagar. */
 const bucles = new Set<() => void>();
 function callarTodo() {

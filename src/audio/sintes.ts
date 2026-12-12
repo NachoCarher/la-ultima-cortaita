@@ -1,8 +1,9 @@
 // Los sonidos del bar, sintetizados: guitarra de nailon (Karplus-Strong afinado, con caja y sala), cerveza
 // cayendo en el vaso (burbujas una a una, gas y la resonancia del vaso que sube al llenarse), el vaso
 // corriendo por el mármol, monedas, cristales, caja registradora y clics de madera.
-import { ACORDE_FA, ACORDE_MI, MI3, notaDeRacha, semitono } from './escala';
-import { bucle, tocar, type Bucle, type Receta, type Salida } from './motor';
+import { ACORDE_FA, ACORDE_LAM, ACORDE_MI, ACORDE_SOL, MI3, notaDeRacha, semitono } from './escala';
+import type { Hito } from './hitos';
+import { agacharFondo, bucle, tocar, type Bucle, type Receta, type Salida } from './motor';
 import { muestra, TRAMOS, type Tramo } from './muestras';
 
 // ───────── Piezas ─────────
@@ -261,6 +262,27 @@ function abanico(s: Salida, acorde: number[], t: number, vol: number) {
   });
 }
 
+/**
+ * Una palmada: el golpe de aire entre las manos (ruido por un paso banda) y su chasquido agudo.
+ * `gente`: cuántos dan la palma a la vez (cada uno un pelín desfasado, como en un tablao).
+ */
+function palma(s: Salida, t: number, vol: number, gente = 3) {
+  const sala = cadena(s).sala;
+  for (let i = 0; i < gente; i++) {
+    const dt = i === 0 ? 0 : azar(0.004, 0.022);
+    const hz = azar(1100, 1700);
+    const v = vol * azar(0.7, 1);
+    ruido(s, t + dt, v, azar(0.05, 0.08), 'bandpass', hz, 1.1);
+    ruido(s, t + dt, v * 0.5, 0.06, 'bandpass', hz, 1.1, sala); // y su eco en la sala
+    ruido(s, t + dt, vol * 0.35, 0.02, 'highpass', 3800, 0.7);
+  }
+}
+
+/** Una campana pequeña: parciales inarmónicos, para que suene a metal y no a pitido. */
+function campana(s: Salida, hz: number, t: number, vol: number) {
+  for (const [r, v, d] of [[1, 1, 0.9], [2.4, 0.35, 0.5], [3.9, 0.18, 0.3], [5.2, 0.08, 0.2]] as const) tono(s, hz * r, t, vol * v, d);
+}
+
 // ───────── Recetas ─────────
 
 const R = {
@@ -380,6 +402,73 @@ const R = {
     },
   }),
 };
+
+// ───────── Hitos ─────────
+
+const H: Record<Hito, () => Receta> = {
+  /** Liberar, cerrar a Brunchify, traspasar, el final: palmas por bulerías y la cadencia andaluza entera, La m → Sol → Fa → Mi. */
+  fanfarria: () => ({
+    limite: { hueco: 1500, prioridad: true },
+    dura: 3200,
+    tocar: (s) => {
+      agacharFondo(3.2);
+      // seis palmas a contratiempo (las fuertes, en 3 y 6), como para arrancar
+      [0, 0.13, 0.26, 0.39, 0.52, 0.65].forEach((dt, i) => palma(s, s.t + dt, i === 2 || i === 5 ? 0.5 : 0.28));
+      const t = s.t + 0.8;
+      pasada(s, ACORDE_LAM, t, 0.32, 0.012);
+      pasada(s, ACORDE_SOL, t + 0.3, 0.32, 0.012);
+      pasada(s, ACORDE_FA, t + 0.6, 0.36, 0.012);
+      // el Mi de llegada: el remate grabado si está; si no, abanico y a dejarlo sonar
+      if (!tocarTramo(s, TRAMOS.remateFinal, t + 0.9)) {
+        golpe(s, t + 0.9, 0.4);
+        abanico(s, ACORDE_MI, t + 0.9, 0.34);
+      }
+      palma(s, t + 0.9, 0.55, 4);
+    },
+  }),
+  /** Logros, parroquianos, las cinco estrellas: arpegio de Mi mayor en campanillas, para arriba. */
+  campanilla: () => ({
+    limite: { hueco: 600 },
+    dura: 1400,
+    tocar: (s) => [0, 4, 7, 12].forEach((n, i) => campana(s, semitono(MI3 * 8, n), s.t + i * 0.07, 0.07 - i * 0.008)),
+  }),
+  /** Brunchify saca campaña: la sintonía de anuncio, fría y perfecta (seno con cuadrada suave, en mayor y sin alma). */
+  brunchify: () => ({
+    limite: { hueco: 1500, prioridad: true },
+    dura: 1400,
+    tocar: (s) => {
+      agacharFondo(1.2);
+      const notas = [1046.5, 783.99, 1318.51]; // Do6, Sol5, Mi6: «ding-dong-ding»
+      const lp = filtro(s.ctx, 'lowpass', 2600, 0.5);
+      const g = ganancia(s);
+      g.gain.value = 1;
+      lp.connect(g);
+      notas.forEach((hz, i) => {
+        const t = s.t + i * 0.22;
+        tono(s, hz, t, 0.12, 0.45, 'sine', undefined, lp);
+        tono(s, hz * 1.003, t, 0.03, 0.3, 'square', undefined, lp);
+      });
+    },
+  }),
+  /** Se le contrarresta la campaña, se gana el derbi: ¡olé! Palmas de jaleo y el remate. */
+  ole: () => ({
+    limite: { hueco: 1500, prioridad: true },
+    dura: 2400,
+    tocar: (s) => {
+      agacharFondo(2.2);
+      [0, 0.11, 0.22, 0.33].forEach((dt, i) => palma(s, s.t + dt, i === 3 ? 0.55 : 0.32, 4));
+      if (tocarTramo(s, TRAMOS.remate, s.t + 0.42)) return;
+      abanico(s, ACORDE_FA, s.t + 0.42, 0.26);
+      golpe(s, s.t + 0.84, 0.4);
+      pasada(s, ACORDE_MI, s.t + 0.84, 0.42, 0.011);
+    },
+  }),
+};
+
+/** Suena un hito. `forzar`: aunque el sonido esté apagado (banco de sonidos). */
+export function hito(id: Hito, forzar = false) {
+  tocar(`hito-${id}`, H[id](), forzar);
+}
 
 export type Efecto = 'propina' | 'llega' | 'rota' | 'compra' | 'salto' | 'clic' | 'nope' | 'ole' | 'mala';
 

@@ -16,6 +16,7 @@ import { game } from '../../store/game';
 import { useGame, useGameEvent } from '../../store/useGame';
 import { tutorialEnCurso } from '../../engine/reveal';
 import { burst, confetti, PALETTES, shake, stamp } from '../kit/fx';
+import { hitoFeedback } from '../kit/feedback';
 import { PressButton } from '../kit/PressButton';
 import { senalarGrifo, tiradaActual, useTirada } from '../panels/tirada';
 import { openShare } from '../share/ShareSheet';
@@ -184,6 +185,7 @@ export function Toasts() {
 
   const show = (e: GameEvent) => {
     juice(e);
+    hitoFeedback(e);
     const t = toToast(e);
     if (!t) return;
     const id = ++seq;

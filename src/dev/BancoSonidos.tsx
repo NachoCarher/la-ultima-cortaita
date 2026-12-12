@@ -5,7 +5,9 @@ import { probarEscena } from '../audio/ambiente';
 import { NOTAS_VUELTA } from '../audio/escala';
 import { escenaDe } from '../audio/escena';
 import type { Franja } from '../engine/types';
-import { barra, efecto, grifo, nota, type Efecto } from '../audio/sintes';
+import type { Hito } from '../audio/hitos';
+import { barra, efecto, grifo, hito, nota, type Efecto } from '../audio/sintes';
+import { PATRONES, vibrar, type Vibra } from '../audio/vibra';
 import { FILL_TIME, SLIDE_TIME } from '../engine/pour';
 
 const EFECTOS: [Efecto, string][] = [
@@ -17,6 +19,13 @@ const EFECTOS: [Efecto, string][] = [
   ['clic', 'Clic'],
   ['nope', 'No se puede'],
   ['ole', 'Rasgueo'],
+];
+
+const HITOS: [Hito, string][] = [
+  ['fanfarria', 'Fanfarria (liberar)'],
+  ['campanilla', 'Campanilla (logro)'],
+  ['brunchify', 'Sintonía Brunchify'],
+  ['ole', '¡Olé! (contrarrestar)'],
 ];
 
 /** Escenas del fondo para oírlas (con el sonido encendido): la franja, y la cuota del barrio para el gentío. */
@@ -83,6 +92,21 @@ export function BancoSonidos() {
               </button>
             ))}
             <button className={boton} onClick={() => probarEscena(null)}>El del juego</button>
+          </div>
+          <div className="flex flex-wrap gap-1">
+            {HITOS.map(([id, txt]) => (
+              <button key={id} className={boton} onClick={() => hito(id, true)}>
+                {txt}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-1">
+            <span className="text-[11px] text-ink-4">Vibrar:</span>
+            {(Object.keys(PATRONES) as Vibra[]).map((id) => (
+              <button key={id} className={boton} onClick={() => vibrar(id)}>
+                {id}
+              </button>
+            ))}
           </div>
           <div className="flex flex-wrap gap-1">
             {EFECTOS.map(([id, txt]) => (
