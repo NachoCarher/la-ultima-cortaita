@@ -14,14 +14,22 @@ import { audioPrefs, onAudioPrefs } from './prefs';
 interface Buses {
   ctx: AudioContext;
   efectos: GainNode;
+  /** el ambiente del bar y la música van por buses aparte, cada uno con su volumen */
+  ambiente: GainNode;
+  musica: GainNode;
   ruido: AudioBuffer;
 }
+
+/** Los buses a los que puede conectarse un sonido. */
+export type Bus = 'efectos' | 'ambiente' | 'musica';
 
 let b: Buses | null = null;
 const limitador = new Limitador();
 
 /** Volumen general antes del compresor (deja aire para que se sumen voces). */
 const GENERAL = 0.7;
+/** La música, de fondo: al 100 % del deslizador sigue por debajo de los efectos. */
+const MUSICA = 0.6;
 
 function crear(): Buses | null {
   if (b) return b;
@@ -45,13 +53,20 @@ function crear(): Buses | null {
   const efectos = ctx.createGain();
   efectos.gain.value = audioPrefs().efectos;
   efectos.connect(general);
+  const ambiente = ctx.createGain();
+  ambiente.gain.value = audioPrefs().ambiente;
+  ambiente.connect(general);
+  // la música no pasa por el compresor: ya viene mezclada, y que respire con cada vaso que se rompe cansa
+  const musica = ctx.createGain();
+  musica.gain.value = audioPrefs().musica * MUSICA;
+  musica.connect(ctx.destination);
   general.connect(comp);
   comp.connect(ctx.destination);
   // dos segundos de ruido blanco, para el grifo, la barra y los cristales
   const ruido = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const d = ruido.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  b = { ctx, efectos, ruido };
+  b = { ctx, efectos, ambiente, musica, ruido };
   // con el contexto ya creado (el sonido está encendido): ahora sí, las muestras grabadas
   cargarMuestras(ctx);
 
@@ -59,6 +74,8 @@ function crear(): Buses | null {
     if (!b) return;
     const p = audioPrefs();
     b.efectos.gain.setTargetAtTime(p.efectos, b.ctx.currentTime, 0.03);
+    b.ambiente.gain.setTargetAtTime(p.ambiente, b.ctx.currentTime, 0.05);
+    b.musica.gain.setTargetAtTime(p.musica * MUSICA, b.ctx.currentTime, 0.05);
     if (!p.sonido) {
       callarTodo();
       void b.ctx.suspend();
@@ -95,13 +112,13 @@ export interface Salida {
 }
 
 /** Contexto listo para sonar ya (o null si el sonido está apagado y no se fuerza). */
-function salida(forzar: boolean): Salida | null {
+export function salida(forzar: boolean, bus: Bus = 'efectos'): Salida | null {
   if (!forzar && !audioPrefs().sonido) return null;
   if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return null;
   const x = crear();
   if (!x) return null;
   if (x.ctx.state !== 'running') void x.ctx.resume();
-  return { ctx: x.ctx, out: x.efectos, ruido: x.ruido, t: x.ctx.currentTime + 0.005 };
+  return { ctx: x.ctx, out: x[bus], ruido: x.ruido, t: x.ctx.currentTime + 0.005 };
 }
 
 export interface Receta {

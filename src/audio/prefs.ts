@@ -12,9 +12,13 @@ export interface AudioPrefs {
   ofrecido: boolean;
   /** volumen de los efectos, de 0 a 1 */
   efectos: number;
+  /** volumen del ambiente del bar (murmullo, cucharillas, cafetera), de 0 a 1; a 0 no se descarga */
+  ambiente: number;
+  /** volumen de la música, de 0 a 1; a 0 no se descarga */
+  musica: number;
 }
 
-export const PREFS_INICIALES: AudioPrefs = { sonido: false, ofrecido: false, efectos: 0.8 };
+export const PREFS_INICIALES: AudioPrefs = { sonido: false, ofrecido: false, efectos: 0.8, ambiente: 0.5, musica: 0.4 };
 
 const clamp01 = (x: unknown, def: number) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : def);
 
@@ -31,6 +35,8 @@ export function parsePrefs(raw: string | null): AudioPrefs {
     sonido: typeof o.sonido === 'boolean' ? o.sonido : PREFS_INICIALES.sonido,
     ofrecido: typeof o.ofrecido === 'boolean' ? o.ofrecido : PREFS_INICIALES.ofrecido,
     efectos: clamp01(o.efectos, PREFS_INICIALES.efectos),
+    ambiente: clamp01(o.ambiente, PREFS_INICIALES.ambiente),
+    musica: clamp01(o.musica, PREFS_INICIALES.musica),
   };
 }
 

@@ -1,16 +1,24 @@
-// Las muestras grabadas (CC0, de Freesound; origen y licencia en public/audio/CREDITOS.md).
-// Se piden solo cuando se crea el contexto de audio, es decir, cuando el jugador enciende el sonido
-// (o prueba el banco de sonidos): quien juega en silencio no descarga nada. No van en la precarga del
-// service worker (están en una subcarpeta de public/); el SW las guarda la primera vez que se piden.
-// Mientras no llegan, suena la síntesis.
+// Las muestras grabadas (CC0, de Freesound; origen y licencia en public/audio/CREDITOS.md) y la música.
+// Nada se pide hasta que hay contexto de audio, es decir, hasta que el jugador enciende el sonido (o prueba
+// el banco de sonidos): quien juega en silencio no descarga nada. Las de los efectos se piden al crearlo;
+// las del ambiente y cada pista de música, solo cuando van a sonar (con su volumen a 0, nunca). No van en
+// la precarga del service worker (están en una subcarpeta de public/); el SW las guarda la primera vez que
+// se piden, así que luego suenan sin conexión. Mientras no llegan, suena la síntesis (o nada, el ambiente).
 
-export type MuestraId = 'grifo' | 'remate' | 'vaso';
+export type MuestraId = 'grifo' | 'remate' | 'vaso' | 'cristal' | 'manana' | 'murmullo' | 'gentio';
 
 export const ARCHIVOS: Record<MuestraId, string> = {
   grifo: 'audio/grifo.mp3',
   remate: 'audio/remate.mp3',
   vaso: 'audio/vaso.mp3',
+  cristal: 'audio/cristal.mp3',
+  manana: 'audio/manana.mp3',
+  murmullo: 'audio/murmullo.mp3',
+  gentio: 'audio/gentio.mp3',
 };
+
+/** Las que se piden al encender el sonido: las de los efectos (pesan poco y se oyen enseguida). */
+const DE_EFECTOS: MuestraId[] = ['grifo', 'remate', 'vaso', 'cristal'];
 
 /**
  * Los tramos de cada muestra (en segundos del archivo) y su ganancia. Los archivos van tal cual los
@@ -31,33 +39,56 @@ export const TRAMOS = {
    *  de la grabación de 50 s, sin el golpe de plantarla). Se grabó flojo: va subido. */
   vasoA: { m: 'vaso', desde: 0.55, hasta: 1.75, vol: 7 },
   vasoB: { m: 'vaso', desde: 2.2, hasta: 3.55, vol: 7 },
+  /** «Breaking Glass 2» y «3» (Bricklover): dos vasos distintos contra el suelo (cristal.mp3, hecho con `npm run audio`) */
+  cristalA: { m: 'cristal', desde: 0, hasta: 0.63, vol: 0.9 },
+  cristalB: { m: 'cristal', desde: 0.88, hasta: 1.54, vol: 0.9 },
+  /** «spoon_cup_stiring» (estupe): la cucharilla dando vueltas en la taza */
+  cucharilla: { m: 'manana', desde: 0, hasta: 2.06, vol: 0.8 },
+  /** «Coffee Espresso Machine» (Cafezz): la cafetera sacando un café, sin el ruido de poner el filtro */
+  cafetera: { m: 'manana', desde: 2.31, hasta: 15.51, vol: 0.7 },
 } as const satisfies Record<string, { m: MuestraId; desde: number; hasta: number; vol: number }>;
 
 export type Tramo = (typeof TRAMOS)[keyof typeof TRAMOS];
 
-const cargadas = new Map<MuestraId, AudioBuffer>();
-let pedidas = false;
+const cargadas = new Map<string, AudioBuffer>();
+const pedidas = new Map<string, Promise<AudioBuffer | null>>();
 
-/** Pide y decodifica todas las muestras (una vez por sesión). Si falla alguna, se sigue con la síntesis. */
-export function cargarMuestras(ctx: AudioContext) {
-  if (pedidas) return;
-  pedidas = true;
-  for (const [id, ruta] of Object.entries(ARCHIVOS) as [MuestraId, string][]) {
-    fetch(new URL(ruta, document.baseURI))
+/**
+ * Pide y decodifica un archivo de audio (una vez por sesión; las siguientes, la misma promesa).
+ * Si falla, da null y se sigue sin él: en los efectos, con la síntesis.
+ */
+export function cargarAudio(ctx: AudioContext, ruta: string): Promise<AudioBuffer | null> {
+  let p = pedidas.get(ruta);
+  if (!p) {
+    p = fetch(new URL(ruta, document.baseURI))
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${r.status}`))))
       .then(
         (datos) =>
           new Promise<AudioBuffer>((ok, mal) => {
             // Safari antiguo solo entiende la forma con callbacks
-            const p = ctx.decodeAudioData(datos, ok, mal);
-            if (p && typeof p.then === 'function') p.then(ok, mal);
+            const d = ctx.decodeAudioData(datos, ok, mal);
+            if (d && typeof d.then === 'function') d.then(ok, mal);
           }),
       )
-      .then((buf) => cargadas.set(id, buf))
+      .then((buf) => {
+        cargadas.set(ruta, buf);
+        return buf;
+      })
       .catch(() => {
-        /* sin muestra: la síntesis cubre */
+        pedidas.delete(ruta); // se puede volver a intentar (p. ej. al recuperar la conexión)
+        return null;
       });
+    pedidas.set(ruta, p);
   }
+  return p;
 }
 
-export const muestra = (id: MuestraId) => cargadas.get(id) ?? null;
+/** Pide las muestras de los efectos (al crear el contexto). */
+export function cargarMuestras(ctx: AudioContext) {
+  for (const id of DE_EFECTOS) void cargarAudio(ctx, ARCHIVOS[id]);
+}
+
+/** Pide una muestra concreta (las del ambiente, cuando van a sonar). */
+export const pedirMuestra = (ctx: AudioContext, id: MuestraId) => cargarAudio(ctx, ARCHIVOS[id]);
+
+export const muestra = (id: MuestraId) => cargadas.get(ARCHIVOS[id]) ?? null;

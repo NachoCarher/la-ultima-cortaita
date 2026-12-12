@@ -1,7 +1,10 @@
 // Banco de sonidos (panel ?debug): cada efecto a un toque, para afinarlos de oído. Suena aunque el sonido
 // del juego esté apagado; no toca las preferencias del jugador.
 import { useState } from 'react';
+import { probarEscena } from '../audio/ambiente';
 import { NOTAS_VUELTA } from '../audio/escala';
+import { escenaDe } from '../audio/escena';
+import type { Franja } from '../engine/types';
 import { barra, efecto, grifo, nota, type Efecto } from '../audio/sintes';
 import { FILL_TIME, SLIDE_TIME } from '../engine/pour';
 
@@ -14,6 +17,14 @@ const EFECTOS: [Efecto, string][] = [
   ['clic', 'Clic'],
   ['nope', 'No se puede'],
   ['ole', 'Rasgueo'],
+];
+
+/** Escenas del fondo para oírlas (con el sonido encendido): la franja, y la cuota del barrio para el gentío. */
+const FONDOS: [string, Franja, number, boolean][] = [
+  ['Mañana', 'desayuno', 0.3, false],
+  ['Mediodía 20 %', 'mediodia', 0.2, false],
+  ['Noche 70 %', 'noche', 0.7, false],
+  ['Brunchify', 'tarde', 0.4, true],
 ];
 
 /** Abre el grifo de mentira el tiempo de llenar el vaso (o lo corre por la barra). */
@@ -63,6 +74,15 @@ export function BancoSonidos() {
             <button className={boton} onClick={() => nota('corta', 0, true)}>Corta</button>
             <button className={boton} onClick={rachaEntera}>Racha entera</button>
             <button className={boton} onClick={() => setRacha(0)}>Racha a 0</button>
+          </div>
+          <div className="flex flex-wrap items-center gap-1">
+            <span className="text-[11px] text-ink-4">Fondo (con sonido):</span>
+            {FONDOS.map(([txt, franja, cuota, campana]) => (
+              <button key={txt} className={boton} onClick={() => probarEscena(escenaDe({ franja, cuota, campana, abierto: true }))}>
+                {txt}
+              </button>
+            ))}
+            <button className={boton} onClick={() => probarEscena(null)}>El del juego</button>
           </div>
           <div className="flex flex-wrap gap-1">
             {EFECTOS.map(([id, txt]) => (

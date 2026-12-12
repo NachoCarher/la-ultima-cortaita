@@ -1,7 +1,7 @@
 {
   "name": "la-ultima-cortaita",
   "private": true,
-  "version": "1.14.0",
+  "version": "1.15.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,8 @@
     "test": "vitest run",
     "simulate": "tsx scripts/simulate.ts",
     "ritmo": "RESUMEN=1 tsx scripts/simulate.ts && RESUMEN=1 PERFIL=casual tsx scripts/simulate.ts 365",
-    "icons": "tsx scripts/icons.ts"
+    "icons": "tsx scripts/icons.ts",
+    "audio": "tsx scripts/audio.ts"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",

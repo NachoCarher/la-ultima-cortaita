@@ -815,7 +815,7 @@ Decidido con `/grilling` el 2026-12-11.
 **Subfases** (cada una en su rama y su PR)
 
 - [x] **12a · Motor y lo sintetizado**: módulo de audio, buses, desbloqueo en iOS, límite de voces, silencio al ocultar la pestaña; altavoz en la cabecera, oferta de Er Manolo y preferencias en `localStorage`; tirada con racha en escala andaluza, compras e interfaz sintetizadas; banco de sonidos en `?debug`; nueva broma en Ajustes.
-- [ ] **12b · Muestras y ambiente**: lista CC0 aprobada, descarga, script de proceso, `CREDITOS.md`; chorro, deslizamiento y cristal roto; ambiente por franja y cuota; carga perezosa y caché fuera de la precarga; deslizadores de volumen.
+- [x] **12b · Muestras y ambiente**: lista CC0 aprobada, descarga, script de proceso, `CREDITOS.md`; chorro, deslizamiento y cristal roto; ambiente por franja y cuota; carga perezosa y caché fuera de la precarga; deslizadores de volumen. *(Y la música, que se adelanta: ver abajo.)*
 - [ ] **12c · Vibración, hitos y pulido**: vibración con interruptor, fanfarrias e hitos, mezcla final y `prefers-reduced-motion` respetado también en la vibración.
 - [ ] Prueba en un iPhone real (desbloqueo de audio y botón de silencio) y en un Android (vibración) antes de mergear.
 
@@ -825,6 +825,12 @@ Decidido con `/grilling` el 2026-12-11.
 > - El volumen de Efectos ya está en Ajustes; el de Ambiente llega con la 12b.
 > - Tras escucharlo, se adelantan de la 12b tres muestras CC0 (grifo, vaso deslizando y remate por soleá), cargadas al encender el sonido y fuera de la precarga. La síntesis del grifo, el roce y la guitarra se rehízo (burbujas, resonancia del vaso, Karplus-Strong afinado con caja y sala, rasgueo en abanico). El altavoz pasa a ser una chapita junto a «Nivel».
 > - Pendiente para la 12b: el cristal roto grabado, el ambiente por franja y su deslizador.
+
+> **12b hecha** en la rama `claude/cool-johnson-e4ooj3` (v1.15.0), a falta del iPhone.
+> - **Cambio de decisión (12 de diciembre):** entra la música, que estaba fuera de la fase. Son tres pistas instrumentales hechas con Suno a partir de los prompts propuestos: «Mañana de café» (desayuno), «Barra» (el resto del día) y «Brunchify» (mientras dura una campaña). Van en `public/audio/musica/`, con su propio bus (sin compresor), su deslizador y sus términos en `CREDITOS.md`. **No son CC0 ni MIT**: si se generaron con el plan gratuito, Suno es el dueño y solo permite uso no comercial. **Queda por confirmar con qué plan se hicieron.**
+> - El ambiente y la música se eligen en [escena.ts](../src/audio/escena.ts) (puro, con tests) y suenan desde [ambiente.ts](../src/audio/ambiente.ts). `FondoSonoro` (ui/kit) le pasa la franja, la cuota, si hay campaña y si el bar ya abrió. Nada se descarga con el sonido apagado o un volumen a 0; cada pista de música, solo cuando va a sonar.
+> - Muestras nuevas CC0: dos cristales rotos (Bricklover), el murmullo de un bar de Huesca (Juan.Solo), una terraza de Madrid (kyles), la cucharilla (estupe) y la cafetera (Cafezz). `npm run audio` ([scripts/audio.ts](../scripts/audio.ts), con ffmpeg) las baja, las recorta, iguala el volumen y hace los bucles sin costura.
+> - Sin comprobar de oído desde aquí: el volumen relativo de ambiente y música frente a los efectos, el corte de vuelta del bucle de «Brunchify» (la pista de 30 s acaba sin final) y el ligero hueco que Safari podría dejar al repetir un MP3.
 
 ## Cómo se trabaja cada fase
 

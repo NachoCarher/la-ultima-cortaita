@@ -6,3 +6,4 @@ dist/
 .env*
 .vite/
 package-lock.json
+.audio-fuentes/

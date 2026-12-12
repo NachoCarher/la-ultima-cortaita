@@ -7,6 +7,16 @@ Lo que cambia en cada versión de *La Última Cortaita* (TabernaOS). La versión
 - el tercero, con arreglos, textos y ajustes de balance;
 - el 2.0 se guarda para un salto grande.
 
+## [1.15.0] · 2026-12-12
+
+- **Ambiente y música** (fase 12b). Con el sonido encendido, el bar tiene fondo. Cada parte tiene su volumen en Ajustes (Efectos, Ambiente y Música) y solo se descarga si está puesta.
+  - **Ambiente**: el murmullo de la barra, más alto a mediodía y por la noche que en el desayuno y la tarde, y un gentío de terraza que crece con la cuota del barrio (nada por debajo del 10 %, entero desde el 70 %). En el desayuno, cada 10–25 s, la cucharilla en la taza o la cafetera sacando un café, a un lado u otro de la barra. Antes de la primera cortaita el bar suena casi vacío. Son bucles de un minuto sin costura, hechos con `npm run audio` a partir de grabaciones CC0 de Freesound: un bar de Huesca a la hora del almuerzo (Juan.Solo), una terraza de Madrid (kyles), una cucharilla (estupe) y una cafetera (Cafezz).
+  - **Música**: tres pistas instrumentales hechas con Suno para el juego. «Mañana de café» (tanguillo lento) suena en el desayuno, «Barra» (rumba flamenca) el resto del día y «Brunchify» (una sintonía corporativa que acaba en palmas) mientras dura una campaña del rival. Al cambiar de pista, una se funde con la otra en 3 s. La música no pasa por el compresor de los efectos y no va bajo la licencia MIT: los términos están en `public/audio/CREDITOS.md`.
+  - **El vaso roto, grabado**: dos roturas CC0 (Bricklover) que se alternan, más el golpe y la cerveza al suelo sintetizados. La síntesis de antes queda de respaldo mientras llega la muestra.
+  - Las muestras de los efectos se siguen pidiendo al encender el sonido. Las del ambiente (unos 1,1 MB) y cada pista de música (de 0,4 a 2,5 MB) se piden cuando van a sonar. Ninguna va en la precarga del service worker, que las guarda la primera vez para jugar sin conexión. Las preferencias de antes ganan los volúmenes de fábrica (ambiente 50 %, música 40 %).
+  - `npm run audio` (necesita ffmpeg) baja las vistas previas de Freesound a `.audio-fuentes/`, recorta, iguala el volumen y hace los bucles. La música se deja a mano en `.audio-fuentes/musica/`.
+  - El banco de sonidos de `?debug` deja oír el fondo de la mañana, el mediodía, la noche y Brunchify.
+
 ## [1.14.0] · 2026-12-11
 
 - **Sonido** (fase 12a), sintetizado con Web Audio y sin dependencias. Sale de fábrica **callado**: se enciende en la chapita del altavoz (junto a «Nivel»), en Ajustes o cuando Er Manolo lo ofrece tras la primera cortaita fuera del tutorial (una sola vez por aparato).

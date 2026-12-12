@@ -322,9 +322,11 @@ const R = {
     dura: 900,
     tocar: (s) => {
       tono(s, 120, s.t, 0.35, 0.08, 'sine', 60);
-      ruido(s, s.t, 0.4, 0.35, 'highpass', 2500, 0.7);
       // y la cerveza al suelo
       ruido(s, s.t + 0.02, 0.18, 0.3, 'lowpass', 900, 0.8);
+      // el cristal grabado (una de dos roturas); si aún no ha llegado, el sintetizado
+      if (tocarTramo(s, Math.random() < 0.5 ? TRAMOS.cristalA : TRAMOS.cristalB, s.t)) return;
+      ruido(s, s.t, 0.4, 0.35, 'highpass', 2500, 0.7);
       for (let i = 0; i < 14; i++) {
         const dt = Math.random() * 0.35 + (i > 7 ? 0.12 : 0);
         tono(s, azar(2200, 7400), s.t + dt, azar(0.04, 0.09), azar(0.05, 0.3));
