@@ -3,6 +3,8 @@ import { ACORDE_MI, FRIGIO, MI3, notaDeRacha, NOTAS_VUELTA } from '../../src/aud
 import { Limitador, MAX_VOCES } from '../../src/audio/limite';
 import { parsePrefs, PREFS_INICIALES } from '../../src/audio/prefs';
 import { ARCHIVOS, TRAMOS } from '../../src/audio/muestras';
+import { PISTAS } from '../../src/audio/ambiente';
+import { CUOTA_GENTIO, escenaDe } from '../../src/audio/escena';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 
@@ -46,7 +48,14 @@ describe('preferencias de sonido', () => {
     expect(parsePrefs('no es json')).toEqual(PREFS_INICIALES);
     expect(parsePrefs('[1,2]')).toEqual(PREFS_INICIALES);
     expect(parsePrefs(JSON.stringify({ sonido: 'sí', efectos: 7 }))).toEqual({ ...PREFS_INICIALES, efectos: 1 });
-    expect(parsePrefs(JSON.stringify({ sonido: true, ofrecido: true, efectos: 0.3 }))).toEqual({ sonido: true, ofrecido: true, efectos: 0.3 });
+    expect(parsePrefs(JSON.stringify({ sonido: true, ofrecido: true, efectos: 0.3 }))).toEqual({ ...PREFS_INICIALES, sonido: true, ofrecido: true, efectos: 0.3 });
+  });
+
+  it('las preferencias de antes del ambiente y la música ganan sus volúmenes de fábrica', () => {
+    const p = parsePrefs(JSON.stringify({ sonido: true, ofrecido: true, efectos: 0.6 }));
+    expect(p.ambiente).toBe(PREFS_INICIALES.ambiente);
+    expect(p.musica).toBe(PREFS_INICIALES.musica);
+    expect(parsePrefs(JSON.stringify({ ambiente: -1, musica: 'alta' }))).toMatchObject({ ambiente: 0, musica: PREFS_INICIALES.musica });
   });
 });
 
@@ -96,11 +105,67 @@ describe('muestras grabadas', () => {
     expect(enDisco.sort()).toEqual(usados.sort());
   });
 
+  it('cada tramo cabe en su archivo', () => {
+    // duraciones de los MP3 (ffprobe), con margen: un tramo que se sale sonaría cortado
+    const DURA: Record<string, number> = { grifo: 6.42, remate: 4.83, vaso: 3.84, cristal: 1.75, manana: 15.75, murmullo: 60, gentio: 60 };
+    for (const t of Object.values(TRAMOS)) expect(t.hasta, t.m).toBeLessThanOrEqual(DURA[t.m]);
+  });
+
   it('los tramos tienen sentido', () => {
     for (const t of Object.values(TRAMOS)) {
       expect(t.desde).toBeGreaterThanOrEqual(0);
       expect(t.hasta).toBeGreaterThan(t.desde + 0.1);
       expect(t.vol).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('música', () => {
+  const creditos = readFileSync('public/audio/CREDITOS.md', 'utf8');
+  const enDisco = readdirSync('public/audio/musica').filter((f) => f.endsWith('.mp3'));
+
+  it('cada pista existe y está en los créditos con su origen y su huella', () => {
+    for (const ruta of Object.values(PISTAS)) {
+      const f = ruta.replace('audio/', '');
+      expect(enDisco).toContain(f.replace('musica/', ''));
+      const fila = creditos.split('\n').find((l) => l.startsWith(`| \`${f}\``));
+      expect(fila, f).toBeTruthy();
+      expect(fila).toContain('Suno');
+      const huella = createHash('sha256').update(readFileSync(`public/${ruta}`)).digest('hex');
+      expect(fila).toContain(huella);
+    }
+  });
+
+  it('no hay pistas sin acreditar ni sin usar, y no van en la precarga (están en una subcarpeta)', () => {
+    expect(enDisco.sort()).toEqual(Object.values(PISTAS).map((r) => r.replace('audio/musica/', '')).sort());
+    for (const r of [...Object.values(PISTAS), ...Object.values(ARCHIVOS)]) expect(r.split('/').length).toBeGreaterThan(1);
+  });
+});
+
+describe('fondo del bar', () => {
+  const bar = { franja: 'mediodia' as const, cuota: 0.5, campana: false, abierto: true };
+
+  it('cada franja tiene su música, y Brunchify la suya mientras dura su campaña', () => {
+    expect(escenaDe({ ...bar, franja: 'desayuno' }).pista).toBe('manana');
+    expect(escenaDe(bar).pista).toBe('barra');
+    expect(escenaDe({ ...bar, franja: 'noche' }).pista).toBe('barra');
+    expect(escenaDe({ ...bar, franja: 'desayuno', campana: true }).pista).toBe('brunchify');
+  });
+
+  it('el gentío crece con la cuota y no se oye de mañana', () => {
+    const g = (cuota: number) => escenaDe({ ...bar, franja: 'noche', cuota }).gentio;
+    expect(g(CUOTA_GENTIO.desde)).toBe(0);
+    expect(g(0.3)).toBeGreaterThan(0);
+    expect(g(0.6)).toBeGreaterThan(g(0.3));
+    expect(g(1)).toBe(1);
+    expect(escenaDe({ ...bar, franja: 'desayuno', cuota: 1 }).gentio).toBe(0);
+  });
+
+  it('cucharillas y cafetera solo de mañana; antes de la primera cortaita, el bar casi vacío', () => {
+    expect(escenaDe({ ...bar, franja: 'desayuno' }).cafe).toBe(true);
+    expect(escenaDe(bar).cafe).toBe(false);
+    const vacio = escenaDe({ ...bar, abierto: false });
+    expect(vacio.gentio).toBe(0);
+    expect(vacio.murmullo).toBeLessThan(escenaDe(bar).murmullo);
   });
 });
