@@ -82,7 +82,7 @@ export const TICKER_BARRIO: Record<number, string[]> = {
   ],
   6: [
     'Día de derbi: el barrio se divide en dos y la barra hace de frontera.',
-    'Un bético y un sevillista comparten mesa. Se piden una tapa “a medias”. Paz efímera.',
+    'Un verdiblanco y un rojiblanco comparten mesa. Se piden una tapa “a medias”. Paz efímera.',
   ],
   7: [
     'Montaje de la portada de Feria: tres meses de obras para una semana de rebujito. Merece la pena.',

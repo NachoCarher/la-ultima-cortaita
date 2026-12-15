@@ -62,8 +62,8 @@ export const CHISTES_CUNAO = [
 
 /** Lo que dice cada tipo de cliente de paso. */
 export const POR_TIPO: Partial<Record<Kind, string[]>> = {
-  betico: ['¡Viva er Beti manque pierda!', '¡Musho Beti!', 'Este año sí que sí, ya verás.', '♪ Betis, Betis, Betis… ♪'],
-  sevillista: ['¡Vamos mi Sevilla!', '♪ Dicen que nunca se rinde… ♪', '¿Cuántas UEFAs tenéis vosotros? Pues eso.', 'Siete Europas, illo, siete.'],
+  betico: ['¡Viva lo verdiblanco, manque pierda!', '¡Musho verde, illo!', 'Este año sí que sí, ya verás.', '♪ Verde y blanco, verde y blanco… ♪'],
+  sevillista: ['¡Vamos, rojiblancos!', '♪ Rojo y blanco, rojo y blanco… ♪', '¿Cuántas copas de Europa tenéis vosotros? Pues eso.', 'Siete Europas, illo, siete.'],
   flamenca: ['♪ Sevilla tiene un color especial… ♪', '[canta una sevillana] ♪ Que se mueran los feos… ♪', '¡Olé, olé y olé!', 'Ponme un rebujito, que me ahogo.'],
   guiri: ['One cortaita, please!', '¿Paella? ¿No paella?', 'Very typical, very nice!', 'Olé! Is correct?', 'Where is the flamenco?'],
   abuela: ['Niño, abrígate, que refresca.', 'En mis tiempos esto costaba una peseta.', 'Ay, qué guapo está el camarero.', 'Mi nieto también estudia mucho, ¿sabes?'],
@@ -384,20 +384,20 @@ export const REPERTORIO: Record<string, Repertorio> = {
     tipo: 'betico',
     propias: [
       'Esta camiseta tiene más historia que tu bar.',
-      '♪ Betis, Betis, Betis… ♪ Y otra cortaita.',
-      'El Villamarín es un estado de ánimo, compadre.',
+      '♪ Verde y blanco, verde y blanco… ♪ Y otra cortaita.',
+      'Mi estadio es un estado de ánimo, compadre.',
     ],
     variantes: [
       ev('derbi', 'Hoy no se lava ni la camiseta ni la conciencia.'),
-      ev('feria', 'En mi caseta se canta el himno del Betis por sevillanas.'),
+      ev('feria', 'En mi caseta se canta el himno verdiblanco por sevillanas.'),
     ],
   },
   bufanda: {
     tipo: 'sevillista',
     propias: [
       'Siete Europas, illo. Siete. ¿Quieres que te las cuente?',
-      'La bufanda me la quito el día que el Betis gane una liga. O sea, nunca.',
-      'El Pizjuán ruge y tú no lo oyes. Yo sí.',
+      'La bufanda me la quito el día que los verdiblancos ganen una liga. O sea, nunca.',
+      'Nuestro estadio ruge y tú no lo oyes. Yo sí.',
     ],
     variantes: [
       ev('derbi', 'Hoy la bufanda es doble. Por si acaso.'),
