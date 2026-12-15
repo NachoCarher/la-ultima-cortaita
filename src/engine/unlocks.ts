@@ -21,7 +21,7 @@ export function checkUnlocks(s: GameState, flows: Flows, cal: Calendar, events: 
   // ── Parroquianos ──
   if (s.time > 3) P(s, 'manolo', events);
   if ((st.sold.cafe ?? 0) >= 5000) P(s, 'opositora', events);
-  if (st.bestStreak >= 10) P(s, 'cunao', events);
+  if (st.mejorRachaAMano >= 10) P(s, 'cunao', events);
   if (carta >= 10) P(s, 'loDeSiempre', events);
   if (st.lost >= 2000) P(s, 'taxista', events);
   if (st.aceiteChangesTriana >= 10) P(s, 'trianero', events);
@@ -40,8 +40,8 @@ export function checkUnlocks(s: GameState, flows: Flows, cal: Calendar, events: 
 
   // ── Logros ──
   if (st.perfectPours >= 1) A(s, 'primeraCana', events);
-  if (st.bestStreak >= 10) A(s, 'racha10', events);
-  if (st.bestStreak >= 25) A(s, 'racha25', events);
+  if (st.mejorRachaAMano >= 10) A(s, 'racha10', events);
+  if (st.mejorRachaAMano >= 25) A(s, 'racha25', events);
   // «El grifo es tuyo» es de quien tira a mano: el grifo automático no cuenta (sí en los de 10 y 25, como siempre)
   if (st.mejorRachaAMano >= 100) A(s, 'racha100', events);
   if (st.pours >= 500) A(s, 'tendinitis', events);

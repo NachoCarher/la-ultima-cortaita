@@ -9,6 +9,15 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: '1.17.0',
+    fecha: '2026-12-15',
+    cambios: [
+      'La racha es tuya: solo cuentan las cortaitas que tiras tú. El grifo automático cobra lo suyo, pero ya no te sube la racha ni el bonus.',
+      'Si se te cae el vaso por la barra, la racha se acaba entera, no a la mitad. Frenarlo antes de llegar al cliente sigue valiendo.',
+      'El contador de la racha da un saltito con cada una de libro y se pone rojo cuando se rompe.',
+    ],
+  },
+  {
     version: '1.16.1',
     fecha: '2026-12-15',
     cambios: [

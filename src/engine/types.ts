@@ -144,6 +144,7 @@ export interface ProductState {
 export type Estrellas = 1 | 4 | 5;
 
 export interface PourState {
+  /** racha de cortaitas de libro seguidas, solo a mano: el grifo automático no la mueve */
   streak: number;
   readyAt: number; // tiempo de juego en que el vaso vuelve a estar listo
   buffUntil: number; // tiempo de juego (s)
@@ -153,8 +154,6 @@ export interface PourState {
   target: number;
   /** el peldaño de racha más alto que ya se avisó para compartir (de por vida: el traspaso no lo borra) */
   rachaAvisada: number;
-  /** racha contando solo las tiradas a mano: el tirador automático no la mueve */
-  aMano: number;
 }
 
 export interface RivalState {
@@ -217,7 +216,6 @@ export interface Stats {
   vasosRotos: number;
   /** cortaitas que llegaron justo delante del cliente */
   propinas: number;
-  bestStreak: number;
   /** la mejor racha tirando a mano (sin el grifo automático): la del récord, la tarjeta y los logros de racha */
   mejorRachaAMano: number;
   customers: number;

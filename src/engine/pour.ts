@@ -93,12 +93,12 @@ export function peldanoRacha(n: number) {
 }
 
 /**
- * La racha a mano se rompe (a 0, o a la mitad con el vaso roto). Si la que se acaba pasa un peldaño
- * que no se había pasado nunca, se ofrece compartirla. El grifo automático no cuenta: la tarjeta es de quien tira.
+ * La racha se rompe (a 0: con una corta, una pasada o un vaso roto). Si la que se acaba pasa un peldaño
+ * que no se había pasado nunca, se ofrece compartirla.
  */
-function rompeAMano(s: GameState, queda: number, events: GameEvent[]) {
-  const antes = s.pour.aMano;
-  s.pour.aMano = queda;
+function rompeRacha(s: GameState, events: GameEvent[]) {
+  const antes = s.pour.streak;
+  s.pour.streak = 0;
   const p = peldanoRacha(antes);
   if (p <= s.pour.rachaAvisada) return;
   s.pour.rachaAvisada = p;
@@ -129,24 +129,19 @@ export function applyPour(s: GameState, flows: Flows, m: Mods, q: PourQuality, m
     s.pour.target = TARGET_MIN + rand(s) * (TARGET_MAX - TARGET_MIN);
   }
   if (slide === 'rota') {
-    // el vaso en el suelo: no se cobra ni se vende, y la racha se queda a la mitad
-    s.pour.streak = Math.floor(s.pour.streak / 2);
+    // el vaso en el suelo: no se cobra ni se vende, y la racha se corta
     s.stats.vasosRotos++;
-    if (manual) rompeAMano(s, Math.floor(s.pour.aMano / 2), events);
+    if (manual) rompeRacha(s, events);
   } else {
-    if (q === 'perfecta') {
+    if (q === 'perfecta') s.stats.perfectPours++;
+    // la racha (y su bonus) es de quien tira: el grifo automático cobra lo suyo, pero ni la suma ni la corta
+    if (manual && q === 'perfecta') {
       s.pour.streak++;
-      s.stats.perfectPours++;
-      s.stats.bestStreak = Math.max(s.stats.bestStreak, s.pour.streak);
+      s.stats.mejorRachaAMano = Math.max(s.stats.mejorRachaAMano, s.pour.streak);
       s.pour.buffPct = Math.min(topeRacha(s), RACHA_PASO * s.pour.streak);
       s.pour.buffUntil = s.time + 60;
-      if (manual) {
-        s.pour.aMano++;
-        s.stats.mejorRachaAMano = Math.max(s.stats.mejorRachaAMano, s.pour.aMano);
-      }
-    } else if (q !== 'buena') {
-      s.pour.streak = 0;
-      if (manual) rompeAMano(s, 0, events);
+    } else if (manual && q !== 'buena') {
+      rompeRacha(s, events);
     }
     if (slide === 'propina') s.stats.propinas++;
     s.stats.sold.cortaita = (s.stats.sold.cortaita ?? 0) + 1;

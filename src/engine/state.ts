@@ -8,7 +8,7 @@ import { POUR_TARGET } from './pour';
 import { TUTO_FIN, TUTO_PASOS } from './reveal';
 import type { GameState, ProductId, ProductState, TwistState } from './types';
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 /** Con lo que abre cada bar tras un traspaso (la criadera «lata» lo multiplica). */
 export const START_CASH = 10;
 /** La partida nueva empieza a cero: lo primero que entra en caja es la primera cortaita. */
@@ -84,7 +84,6 @@ export function createInitialState(seed = Date.now() % 2147483647): GameState {
       vasosRotos: 0,
       propinas: 0,
       perfectPours: 0,
-      bestStreak: 0,
       mejorRachaAMano: 0,
       customers: 0,
       lost: 0,
@@ -106,7 +105,7 @@ export function createInitialState(seed = Date.now() % 2147483647): GameState {
       eventosElegidos: 0,
       cobradoSinConexion: 0,
     },
-    pour: { streak: 0, readyAt: 0, buffUntil: 0, buffPct: 0, autoAt: 0, target: POUR_TARGET, rachaAvisada: 0, aMano: 0 },
+    pour: { streak: 0, readyAt: 0, buffUntil: 0, buffPct: 0, autoAt: 0, target: POUR_TARGET, rachaAvisada: 0 },
     rival: { active: null, activeUntil: 0, countered: false, nextAt: JORNADA * 1.5, next: 'mimosas' },
     twist: freshTwist(),
     eventos: {},
@@ -136,6 +135,7 @@ export function migrate(raw: unknown): GameState {
   soleraNueva(raw as Record<string, unknown>);
   seccionesVistas(raw as Record<string, unknown>);
   pasoPorId(raw as Record<string, unknown>);
+  rachaSoloAMano(raw as Record<string, unknown>);
   const hadTutorial = 'tutorial' in (raw as Record<string, unknown>);
   const merged = deepMerge(base, raw as Record<string, unknown>) as GameState;
   // Partidas de antes del tutorial: quien ya ha jugado un rato no lo necesita
@@ -158,6 +158,22 @@ export function migrate(raw: unknown): GameState {
   if (!Number.isFinite(merged.history.lastSampleAt)) merged.history.lastSampleAt = -Infinity;
   merged.version = SAVE_VERSION;
   return merged;
+}
+
+/**
+ * v7 → v8: la racha pasa a contar solo las tiradas a mano. La de antes (`streak`) sumaba el grifo
+ * automático; la de a mano vivía aparte (`aMano`), y es la que se queda. El récord con el automático
+ * (`bestStreak`) desaparece: el de a mano (`mejorRachaAMano`) ya estaba.
+ */
+function rachaSoloAMano(raw: Record<string, unknown>) {
+  if (typeof raw.version === 'number' && raw.version >= 8) return;
+  const pour = raw.pour as Record<string, unknown> | undefined;
+  if (pour && typeof pour === 'object') {
+    pour.streak = typeof pour.aMano === 'number' ? pour.aMano : 0;
+    delete pour.aMano;
+  }
+  const stats = raw.stats as Record<string, unknown> | undefined;
+  if (stats && typeof stats === 'object') delete stats.bestStreak;
 }
 
 /**

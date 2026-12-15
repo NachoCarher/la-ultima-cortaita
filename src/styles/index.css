@@ -468,6 +468,27 @@ input[type='range'].slider::-moz-range-thumb {
   50% { box-shadow: 0 0 0 5px rgb(184 106 79 / 0.55), 0 0 20px 4px rgb(184 106 79 / 0.4); }
 }
 
+/* ── La racha del grifo: salta al subir y tiembla en rojo al romperse ── */
+/* con `scale` y `rotate` sueltos, no `transform`: la chapita del móvil va centrada con `translate` */
+.racha-sube {
+  animation: racha-sube 380ms ease-out;
+}
+@keyframes racha-sube {
+  0% { scale: 1; }
+  35% { scale: 1.28; filter: drop-shadow(0 0 4px rgb(236 199 108 / 0.8)); }
+  100% { scale: 1; }
+}
+.racha-rota {
+  animation: racha-rota 420ms steps(6, end);
+}
+@keyframes racha-rota {
+  0%, 100% { rotate: 0deg; }
+  20% { rotate: -7deg; }
+  40% { rotate: 6deg; }
+  60% { rotate: -4deg; }
+  80% { rotate: 3deg; }
+}
+
 /* ── Señalado del tutorial ── */
 /* el marco va por dentro: por fuera pisaba lo de alrededor (p. ej. la barra de arriba de la sección) */
 [data-spot] {
