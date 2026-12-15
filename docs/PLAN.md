@@ -857,10 +857,11 @@ Siete issues abiertas: #53, #55 y las cinco que salieron de las notas del 15 de 
 
 ### Bloque I · Notas del 15 de diciembre y avisos
 
-30. **#59 · Fuera marcas reales.** Va primero: solo cambia textos, no tiene estado ni balance, y deja `dialogos.ts` limpio antes de que lo toquen #58 y #61.
+30. ☑ **#59 · Fuera marcas reales.** Va primero: solo cambia textos, no tiene estado ni balance, y deja `dialogos.ts` limpio antes de que lo toquen #58 y #61.
     - Los clubes pasan a «los verdiblancos» y «los rojiblancos», y Sevici a «la bici del Ayuntamiento»; Ikea se quita.
     - Los ids internos (`'betis' | 'sevilla'`) se quedan, así que no hace falta `SAVE_VERSION`.
     - Antes de cerrar, `grep -rni` de los nombres. (v1.16.1)
+    - *Hecha:* los textos dicen «los verdiblancos» y «los rojiblancos». También se quitan himnos, estadios (Villamarín, Pizjuán) y «UEFAs». La parroquiana pasa a «La de la bici» y las mantas de Ikea a «de las de montarlas tú».
 31. **#57 + #58 · La racha, solo a mano, y el vaso roto la corta.** Van en una sola PR: las dos tocan `applyPour` y mueven el ritmo, que así se mide una vez.
     - **Motor:**
       - La racha (`streak`) y su bonus solo cambian con tiradas a mano. Hay que unificarla con `aMano` o dejar de tocarla cuando `manual` es falso. Revisar también el `0.04 * streak` de `pourReward`.

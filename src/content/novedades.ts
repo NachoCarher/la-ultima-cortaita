@@ -9,6 +9,14 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: '1.16.1',
+    fecha: '2026-12-15',
+    cambios: [
+      'En Nervión el derbi ya no es de nadie en concreto: se elige entre los verdiblancos y los rojiblancos. La rivalidad, la misma.',
+      '«La del Sevici» ahora es «La de la bici». Sigue llegando sudando y pidiendo tinto de verano.',
+    ],
+  },
+  {
     version: '1.16.0',
     fecha: '2026-12-12',
     cambios: [

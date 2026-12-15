@@ -111,7 +111,7 @@ export const UPGRADES: UpgradeDef[] = [
   { id: 'altramuces', name: 'Altramuces de cortesía', category: 'clientela', sprite: 'altramuz', station: 'trafico', perLevel: 11, base: 800, growth: 1.15,
     blurb: 'Gratis. Salados. Te obligan a pedir otra. Economía circular.' },
   { id: 'tele', name: 'Tele con el fúrbol', category: 'clientela', sprite: 'tele', station: 'trafico', perLevel: 50, base: 25_000, growth: 1.16,
-    blurb: 'Una tele de tubo de 1998. Se ve verde. Para el Betis, perfecta.' },
+    blurb: 'Una tele de tubo de 1998. Se ve verde. Para los verdiblancos, perfecta.' },
   { id: 'bocaABoca', name: 'Incremento de clientes', category: 'clientela', sprite: 'boca', mult: { target: 'trafico', factor: 1.4 }, base: 300_000, growth: 12, maxLevel: 30,
     blurb: 'Boca a boca: el algoritmo original. Sin cookies, con croquetas.' },
 

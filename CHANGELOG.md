@@ -7,6 +7,10 @@ Lo que cambia en cada versión de *La Última Cortaita* (TabernaOS). La versión
 - el tercero, con arreglos, textos y ajustes de balance;
 - el 2.0 se guarda para un salto grande.
 
+## [1.16.1] · 2026-12-15
+
+- **Fuera marcas reales** (#59, PR #63). Los clubes del derbi pasan a ser «los verdiblancos» y «los rojiblancos». También desaparecen sus himnos, sus estadios y sus siglas en frases, pistas y parroquianos. «La del Sevici» pasa a ser «La de la bici», con la del Ayuntamiento. Las mantas de la campaña de Brunchify ya no son de Ikea. Los ids internos (`betis`, `sevilla`, `sevici`) no cambian, así que las partidas no necesitan migración. Cruzcarpo y la calle Betis se quedan.
+
 ## [1.16.0] · 2026-12-12
 
 - **Hitos, vibración y mezcla** (fase 12c). Con esto se cierra la fase del sonido, a falta de probarla en un iPhone y un Android.

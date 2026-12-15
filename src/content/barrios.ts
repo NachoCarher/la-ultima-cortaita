@@ -43,7 +43,7 @@ export const BARRIOS: BarrioDef[] = [
     id: 'nervion', name: 'Nervión', twist: 'El derbi', traffic: 30, rival: 57_000_000_000_000_000, rent: 0.086,
     twistBlurb: 'Elige bando. Cada tres jornadas hay derbi y la cortaita se multiplica; si pierde tu equipo, luto.',
     lore: 'Fútbol, centros comerciales y bufandas. Brunchify intentó ser de los dos equipos y le pitaron en ambos estadios.',
-    liberatedText: 'Brunchify se va de Nervión. Ni béticos ni sevillistas lo lamentan. Por una vez, unidad.',
+    liberatedText: 'Brunchify se va de Nervión. Ni verdiblancos ni rojiblancos lo lamentan. Por una vez, unidad.',
   },
   {
     id: 'remedios', name: 'Los Remedios', twist: 'La Feria', traffic: 35, rival: 480_000_000_000_000_000, rent: 0.092,

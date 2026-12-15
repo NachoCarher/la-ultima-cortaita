@@ -12,7 +12,7 @@ export const CAMPAIGNS: RivalCampaignDef[] = [
     effect: '−0,8 al objetivo de reputación', counter: 'Er Manolo sale en la tele local', counterBlurb: 'Habla diez minutos del Corpus de 1974. Viral.' },
   { id: 'flatWhite', name: 'Flat white de avena 2×1', blurb: '“El café de bar ha muerto, larga vida al flat white”.',
     effect: '−50 % demanda de café', counter: 'Café con cariño', counterBlurb: 'Igual que siempre, pero el camarero sonríe. Desconcierta.' },
-  { id: 'mantas', name: 'Terraza con mantitas de cuadros', blurb: 'Estufas de seta y mantas de Ikea.',
+  { id: 'mantas', name: 'Terraza con mantitas de cuadros', blurb: 'Estufas de seta y mantas de las de montarlas tú.',
     effect: '−20 % de aforo', counter: 'Ventiladores con agua pulverizá', counterBlurb: 'Fresquito sevillano. Algo moja, nadie se queja.' },
   { id: 'proveedor', name: 'Ha comprado tu proveedor de aceitunas', blurb: 'Integración vertical, lo llaman.',
     effect: '+30 % coste de materia prima', counter: 'Aceitunas de la cuñá de Utrera', counterBlurb: 'Aliñás en casa. Sin factura. Shh.' },

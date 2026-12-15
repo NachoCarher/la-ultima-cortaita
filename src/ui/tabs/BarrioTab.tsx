@@ -204,17 +204,17 @@ function TwistPanel({ t }: { t: TwistId }) {
               <p className="text-[12px] text-ink-2">En Nervión hay que mojarse. ¿De qué equipo es la casa?</p>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <PressButton variant="olive" onPress={() => g.chooseBando('betis')} className="py-2">
-                  Real Betis Balompié
+                  Los verdiblancos
                 </PressButton>
                 <PressButton variant="danger" onPress={() => g.chooseBando('sevilla')} className="py-2">
-                  Sevilla Fúrbo Clú
+                  Los rojiblancos
                 </PressButton>
               </div>
             </>
           ) : (
             <>
               <div className="flex items-center justify-between text-[12px]">
-                <span className="text-ink-2">Bar {s.twist.bando === 'betis' ? 'bético' : 'sevillista'}</span>
+                <span className="text-ink-2">Bar {s.twist.bando === 'betis' ? 'verdiblanco' : 'rojiblanco'}</span>
                 {derbi ? <Badge tone="gold">Hoy hay derbi</Badge> : <span className="text-ink-3">Derbi en {duration(Math.max(0, nextDerbi))}</span>}
               </div>
               {s.twist.derbiMoodUntil > s.time && (
