@@ -6,6 +6,9 @@ import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
 import { TOUCH } from '../kit/touch';
 import { PressButton } from '../kit/PressButton';
+import { setAudioPrefs, useAudioPrefs } from '../../audio/prefs';
+import { encenderSonido } from '../kit/Altavoz';
+import { useTirada } from '../panels/tirada';
 
 /** Marca en `uiSeen`: el aviso de instalar ya se enseñó (sale una sola vez). */
 const INSTALL_SEEN = 'pwa-install';
@@ -20,6 +23,10 @@ export function AppNotices() {
   // solo en el móvil, si no la tiene ya instalada, y sin tapar el informe de ausencia
   const suggestInstall = TOUCH && !isStandalone() && !!s.liberated[TRIANA] && !s.uiSeen.includes(INSTALL_SEEN) && !g.offlineReport;
   const seen = () => g.markSeen(INSTALL_SEEN);
+  // el sonido, una vez por aparato: tras la primera cortaita que tira (ya fuera del tutorial), con la ventana cerrada
+  const audio = useAudioPrefs();
+  const tirada = useTirada();
+  const ofrecerSonido = !audio.sonido && !audio.ofrecido && s.tutorial.done && tirada.n > 0 && tirada.fase === 'quieto' && !g.offlineReport;
 
   // la región viva está siempre montada para que el lector de pantalla anuncie lo que aparezca dentro
   return (
@@ -48,6 +55,27 @@ export function AppNotices() {
             <div className="mt-1.5 flex gap-2">
               <PressButton variant="ghost" onPress={() => g.cerrarSoleraConvertida()}>
                 Entendido
+              </PressButton>
+            </div>
+          </div>
+        </div>
+      )}
+      {ofrecerSonido && (
+        <div className="card animate-rise pointer-events-auto flex items-start gap-2.5 border-gold-2/60 px-3 py-2.5 shadow-2xl shadow-black/50">
+          <div className="rounded-[4px] border border-line bg-surface-2 p-0.5">
+            <PixelSprite name="p_manolo" size={32} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[12.5px] font-semibold text-ink">Er Manolo: «¿Le pongo sonío a la barra?»</div>
+            <p className="text-[11.5px] leading-snug text-ink-3">
+              El chorro del grifo, la guitarra cuando la clavas, las propinas, los vasos al suelo… Si estás en la oficina, mejor no. Lo tienes siempre en el altavoz de arriba.
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              <PressButton variant="gold" onPress={() => encenderSonido()}>
+                Ponle sonío
+              </PressButton>
+              <PressButton variant="ghost" onPress={() => setAudioPrefs({ ofrecido: true })}>
+                Mejor no, que estoy currando
               </PressButton>
             </div>
           </div>

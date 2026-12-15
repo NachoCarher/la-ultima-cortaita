@@ -6,6 +6,7 @@ import { game } from '../store/game';
 import { useGame } from '../store/useGame';
 import { buildFixture, FIXTURE_MAP, FIXTURES } from './fixtures';
 import { overflowReport } from './overflow';
+import { BancoSonidos } from './BancoSonidos';
 
 /** StrictMode monta dos veces en desarrollo: que ?fixture solo cargue una. */
 let autoLoaded = false;
@@ -90,6 +91,7 @@ export default function DebugPanel() {
       <div className={`mt-2 text-[11px] ${desbordes ? 'text-bad' : 'text-ink-4'}`}>
         {desbordes ? `${desbordes} elementos se salen por los lados (detalle en la consola).` : 'Nada se sale por los lados.'}
       </div>
+      <BancoSonidos />
     </div>
   );
 }

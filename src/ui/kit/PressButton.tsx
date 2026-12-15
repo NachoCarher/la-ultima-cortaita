@@ -1,5 +1,6 @@
 import { forwardRef, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { burstAt, pulse, PALETTES } from './fx';
+import { efecto } from '../../audio/sintes';
 
 type Variant = 'buy' | 'ghost' | 'gold' | 'olive' | 'danger';
 
@@ -37,6 +38,8 @@ export const PressButton = forwardRef<HTMLButtonElement, Props>(function PressBu
       onClick={() => {
         const el = local.current!;
         const ok = onPress(el);
+        // el clic se calla solo si la acción ya ha sonado (una compra, por ejemplo)
+        efecto(ok === false ? 'nope' : 'clic');
         if (ok === false) pulse(el, 'animate-nudge');
         else if (ok === true) {
           pulse(el, 'buy-flash');

@@ -12,6 +12,8 @@ import { randomCfg, type PersonCfg } from '../../scene/people';
 import { PORTRAIT_CFG } from '../../sprites/portraits';
 import { game } from '../../store/game';
 import { pulse } from '../kit/fx';
+import { barra, efecto, grifo, nota } from '../../audio/sintes';
+import type { Bucle } from '../../audio/motor';
 
 export type Fase = 'quieto' | 'llenando' | 'deslizando' | 'final';
 
@@ -73,6 +75,12 @@ export function useTirada() {
 let raf = 0;
 let t0 = 0;
 let cerrarT: ReturnType<typeof setTimeout> | undefined;
+/** el chorro mientras se llena y el roce mientras corre el vaso */
+let sonando: Bucle | null = null;
+function callar() {
+  sonando?.parar();
+  sonando = null;
+}
 
 function elegirCliente(): Cliente {
   const fresco = performance.now() - sceneBus.barraAt < FRESCO_MS;
@@ -120,6 +128,7 @@ function llenar(t: number) {
   const f = llenadoAt((t - t0) / 1000, st.desliza);
   sceneBus.fill = f;
   set({ fill: f });
+  sonando?.mover(f);
   raf = requestAnimationFrame(llenar);
 }
 
@@ -128,6 +137,7 @@ function correr(t: number) {
   const sec = (t - t0) / 1000;
   if (sec >= SLIDE_TIME) return frenar(null);
   set({ pos: slideAt(sec) });
+  sonando?.mover(1 - sec / SLIDE_TIME);
   raf = requestAnimationFrame(correr);
 }
 
@@ -144,11 +154,18 @@ function cerrar(ms: number) {
 /** Frena el vaso donde va (o no lo frenó nadie: `null`) y cobra. */
 function frenar(stop: number | null) {
   cancelAnimationFrame(raf);
+  callar();
   const c = st.cliente;
   sceneBus.destino = c?.id ?? null;
   const res = game.pour(st.fill, c ? { stop, cliente: c.frac, queja: c.queja, resena: c.resena } : null);
   if (!res) return set({ fase: 'quieto', fill: 0, pos: 0 });
   set({ fase: 'final', pos: stop ?? 1, res });
+  // el cristal suena cuando el vaso llega al suelo (los trozos salen a los 260 ms)
+  if (res.slide === 'rota') setTimeout(() => efecto('rota'), 240);
+  else {
+    efecto('llega');
+    if (res.slide === 'propina') efecto('propina');
+  }
   // si habla Er Manolo, que dé tiempo a leerlo (se puede cortar tirando otra)
   cerrar(hablaManolo(st) ? 2200 : res.slide === 'rota' ? 1300 : 1000);
 }
@@ -169,6 +186,8 @@ export function apretar() {
   t0 = performance.now();
   sceneBus.holding = true;
   set({ fase: 'llenando', fill: 0, pos: 0, target: s.pour.target, half: perfectHalfWidth(s), desliza, cliente: desliza ? elegirCliente() : null, pour: null, res: null, n: st.n + 1 });
+  callar();
+  sonando = grifo();
   raf = requestAnimationFrame(llenar);
 }
 
@@ -178,7 +197,10 @@ export function soltar() {
   cancelAnimationFrame(raf);
   sceneBus.holding = false;
   sceneBus.fill = 0;
+  callar();
   const pour = scorePour(game.state, st.fill);
+  // la nota de la racha suena al cerrar el grifo, con la racha que va a quedar si es de libro
+  nota(pour, game.state.pour.streak + (pour === 'perfecta' ? 1 : 0));
   if (!st.desliza) {
     const res = game.pour(st.fill);
     if (!res) return set({ fase: 'quieto', fill: 0 });
@@ -187,6 +209,7 @@ export function soltar() {
   }
   t0 = performance.now();
   set({ fase: 'deslizando', pour, pos: 0 });
+  sonando = barra();
   raf = requestAnimationFrame(correr);
 }
 

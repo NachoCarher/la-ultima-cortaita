@@ -8,6 +8,7 @@ import { game } from '../../store/game';
 import { hasFeature } from '../../engine/reveal';
 import { useGame } from '../../store/useGame';
 import { AnimatedNumber } from '../kit/AnimatedNumber';
+import { Altavoz } from '../kit/Altavoz';
 import { cajaFloat } from '../kit/fx';
 import { ProgressBar } from '../kit/ProgressBar';
 import { Tip, TIP_MARK } from '../kit/Primitives';
@@ -55,6 +56,7 @@ export function Header() {
             <Tip tip={<>Nivel del bar: pura honra, no cambia nada. Sube con lo ganado en toda su historia.</>} side="bottom">
               <span className="pixel inline-flex h-[18px] items-center shrink-0 whitespace-nowrap rounded-[3px] border border-gold-2/50 bg-gold-3/40 px-1.5 pt-px text-[10px] leading-none text-gold"><span className="sm:hidden">Nv</span><span className="hidden sm:inline">Nivel</span>&nbsp;{lvl.level}</span>
             </Tip>
+            <Altavoz />
             {/* libreta en la misma línea que el título: fija, no baila con la caja */}
             {hasFeature(s, 'libreta') && (
               <div className="hidden shrink-0 sm:block">

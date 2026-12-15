@@ -7,6 +7,26 @@ Lo que cambia en cada versión de *La Última Cortaita* (TabernaOS). La versión
 - el tercero, con arreglos, textos y ajustes de balance;
 - el 2.0 se guarda para un salto grande.
 
+## [1.15.0] · 2026-12-12
+
+- **Ambiente y música** (fase 12b). Con el sonido encendido, el bar tiene fondo. Cada parte tiene su volumen en Ajustes (Efectos, Ambiente y Música) y solo se descarga si está puesta.
+  - **Ambiente**: el murmullo de la barra, más alto a mediodía y por la noche que en el desayuno y la tarde, y un gentío de terraza que crece con la cuota del barrio (nada por debajo del 10 %, entero desde el 70 %). En el desayuno, cada 10–25 s, la cucharilla en la taza o la cafetera sacando un café, a un lado u otro de la barra. Antes de la primera cortaita el bar suena casi vacío. Son bucles de un minuto sin costura, hechos con `npm run audio` a partir de grabaciones CC0 de Freesound: un bar de Huesca a la hora del almuerzo (Juan.Solo), una terraza de Madrid (kyles), una cucharilla (estupe) y una cafetera (Cafezz).
+  - **Música**: tres pistas instrumentales hechas con Suno para el juego. «Mañana de café» (tanguillo lento) suena en el desayuno, «Barra» (rumba flamenca) el resto del día y «Brunchify» (una sintonía corporativa que acaba en palmas) mientras dura una campaña del rival. Al cambiar de pista, una se funde con la otra en 3 s. La música no pasa por el compresor de los efectos y no va bajo la licencia MIT: los términos están en `public/audio/CREDITOS.md`.
+  - **El vaso roto, grabado**: dos roturas CC0 (Bricklover) que se alternan, más el golpe y la cerveza al suelo sintetizados. La síntesis de antes queda de respaldo mientras llega la muestra.
+  - Las muestras de los efectos se siguen pidiendo al encender el sonido. Las del ambiente (unos 1,1 MB) y cada pista de música (de 0,4 a 2,5 MB) se piden cuando van a sonar. Ninguna va en la precarga del service worker, que las guarda la primera vez para jugar sin conexión. Las preferencias de antes ganan los volúmenes de fábrica (ambiente 50 %, música 40 %).
+  - `npm run audio` (necesita ffmpeg) baja las vistas previas de Freesound a `.audio-fuentes/`, recorta, iguala el volumen y hace los bucles. La música se deja a mano en `.audio-fuentes/musica/`.
+  - El banco de sonidos de `?debug` deja oír el fondo de la mañana, el mediodía, la noche y Brunchify.
+
+## [1.14.0] · 2026-12-11
+
+- **Sonido** (fase 12a), sintetizado con Web Audio y sin dependencias. Sale de fábrica **callado**: se enciende en la chapita del altavoz (junto a «Nivel»), en Ajustes o cuando Er Manolo lo ofrece tras la primera cortaita fuera del tutorial (una sola vez por aparato).
+  - La tirada suena entera: la cerveza cae con su chorro, sus burbujas (sintetizadas una a una) y el gas de la espuma, y la resonancia del vaso sube de tono a medida que se llena. El vaso roza el mármol con grano, retumbe y tintineos mientras corre, y al final suena el golpe en la barra, las monedas de la propina o los cristales.
+  - La racha es una escala: cada cortaita de libro seguida sube una nota del frigio de Mi en una guitarra de nailon (Karplus-Strong), con caja de resonancia y sala, y al cerrar cada octava suena un rasgueo en abanico (cuatro dedos y golpe) de Mi mayor. Al encender el sonido, el remate de la cadencia andaluza: Fa → Mi. Las buenas repiten nota; las cortas y pasadas desafinan.
+  - Compras a mano con caja registradora (tono variado), salto ×2 con arpegio, clic de madera en botones y pestañas. Lo automático (Encargado, Tirador, jornadas) no suena.
+  - Las preferencias van en `luc.audio`, fuera de la partida: no viajan con el código LUC1. Se calla al ocultar la pestaña y en Safari respeta el botón de silencio (`audioSession` en «ambient»).
+  - Tres muestras grabadas **CC0** de Freesound (unos 320 KB), que se bajan solo con el sonido encendido, en el primer toque (fuera de la precarga del service worker, que las guarda al pedirlas): el grifo de cerveza de zembacraftworks (palanca, chorro y gotas), una pinta deslizándose por la barra de bhweber (dos pasadas recortadas, que se apagan con la velocidad) y el remate por soleá en Mi de miguelgc96 (al encender el sonido y en el rasgueo de cada octava). La síntesis queda de capa y de respaldo mientras llegan. Origen, licencia y huella en `public/audio/CREDITOS.md`; un test exige que cada archivo esté ahí.
+  - Banco de sonidos en el panel `?debug`.
+
 ## [1.13.0] · 2026-12-10
 
 - «Lunch en mi barrio»: Vera Filter entra a grabar, de media una vez por jornada con el bar a la vista, y espera su cortaita 30 s.
