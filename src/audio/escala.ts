@@ -29,3 +29,9 @@ export const ACORDE_MI = [82.41, 123.47, 164.81, 207.65, 246.94, 329.63];
 
 /** Fa mayor en el primer traste: el paso previo del remate (Fa → Mi, el final de la cadencia andaluza). */
 export const ACORDE_FA = [87.31, 130.81, 174.61, 220.0, 261.63, 349.23];
+
+/** La menor (sin la sexta al aire: de la quinta a la primera, con el Mi grave de apoyo): el primer paso de la cadencia andaluza. */
+export const ACORDE_LAM = [82.41, 110.0, 164.81, 220.0, 261.63, 329.63];
+
+/** Sol mayor: el segundo paso (La m → Sol → Fa → Mi). */
+export const ACORDE_SOL = [98.0, 123.47, 146.83, 196.0, 246.94, 392.0];

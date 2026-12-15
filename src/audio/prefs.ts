@@ -16,9 +16,11 @@ export interface AudioPrefs {
   ambiente: number;
   /** volumen de la música, de 0 a 1; a 0 no se descarga */
   musica: number;
+  /** vibrar en el móvil (Android): encendido de fábrica, aunque el sonido no lo esté, porque no delata */
+  vibrar: boolean;
 }
 
-export const PREFS_INICIALES: AudioPrefs = { sonido: false, ofrecido: false, efectos: 0.8, ambiente: 0.5, musica: 0.4 };
+export const PREFS_INICIALES: AudioPrefs = { sonido: false, ofrecido: false, efectos: 0.8, ambiente: 0.5, musica: 0.4, vibrar: true };
 
 const clamp01 = (x: unknown, def: number) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : def);
 
@@ -37,6 +39,7 @@ export function parsePrefs(raw: string | null): AudioPrefs {
     efectos: clamp01(o.efectos, PREFS_INICIALES.efectos),
     ambiente: clamp01(o.ambiente, PREFS_INICIALES.ambiente),
     musica: clamp01(o.musica, PREFS_INICIALES.musica),
+    vibrar: typeof o.vibrar === 'boolean' ? o.vibrar : PREFS_INICIALES.vibrar,
   };
 }
 

@@ -7,6 +7,19 @@ Lo que cambia en cada versión de *La Última Cortaita* (TabernaOS). La versión
 - el tercero, con arreglos, textos y ajustes de balance;
 - el 2.0 se guarda para un salto grande.
 
+## [1.16.0] · 2026-12-12
+
+- **Hitos, vibración y mezcla** (fase 12c). Con esto se cierra la fase del sonido, a falta de probarla en un iPhone y un Android.
+  - **Hitos con sonido**, todo sintetizado:
+    - Liberar un barrio, echar la persiana a Brunchify, traspasar y el final suenan con una fanfarria flamenca: seis palmas por bulerías y la cadencia andaluza entera (La m → Sol → Fa → Mi), rematada con el remate por soleá grabado.
+    - Logros, parroquianos nuevos, ganar las cinco estrellas y reconquistar un barrio suenan con un arpegio de campanillas en Mi mayor.
+    - Una campaña nueva de Brunchify, o un barrio que empieza a perderse, suena con su sintonía: un «ding-dong-ding» corporativo, frío y sin alma.
+    - Contrarrestar una campaña o ganar el derbi suena con un ¡olé! de palmas y el remate.
+  - Los hitos suenan **cuando sale su aviso**, así que esperan, como el aviso, a que acabe la tirada o el tutorial. Si caen varios en 1,5 s (al volver de estar fuera, al traspasar) suena solo el más importante. Lo automático sigue callado: las compras del Encargado, los saltos de producto que no compras tú, las jornadas y las secciones nuevas.
+  - **Mezcla**: mientras suena un hito, el ambiente y la música bajan unos 8 dB y vuelven poco a poco.
+  - **Vibración** en Android (`navigator.vibrate`; Safari en el iPhone no la tiene): un toque al clavarla, al llevarse propina y al romper un vaso, y en los hitos, con un patrón para cada uno de menos de 0,3 s. Tiene su interruptor en Ajustes y viene encendida aunque el sonido esté apagado, porque no se oye. Con `prefers-reduced-motion` no vibra. Va en `luc.audio`, como el resto de las preferencias de sonido.
+  - El banco de sonidos de `?debug` deja oír los cuatro hitos y probar cada vibración.
+
 ## [1.15.0] · 2026-12-12
 
 - **Ambiente y música** (fase 12b). Con el sonido encendido, el bar tiene fondo. Cada parte tiene su volumen en Ajustes (Efectos, Ambiente y Música) y solo se descarga si está puesta.

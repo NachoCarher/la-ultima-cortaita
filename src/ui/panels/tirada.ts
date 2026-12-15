@@ -14,6 +14,7 @@ import { game } from '../../store/game';
 import { pulse } from '../kit/fx';
 import { barra, efecto, grifo, nota } from '../../audio/sintes';
 import type { Bucle } from '../../audio/motor';
+import { vibrar } from '../../audio/vibra';
 
 export type Fase = 'quieto' | 'llenando' | 'deslizando' | 'final';
 
@@ -161,10 +162,17 @@ function frenar(stop: number | null) {
   if (!res) return set({ fase: 'quieto', fill: 0, pos: 0 });
   set({ fase: 'final', pos: stop ?? 1, res });
   // el cristal suena cuando el vaso llega al suelo (los trozos salen a los 260 ms)
-  if (res.slide === 'rota') setTimeout(() => efecto('rota'), 240);
+  if (res.slide === 'rota')
+    setTimeout(() => {
+      efecto('rota');
+      vibrar('rota');
+    }, 240);
   else {
     efecto('llega');
-    if (res.slide === 'propina') efecto('propina');
+    if (res.slide === 'propina') {
+      efecto('propina');
+      vibrar('propina');
+    }
   }
   // si habla Er Manolo, que dé tiempo a leerlo (se puede cortar tirando otra)
   cerrar(hablaManolo(st) ? 2200 : res.slide === 'rota' ? 1300 : 1000);
@@ -201,6 +209,7 @@ export function soltar() {
   const pour = scorePour(game.state, st.fill);
   // la nota de la racha suena al cerrar el grifo, con la racha que va a quedar si es de libro
   nota(pour, game.state.pour.streak + (pour === 'perfecta' ? 1 : 0));
+  if (pour === 'perfecta') vibrar('libro');
   if (!st.desliza) {
     const res = game.pour(st.fill);
     if (!res) return set({ fase: 'quieto', fill: 0 });

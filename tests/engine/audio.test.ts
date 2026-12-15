@@ -5,6 +5,8 @@ import { parsePrefs, PREFS_INICIALES } from '../../src/audio/prefs';
 import { ARCHIVOS, TRAMOS } from '../../src/audio/muestras';
 import { PISTAS } from '../../src/audio/ambiente';
 import { CUOTA_GENTIO, escenaDe } from '../../src/audio/escena';
+import { Agrupador, hitoDe, PRIORIDAD, VENTANA } from '../../src/audio/hitos';
+import { PATRONES } from '../../src/audio/vibra';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 
@@ -56,6 +58,13 @@ describe('preferencias de sonido', () => {
     expect(p.ambiente).toBe(PREFS_INICIALES.ambiente);
     expect(p.musica).toBe(PREFS_INICIALES.musica);
     expect(parsePrefs(JSON.stringify({ ambiente: -1, musica: 'alta' }))).toMatchObject({ ambiente: 0, musica: PREFS_INICIALES.musica });
+  });
+
+  it('la vibración viene encendida aunque el sonido no (no delata), y se puede quitar', () => {
+    expect(PREFS_INICIALES.vibrar).toBe(true);
+    expect(parsePrefs(JSON.stringify({ sonido: true, efectos: 0.6 })).vibrar).toBe(true);
+    expect(parsePrefs(JSON.stringify({ vibrar: false })).vibrar).toBe(false);
+    expect(parsePrefs(JSON.stringify({ vibrar: 'no' })).vibrar).toBe(true);
   });
 });
 
@@ -167,5 +176,35 @@ describe('fondo del bar', () => {
     const vacio = escenaDe({ ...bar, abierto: false });
     expect(vacio.gentio).toBe(0);
     expect(vacio.murmullo).toBeLessThan(escenaDe(bar).murmullo);
+  });
+});
+
+describe('hitos', () => {
+  it('cada hito del juego tiene su sonido; lo de rutina no suena', () => {
+    expect(hitoDe({ type: 'liberated', barrio: 1 })).toBe('fanfarria');
+    expect(hitoDe({ type: 'traspaso', solera: 3 })).toBe('fanfarria');
+    expect(hitoDe({ type: 'ending' })).toBe('fanfarria');
+    expect(hitoDe({ type: 'achievement', id: 'x' })).toBe('campanilla');
+    expect(hitoDe({ type: 'parroquiano', id: 'x' })).toBe('campanilla');
+    expect(hitoDe({ type: 'rival', id: 'x' })).toBe('brunchify');
+    expect(hitoDe({ type: 'rivalEnd', id: 'x', countered: true })).toBe('ole');
+    expect(hitoDe({ type: 'rivalEnd', id: 'x', countered: false })).toBeNull();
+    expect(hitoDe({ type: 'cincoEstrellas', gana: false })).toBeNull();
+    for (const e of [{ type: 'jornada', j: 3 }, { type: 'autobuy', id: 'x', kind: 'up' }, { type: 'feature', id: 'x' }, { type: 'milestone', id: 'x', level: 25 }] as const) expect(hitoDe(e)).toBeNull();
+  });
+
+  it('si caen varios juntos suena el más importante, y pasada la ventana vuelve a sonar todo', () => {
+    const a = new Agrupador();
+    expect(a.pasa('campanilla', 0)).toBe(true);
+    expect(a.pasa('campanilla', 100)).toBe(false);
+    expect(a.pasa('fanfarria', 200)).toBe(true);
+    expect(a.pasa('brunchify', 300)).toBe(false);
+    expect(a.pasa('campanilla', 200 + VENTANA)).toBe(true);
+    expect(PRIORIDAD.fanfarria).toBeGreaterThan(PRIORIDAD.campanilla);
+  });
+
+  it('cada hito tiene su vibración, y todas son cortas (un toque, no una llamada)', () => {
+    for (const h of Object.keys(PRIORIDAD)) expect(PATRONES).toHaveProperty(h);
+    for (const p of Object.values(PATRONES)) expect(p.reduce((x: number, y: number) => x + y, 0)).toBeLessThanOrEqual(300);
   });
 });
