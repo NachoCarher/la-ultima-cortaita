@@ -838,6 +838,74 @@ Decidido con `/grilling` el 2026-12-11.
 > - Muestras nuevas CC0: dos cristales rotos (Bricklover), el murmullo de un bar de Huesca (Juan.Solo), una terraza de Madrid (kyles), la cucharilla (estupe) y la cafetera (Cafezz). `npm run audio` ([scripts/audio.ts](../scripts/audio.ts), con ffmpeg) las baja, las recorta, iguala el volumen y hace los bucles sin costura.
 > - Sin comprobar de oído desde aquí: el volumen relativo de ambiente y música frente a los efectos, el corte de vuelta del bucle de «Brunchify» (la pista de 30 s acaba sin final) y el ligero hueco que Safari podría dejar al repetir un MP3.
 
+## Issues abiertas (15 de diciembre): bloques I y J
+
+Siete issues abiertas: #53, #55 y las cinco que salieron de las notas del 15 de diciembre (#57–#61). El criterio es el de siempre: **primero el motor y el balance, luego la UI que depende de ellos**; no pisarse en los archivos compartidos, y medir el ritmo una sola vez por PR. Cada punto es una PR con su versión.
+
+**Dónde chocan:**
+
+| Archivo | Issues |
+|---|---|
+| [pour.ts](../src/engine/pour.ts) (`applyPour`, `pourReward`), `unlocks.ts` (logros de racha) | #57, #58 |
+| [Grifo.tsx](../src/ui/panels/Grifo.tsx) y `VentanaTirada.tsx` (chip y textos de la racha) | #57, #58 |
+| [dialogos.ts](../src/content/dialogos.ts) y `parroquianos.ts` | #59 (nombres), #58 (Manolo y el vaso roto), #61 (Manolo presenta los huertos) |
+| [Toasts.tsx](../src/ui/overlays/Toasts.tsx) y eventos de aviso | #53 (lo rehace), #61 (aviso de cosecha) |
+| `rival.ts` (eventos nuevos) y `RivalCard.tsx` | #53 |
+| `src/audio/` (`sintes.ts`, `hitos.ts`) | #60 y, si suena algo, #53 |
+| `save.ts`, `game.ts` (guardado) | #55 |
+| Ritmo (`npm run ritmo`) | #57 y #58 (juntas) |
+
+### Bloque I · Notas del 15 de diciembre y avisos
+
+30. **#59 · Fuera marcas reales.** Va primero: solo cambia textos, no tiene estado ni balance, y deja `dialogos.ts` limpio antes de que lo toquen #58 y #61.
+    - Los clubes pasan a «los verdiblancos» y «los rojiblancos», y Sevici a «la bici del Ayuntamiento»; Ikea se quita.
+    - Los ids internos (`'betis' | 'sevilla'`) se quedan, así que no hace falta `SAVE_VERSION`.
+    - Antes de cerrar, `grep -rni` de los nombres. (v1.16.1)
+31. **#57 + #58 · La racha, solo a mano, y el vaso roto la corta.** Van en una sola PR: las dos tocan `applyPour` y mueven el ritmo, que así se mide una vez.
+    - **Motor:**
+      - La racha (`streak`) y su bonus solo cambian con tiradas a mano. Hay que unificarla con `aMano` o dejar de tocarla cuando `manual` es falso. Revisar también el `0.04 * streak` de `pourReward`.
+      - Un vaso roto deja la racha en 0.
+      - Los logros `racha10` y `racha25` pasan a `mejorRachaAMano`; quien ya los tiene los conserva.
+      - Tests de las tres cosas.
+    - **Textos:**
+      - «El tirador del abuelo» no promete racha.
+      - Hay que quitar «la racha se queda a la mitad» de `rachaTip`, Ajustes, hints, tutorial y Manolo.
+    - **UI:** el chip salta o brilla al sumar y avisa al romperse, con `fx.ts` y respetando `prefers-reduced-motion`.
+    - **Ritmo:** pegar el antes y el después de oficina y casual. Si El Salvador se mueve más de un 5 %, se ajusta antes de fusionar. (v1.17.0)
+32. **#60 · Sonido al comprar con Solera** (y revisar el del traspaso).
+    - **El traspaso ya suena desde la v1.16.0**: es la misma fanfarria que al liberar un barrio (`hitos.ts`). Queda decidir, con la issue en la mano, si se le da un sonido propio (la persiana que baja) o se cierra esa mitad tal como está.
+    - **Comprar con Solera** sí falta: hoy suena como comprar con caja (`feedback.ts` → `efecto('compra')`). Se añade un `Efecto` sintetizado propio y se usa desde `buyCriadera`. (v1.17.1)
+33. **#53 · Avisos visibles y contracampaña desde el aviso.** Es la grande del bloque y va antes que #61, porque cambia cómo salen los avisos (igual que #20 iba antes de todo lo que añadía avisos).
+    - **Motor:** eventos que faltan en `rival.ts`: el Gabinete de prensa contraprograma solo, «ya te llega para contraprogramar» (una vez por campaña) y el fin de campaña, que llega a `toToast`.
+    - **UI:**
+      - Avisos más visibles en PC (≥1280 px), con un tono claro para lo malo.
+      - Se pausan con el ratón encima y se alargan los que piden acción.
+      - El aviso de campaña lleva el botón de contraprogramar con su coste (`g.counterRival()`) y se queda mientras siga sin contraprogramar.
+      - «(!)» en el título de la pestaña.
+      - El historial de avisos (la campanita) se decide en la ronda de preguntas de la issue.
+    - **Cuidar:** el móvil a 390×664, donde los avisos no pueden tapar el grifo. (v1.18.0)
+34. **#61 · Los huertos de Miraflores se explican y avisan.** Va detrás de #53 para usar los avisos nuevos.
+    - La tarjeta dice qué da cosechar y cuánto: 2 jornadas de Km 0, +30 % de demanda, +25 % de precio y +0,15 de reputación por cultivo, todo × el nivel del giro. Las cifras se leen del motor; no se escriben a mano.
+    - Er Manolo lo presenta al llegar a Miraflores.
+    - Hay un aviso, una vez por cultivo, cuando hay cosecha lista o un huerto vacío, y una marca en la pestaña Barrio. Nada de eso sale si está el abuelo del huerto.
+    - El efecto en la economía no cambia. (v1.19.0)
+
+### Bloque J · Dominio propio y guardado en la nube (#55), aparte
+
+No depende de nada del bloque I, pero no se empieza sin decidir antes lo que la issue deja abierto. Es lo único del plan que **cuesta dinero** (el dominio) y que **saca datos del navegador** (la partida, en Cloudflare).
+
+35. **Ronda de preguntas antes de tocar código.**
+    - Dominio `.com` o `.es`.
+    - GitHub Pages con dominio propio o Cloudflare Pages.
+    - Código de partida o cuentas; el código de partida evita el RGPD.
+    - Cada cuánto se sincroniza y cómo se resuelven los conflictos.
+    - Si se añade `wrangler` como dependencia de desarrollo.
+36. **Primero el dominio.** El dominio y la publicación no tocan el juego: hay que revisar el `base` de Vite y el service worker.
+37. **Después el guardado en la nube**, en dos PR:
+    - el Worker con D1 y su esquema;
+    - el cliente: separar el destino del guardado en `save.ts`, la sincronización en `game.ts`, la UI de estado y conflictos, y los tests.
+    - El motor sigue puro. Al final se actualizan `AGENTS.md` y el README, que hoy dicen que no hay backend.
+
 ## Cómo se trabaja cada fase
 
 1. Rama `fase-N-tema` desde `main` y PR en GitHub. No se fusiona sin tu revisión. Las fases 6, 7 y 8 no se fusionan hasta probarlas en el móvil.
