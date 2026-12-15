@@ -862,7 +862,7 @@ Siete issues abiertas: #53, #55 y las cinco que salieron de las notas del 15 de 
     - Los ids internos (`'betis' | 'sevilla'`) se quedan, así que no hace falta `SAVE_VERSION`.
     - Antes de cerrar, `grep -rni` de los nombres. (v1.16.1)
     - *Hecha:* los textos dicen «los verdiblancos» y «los rojiblancos». También se quitan himnos, estadios (Villamarín, Pizjuán) y «UEFAs». La parroquiana pasa a «La de la bici» y las mantas de Ikea a «de las de montarlas tú».
-31. **#57 + #58 · La racha, solo a mano, y el vaso roto la corta.** Van en una sola PR: las dos tocan `applyPour` y mueven el ritmo, que así se mide una vez.
+31. ☑ **#57 + #58 · La racha, solo a mano, y el vaso roto la corta.** Van en una sola PR: las dos tocan `applyPour` y mueven el ritmo, que así se mide una vez.
     - **Motor:**
       - La racha (`streak`) y su bonus solo cambian con tiradas a mano. Hay que unificarla con `aMano` o dejar de tocarla cuando `manual` es falso. Revisar también el `0.04 * streak` de `pourReward`.
       - Un vaso roto deja la racha en 0.
@@ -873,6 +873,11 @@ Siete issues abiertas: #53, #55 y las cinco que salieron de las notas del 15 de 
       - Hay que quitar «la racha se queda a la mitad» de `rachaTip`, Ajustes, hints, tutorial y Manolo.
     - **UI:** el chip salta o brilla al sumar y avisa al romperse, con `fx.ts` y respetando `prefers-reduced-motion`.
     - **Ritmo:** pegar el antes y el después de oficina y casual. Si El Salvador se mueve más de un 5 %, se ajusta antes de fusionar. (v1.17.0)
+    - *Hecha* (v1.17.0):
+      - Sin compensar, El Salvador se iba al día 51 (oficina) y al 128 (casual). Casi todo lo ponía «solo a mano», porque el tirador del abuelo mantenía el bonus al tope gratis.
+      - Decidido: mantener los dos cambios y recalibrar Brunchify, dividiendo su `rival` entre 2 en La Macarena y Alameda, entre 5 de Santa Cruz a El Arenal, entre 8 en Cartuja y entre 10 en El Salvador.
+      - Queda: oficina 38,00 (antes 39,00) y casual 86,75 (antes 84,75), con los mismos huecos máximos.
+      - `aMano` se une a `streak` (SAVE_VERSION 8).
 32. **#60 · Sonido al comprar con Solera** (y revisar el del traspaso).
     - **El traspaso ya suena desde la v1.16.0**: es la misma fanfarria que al liberar un barrio (`hitos.ts`). Queda decidir, con la issue en la mano, si se le da un sonido propio (la persiana que baja) o se cierra esa mitad tal como está.
     - **Comprar con Solera** sí falta: hoy suena como comprar con caja (`feedback.ts` → `efecto('compra')`). Se añade un `Efecto` sintetizado propio y se usa desde `buyCriadera`. (v1.17.1)
