@@ -13,7 +13,7 @@ npm install --no-package-lock --registry=https://registry.npmjs.org/   # ver «O
 npm run dev          # http://localhost:5173
 npm test             # Vitest (tests/engine)
 npm run build        # tsc -b + vite build (también es la comprobación de tipos)
-npm run simulate     # simulador de balance; CAL=1 sugiere valores de rival por barrio; PERFIL=casual, RESUMEN=1
+npm run simulate     # simulador de balance; RIVALES='[…]' prueba valores de rival por barrio (CAL=1 ya no llega al final); PERFIL=casual, RESUMEN=1
 npm run ritmo        # métricas de ritmo de los perfiles oficina y casual (pegar en cada PR)
 npx tsx scripts/growth.ts   # crecimiento dentro de una sola apertura
 npm run icons        # regenera los iconos de la app instalable (public/*.png) a partir del sprite logo
