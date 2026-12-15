@@ -68,7 +68,7 @@ describe('tirar y deslizar', () => {
     expect(scoreSlide(s, null, 0.6)).toBe('rota');
   });
 
-  it('la propina paga ×1,5; el vaso roto no paga y deja la racha a la mitad', () => {
+  it('la propina paga ×1,5; el vaso roto no paga y corta la racha', () => {
     const s = createInitialState();
     const { m, f } = ctx(s);
     const ev: GameEvent[] = [];
@@ -80,9 +80,9 @@ describe('tirar y deslizar', () => {
     const sold = s.stats.sold.cortaita;
     const cash = s.cash;
     s.pour.streak = 9;
-    expect(applyPour(s, f, m, 'perfecta', false, ev, 'rota')).toBe(0);
+    expect(applyPour(s, f, m, 'perfecta', true, ev, 'rota')).toBe(0);
     expect(s.cash).toBe(cash);
-    expect(s.pour.streak).toBe(4);
+    expect(s.pour.streak).toBe(0);
     expect(s.stats.vasosRotos).toBe(1);
     expect(s.stats.sold.cortaita).toBe(sold);
   });
@@ -129,18 +129,18 @@ describe('la mejor racha se comparte', () => {
     const s = createInitialState();
     const { m, f } = ctx(s);
     const ev: GameEvent[] = [];
-    s.pour.streak = s.pour.aMano = 9;
+    s.pour.streak = 9;
     applyPour(s, f, m, 'corta', true, ev);
     expect(racha(ev)).toEqual([]);
-    s.pour.streak = s.pour.aMano = 12;
+    s.pour.streak = 12;
     applyPour(s, f, m, 'pasada', true, ev);
     expect(racha(ev)).toEqual([{ type: 'racha', n: 12 }]);
     // otra de 12, y una de 20: mismo peldaño, no se repite
-    s.pour.streak = s.pour.aMano = 20;
+    s.pour.streak = 20;
     applyPour(s, f, m, 'corta', true, ev);
     expect(racha(ev)).toHaveLength(1);
     // un vaso roto también la rompe
-    s.pour.streak = s.pour.aMano = 30;
+    s.pour.streak = 30;
     applyPour(s, f, m, 'perfecta', true, ev, 'rota');
     expect(racha(ev).at(-1)).toEqual({ type: 'racha', n: 30 });
     expect(s.pour.rachaAvisada).toBe(25);
@@ -150,31 +150,54 @@ describe('la mejor racha se comparte', () => {
     expect(racha(ev)).toHaveLength(2);
   });
 
-  it('el grifo automático suma al bonus, pero no a la racha a mano ni a «El grifo es tuyo»', () => {
+  it('el grifo automático cobra, pero ni suma racha ni bonus ni la corta', () => {
     const s = createInitialState();
     const { m, f } = ctx(s);
     const ev: GameEvent[] = [];
     for (let i = 0; i < 120; i++) applyPour(s, f, m, 'perfecta', false, ev);
-    expect(s.pour.streak).toBe(120);
-    expect(s.pour.aMano).toBe(0);
+    expect(s.pour.streak).toBe(0);
+    expect(s.pour.buffUntil).toBe(0);
     expect(s.stats.mejorRachaAMano).toBe(0);
     checkUnlocks(s, f, calendar(s.time), ev);
-    expect(s.achievements.racha10).toBeDefined(); // los de 10 y 25 cuentan el grifo automático, como siempre
-    expect(s.achievements.racha100).toBeUndefined();
-    // una a mano mala rompe las dos, pero no hay racha a mano que avisar
-    applyPour(s, f, m, 'corta', true, ev);
-    expect(s.pour.streak).toBe(0);
-    expect(ev.filter((e) => e.type === 'racha')).toEqual([]);
+    expect(s.achievements.racha10).toBeUndefined();
+    expect(s.parroquianos.cunao).toBeUndefined();
+    // a mano sí, y una automática «buena» no la corta
+    for (let i = 0; i < 10; i++) applyPour(s, f, m, 'perfecta', true, ev);
+    applyPour(s, f, m, 'buena', false, ev);
+    expect(s.pour.streak).toBe(10);
+    checkUnlocks(s, f, calendar(s.time), ev);
+    expect(s.achievements.racha10).toBeDefined();
+  });
+
+  it('frenar el vaso antes del cliente no corta la racha', () => {
+    const s = createInitialState();
+    const { m, f } = ctx(s);
+    const ev: GameEvent[] = [];
+    s.pour.streak = 8;
+    applyPour(s, f, m, 'perfecta', true, ev, 'normal');
+    expect(s.pour.streak).toBe(9);
   });
 
   it('las partidas viejas empiezan la racha a mano de cero', () => {
     const viejo = JSON.parse(JSON.stringify(createInitialState()));
     delete viejo.pour.rachaAvisada;
-    delete viejo.pour.aMano;
     delete viejo.stats.mejorRachaAMano;
-    viejo.stats.bestStreak = 300;
+    viejo.version = 6;
+    viejo.pour.streak = 300; // con el grifo automático, de antes de la v1.12
     const s = migrate(viejo);
-    expect([s.pour.rachaAvisada, s.pour.aMano, s.stats.mejorRachaAMano]).toEqual([0, 0, 0]);
+    expect([s.pour.rachaAvisada, s.pour.streak, s.stats.mejorRachaAMano]).toEqual([0, 0, 0]);
+  });
+
+  it('v7 → v8: la racha que se queda es la de a mano, y el récord con el automático se va', () => {
+    const viejo = JSON.parse(JSON.stringify(createInitialState()));
+    viejo.version = 7;
+    viejo.pour.streak = 140;
+    viejo.pour.aMano = 12;
+    viejo.stats.bestStreak = 400;
+    const s = migrate(viejo) as unknown as { pour: Record<string, unknown>; stats: Record<string, unknown> };
+    expect(s.pour.streak).toBe(12);
+    expect('aMano' in s.pour).toBe(false);
+    expect('bestStreak' in s.stats).toBe(false);
   });
 
   it('«El grifo es tuyo» a las 100 seguidas sube el tope de la racha al 30 %', () => {

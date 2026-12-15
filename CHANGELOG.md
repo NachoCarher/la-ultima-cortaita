@@ -7,6 +7,18 @@ Lo que cambia en cada versión de *La Última Cortaita* (TabernaOS). La versión
 - el tercero, con arreglos, textos y ajustes de balance;
 - el 2.0 se guarda para un salto grande.
 
+## [1.17.0] · 2026-12-15
+
+- **La racha es de quien tira** (#57, #58; PR #64).
+  - `pour.streak` solo cambia con tiradas a mano. El grifo automático cobra lo suyo, pero no suma racha ni bonus y tampoco la corta.
+  - `aMano` se une a `streak`, y el récord con el automático (`stats.bestStreak`) desaparece. La migración v7 → v8 (`SAVE_VERSION` 8) conserva la racha a mano.
+  - Los logros «Mano de tirador» (10) y «El grifo te habla» (25), y El cuñao, pasan a contar `mejorRachaAMano`. Quien ya los tiene los conserva.
+  - Un vaso roto corta la racha a 0 (antes la dejaba a la mitad). Frenarlo antes del cliente no la corta.
+  - El chip de la racha salta al subir y tiembla en rojo un segundo al romperse (`racha-sube`/`racha-rota`, con `scale` y `rotate` para no pisar el centrado de la chapita en móvil).
+  - Textos de la racha en el grifo, Ajustes y Datos.
+- **Recalibrado de Brunchify** (`rival` de barrios.ts). Con la racha solo a mano, el grifo automático con «El tirador del abuelo» ya no mantiene gratis el bonus al tope, y El Salvador se iba del día 39 al 51 (oficina) y del 85 al 128 (casual). Medido por separado, «solo a mano» ponía casi todo (50 · 116) y «vaso roto a 0» menos (38 · 95). Brunchify factura menos en La Macarena (÷2), Alameda (÷2), de Santa Cruz a El Arenal (÷5), Cartuja (÷8) y El Salvador (÷10).
+  - `npm run ritmo`, antes → después: oficina, El Salvador día 39,00 → 38,00, hueco máximo 2,3 h → 2,3 h; casual, día 84,75 → 86,75, hueco 2,0 h → 2,0 h, primer traspaso 25 → 40 min.
+
 ## [1.16.1] · 2026-12-15
 
 - **Fuera marcas reales** (#59, PR #63). Los clubes del derbi pasan a ser «los verdiblancos» y «los rojiblancos». También desaparecen sus himnos, sus estadios y sus siglas en frases, pistas y parroquianos. «La del Sevici» pasa a ser «La de la bici», con la del Ayuntamiento. Las mantas de la campaña de Brunchify ya no son de Ikea. Los ids internos (`betis`, `sevilla`, `sevici`) no cambian, así que las partidas no necesitan migración. Cruzcarpo y la calle Betis se quedan.

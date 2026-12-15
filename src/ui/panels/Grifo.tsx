@@ -1,17 +1,18 @@
 // El botón de tirar, en tres sitios: la columna lateral (escritorio), la franja de abajo (tableta)
 // y el centro de la barra de pestañas (móvil). Lo que pasa al tirar vive en tirada.ts y VentanaTirada.tsx.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { quedaQueja, quedaResena } from '../../engine/empujones';
 import { pct } from '../../engine/format';
 import { perfectHalfWidth, POUR_COOLDOWN, RACHA_PASO, topeRacha } from '../../engine/pour';
 import { useGame } from '../../store/useGame';
 import { PixelSprite } from '../../sprites/PixelSprite';
+import { pulse } from '../kit/fx';
 import { TOUCH } from '../kit/touch';
 import { apretar, soltar, useTirada } from './tirada';
 import { Vaso } from './VentanaTirada';
 
 const rachaTip = (tope: number) =>
-  `Racha: cortaitas de libro seguidas. Cada una te da +${pct(RACHA_PASO)} de ingresos durante un minuto (hasta +${pct(tope)}). Una buena no la rompe; si te quedas corto o te pasas, se acaba, y si se te cae el vaso, se queda a la mitad.`;
+  `Racha: cortaitas de libro seguidas. Cada una te da +${pct(RACHA_PASO)} de ingresos durante un minuto (hasta +${pct(tope)}). Solo cuentan las que tiras tú: el grifo automático no la sube ni la corta. Una buena no la rompe; si te quedas corto, te pasas o se te cae el vaso, se acaba.`;
 
 /** Tamaño del vaso según dónde va el grifo (en móvil no hay: sale la ventana grande). */
 const VASO = { lateral: 'h-[88px] w-[62px]', franja: 'h-[52px] w-[38px]', barra: '' } as const;
@@ -36,6 +37,21 @@ export function Grifo({ modo }: { modo: keyof typeof VASO }) {
   }, [enfriando]);
 
   const buffOn = s.pour.buffUntil > s.time;
+  // la racha se nota: salta al subir y se pone roja un momento al romperse
+  const rachaRef = useRef<HTMLSpanElement>(null);
+  const antes = useRef(s.pour.streak);
+  const [rota, setRota] = useState(false);
+  const streak = s.pour.streak;
+  useEffect(() => {
+    const p = antes.current;
+    antes.current = streak;
+    if (streak > p) return pulse(rachaRef.current, 'racha-sube');
+    if (streak >= p || p === 0) return;
+    setRota(true);
+    pulse(rachaRef.current, 'racha-rota');
+    const id = setTimeout(() => setRota(false), 1200);
+    return () => clearTimeout(id);
+  }, [streak]);
   // alguien se queja: el grifo se marca y la próxima tirada va a él
   const queja = quedaQueja(s) > 0;
   // Vera graba: el grifo se marca en dorado y la próxima tirada es para su reseña
@@ -65,8 +81,8 @@ export function Grifo({ modo }: { modo: keyof typeof VASO }) {
   const pista = ready || tirando ? `Suelta con dos deos de espuma${TOUCH ? '' : ' · tecla espacio'}` : `${cooldownLeft.toFixed(1).replace('.', ',')} s`;
   const enfriado = 1 - cooldownLeft / POUR_COOLDOWN;
   const racha = (
-    <span className="text-ink-3" title={rachaTip(topeRacha(s))}>
-      Racha <span className="num text-ink-2">{s.pour.streak}</span>
+    <span ref={rachaRef} className={`inline-block ${rota ? 'text-bad' : 'text-ink-3'}`} title={rachaTip(topeRacha(s))}>
+      Racha <span className={`num ${rota ? 'text-bad' : 'text-ink-2'}`}>{s.pour.streak}</span>
       {buffOn && <span className="text-gold"> · +{Math.round(s.pour.buffPct * 100)} %</span>}
     </span>
   );
@@ -98,8 +114,8 @@ export function Grifo({ modo }: { modo: keyof typeof VASO }) {
           </span>
           {marcaQueja}
           {/* la racha, en una chapita centrada encima del botón: sin tapar el «Tirar» */}
-          {s.pour.streak > 0 && (
-            <span title={rachaTip(topeRacha(s))} className={`num absolute -top-[15px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border px-1.5 text-[9.5px] font-semibold leading-[14px] ${buffOn ? 'border-gold bg-gold-3 text-gold' : 'border-line-2 bg-surface-2 text-ink-2'}`}>
+          {(s.pour.streak > 0 || rota) && (
+            <span ref={rachaRef} title={rachaTip(topeRacha(s))} className={`num absolute -top-[15px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border px-1.5 text-[9.5px] font-semibold leading-[14px] ${rota ? 'border-bad bg-bad-2 text-bad' : buffOn ? 'border-gold bg-gold-3 text-gold' : 'border-line-2 bg-surface-2 text-ink-2'}`}>
               Racha {s.pour.streak}
               {buffOn && <> · +{Math.round(s.pour.buffPct * 100)} %</>}
             </span>
