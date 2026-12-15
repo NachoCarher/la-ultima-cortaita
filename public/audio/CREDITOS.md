@@ -18,14 +18,20 @@ Para añadir una muestra: que sea CC0 (comprobado en su página, no en el buscad
 
 ## Música (`musica/`)
 
-**No es CC0 ni va bajo la licencia MIT del repositorio.** Son tres pistas generadas con [Suno](https://suno.com) para el juego el 2026-12-11, a partir de los prompts de estilo de abajo (instrumentales, sin nombres de artistas). Quién es el dueño y qué uso se permite depende del plan con que se generaron (ayuda de Suno, «Does Suno own the music I make?»): con el plan gratuito son de Suno y solo valen para uso no comercial; con Pro o Premier son de quien las generó, también para uso comercial. Este juego es gratis y no se monetiza. No copies estas pistas a otro proyecto sin comprobar antes esos términos.
+**No es CC0 ni va bajo la licencia MIT del repositorio.** Son tres pistas instrumentales generadas para el juego con el **plan gratuito** de [Suno](https://suno.com) el 2026-12-11, con los prompts de estilo de abajo (sin nombres de artistas). Según la ayuda de Suno («Does Suno own the music I make?» y «What rights do I have with the free plan?», consultadas el 2026-12-11):
+
+- las canciones del plan gratuito **son de Suno**, no del autor del juego;
+- solo se pueden usar en proyectos personales que no ganen dinero, sin monetizarlas de ninguna forma;
+- suscribirse después **no** da derechos sobre las pistas ya hechas.
+
+Este juego es gratis, no tiene anuncios ni donaciones y no se monetiza. Si eso cambia, estas pistas tienen que salir antes, o generarse de nuevo con un plan de pago. No copies estas pistas a otro proyecto ni las reutilices fuera del juego.
 
 `npm run audio` les quita el silencio del final y la carátula, iguala el volumen (−18 LUFS) y las pasa a MP3 estéreo de 96 kbps.
 
 | Archivo | Pista | Cuándo suena | Origen | SHA-256 |
 |---|---|---|---|---|
-| `musica/barra.mp3` | «Barra» (rumba flamenca instrumental, 112 BPM) | Mediodía, tarde y noche | Suno | `7cdb80787a0fa10f3c48bdf7d16759d3c2ff719989bd371bedbf1e0c7ab19df9` |
-| `musica/manana.mp3` | «Mañana de café» (tanguillo lento instrumental) | Desayuno | Suno | `b6d54640811c5e14f5cdb7e11b501f3277e74487a8a9e33a3c81cb45bc983364` |
-| `musica/brunchify.mp3` | «Brunchify» (parodia de sintonía corporativa) | Mientras dura una campaña de Brunchify | Suno | `be798e7a732114f28d3b94ead88567da792c1ef3e70d60c8324ed4963ec04c8c` |
+| `musica/barra.mp3` | «Barra» (rumba flamenca instrumental, 112 BPM) | Mediodía, tarde y noche | Suno (plan gratuito) | `7cdb80787a0fa10f3c48bdf7d16759d3c2ff719989bd371bedbf1e0c7ab19df9` |
+| `musica/manana.mp3` | «Mañana de café» (tanguillo lento instrumental) | Desayuno | Suno (plan gratuito) | `b6d54640811c5e14f5cdb7e11b501f3277e74487a8a9e33a3c81cb45bc983364` |
+| `musica/brunchify.mp3` | «Brunchify» (parodia de sintonía corporativa) | Mientras dura una campaña de Brunchify | Suno (plan gratuito) | `be798e7a732114f28d3b94ead88567da792c1ef3e70d60c8324ed4963ec04c8c` |
 
 Para cambiar una pista: deja la nueva en `.audio-fuentes/musica/` con el mismo nombre, ejecuta `npm run audio` y actualiza su huella aquí. El test `audio.test.ts` falla si falta alguna.

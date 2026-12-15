@@ -816,8 +816,14 @@ Decidido con `/grilling` el 2026-12-11.
 
 - [x] **12a · Motor y lo sintetizado**: módulo de audio, buses, desbloqueo en iOS, límite de voces, silencio al ocultar la pestaña; altavoz en la cabecera, oferta de Er Manolo y preferencias en `localStorage`; tirada con racha en escala andaluza, compras e interfaz sintetizadas; banco de sonidos en `?debug`; nueva broma en Ajustes.
 - [x] **12b · Muestras y ambiente**: lista CC0 aprobada, descarga, script de proceso, `CREDITOS.md`; chorro, deslizamiento y cristal roto; ambiente por franja y cuota; carga perezosa y caché fuera de la precarga; deslizadores de volumen. *(Y la música, que se adelanta: ver abajo.)*
-- [ ] **12c · Vibración, hitos y pulido**: vibración con interruptor, fanfarrias e hitos, mezcla final y `prefers-reduced-motion` respetado también en la vibración.
+- [x] **12c · Vibración, hitos y pulido**: vibración con interruptor, fanfarrias e hitos, mezcla final y `prefers-reduced-motion` respetado también en la vibración.
 - [ ] Prueba en un iPhone real (desbloqueo de audio y botón de silencio) y en un Android (vibración) antes de mergear.
+
+> **12c hecha** en la rama `claude/cool-johnson-e4ooj3` (v1.16.0), a falta del iPhone y el Android.
+> - Qué suena con cada evento lo decide [hitos.ts](../src/audio/hitos.ts) (puro, con tests), que es también el que agrupa: en 1,5 s solo suena el hito más importante. Las recetas (fanfarria, campanilla, sintonía de Brunchify y ¡olé!) están en `sintes.ts`, con palmas sintetizadas y el remate grabado. Suenan desde `hitoFeedback` (ui/kit/feedback.ts) cuando `Toasts` enseña el aviso, así que esperan con él a que acabe la tirada o el tutorial.
+> - Vibración en [vibra.ts](../src/audio/vibra.ts): patrones de menos de 0,3 s, interruptor en Ajustes (encendido de fábrica, aunque el sonido no lo esté), y nada con `prefers-reduced-motion` ni con la pestaña oculta.
+> - Mezcla: `agacharFondo` baja ambiente y música unos 8 dB mientras dura un hito. El balance fino entre buses sigue pendiente de escucharlo en un móvil.
+> - La música se hizo con el plan gratuito de Suno (confirmado el 15 de diciembre): ver la 12b.
 
 > **12a hecha** en la rama `fase-12-sonido` (v1.14.0), a falta del iPhone.
 > - Todo vive en [src/audio/](../src/audio): `motor.ts` (contexto perezoso, bus de efectos, compresor, desbloqueo y silencio al ocultar), `sintes.ts` (las recetas), `escala.ts` (la racha) y `prefs.ts` (la clave `luc.audio`). Solo `escala`, `prefs` y `limite` son puros y tienen tests.
@@ -827,7 +833,7 @@ Decidido con `/grilling` el 2026-12-11.
 > - Pendiente para la 12b: el cristal roto grabado, el ambiente por franja y su deslizador.
 
 > **12b hecha** en la rama `claude/cool-johnson-e4ooj3` (v1.15.0), a falta del iPhone.
-> - **Cambio de decisión (12 de diciembre):** entra la música, que estaba fuera de la fase. Son tres pistas instrumentales hechas con Suno a partir de los prompts propuestos: «Mañana de café» (desayuno), «Barra» (el resto del día) y «Brunchify» (mientras dura una campaña). Van en `public/audio/musica/`, con su propio bus (sin compresor), su deslizador y sus términos en `CREDITOS.md`. **No son CC0 ni MIT**: si se generaron con el plan gratuito, Suno es el dueño y solo permite uso no comercial. **Queda por confirmar con qué plan se hicieron.**
+> - **Cambio de decisión (12 de diciembre):** entra la música, que estaba fuera de la fase. Son tres pistas instrumentales hechas con Suno a partir de los prompts propuestos: «Mañana de café» (desayuno), «Barra» (el resto del día) y «Brunchify» (mientras dura una campaña). Van en `public/audio/musica/`, con su propio bus (sin compresor), su deslizador y sus términos en `CREDITOS.md`. **No son CC0 ni MIT**: se generaron con el **plan gratuito** (confirmado el 15 de diciembre), así que Suno es el dueño y solo permite uso personal y no comercial. Mientras el juego no se monetice, se quedan. Si algún día lleva anuncios o donaciones, hay que quitarlas o generarlas de nuevo con un plan de pago, que no da derechos sobre las ya hechas.
 > - El ambiente y la música se eligen en [escena.ts](../src/audio/escena.ts) (puro, con tests) y suenan desde [ambiente.ts](../src/audio/ambiente.ts). `FondoSonoro` (ui/kit) le pasa la franja, la cuota, si hay campaña y si el bar ya abrió. Nada se descarga con el sonido apagado o un volumen a 0; cada pista de música, solo cuando va a sonar.
 > - Muestras nuevas CC0: dos cristales rotos (Bricklover), el murmullo de un bar de Huesca (Juan.Solo), una terraza de Madrid (kyles), la cucharilla (estupe) y la cafetera (Cafezz). `npm run audio` ([scripts/audio.ts](../scripts/audio.ts), con ffmpeg) las baja, las recorta, iguala el volumen y hace los bucles sin costura.
 > - Sin comprobar de oído desde aquí: el volumen relativo de ambiente y música frente a los efectos, el corte de vuelta del bucle de «Brunchify» (la pista de 30 s acaba sin final) y el ligero hueco que Safari podría dejar al repetir un MP3.
