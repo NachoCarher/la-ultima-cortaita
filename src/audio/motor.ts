@@ -103,16 +103,25 @@ const AGACHE = 0.4;
 /**
  * Mezcla: mientras suena un hito (una fanfarria, la sintonía de Brunchify), el ambiente y la música se
  * agachan `seg` segundos y vuelven poco a poco, para que el hito se oiga sin subir los efectos.
+ * `nivel` es a cuánto bajan (por defecto unos −8 dB) y `vuelta`, la constante de tiempo de la subida (s).
  */
-export function agacharFondo(seg: number) {
+export function agacharFondo(seg: number, nivel = AGACHE, vuelta = 0.6) {
   if (!b) return;
   const t = b.ctx.currentTime;
   const p = audioPrefs();
   for (const [g, vol] of [[b.ambiente, p.ambiente], [b.musica, p.musica * MUSICA]] as const) {
     g.gain.cancelScheduledValues(t);
-    g.gain.setTargetAtTime(vol * AGACHE, t, 0.08);
-    g.gain.setTargetAtTime(vol, t + seg, 0.6);
+    g.gain.setTargetAtTime(vol * nivel, t, 0.08);
+    g.gain.setTargetAtTime(vol, t + seg, vuelta);
   }
+}
+
+/**
+ * El bar cierra (traspaso): el fondo se apaga con la persiana, casi a silencio, y vuelve despacio pasados
+ * `seg` segundos, ya con el bar nuevo. Así el cambio de barrio no suena a corte.
+ */
+export function callarFondo(seg: number) {
+  agacharFondo(seg, 0.03, 1.2);
 }
 
 /** Bucles que suenan mientras dura algo (el grifo abierto, el vaso corriendo): se cortan al ocultar o apagar. */

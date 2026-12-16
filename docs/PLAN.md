@@ -859,7 +859,7 @@ Siete issues abiertas: #53, #55 y las cinco que salieron de las notas del 15 de 
 
 > **Dónde estamos (15 de diciembre).**
 > - Hechos: 30 (#59, PR #63) y 31 (#57 + #58, PR #64), los dos fusionados.
-> - Lo siguiente es el 32 (#60). Antes de empezarlo hay que decidir si el traspaso se queda con la fanfarria de liberar o tiene sonido propio.
+> - Hecho también el 32 (#60, v1.17.1). Lo siguiente es el 33 (#53).
 > - **Ritmo de referencia tras la v1.17.0:** oficina, El Salvador el día 38,00, con un hueco máximo de 2,3 h; casual, el día 86,75, con 2,0 h y primer traspaso a los 40 min. Cualquier PR que toque la economía se compara con esto.
 > - **Para calibrar los barrios, `CAL=1` ya no sirve:** se queda atascado en el quinto barrio. Hay que probar repartos con `RIVALES='[…]' RESUMEN=1 npx tsx scripts/simulate.ts` (y `PERFIL=casual … 365`). Se pueden lanzar varios en paralelo, porque no tocan archivos. Hay que medir los dos perfiles: un mismo cambio no los mueve igual.
 
@@ -884,9 +884,13 @@ Siete issues abiertas: #53, #55 y las cinco que salieron de las notas del 15 de 
       - Decidido: mantener los dos cambios y recalibrar Brunchify, dividiendo su `rival` entre 2 en La Macarena y Alameda, entre 5 de Santa Cruz a El Arenal, entre 8 en Cartuja y entre 10 en El Salvador.
       - Queda: oficina 38,00 (antes 39,00) y casual 86,75 (antes 84,75), con los mismos huecos máximos.
       - `aMano` se une a `streak` (SAVE_VERSION 8).
-32. **#60 · Sonido al comprar con Solera** (y revisar el del traspaso).
+32. ☑ **#60 · Sonido al comprar con Solera** (y revisar el del traspaso).
     - **El traspaso ya suena desde la v1.16.0**: es la misma fanfarria que al liberar un barrio (`hitos.ts`). Queda decidir, con la issue en la mano, si se le da un sonido propio (la persiana que baja) o se cierra esa mitad tal como está.
     - **Comprar con Solera** sí falta: hoy suena como comprar con caja (`feedback.ts` → `efecto('compra')`). Se añade un `Efecto` sintetizado propio y se usa desde `buyCriadera`. (v1.17.1)
+    - *Hecha* (v1.17.1). Decidido con `/grilling` el 16 de diciembre:
+      - El traspaso tiene hito propio (`traspaso`, prioridad 5): persiana que baja, un respiro y la cadencia andaluza. «Brunchify contraataca» suena igual. Sigue saliendo con el aviso.
+      - Con la persiana se calla el fondo (`callarFondo`) y vuelve despacio con el bar nuevo. Vibra como la fanfarria.
+      - Comprar criaderas suena a brindis de dos copas (`brindis`). Al completar una, brindis y campanillas (`criaderaLlena`). No vibra.
 33. **#53 · Avisos visibles y contracampaña desde el aviso.** Es la grande del bloque y va antes que #61, porque cambia cómo salen los avisos (igual que #20 iba antes de todo lo que añadía avisos).
     - **Motor:** eventos que faltan en `rival.ts`: el Gabinete de prensa contraprograma solo, «ya te llega para contraprogramar» (una vez por campaña) y el fin de campaña, que llega a `toToast`.
     - **UI:**

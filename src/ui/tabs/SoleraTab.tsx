@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { efecto } from '../../audio/sintes';
 import { BARRIOS, LAST_BARRIO } from '../../content/barrios';
 import { MUTATOR_MAP } from '../../content/brunchify';
 import { CRIADERAS, TIER_LABEL } from '../../content/criaderas';
@@ -201,7 +202,10 @@ export function SoleraTab() {
                           particles
                           onPress={(btn) => {
                             const ok = g.buyCriadera(c.id);
-                            if (ok) floatAt(btn, `−${fmt(cost)}`, 'gold', { dy: -12, size: 10 });
+                            if (ok) {
+                              efecto((g.state.criaderas[c.id] ?? 0) >= c.maxLevel ? 'criaderaLlena' : 'brindis');
+                              floatAt(btn, `−${fmt(cost)}`, 'gold', { dy: -12, size: 10 });
+                            }
                             return ok;
                           }}
                           className="w-[70px] shrink-0 text-center"
