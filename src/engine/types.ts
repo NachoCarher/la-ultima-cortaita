@@ -160,6 +160,8 @@ export interface RivalState {
   active: string | null;
   activeUntil: number;
   countered: boolean;
+  /** #53: ya no queda aviso de «ya te llega para contraprogramar» en esta campaña (salió, o no hacía falta) */
+  cajaAvisada: boolean;
   nextAt: number;
   next: string;
 }
@@ -361,7 +363,12 @@ export type GameEvent =
   | { type: 'parroquiano'; id: string }
   | { type: 'achievement'; id: string }
   | { type: 'rival'; id: string }
-  | { type: 'rivalEnd'; id: string; countered: boolean }
+  /** la campaña acaba; `cierre` si se va porque Brunchify echa la persiana del barrio */
+  | { type: 'rivalEnd'; id: string; countered: boolean; cierre?: boolean }
+  /** #53: la campaña se contraprograma, a mano o con el Gabinete de prensa */
+  | { type: 'rivalContra'; id: string; quien: 'jugador' | 'gabinete' }
+  /** #53: al lanzarse no llegaba la caja para contraprogramarla; ahora sí (una vez por campaña) */
+  | { type: 'rivalCaja'; id: string }
   | { type: 'jornada'; j: number }
   | { type: 'derbi'; won: boolean }
   | { type: 'harvest'; crop: number }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { ACHIEVEMENT_MAP } from '../../content/achievements';
 import { BARRIOS } from '../../content/barrios';
 import { CAMPAIGN_MAP } from '../../content/brunchify';
@@ -9,15 +9,18 @@ import { PARROQUIANO_MAP } from '../../content/parroquianos';
 import { CINCO_ESTRELLAS, SHARE_TO_WIN } from '../../engine/economy';
 import { EMPUJONES } from '../../content/upgrades';
 import { quedaQueja, quedaResena } from '../../engine/empujones';
-import { dec, fmt, pct } from '../../engine/format';
-import type { GameEvent } from '../../engine/types';
+import { dec, fmt, money, pct } from '../../engine/format';
+import { counterCost, rivalEnabled } from '../../engine/rival';
+import type { GameEvent, GameState } from '../../engine/types';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { game } from '../../store/game';
 import { useGame, useGameEvent } from '../../store/useGame';
 import { tutorialEnCurso } from '../../engine/reveal';
-import { burst, confetti, PALETTES, shake, stamp } from '../kit/fx';
+import { burst, confetti, entradaAviso, PALETTES, pulse, shake, stamp } from '../kit/fx';
 import { hitoFeedback } from '../kit/feedback';
 import { PressButton } from '../kit/PressButton';
+import { MOVIL, useMedia } from '../kit/useMedia';
+import { AppNotices } from './AppNotices';
 import { senalarGrifo, tiradaActual, useTirada } from '../panels/tirada';
 import { openShare } from '../share/ShareSheet';
 import { focoBloquea, useFocoBloquea } from '../tutorial/Foco';
@@ -30,16 +33,23 @@ interface Toast {
   tone: 'gold' | 'olive' | 'bad' | 'muted';
   /** botón opcional del aviso (p. ej., compartir la racha) */
   accion?: { label: string; run: () => void };
+  /** #53: campaña de Brunchify que se puede contraprogramar desde el aviso; se queda fija mientras siga sin contraprogramar */
+  campana?: string;
 }
 
 let seq = 0;
 
-/** Cuánto dura un aviso en pantalla (se puede cerrar antes). */
+/** Cuánto dura un aviso en pantalla (se puede cerrar antes). El reloj se para con el ratón o el dedo encima y con la pestaña oculta. */
 export const TOAST_MS = 30_000;
-/** Cuántos se ven a la vez; los demás esperan su turno sin caducar. */
+/** Cuántos se ven a la vez (en el móvil, uno y los demás asoman detrás); los demás esperan su turno sin caducar. */
 const VISIBLES = 3;
+/** El título de la pestaña, al que se le pone «(!)» con una campaña sin contraprogramar. */
+const TITULO = typeof document !== 'undefined' ? document.title : 'La Última Cortaita';
 
-function toToast(e: GameEvent): Omit<Toast, 'id'> | null {
+/** ¿Sigue en curso y sin contraprogramar esa campaña? Si no, su aviso ya no pinta nada. */
+const campanaViva = (s: GameState, id: string) => rivalEnabled(s) && s.rival.active === id && !s.rival.countered;
+
+function toToast(e: GameEvent, s: GameState): Omit<Toast, 'id'> | null {
   switch (e.type) {
     case 'achievement': {
       const a = ACHIEVEMENT_MAP[e.id];
@@ -72,8 +82,27 @@ function toToast(e: GameEvent): Omit<Toast, 'id'> | null {
       return null;
     }
     case 'rival': {
+      // si el Gabinete ya la ha contraprogramado (o tú, mientras el aviso esperaba), lo cuenta su propio aviso
       const c = CAMPAIGN_MAP[e.id];
-      return c ? { sprite: 'aguacate', title: `Brunchify lanza “${c.name}”`, text: `${c.effect}. Contraprográmala en la tarjeta de Brunchify antes de que te haga pupa.`, tone: 'bad' } : null;
+      if (!c || !campanaViva(s, e.id)) return null;
+      return { sprite: 'aguacate', title: `Brunchify lanza “${c.name}”`, text: `${c.effect} mientras dure la campaña. Contraprográmala antes de que te haga pupa.`, tone: 'bad', campana: e.id };
+    }
+    case 'rivalCaja': {
+      const c = CAMPAIGN_MAP[e.id];
+      if (!c || !campanaViva(s, e.id)) return null;
+      return { sprite: 'aguacate', title: `Ya te llega para contraprogramar “${c.name}”`, text: `${c.effect} mientras dure la campaña. Con «${c.counter}» la anulas.`, tone: 'bad', campana: e.id };
+    }
+    case 'rivalContra': {
+      // si la contraprogramas tú, su aviso se cierra con el ¡olé! y ya está
+      const c = CAMPAIGN_MAP[e.id];
+      if (!c || e.quien !== 'gabinete') return null;
+      return { sprite: 'tele', title: `El Gabinete de prensa contraprograma “${c.name}”`, text: `${c.counter}. ${c.counterBlurb}`, tone: 'olive' };
+    }
+    case 'rivalEnd': {
+      // contraprogramada no hace falta decir nada, y si se va porque Brunchify cierra, ya lo cuenta ese aviso
+      const c = CAMPAIGN_MAP[e.id];
+      if (!c || e.countered || e.cierre) return null;
+      return { sprite: 'aguacate', title: `Se acaba “${c.name}”`, text: `Brunchify recoge la campaña (${c.effect}) y el barrio vuelve a lo de siempre. La próxima, contraprográmala.`, tone: 'muted' };
     }
     case 'derbi':
       return { sprite: 'tele', title: e.won ? '¡Derbi ganado!' : 'Derbi perdido', text: e.won ? 'El barrio, de celebración.' : 'Luto en la barra. O manque pierda.', tone: e.won ? 'olive' : 'muted' };
@@ -154,43 +183,85 @@ function juice(e: GameEvent) {
   }
 }
 
-const TONE: Record<Toast['tone'], string> = {
-  gold: 'border-gold-2/60',
-  olive: 'border-olive-2/70',
-  bad: 'border-bad/50',
-  muted: 'border-line-2',
+/**
+ * Color de cada tono: tiñe el fondo, el borde, la franja y el halo del aviso (`.aviso`). Lo malo lleva además
+ * el título en rojo, para distinguirlo de un vistazo.
+ */
+const TONE: Record<Toast['tone'], { color: string; titulo: string }> = {
+  gold: { color: 'var(--color-gold)', titulo: 'text-ink' },
+  olive: { color: 'var(--color-olive)', titulo: 'text-ink' },
+  bad: { color: 'var(--color-bad)', titulo: 'text-bad' },
+  muted: { color: 'var(--color-ink-4)', titulo: 'text-ink' },
 };
 
+/** Dónde va la pila: arriba de la columna principal, bajo los KPI (y la franja del calendario). */
+function useAncla() {
+  const [r, setR] = useState<{ top: number; left: number; width: number } | null>(null);
+  useLayoutEffect(() => {
+    const ancla = document.querySelector<HTMLElement>('[data-avisos-ancla]');
+    if (!ancla) return;
+    const medir = () => {
+      const b = (ancla.querySelector('main') ?? ancla).getBoundingClientRect();
+      setR((p) => (p && p.top === b.top && p.left === b.left && p.width === b.width ? p : { top: b.top, left: b.left, width: b.width }));
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(ancla);
+    ro.observe(document.body);
+    window.addEventListener('resize', medir);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', medir);
+    };
+  }, []);
+  return r;
+}
+
 export function Toasts() {
+  const g = useGame();
+  const s = g.state;
+  const movil = useMedia(MOVIL);
+  const ancla = useAncla();
   const [items, setItems] = useState<Toast[]>([]);
   // mientras se tira (grifo abierto, vaso deslizando o el resultado en pantalla) los avisos esperan en cola,
   // y también mientras el foco del tutorial bloquea (los de antes se esconden hasta que se quita).
   // Durante el tutorial esperan todos: tapaban lo que señala Manolo. Salen juntos al acabar las comandas
   const foco = useFocoBloquea();
-  const enTutorial = tutorialEnCurso(useGame().state);
+  const enTutorial = tutorialEnCurso(s);
   const tirando = useTirada().fase !== 'quieto' || foco || enTutorial;
   const cola = useRef<GameEvent[]>([]);
-  const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
+  const pila = useRef<HTMLDivElement>(null);
+  /** lo que le queda a cada aviso (ms); el reloj solo corre si se ve, sin el ratón o el dedo encima y con la pestaña a la vista */
+  const restante = useRef(new Map<number, number>());
+  const parados = useRef(new Set<number>());
 
   const close = (id: number) => {
-    clearTimeout(timers.current.get(id));
-    timers.current.delete(id);
+    restante.current.delete(id);
+    parados.current.delete(id);
     setItems((xs) => xs.filter((x) => x.id !== id));
   };
   const closeAll = () => {
-    timers.current.forEach((t) => clearTimeout(t));
-    timers.current.clear();
+    restante.current.clear();
+    parados.current.clear();
     setItems([]);
   };
 
   const show = (e: GameEvent) => {
     juice(e);
-    hitoFeedback(e);
-    const t = toToast(e);
+    // una campaña que el Gabinete ya ha contraprogramado no suena a Brunchify: solo el ¡olé! de la contra
+    if (e.type !== 'rival' || campanaViva(game.state, e.id)) hitoFeedback(e);
+    const t = toToast(e, game.state);
     if (!t) return;
     const id = ++seq;
-    setItems((xs) => [...xs, { ...t, id }]);
-    if (e.type === 'liberated') burst(window.innerWidth - 160, window.innerHeight - 120, { count: 24, colors: PALETTES.oro, up: 230, spread: 200 });
+    if (t.campana) {
+      // la campaña va delante de todo; «ya te llega» sustituye al aviso de esa campaña si sigue en pantalla, y lo hace brillar
+      setItems((xs) => [{ ...t, id }, ...xs.filter((x) => x.campana !== t.campana)]);
+      setTimeout(() => pulse(document.querySelector<HTMLElement>(`[data-aviso="${id}"]`), 'kpi-pulse'), 60);
+    } else setItems((xs) => [...xs, { ...t, id }]);
+    if (e.type === 'liberated') {
+      const b = pila.current?.getBoundingClientRect();
+      burst(b ? b.left + b.width / 2 : window.innerWidth / 2, b ? b.top + 40 : 120, { count: 24, colors: PALETTES.oro, up: 230, spread: 200 });
+    }
   };
 
   // el manejador se apunta una vez: lee la tirada en el momento, no la del primer render
@@ -207,63 +278,188 @@ export function Toasts() {
     pend.forEach(show);
   });
 
-  // el reloj de cada aviso empieza cuando se ve, no cuando llega
-  const visibles = items.slice(0, VISIBLES);
+  // el aviso de la campaña se va solo en cuanto se contraprograma (aquí o en la tarjeta) o se acaba
   useEffect(() => {
-    for (const t of visibles) if (!timers.current.has(t.id)) timers.current.set(t.id, setTimeout(() => close(t.id), TOAST_MS));
+    if (items.some((t) => t.campana && !campanaViva(s, t.campana))) setItems((xs) => xs.filter((t) => !t.campana || campanaViva(game.state, t.campana)));
   });
-  useEffect(() => () => timers.current.forEach((t) => clearTimeout(t)), []);
 
+  // «(!)» en la pestaña mientras haya campaña sin contraprogramar
+  const pendiente = rivalEnabled(s) && !!s.rival.active && !s.rival.countered;
+  useEffect(() => {
+    document.title = pendiente ? `(!) ${TITULO}` : TITULO;
+  }, [pendiente]);
+  useEffect(() => () => void (document.title = TITULO), []);
+
+  // el reloj de cada aviso empieza cuando se ve, no cuando llega, y se para con el ratón o el dedo encima
+  // en el móvil se ve uno; si delante está la campaña fija, también el siguiente, para que no los tape toda la campaña
+  const visibles = items.slice(0, movil ? (items[0]?.campana ? 2 : 1) : VISIBLES);
+  const vistos = useRef(visibles);
+  vistos.current = visibles;
+  useEffect(() => {
+    let antes = performance.now();
+    const reloj = setInterval(() => {
+      const ahora = performance.now();
+      const dt = ahora - antes;
+      antes = ahora;
+      if (document.hidden) return;
+      for (const t of vistos.current) {
+        if (t.campana || parados.current.has(t.id)) continue;
+        const queda = (restante.current.get(t.id) ?? TOAST_MS) - dt;
+        if (queda <= 0) close(t.id);
+        else restante.current.set(t.id, queda);
+      }
+    }, 250);
+    return () => clearInterval(reloj);
+  }, []);
+
+  const parar = (id: number, si: boolean) => (si ? parados.current.add(id) : parados.current.delete(id));
   const esperan = items.length - visibles.length;
-  if (foco) return null;
+  // móvil: arriba, bajo los KPI, sin bajar hasta la barra de pestañas (y el grifo); PC: abajo a la derecha
+  const top = ancla ? ancla.top + 6 : 72;
   return (
-    <div className="pointer-events-none fixed bottom-[136px] right-3 z-50 flex w-[300px] max-w-[calc(100vw-24px)] flex-col gap-2 md:bottom-16">
-      {items.length > 1 && (
+    <>
+    {!movil && (
+      <div className="pointer-events-none fixed inset-x-3 top-[calc(env(safe-area-inset-top)+72px)] z-50 mx-auto max-w-[420px]">
+        <AppNotices />
+      </div>
+    )}
+    <div
+      ref={pila}
+      style={movil ? { top, maxHeight: `calc(100dvh - ${top}px - 96px)` } : undefined}
+      className={`pointer-events-none fixed z-50 flex flex-col gap-2 ${movil ? 'inset-x-4 mx-auto max-w-[420px] overflow-y-auto' : 'bottom-16 right-3 w-[340px] max-w-[calc(100vw-24px)]'}`}
+    >
+      {movil && <AppNotices />}
+      {!foco && (
+        <>
+          <QuejaAviso />
+          <ResenaAviso />
+          <div role="status" aria-live="polite" className="flex flex-col gap-2">
+            {visibles.map((t) => (
+              <Aviso
+                key={t.id}
+                t={t}
+                deslizable={movil}
+                detras={movil ? Math.min(2, esperan) : 0}
+                onClose={() => close(t.id)}
+                onParar={(si) => parar(t.id, si)}
+              />
+            ))}
+          </div>
+          {items.length > 1 && (
+            <button
+              style={movil ? undefined : { order: -1 }}
+              type="button"
+              onClick={closeAll}
+              className="pointer-events-auto self-end rounded-[4px] border border-line-2 bg-surface px-2 py-1 text-[11px] text-ink-2 shadow-lg shadow-black/40 transition-colors hover:bg-surface-3 hover:text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
+            >
+              Cerrar todos{esperan > 0 ? ` (${esperan} más esperando)` : ''}
+            </button>
+          )}
+        </>
+      )}
+    </div>
+    </>
+  );
+}
+
+/** Un aviso. En el móvil se cierra deslizándolo hacia un lado y los que esperan asoman por debajo. */
+function Aviso({ t, deslizable, detras, onClose, onParar }: { t: Toast; deslizable: boolean; detras: number; onClose: () => void; onParar: (si: boolean) => void }) {
+  const tono = TONE[t.tone];
+  const [dx, setDx] = useState(0);
+  const desde = useRef<number | null>(null);
+  const caja = useRef<HTMLDivElement>(null);
+  // en PC entra deslizando con dos ondas de su color (en el móvil, sube como siempre)
+  useLayoutEffect(() => {
+    if (!deslizable) entradaAviso(caja.current);
+  }, []);
+  // si sale de la vista con el ratón encima (lo empuja una campaña), no se queda parado para siempre
+  const pararRef = useRef(onParar);
+  pararRef.current = onParar;
+  useEffect(() => () => pararRef.current(false), []);
+  const down = (e: RPointerEvent) => {
+    if (e.pointerType !== 'mouse') onParar(true);
+    if (deslizable && !(e.target as HTMLElement).closest('button')) desde.current = e.clientX;
+  };
+  const move = (e: RPointerEvent) => {
+    if (desde.current !== null) setDx(e.clientX - desde.current);
+  };
+  const up = (e: RPointerEvent) => {
+    if (e.pointerType !== 'mouse') onParar(false);
+    if (desde.current === null) return;
+    desde.current = null;
+    if (Math.abs(dx) > 80) onClose();
+    else setDx(0);
+  };
+  return (
+    <div className="pointer-events-auto relative isolate">
+      <div
+        ref={caja}
+        data-aviso={t.id}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && onParar(true)}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && onParar(false)}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+        style={{
+          ['--aviso-c' as string]: tono.color,
+          ...(dx ? { transform: `translateX(${dx}px)`, opacity: Math.max(0.3, 1 - Math.abs(dx) / 240) } : null),
+        }}
+        className={`aviso relative z-[1] flex items-start gap-2.5 px-3 py-2.5 ${deslizable ? 'animate-rise touch-pan-y' : ''}`}
+      >
+        <div className="rounded-[4px] border border-line bg-surface-2 p-0.5">
+          <PixelSprite name={t.sprite} size={32} />
+        </div>
+        <div className="min-w-0 flex-1 pr-4">
+          <div className={`text-[12.5px] font-semibold ${tono.titulo}`}>{t.title}</div>
+          <div className="text-[11.5px] leading-snug text-ink-2">{t.text}</div>
+          {t.campana && <ContraBoton />}
+          {t.accion && (
+            <PressButton
+              variant="gold"
+              onPress={() => {
+                t.accion!.run();
+                onClose();
+              }}
+              className="mt-1.5 w-full"
+            >
+              <span className="pixel text-[11px]">{t.accion.label}</span>
+            </PressButton>
+          )}
+        </div>
         <button
           type="button"
-          onClick={closeAll}
-          className="pointer-events-auto self-end rounded-[4px] border border-line-2 bg-surface px-2 py-1 text-[11px] text-ink-2 shadow-lg shadow-black/40 transition-colors hover:bg-surface-3 hover:text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
+          onClick={onClose}
+          aria-label="Cerrar aviso"
+          title="Cerrar"
+          className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-[3px] text-ink-2 transition-colors hover:bg-surface-3 hover:text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
         >
-          Cerrar todos{esperan > 0 ? ` (${esperan} más esperando)` : ''}
+          <svg viewBox="0 0 8 8" width="8" height="8" shapeRendering="crispEdges" aria-hidden>
+            <path d="M0 0h1v1h-1zM7 0h1v1h-1zM1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM3 4h1v1h-1zM5 5h1v1h-1zM2 5h1v1h-1zM6 6h1v1h-1zM1 6h1v1h-1zM7 7h1v1h-1zM0 7h1v1h-1z" fill="currentColor" />
+          </svg>
         </button>
-      )}
-      <QuejaAviso />
-      <ResenaAviso />
-      {visibles.map((t) => (
-        <div key={t.id} className={`card animate-rise pointer-events-auto relative flex items-start gap-2.5 border px-3 py-2.5 shadow-2xl shadow-black/50 ${TONE[t.tone]}`}>
-          <div className="rounded-[4px] border border-line bg-surface-2 p-0.5">
-            <PixelSprite name={t.sprite} size={32} />
-          </div>
-          <div className="min-w-0 flex-1 pr-4">
-            <div className="text-[12.5px] font-semibold text-ink">{t.title}</div>
-            <div className="text-[11.5px] leading-snug text-ink-3">{t.text}</div>
-            {t.accion && (
-              <PressButton
-                variant="gold"
-                onPress={() => {
-                  t.accion!.run();
-                  close(t.id);
-                }}
-                className="mt-1.5 w-full"
-              >
-                <span className="pixel text-[11px]">{t.accion.label}</span>
-              </PressButton>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => close(t.id)}
-            aria-label="Cerrar aviso"
-            title="Cerrar"
-            className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-[3px] text-ink-3 transition-colors hover:bg-surface-3 hover:text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
-          >
-            <svg viewBox="0 0 8 8" width="8" height="8" shapeRendering="crispEdges" aria-hidden>
-              <path d="M0 0h1v1h-1zM7 0h1v1h-1zM1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM3 4h1v1h-1zM5 5h1v1h-1zM2 5h1v1h-1zM6 6h1v1h-1zM1 6h1v1h-1zM7 7h1v1h-1zM0 7h1v1h-1z" fill="currentColor" />
-            </svg>
-          </button>
-        </div>
+      </div>
+      {/* los que esperan asoman por debajo */}
+      {Array.from({ length: detras }, (_, i) => (
+        <div key={i} aria-hidden className="relative -mt-[4px] h-[11px] rounded-b-[7px] border border-t-0 border-line-2 bg-surface-3 shadow-lg shadow-black/40" style={{ marginInline: 10 * (i + 1), zIndex: -i }} />
       ))}
     </div>
+  );
+}
+
+/** El botón de contraprogramar del aviso de campaña: el mismo que en la tarjeta de Brunchify, con su coste en vivo. */
+function ContraBoton() {
+  const g = useGame();
+  const c = g.state.rival.active ? CAMPAIGN_MAP[g.state.rival.active] : null;
+  if (!c) return null;
+  const cost = counterCost(g.flows);
+  return (
+    <PressButton variant="olive" affordable={g.state.cash >= cost} onPress={() => g.counterRival()} particles className="mt-1.5 w-full text-left">
+      <div className="flex items-center justify-between gap-2">
+        <span className="min-w-0 text-[11.5px]">{c.counter}</span>
+        <span className="num shrink-0 text-gold">{money(cost)}</span>
+      </div>
+    </PressButton>
   );
 }
 
@@ -274,7 +470,7 @@ function QuejaAviso() {
   if (!g.state.empujones.queja || queda <= 0) return null;
   const Q = EMPUJONES.queja;
   return (
-    <div data-tuto="queja" className="card animate-rise pointer-events-auto flex items-start gap-2.5 border border-bad/60 px-3 py-2.5 shadow-2xl shadow-black/50">
+    <div data-tuto="queja" style={{ ['--aviso-c' as string]: 'var(--color-bad)' }} className="aviso animate-rise pointer-events-auto flex items-start gap-2.5 px-3 py-2.5">
       <div className="rounded-[4px] border border-line bg-surface-2 p-0.5">
         <PixelSprite name="boca" size={32} />
       </div>
@@ -301,7 +497,7 @@ function ResenaAviso() {
   if (!g.state.empujones.resena || queda <= 0) return null;
   const R = EMPUJONES.resena;
   return (
-    <div data-tuto="resena" className="card animate-rise pointer-events-auto flex items-start gap-2.5 border border-gold-2/70 px-3 py-2.5 shadow-2xl shadow-black/50">
+    <div data-tuto="resena" style={{ ['--aviso-c' as string]: 'var(--color-gold)' }} className="aviso animate-rise pointer-events-auto flex items-start gap-2.5 px-3 py-2.5">
       <div className="rounded-[4px] border border-line bg-surface-2 p-0.5">
         <PixelSprite name="p_influencer" size={32} />
       </div>

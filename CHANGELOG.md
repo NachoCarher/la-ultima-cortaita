@@ -7,6 +7,19 @@ Lo que cambia en cada versión de *La Última Cortaita* (TabernaOS). La versión
 - el tercero, con arreglos, textos y ajustes de balance;
 - el 2.0 se guarda para un salto grande.
 
+## [1.18.0] · 2026-12-16
+
+- **Avisos a la vista y contracampaña desde el aviso** (#53). Decidido con `/grilling` el 16 de diciembre.
+  - **Dónde salen:** en PC (≥768 px), abajo a la derecha como antes, en una pila de 340 px con 3 avisos a la vez. Entran deslizando desde la derecha con un rebote y lanzan dos ondas de su color (`entradaAviso` en `fx.ts`, nada con movimiento reducido). En el móvil van arriba, bajo los KPI y a todo el ancho (la posición se mide sobre `[data-avisos-ancla]`), con tope de alto para no bajar hasta la barra de pestañas ni el grifo. Se ve uno, o la campaña fija y el siguiente; los que esperan asoman por debajo y el de delante se cierra deslizándolo hacia un lado. Ahí los avisos de la app (versión nueva, instalar, sonido, la Solera trasegada) van en la misma pila; en PC siguen arriba.
+  - **Cuánto duran:** siguen siendo 30 s (`TOAST_MS`), pero el reloj se para con el ratón encima, con el dedo pulsando y con la pestaña oculta. Solo corre en los que se ven, y la pausa se suelta si el aviso sale de la vista.
+  - **Contraste y tonos:** tarjeta propia (`.aviso`) más clara que el fondo y tintada con el color del tono (`--aviso-c`), con el borde de ese color, una franja de 4 px, un anillo oscuro y un halo. El texto pasa a `ink-2`. Lo malo es rojo y lleva el título en rojo. La queja y Vera usan la misma tarjeta. Antes los tonos casi no se distinguían porque `.card`, al estar fuera de las capas de Tailwind, pisaba las utilidades `border-*`.
+  - **Campaña de Brunchify:** el aviso lleva el botón de contraprogramar con su coste en vivo (`counterCost`, el mismo `g.counterRival()` que la tarjeta) y se queda fijo, delante de los demás, hasta que se contraprograma (aquí o en la tarjeta) o se acaba. La × lo quita.
+  - **Eventos nuevos en `rival.ts`:** `rivalContra` (`quien`: jugador o gabinete) al contraprogramar, y `rivalCaja` cuando no llegaba la caja al lanzarse la campaña y ahora sí, una sola vez por campaña (campo nuevo `rival.cajaAvisada`; las partidas de antes cargan sin aviso pendiente). El Gabinete de prensa sigue intentándolo solo al empezar. `rivalEnd` lleva `cierre` cuando la campaña acaba porque Brunchify echa la persiana.
+  - **Avisos nuevos:** «Ya te llega para contraprogramar» (sustituye al de la campaña si seguía en pantalla y brilla, o vuelve a salir si lo cerraste); «El Gabinete de prensa contraprograma…», en oliva; y «Se acaba…», en gris, solo si no la contraprogramaste. Si la contraprogramas tú, el aviso se cierra sin sacar otro.
+  - **Sonido:** el «¡olé!» suena al contraprogramar, a mano o con el Gabinete (`rivalContra` en `hitos.ts`), y ya no al acabar la campaña. Si el Gabinete la contraprograma al lanzarse, no suena la sintonía de Brunchify. Lo demás no suena.
+  - **Pestaña:** «(!) La Última Cortaita» mientras haya una campaña sin contraprogramar.
+  - Sin historial de avisos (la campanita), por ahora.
+
 ## [1.17.1] · 2026-12-16
 
 - **Sonido al traspasar y al comprar con Solera** (#60).

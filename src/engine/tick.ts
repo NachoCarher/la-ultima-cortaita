@@ -186,7 +186,7 @@ export function cierreTick(s: GameState, events: GameEvent[]) {
   s.defensa.alCargar = false;
   s.persiana = b;
   if (s.rival.active) {
-    events.push({ type: 'rivalEnd', id: s.rival.active, countered: s.rival.countered });
+    events.push({ type: 'rivalEnd', id: s.rival.active, countered: s.rival.countered, cierre: true });
     s.rival.active = null;
     s.rival.countered = false;
   }

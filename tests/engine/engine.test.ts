@@ -12,6 +12,7 @@ import { canTraspasar, nextBarrio, soleraGain, startSeason, traspaso } from '../
 import { deserialize, exportSave, importSave, serialize } from '../../src/engine/save';
 import { createInitialState, migrate } from '../../src/engine/state';
 import { cierreTick, cincoTick, defensaTick, peek, tick } from '../../src/engine/tick';
+import { counterCost, counterRival, rivalTick } from '../../src/engine/rival';
 import type { GameEvent } from '../../src/engine/types';
 import { buildFixture } from '../../src/dev/fixtures';
 
@@ -276,6 +277,78 @@ describe('defender el barrio liberado (#39)', () => {
     const old = JSON.parse(serialize(s));
     delete old.defensa;
     expect(migrate(old).defensa.quedan).toBe(0);
+  });
+});
+
+describe('avisos de las campañas de Brunchify (#53)', () => {
+  /** Triana con la campaña a punto de lanzarse y la caja que se pida. */
+  const lista = (cash: number, gabinete = 0) => {
+    const s = abierta(53);
+    s.barrio = 1;
+    s.criaderas.gabinete = gabinete;
+    s.rival.nextAt = 0;
+    s.cash = cash;
+    return s;
+  };
+  const lanza = (s: ReturnType<typeof lista>) => {
+    const ev: GameEvent[] = [];
+    rivalTick(s, flowsOf(s), ev);
+    return ev;
+  };
+
+  it('sin caja al lanzarse, avisa una sola vez cuando llega para contraprogramar', () => {
+    const s = lista(0);
+    expect(lanza(s).map((e) => e.type)).toEqual(['rival']);
+    expect(s.rival.cajaAvisada).toBe(false);
+    expect(lanza(s)).toEqual([]);
+    s.cash = counterCost(flowsOf(s)) + 1;
+    expect(lanza(s)).toEqual([{ type: 'rivalCaja', id: s.rival.active }]);
+    expect(lanza(s)).toEqual([]);
+  });
+  it('con caja al lanzarse no hay «ya te llega»', () => {
+    const s = lista(1e12);
+    lanza(s);
+    expect(s.rival.cajaAvisada).toBe(true);
+    expect(lanza(s)).toEqual([]);
+  });
+  it('contraprogramar a mano avisa con quien «jugador» y ya no queda aviso de caja', () => {
+    const s = lista(0);
+    lanza(s);
+    s.cash = 1e12;
+    const ev: GameEvent[] = [];
+    expect(counterRival(s, flowsOf(s), ev)).toBe(true);
+    expect(ev).toEqual([{ type: 'rivalContra', id: s.rival.active, quien: 'jugador' }]);
+    expect(lanza(s)).toEqual([]);
+  });
+  it('el Gabinete de prensa contraprograma solo al empezar, si hay caja, y lo dice', () => {
+    const s = lista(1e12, 1);
+    const ev = lanza(s);
+    expect(ev.map((e) => e.type)).toEqual(['rival', 'rivalContra']);
+    expect(ev[1]).toMatchObject({ quien: 'gabinete' });
+    expect(s.rival.countered).toBe(true);
+    // sin caja no puede, y no lo reintenta: te avisa a ti
+    const p = lista(0, 1);
+    expect(lanza(p).map((e) => e.type)).toEqual(['rival']);
+    p.cash = 1e12;
+    expect(lanza(p).map((e) => e.type)).toEqual(['rivalCaja']);
+    expect(p.rival.countered).toBe(false);
+  });
+  it('al acabar la campaña avisa de si se contraprogramó', () => {
+    const s = lista(0);
+    lanza(s);
+    s.time = s.rival.activeUntil;
+    const ev = lanza(s);
+    expect(ev[0]).toEqual({ type: 'rivalEnd', id: expect.any(String), countered: false });
+    expect(s.rival.cajaAvisada).toBe(true);
+  });
+  it('las partidas de antes cargan sin aviso de caja pendiente', () => {
+    const s = lista(0);
+    lanza(s);
+    const old = JSON.parse(serialize(s));
+    delete old.rival.cajaAvisada;
+    const m = migrate(old);
+    expect(m.rival.cajaAvisada).toBe(true);
+    expect(m.rival.active).toBe(s.rival.active);
   });
 });
 

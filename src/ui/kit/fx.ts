@@ -123,6 +123,31 @@ export function pulse(el: HTMLElement | null, cls: string) {
   el.addEventListener('animationend', done);
 }
 
+/**
+ * #53: entrada de un aviso en PC: llega deslizando desde la derecha con un pequeño rebote y luego
+ * lanza dos ondas de su color hacia fuera, para que se note que ha salido. Nada con movimiento reducido.
+ */
+export function entradaAviso(el: HTMLElement | null) {
+  if (!el || reduced() || !el.animate) return;
+  const c = getComputedStyle(el).getPropertyValue('--aviso-c').trim() || 'rgb(201 162 74)';
+  el.animate(
+    [
+      { transform: 'translateX(115%)', opacity: 0 },
+      { transform: 'translateX(-12px)', opacity: 1, offset: 0.65 },
+      { transform: 'translateX(4px)', offset: 0.85 },
+      { transform: 'translateX(0)', opacity: 1 },
+    ],
+    { duration: 520, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+  );
+  el.animate(
+    [
+      { outline: `2px solid ${c}`, outlineOffset: '0px' },
+      { outline: '2px solid transparent', outlineOffset: '10px' },
+    ],
+    { duration: 750, delay: 480, iterations: 2, easing: 'ease-out' },
+  );
+}
+
 // ───────── Partículas pixel ─────────
 interface P {
   x: number;
