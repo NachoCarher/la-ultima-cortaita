@@ -858,7 +858,7 @@ Siete issues abiertas: #53, #55 y las cinco que salieron de las notas del 15 de 
 ### Bloque I · Notas del 15 de diciembre y avisos
 
 > **Dónde estamos (15 de diciembre).**
-> - Hechos: 30 (#59, PR #63, fusionada) y 31 (#57 + #58, PR #64, pendiente de revisión).
+> - Hechos: 30 (#59, PR #63) y 31 (#57 + #58, PR #64), los dos fusionados.
 > - Lo siguiente es el 32 (#60). Antes de empezarlo hay que decidir si el traspaso se queda con la fanfarria de liberar o tiene sonido propio.
 > - **Ritmo de referencia tras la v1.17.0:** oficina, El Salvador el día 38,00, con un hueco máximo de 2,3 h; casual, el día 86,75, con 2,0 h y primer traspaso a los 40 min. Cualquier PR que toque la economía se compara con esto.
 > - **Para calibrar los barrios, `CAL=1` ya no sirve:** se queda atascado en el quinto barrio. Hay que probar repartos con `RIVALES='[…]' RESUMEN=1 npx tsx scripts/simulate.ts` (y `PERFIL=casual … 365`). Se pueden lanzar varios en paralelo, porque no tocan archivos. Hay que medir los dos perfiles: un mismo cambio no los mueve igual.
