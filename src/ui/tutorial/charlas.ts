@@ -2,18 +2,19 @@
 // Encargado, cuando por fin compensa traspasar… Cada una sale una vez por partida: se apunta en
 // `tutorial.tips`, que no se borra al traspasar (así, con `encargadoFijo`, no se repite).
 import { ACHIEVEMENTS } from '../../content/achievements';
-import { BARRIOS } from '../../content/barrios';
+import { BARRIOS, HUERTO } from '../../content/barrios';
 import { PARROQUIANOS } from '../../content/parroquianos';
 import { EMPUJONES, FAMA, UPGRADES } from '../../content/upgrades';
 import { isUpgradeOffered, upgradeCost, upgradeLevelCap } from '../../engine/actions';
 import { ENCARGADO_CADA } from '../../engine/autobuy';
 import { clockAt } from '../../engine/calendar';
 import { ENCARGADO_ELIGE } from '../../engine/eventos';
-import { dec, mult } from '../../engine/format';
+import { dec, durationCorta, mult, pct } from '../../engine/format';
 import { hasFeature } from '../../engine/reveal';
 import { multTraspaso, traspasoCompensa } from '../../engine/solera';
 import type { GameState } from '../../engine/types';
-import { hasEncargado } from '../../engine/util';
+import { cropGrowTime } from '../../engine/twists';
+import { hasEncargado, hasP } from '../../engine/util';
 import type { TabId } from '../tabs';
 
 export interface PasoCharla {
@@ -35,6 +36,9 @@ export const charlaId = (id: string) => `charla:${id}`;
 
 /** Triana, el segundo barrio: la charla de lo que sale según el barrio solo salta aquí. */
 export const BARRIO_CHARLA = BARRIOS.findIndex((b) => b.id === 'triana');
+
+/** Miraflores: Er Manolo presenta los huertos al llegar. */
+export const HUERTO_CHARLA = BARRIOS.findIndex((b) => b.id === 'miraflores');
 
 /** «Cambia el aceite 10 veces en Triana.» → «cambia el aceite 10 veces en Triana» (para citarlo en una frase). */
 const cita = (t: string) => t.charAt(0).toLowerCase() + t.slice(1).replace(/\.$/, '');
@@ -84,6 +88,27 @@ export const CHARLAS: Charla[] = [
           `En la Carta también se gana fama. Dale a «☆ Especialidad» en un producto y será la especialidad de la casa: cada nivel de su receta suma +${dec(FAMA.especialidad)} de reputación, hasta +${dec(FAMA.especialidad * FAMA.especialidadNiveles)}. Y cuantos más productos del barrio tengas en carta, más variedad, que también cuenta. Eso tampoco lo elige el Encargado.`,
         target: '[data-tuto="carta-fama"]',
         tab: 'barra',
+      },
+    ],
+  },
+  {
+    id: 'huertos',
+    // con el abuelo ya en el bar (una partida vieja) no hace falta: los lleva él
+    cuando: (s) => s.barrio === HUERTO_CHARLA && hasFeature(s, 'barrio') && !hasP(s, 'abuelo'),
+    pasos: [
+      {
+        goal: 'Los huertos del parque',
+        say: (s) =>
+          `¡Miraflores, niño! Aquí los vecinos tienen huertos y nos dejan cuatro. Planta, que es gratis, y en ${durationCorta(cropGrowTime(s))} está para recoger. Lo que recoges es del huerto del bar durante ${HUERTO.jornadas} jornadas: sus tapas se piden +${pct(HUERTO.demanda)} y se cobran +${pct(HUERTO.precio)}, y cada cultivo da +${dec(HUERTO.rep)} de reputación. Kilómetro cero de verdad, no como el kale de Brunchify.`,
+        target: '[data-tuto="huertos"]',
+        tab: 'barrio',
+      },
+      {
+        goal: 'Te aviso cuando esté',
+        say: () =>
+          'Cuando algo esté para recoger te sale un aviso, y desde ahí mismo lo recoges y lo vuelves a plantar. La pestaña del barrio también te lo marca. Y si recoges unas cuantas veces, igual se pasa por aquí el abuelo del huerto, que de esto sabe más que nadie.',
+        target: '[data-tuto="huertos"]',
+        tab: 'barrio',
       },
     ],
   },

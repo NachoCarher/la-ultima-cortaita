@@ -173,7 +173,8 @@ export interface CropState {
 export interface TwistState {
   aceite: number; // 0..1, el de la freidora (en cualquier barrio con freidora)
   crops: CropState[]; // Miraflores
-  km0Until: number[]; // por cultivo
+  km0Until: number[]; // por cultivo: hasta cuándo es «del huerto del bar»
+  cosechaAvisada: boolean[]; // por cultivo: ya se avisó de que está listo (se borra al plantar)
   autenticidad: number; // 0..1 (Santa Cruz)
   paella: boolean;
   paellaUsed: boolean; // se puso paella en algún momento de este traspaso
@@ -372,6 +373,7 @@ export type GameEvent =
   | { type: 'jornada'; j: number }
   | { type: 'derbi'; won: boolean }
   | { type: 'harvest'; crop: number }
+  | { type: 'cosechaLista'; crops: number[] }
   | { type: 'traspaso'; solera: number }
   | { type: 'ending' }
   | { type: 'especialidad'; id: ProductId }

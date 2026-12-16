@@ -7,6 +7,17 @@ Lo que cambia en cada versión de *La Última Cortaita* (TabernaOS). La versión
 - el tercero, con arreglos, textos y ajustes de balance;
 - el 2.0 se guarda para un salto grande.
 
+## [1.19.0] · 2026-12-16
+
+- **Los huertos de Miraflores se explican y avisan** (#61, PR #69). Decidido con `/grilling` el 16 de diciembre. El efecto en la economía no cambia (el ritmo sale igual: oficina, El Salvador el día 38,00; casual, el 86,75).
+  - **«Del huerto del bar» en vez de «Km 0»:** no se entendía. Lo recogido es «del huerto del bar» durante 2 jornadas en la tarjeta, el aviso, el blurb del barrio y Er Manolo; el chiste del kilómetro cero se queda en el blurb y en Manolo. El logro «Kilómetro cero de verdad» pasa a «Del huerto a la barra». Por dentro sigue siendo `km0Until`.
+  - **Cifras del motor:** la constante `HUERTO` (`content/barrios.ts`: 2 jornadas, +30 % de demanda, +25 % de precio, +0,15 ★ por cultivo) la leen `twistMods`, `harvestCrop` y los textos. `huertoEfecto(s)` da los valores a la intensidad del giro (a la mitad en El Salvador).
+  - **Tarjeta «Huertos del parque»:** una línea arriba con lo que da cada cosecha; cada cultivo dice «Del huerto del bar · tiempo que le queda» además de sus tapas; abajo, cuánto tarda en crecer.
+  - **Aviso de cosecha lista:** evento nuevo `cosechaLista` (en `twistTick`), una vez por cultivo y cosecha, con los que maduran a la vez juntos (campo nuevo `twist.cosechaAvisada`, que se borra al plantar y al recoger). Aviso verde de 30 s, «Cosecha lista: papas y pimientos», con el botón «Recoger y replantar» (`g.recogerYReplantar`). Se cierra solo si recoges en la pestaña. No suena. Con el abuelo del huerto no hay aviso, y lo que madura con el juego cerrado no avisa al volver.
+  - **Pestaña Barrio:** punto dorado que parpadea con cosecha lista y verde con un huerto vacío; nada con el abuelo.
+  - **Er Manolo** presenta los huertos al llegar a Miraflores: charla de dos pasos con foco sobre la tarjeta (`huertos` en `charlas.ts`), una vez por partida y sin el abuelo.
+  - **Partida de prueba** `?fixture=miraflores`: dos cultivos para recoger, uno creciendo y otro vacío.
+
 ## [1.18.0] · 2026-12-16
 
 - **Avisos a la vista y contracampaña desde el aviso** (#53). Decidido con `/grilling` el 16 de diciembre.

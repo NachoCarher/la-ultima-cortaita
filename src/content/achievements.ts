@@ -26,7 +26,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'traspaso10', name: 'Coleccionista de llaves', blurb: 'Haz 10 traspasos.' },
   { id: 'contra10', name: 'Gabinete de crisis', blurb: 'Contraprograma 10 campañas de Brunchify.' },
   { id: 'aceite', name: 'Aceite de una sola fritura', blurb: 'Cambia el aceite 25 veces.' },
-  { id: 'cosecha', name: 'Kilómetro cero de verdad', blurb: 'Cosecha 15 veces en los huertos.' },
+  { id: 'cosecha', name: 'Del huerto a la barra', blurb: 'Cosecha 15 veces en los huertos.' },
   { id: 'paella', name: 'Arroz amarillo', blurb: 'Vende 2.000 paellas. No te sientas orgulloso.' },
   { id: 'sinPaella', name: 'Aquí no se sirve paella', blurb: 'Libera Santa Cruz sin poner nunca paella.' },
   { id: 'manquePierda', name: 'Manque pierda', blurb: 'Pierde un derbi. Forma parte de la vida.' },

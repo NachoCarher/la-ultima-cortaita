@@ -2,6 +2,7 @@
 import { has, JORNADA, type Calendar } from './calendar';
 import type { Mods } from './mods';
 import { rand } from './rng';
+import { HUERTO } from '../content/barrios';
 import { CANTE } from '../content/upgrades';
 import { crl, crPer, grantAchievement, grantParroquiano, hasP, mulP, mulPrice } from './util';
 import type { Flows, GameEvent, GameState, ProductId } from './types';
@@ -46,6 +47,15 @@ export const CROPS: { id: string; name: string; products: ProductId[]; sprite: s
 export function cropGrowTime(s: GameState) {
   return JORNADA / Math.pow(crPer('abono'), crl(s, 'abono'));
 }
+
+/** Lo que da cada cultivo del huerto del bar, a la intensidad del giro en este barrio (la duración no cambia). */
+export function huertoEfecto(s: GameState) {
+  const level = twistLevel(s, 'huerto');
+  return { jornadas: HUERTO.jornadas, demanda: HUERTO.demanda * level, precio: HUERTO.precio * level, rep: HUERTO.rep * level };
+}
+
+/** ¿Es del huerto del bar lo de este cultivo ahora mismo? */
+export const delHuerto = (s: GameState, i: number) => s.twist.km0Until[i] > s.time;
 
 export function cropProgress(s: GameState, i: number) {
   const c = s.twist.crops[i];
@@ -130,19 +140,19 @@ export function twistMods(s: GameState, cal: Calendar, m: Mods) {
     }
   }
 
-  const hu = twistLevel(s, 'huerto');
-  if (hu) {
+  if (twistLevel(s, 'huerto')) {
+    const e = huertoEfecto(s);
     let active = 0;
     CROPS.forEach((c, i) => {
-      if (t.km0Until[i] > s.time) {
+      if (delHuerto(s, i)) {
         active++;
         for (const p of c.products) {
-          mulP(m, p, 1 + 0.3 * hu);
-          mulPrice(m, p, 1 + 0.25 * hu);
+          mulP(m, p, 1 + e.demanda);
+          mulPrice(m, p, 1 + e.precio);
         }
       }
     });
-    m.repBonus += 0.15 * active * hu;
+    m.repBonus += e.rep * active;
   }
 
   const re = twistLevel(s, 'resenas');
@@ -209,11 +219,23 @@ export function twistTick(s: GameState, dt: number, flows: Flows, events: GameEv
     }
   }
 
-  // El abuelo del huerto planta y cosecha solo
-  if (twistLevel(s, 'huerto') && hasP(s, 'abuelo')) {
-    for (let i = 0; i < CROPS.length; i++) {
-      if (t.crops[i].plantedAt === null) t.crops[i].plantedAt = s.time;
-      else if (cropProgress(s, i) >= 1) harvestCrop(s, i, events);
+  if (twistLevel(s, 'huerto')) {
+    // El abuelo del huerto planta y cosecha solo
+    if (hasP(s, 'abuelo')) {
+      for (let i = 0; i < CROPS.length; i++) {
+        if (t.crops[i].plantedAt === null) t.crops[i].plantedAt = s.time;
+        else if (cropProgress(s, i) >= 1) harvestCrop(s, i, events);
+      }
+    } else {
+      // sin él, se avisa una vez de cada cosecha lista; las que maduran a la vez van en el mismo aviso
+      const listas: number[] = [];
+      for (let i = 0; i < CROPS.length; i++) {
+        if (!t.cosechaAvisada[i] && cropProgress(s, i) >= 1) {
+          t.cosechaAvisada[i] = true;
+          listas.push(i);
+        }
+      }
+      if (listas.length) events.push({ type: 'cosechaLista', crops: listas });
     }
   }
 }
@@ -221,13 +243,15 @@ export function twistTick(s: GameState, dt: number, flows: Flows, events: GameEv
 export function plantCrop(s: GameState, i: number) {
   if (s.twist.crops[i].plantedAt !== null) return false;
   s.twist.crops[i].plantedAt = s.time;
+  s.twist.cosechaAvisada[i] = false;
   return true;
 }
 
 export function harvestCrop(s: GameState, i: number, events: GameEvent[]) {
   if (cropProgress(s, i) < 1) return false;
-  s.twist.km0Until[i] = s.time + 2 * JORNADA;
+  s.twist.km0Until[i] = s.time + HUERTO.jornadas * JORNADA;
   s.twist.crops[i].plantedAt = hasP(s, 'abuelo') ? s.time : null;
+  s.twist.cosechaAvisada[i] = false;
   s.stats.harvests++;
   events.push({ type: 'harvest', crop: i });
   return true;

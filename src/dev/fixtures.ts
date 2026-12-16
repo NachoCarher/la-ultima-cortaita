@@ -11,6 +11,7 @@ import { isOffered } from '../engine/economy';
 import { FEATURES } from '../engine/reveal';
 import { createInitialState } from '../engine/state';
 import { tick } from '../engine/tick';
+import { cropGrowTime } from '../engine/twists';
 import { CHARLAS, charlaId } from '../ui/tutorial/charlas';
 import type { GameEvent, GameState } from '../engine/types';
 import { TABS } from '../ui/tabs';
@@ -130,6 +131,29 @@ export const FIXTURES: Fixture[] = [
       // al reposar, el Encargado ya habría elegido: se deja la decisión sin tomar, que es lo que se quiere probar
       s.eventos = {};
       s.cash = 54_321;
+      return s;
+    },
+  },
+  {
+    id: 'miraflores',
+    name: 'Miraflores con cosecha',
+    blurb: 'Cuarto barrio, sin el abuelo del huerto: dos cultivos para recoger, uno creciendo y otro vacío (aún del huerto del bar).',
+    build: () => {
+      const s = base();
+      liberarHasta(s, 3);
+      s.soleraTotal = 40;
+      s.solera = 6;
+      s.criaderas = { barril: 3, lata: 2 };
+      situar(s, 11, 0.3);
+      parroquianos(s, 8); // el abuelo es el noveno: no viene
+      logros(s, ['primeraCana', 'cash1k', 'liberado1', 'traspaso1']);
+      crecer(s, 2e7, 1000);
+      reposar(s, 600);
+      const crece = cropGrowTime(s);
+      s.twist.crops = [{ plantedAt: s.time - crece * 1.2 }, { plantedAt: s.time - crece * 1.1 }, { plantedAt: s.time - crece * 0.4 }, { plantedAt: null }];
+      s.twist.km0Until = [0, 0, 0, s.time + 1.2 * JORNADA];
+      s.twist.cosechaAvisada = [false, false, false, false];
+      s.cash = 76_543;
       return s;
     },
   },

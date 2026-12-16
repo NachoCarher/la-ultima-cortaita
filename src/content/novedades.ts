@@ -9,6 +9,15 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: '1.19.0',
+    fecha: '2026-12-16',
+    cambios: [
+      'Los huertos de Miraflores ya dicen lo que dan: lo que recoges es «del huerto del bar» durante 2 jornadas, y sus tapas se piden más, se cobran más caras y suben la reputación. Las cifras están en la tarjeta.',
+      'Cuando un cultivo está para recoger te sale un aviso, y desde ahí mismo lo recoges y lo vuelves a plantar. La pestaña Barrio también te lo marca.',
+      'Er Manolo te presenta los huertos al llegar a Miraflores.',
+    ],
+  },
+  {
     version: '1.18.0',
     fecha: '2026-12-16',
     cambios: [

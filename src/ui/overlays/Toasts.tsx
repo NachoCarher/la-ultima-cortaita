@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPoi
 import { ACHIEVEMENT_MAP } from '../../content/achievements';
 import { BARRIOS } from '../../content/barrios';
 import { CAMPAIGN_MAP } from '../../content/brunchify';
+import { cropProgress, CROPS, huertoEfecto } from '../../engine/twists';
 import { EVENTO_MAP, EVENTO_TUTORIAL } from '../../content/eventos';
 import { EVENT_LABEL } from '../../engine/calendar';
 import { efectoTexto, GUION_SIN_EFECTO } from '../../engine/eventos';
@@ -32,12 +33,17 @@ interface Toast {
   text: string;
   tone: 'gold' | 'olive' | 'bad' | 'muted';
   /** botón opcional del aviso (p. ej., compartir la racha) */
-  accion?: { label: string; run: () => void };
+  accion?: { label: string; run: () => void; variant?: 'gold' | 'olive' };
+  /** #61: cultivos de un aviso de cosecha lista; el aviso se va si ya no queda ninguno por recoger */
+  cosecha?: number[];
   /** #53: campaña de Brunchify que se puede contraprogramar desde el aviso; se queda fija mientras siga sin contraprogramar */
   campana?: string;
 }
 
 let seq = 0;
+
+/** «papas, pimientos y espinacas» */
+const lista = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`);
 
 /** Cuánto dura un aviso en pantalla (se puede cerrar antes). El reloj se para con el ratón o el dedo encima y con la pestaña oculta. */
 export const TOAST_MS = 30_000;
@@ -133,6 +139,19 @@ function toToast(e: GameEvent, s: GameState): Omit<Toast, 'id'> | null {
       if (e.fase === 'atendida')
         return { sprite: 'cortaita', title: 'Atendido', text: `Le llegó su cortaita y se le pasó el berrinche: +${dec(EMPUJONES.queja.rep)} ★ durante ${EMPUJONES.queja.dura / 60} min.`, tone: 'olive' };
       return null;
+    case 'cosechaLista': {
+      const listos = e.crops.filter((i) => cropProgress(s, i) >= 1);
+      if (!listos.length) return null;
+      const h = huertoEfecto(s);
+      return {
+        sprite: CROPS[listos[0]].sprite,
+        title: `Cosecha lista: ${lista(listos.map((i) => CROPS[i].name.toLowerCase()))}`,
+        text: `Recógela y sus tapas serán del huerto del bar ${h.jornadas} jornadas: se piden +${pct(h.demanda)} y se cobran +${pct(h.precio)}. Y +${dec(h.rep)} ★ por cultivo.`,
+        tone: 'olive',
+        cosecha: listos,
+        accion: { label: 'Recoger y replantar', run: () => game.recogerYReplantar(listos), variant: 'olive' },
+      };
+    }
     case 'racha': {
       const n = e.n;
       return {
@@ -283,6 +302,12 @@ export function Toasts() {
     if (items.some((t) => t.campana && !campanaViva(s, t.campana))) setItems((xs) => xs.filter((t) => !t.campana || campanaViva(game.state, t.campana)));
   });
 
+  // el de cosecha lista se va en cuanto se recoge todo lo suyo (aquí o en la pestaña Barrio)
+  const recogida = (t: Toast) => !!t.cosecha && !t.cosecha.some((i) => cropProgress(game.state, i) >= 1);
+  useEffect(() => {
+    if (items.some(recogida)) setItems((xs) => xs.filter((t) => !recogida(t)));
+  });
+
   // «(!)» en la pestaña mientras haya campaña sin contraprogramar
   const pendiente = rivalEnabled(s) && !!s.rival.active && !s.rival.countered;
   useEffect(() => {
@@ -416,7 +441,7 @@ function Aviso({ t, deslizable, detras, onClose, onParar }: { t: Toast; deslizab
           {t.campana && <ContraBoton />}
           {t.accion && (
             <PressButton
-              variant="gold"
+              variant={t.accion.variant ?? 'gold'}
               onPress={() => {
                 t.accion!.run();
                 onClose();

@@ -859,7 +859,8 @@ Siete issues abiertas: #53, #55 y las cinco que salieron de las notas del 15 de 
 
 > **Dónde estamos (15 de diciembre).**
 > - Hechos: 30 (#59, PR #63) y 31 (#57 + #58, PR #64), los dos fusionados.
-> - Hechos también el 32 (#60, v1.17.1) y el 33 (#53, v1.18.0). Lo siguiente es el 34 (#61), que ya puede usar los avisos nuevos (arriba, con pausa y con botón).
+> - Hechos también el 32 (#60, v1.17.1), el 33 (#53, v1.18.0) y el 34 (#61, v1.19.0). **El Bloque I está terminado.**
+> - Lo siguiente es el Bloque J (#55), que empieza con su propia ronda de preguntas (punto 35) antes de tocar código.
 > - **Ritmo de referencia tras la v1.17.0:** oficina, El Salvador el día 38,00, con un hueco máximo de 2,3 h; casual, el día 86,75, con 2,0 h y primer traspaso a los 40 min. Cualquier PR que toque la economía se compara con esto.
 > - **Para calibrar los barrios, `CAL=1` ya no sirve:** se queda atascado en el quinto barrio. Hay que probar repartos con `RIVALES='[…]' RESUMEN=1 npx tsx scripts/simulate.ts` (y `PERFIL=casual … 365`). Se pueden lanzar varios en paralelo, porque no tocan archivos. Hay que medir los dos perfiles: un mismo cambio no los mueve igual.
 
@@ -909,11 +910,18 @@ Siete issues abiertas: #53, #55 y las cinco que salieron de las notas del 15 de 
       - **Avisos:** el del Gabinete, en oliva; el fin, en gris y solo si no la contraprogramaste; si la contraprogramas tú, no sale otro.
       - **Sonido:** el «¡olé!» pasa a sonar al contraprogramar (tú o el Gabinete), no al acabar.
       - **Pestaña:** «(!)» con campaña sin contraprogramar. **Sin campanita** de historial, por ahora.
-34. **#61 · Los huertos de Miraflores se explican y avisan.** Va detrás de #53 para usar los avisos nuevos.
+34. ☑ **#61 · Los huertos de Miraflores se explican y avisan.** Va detrás de #53 para usar los avisos nuevos.
     - La tarjeta dice qué da cosechar y cuánto: 2 jornadas de Km 0, +30 % de demanda, +25 % de precio y +0,15 de reputación por cultivo, todo × el nivel del giro. Las cifras se leen del motor; no se escriben a mano.
     - Er Manolo lo presenta al llegar a Miraflores.
     - Hay un aviso, una vez por cultivo, cuando hay cosecha lista o un huerto vacío, y una marca en la pestaña Barrio. Nada de eso sale si está el abuelo del huerto.
     - El efecto en la economía no cambia. (v1.19.0)
+    - *Hecha* (v1.19.0). Decidido con `/grilling` el 16 de diciembre:
+      - **Nombre:** «Km 0» no se entendía; ahora lo recogido es «del huerto del bar». El logro pasa a «Del huerto a la barra».
+      - **Cifras:** constante `HUERTO` en `content/barrios.ts` y `huertoEfecto(s)` (a la mitad en El Salvador). Línea de efecto encima de los cultivos y blurb del barrio con las cifras.
+      - **Aviso:** solo de cosecha lista (el huerto vacío lo marca la pestaña), uno que junta los cultivos que maduran a la vez, con «Recoger y replantar», 30 s y sin sonido. Evento `cosechaLista` con `twist.cosechaAvisada`.
+      - **Pestaña:** dorado que parpadea con cosecha lista; verde con un huerto vacío. Nada con el abuelo.
+      - **Er Manolo:** charla con foco al llegar a Miraflores (`huertos`), una vez por partida.
+      - Ritmo sin cambios (38,00 y 86,75).
 
 ### Bloque J · Dominio propio y guardado en la nube (#55), aparte
 

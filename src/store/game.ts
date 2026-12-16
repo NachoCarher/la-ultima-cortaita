@@ -282,6 +282,18 @@ class GameStore {
     return ok;
   }
 
+  /** Desde el aviso de cosecha lista: recoge lo que esté listo de esos cultivos y lo vuelve a plantar. */
+  recogerYReplantar(crops: number[]) {
+    const ev: GameEvent[] = [];
+    let n = 0;
+    for (const i of crops) {
+      if (A.harvest(this.state, i, ev)) n++;
+      A.plant(this.state, i);
+    }
+    if (n) this.commit(ev);
+    return n;
+  }
+
   togglePaella() {
     A.togglePaella(this.state);
     this.commit();
