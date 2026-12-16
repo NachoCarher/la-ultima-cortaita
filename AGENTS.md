@@ -22,7 +22,7 @@ npm run audio        # rehace public/audio/ desde sus fuentes (necesita ffmpeg; 
 
 **Partidas de prueba:** `?fixture=inicio|triana|macarena|arenal|temporada2` las carga en desarrollo; en la web publicada, `?debug` abre un panel que las carga guardando antes una copia de la partida. Se generan con el motor en [src/dev/fixtures.ts](src/dev/fixtures.ts). En desarrollo y con `?debug`, `window.__desbordes()` lista lo que se sale por los lados. La lista de comprobación de móvil está en [docs/PLAN.md](docs/PLAN.md).
 
-Antes de dar algo por terminado, ejecuta `npm test` y `npm run build`. No hay linter configurado. TypeScript está en modo `strict` con `noUnusedLocals` y `noUnusedParameters`.
+Antes de dar algo por terminado, ejecuta `npm test` y `npm run build`. En Claude Code lo hace solo el hook `Stop` de [.claude/settings.json](.claude/settings.json) ([.claude/hooks/comprobar.sh](.claude/hooks/comprobar.sh)) cuando hay cambios sin comprobar; el CI de publicación también pasa los tests. No hay linter configurado. TypeScript está en modo `strict` con `noUnusedLocals` y `noUnusedParameters`.
 
 **Ojo con el lock:** `package-lock.json` no se sube al repo (está en `.gitignore`) porque el de esta máquina apunta a un registry privado que no se alcanza desde fuera. Instala con el comando de arriba, que usa el registry público. El CI instala sin lock.
 
