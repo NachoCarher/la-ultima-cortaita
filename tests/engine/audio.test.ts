@@ -187,7 +187,10 @@ describe('hitos', () => {
     expect(hitoDe({ type: 'achievement', id: 'x' })).toBe('campanilla');
     expect(hitoDe({ type: 'parroquiano', id: 'x' })).toBe('campanilla');
     expect(hitoDe({ type: 'rival', id: 'x' })).toBe('brunchify');
-    expect(hitoDe({ type: 'rivalEnd', id: 'x', countered: true })).toBe('ole');
+    // #53: el ¡olé! suena al contraprogramar, no al acabar la campaña
+    expect(hitoDe({ type: 'rivalContra', id: 'x', quien: 'jugador' })).toBe('ole');
+    expect(hitoDe({ type: 'rivalContra', id: 'x', quien: 'gabinete' })).toBe('ole');
+    expect(hitoDe({ type: 'rivalEnd', id: 'x', countered: true })).toBeNull();
     expect(hitoDe({ type: 'rivalEnd', id: 'x', countered: false })).toBeNull();
     expect(hitoDe({ type: 'cincoEstrellas', gana: false })).toBeNull();
     for (const e of [{ type: 'jornada', j: 3 }, { type: 'autobuy', id: 'x', kind: 'up' }, { type: 'feature', id: 'x' }, { type: 'milestone', id: 'x', level: 25 }] as const) expect(hitoDe(e)).toBeNull();

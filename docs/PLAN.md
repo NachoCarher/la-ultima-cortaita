@@ -859,7 +859,7 @@ Siete issues abiertas: #53, #55 y las cinco que salieron de las notas del 15 de 
 
 > **Dónde estamos (15 de diciembre).**
 > - Hechos: 30 (#59, PR #63) y 31 (#57 + #58, PR #64), los dos fusionados.
-> - Hecho también el 32 (#60, v1.17.1). Lo siguiente es el 33 (#53).
+> - Hechos también el 32 (#60, v1.17.1) y el 33 (#53, v1.18.0). Lo siguiente es el 34 (#61), que ya puede usar los avisos nuevos (arriba, con pausa y con botón).
 > - **Ritmo de referencia tras la v1.17.0:** oficina, El Salvador el día 38,00, con un hueco máximo de 2,3 h; casual, el día 86,75, con 2,0 h y primer traspaso a los 40 min. Cualquier PR que toque la economía se compara con esto.
 > - **Para calibrar los barrios, `CAL=1` ya no sirve:** se queda atascado en el quinto barrio. Hay que probar repartos con `RIVALES='[…]' RESUMEN=1 npx tsx scripts/simulate.ts` (y `PERFIL=casual … 365`). Se pueden lanzar varios en paralelo, porque no tocan archivos. Hay que medir los dos perfiles: un mismo cambio no los mueve igual.
 
@@ -891,7 +891,7 @@ Siete issues abiertas: #53, #55 y las cinco que salieron de las notas del 15 de 
       - El traspaso tiene hito propio (`traspaso`, prioridad 5): persiana que baja, un respiro y la cadencia andaluza. «Brunchify contraataca» suena igual. Sigue saliendo con el aviso.
       - Con la persiana se calla el fondo (`callarFondo`) y vuelve despacio con el bar nuevo. Vibra como la fanfarria.
       - Comprar criaderas suena a brindis de dos copas (`brindis`). Al completar una, brindis y campanillas (`criaderaLlena`). No vibra.
-33. **#53 · Avisos visibles y contracampaña desde el aviso.** Es la grande del bloque y va antes que #61, porque cambia cómo salen los avisos (igual que #20 iba antes de todo lo que añadía avisos).
+33. ☑ **#53 · Avisos visibles y contracampaña desde el aviso.** Es la grande del bloque y va antes que #61, porque cambia cómo salen los avisos (igual que #20 iba antes de todo lo que añadía avisos).
     - **Motor:** eventos que faltan en `rival.ts`: el Gabinete de prensa contraprograma solo, «ya te llega para contraprogramar» (una vez por campaña) y el fin de campaña, que llega a `toToast`.
     - **UI:**
       - Avisos más visibles en PC (≥1280 px), con un tono claro para lo malo.
@@ -900,6 +900,15 @@ Siete issues abiertas: #53, #55 y las cinco que salieron de las notas del 15 de 
       - «(!)» en el título de la pestaña.
       - El historial de avisos (la campanita) se decide en la ronda de preguntas de la issue.
     - **Cuidar:** el móvil a 390×664, donde los avisos no pueden tapar el grifo. (v1.18.0)
+    - *Hecha* (v1.18.0). Decidido con `/grilling` el 16 de diciembre:
+      - **Sitio:** en PC, abajo a la derecha (340 px, 3 a la vez), con entrada que llama la atención: desliza desde la derecha y lanza dos ondas de su color (`entradaAviso`). Primero se probaron arriba, bajo los KPI, y se volvió abajo tras verlo. En el móvil, arriba, bajo los KPI (`[data-avisos-ancla]`), a todo el ancho y sin bajar hasta la barra: uno delante (o la campaña y el siguiente) y los demás asomando, y se cierra deslizándolo. Los avisos de la app van en la misma pila.
+      - **Duración:** 30 s, con el reloj parado con el ratón o el dedo encima y con la pestaña oculta.
+      - **Contraste:** tarjeta propia (`.aviso`), más clara que el fondo y tintada con el color de su tono, con borde, franja, anillo oscuro y halo. Lo malo, rojo y con el título en rojo. `.card` pisaba las utilidades `border-*`.
+      - **Campaña:** el aviso lleva el botón con su coste y se queda fijo y delante hasta que se contraprograma o acaba. Se puede cerrar con la ×; si no llegaba la caja, vuelve una vez con «Ya te llega».
+      - **Motor:** `rivalContra` (jugador o gabinete) y `rivalCaja` (una vez por campaña, con `rival.cajaAvisada`). El Gabinete no reintenta. `rivalEnd` lleva `cierre` si acaba por la persiana.
+      - **Avisos:** el del Gabinete, en oliva; el fin, en gris y solo si no la contraprogramaste; si la contraprogramas tú, no sale otro.
+      - **Sonido:** el «¡olé!» pasa a sonar al contraprogramar (tú o el Gabinete), no al acabar.
+      - **Pestaña:** «(!)» con campaña sin contraprogramar. **Sin campanita** de historial, por ahora.
 34. **#61 · Los huertos de Miraflores se explican y avisan.** Va detrás de #53 para usar los avisos nuevos.
     - La tarjeta dice qué da cosechar y cuánto: 2 jornadas de Km 0, +30 % de demanda, +25 % de precio y +0,15 de reputación por cultivo, todo × el nivel del giro. Las cifras se leen del motor; no se escriben a mano.
     - Er Manolo lo presenta al llegar a Miraflores.

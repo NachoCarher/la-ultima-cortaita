@@ -7,7 +7,7 @@ import type { GameEvent } from '../engine/types';
  * - fanfarria: cadencia andaluza con palmas (liberar, cerrar a Brunchify, el final);
  * - campanilla: un arpegio corto (logros, parroquianos, las cinco estrellas, reconquistar);
  * - brunchify: un sinte frío de anuncio corporativo (campaña nueva, el barrio en peligro);
- * - ole: palmas y el remate (contrarrestar una campaña, ganar el derbi).
+ * - ole: palmas y el remate (contraprogramar una campaña, a mano o con el Gabinete; ganar el derbi).
  */
 export type Hito = 'traspaso' | 'fanfarria' | 'campanilla' | 'brunchify' | 'ole';
 
@@ -34,8 +34,8 @@ export function hitoDe(e: GameEvent): Hito | null {
       return e.fase === 'empieza' ? 'brunchify' : e.fase === 'reconquista' ? 'campanilla' : null;
     case 'rival':
       return 'brunchify';
-    case 'rivalEnd':
-      return e.countered ? 'ole' : null;
+    case 'rivalContra':
+      return 'ole';
     case 'derbi':
       return e.won ? 'ole' : null;
     default:

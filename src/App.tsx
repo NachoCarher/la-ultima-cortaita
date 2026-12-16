@@ -15,7 +15,6 @@ import { OfflineReport } from './ui/overlays/OfflineReport';
 import { Toasts } from './ui/overlays/Toasts';
 import { Charlas } from './ui/tutorial/CharlaManolo';
 import { ShareSheet } from './ui/share/ShareSheet';
-import { AppNotices } from './ui/overlays/AppNotices';
 import { setTabNavigator } from './ui/nav';
 import { efecto } from './audio/sintes';
 import { FondoSonoro } from './ui/kit/FondoSonoro';
@@ -135,7 +134,7 @@ export default function App() {
         <KpiStrip plegable={movil} abierto={kpiAbierto} onToggle={toggleKpi} />
         {/* en móvil el calendario va dentro de los KPI desplegados (o resumido en su línea) */}
         {!wide && !movil && hasFeature(s, 'calendario') && <CalendarStrip />}
-        <div className="flex min-h-0 flex-1 gap-3 px-3 pb-2 pt-3 md:px-4">
+        <div data-avisos-ancla className="flex min-h-0 flex-1 gap-3 px-3 pb-2 pt-3 md:px-4">
           <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pr-1" key={tab}>
             <div className="animate-fade-in">
               <BarrioIntro />
@@ -187,7 +186,6 @@ export default function App() {
       </div>
       <Charlas />
       <Toasts />
-      <AppNotices />
       <ShareSheet />
       <OfflineReport />
       <Ending onGoSolera={() => setTab('solera')} />

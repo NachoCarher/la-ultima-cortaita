@@ -9,6 +9,17 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: '1.18.0',
+    fecha: '2026-12-16',
+    cambios: [
+      'Los avisos se ven mucho más: cada uno lleva el color de lo que cuenta, se despega del fondo y no se va mientras tengas el ratón o el dedo encima. En el ordenador entran deslizando con una onda que llama la atención.',
+      'En el móvil salen arriba, bajo las cifras, y ya no tapan el grifo: se ve uno y los demás asoman detrás. Para quitarlo, deslízalo hacia un lado.',
+      'Lo malo se ve rojo de lejos: las campañas de Brunchify van en rojo, con el título en rojo.',
+      'Cuando Brunchify lanza una campaña, la contraprogramas desde el mismo aviso, que se queda hasta que lo hagas. Si no te llegaba la caja, te avisa cuando ya te llegue. Y la pestaña del navegador pone «(!)» mientras siga sin contraprogramar.',
+      'Te enteras de cuándo contraprograma el Gabinete de prensa y de cuándo se acaba una campaña que te pilló sin contraprogramar. El ¡olé! suena al pararle los pies a Brunchify, no al final.',
+    ],
+  },
+  {
     version: '1.17.1',
     fecha: '2026-12-16',
     cambios: [

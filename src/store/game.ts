@@ -293,8 +293,9 @@ class GameStore {
   }
 
   counterRival() {
-    const ok = counterRival(this.state, this.flows);
-    if (ok) this.commit();
+    const ev: GameEvent[] = [];
+    const ok = counterRival(this.state, this.flows, ev);
+    if (ok) this.commit(ev);
     return ok;
   }
 

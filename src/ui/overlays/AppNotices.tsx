@@ -30,7 +30,8 @@ export function AppNotices() {
 
   // la región viva está siempre montada para que el lector de pantalla anuncie lo que aparezca dentro
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-3 top-[calc(env(safe-area-inset-top)+72px)] z-50 mx-auto flex max-w-[420px] flex-col gap-2">
+    // va dentro de la pila de avisos (Toasts), arriba, bajo los KPI
+    <div aria-live="polite" className="flex flex-col gap-2 empty:hidden">
       {pwa.updateReady && (
         <div className="card animate-rise pointer-events-auto flex items-center gap-2.5 border-gold-2/60 px-3 py-2.5 shadow-2xl shadow-black/50">
           <PixelSprite name="logo" size={24} />

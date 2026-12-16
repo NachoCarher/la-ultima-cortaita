@@ -246,6 +246,21 @@ body::before {
   border-radius: 8px;
 }
 
+/*
+ * #53: los avisos. Tarjeta más clara que el fondo y tintada con el color de su tono (--aviso-c, en línea):
+ * borde entero del tono, franja de 4 px a la izquierda, anillo oscuro y un halo suave del mismo color.
+ */
+.aviso {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--aviso-c) 24%, var(--color-surface-3)) 0%, color-mix(in srgb, var(--aviso-c) 14%, var(--color-surface-2)) 100%);
+  border: 1px solid color-mix(in srgb, var(--aviso-c) 80%, transparent);
+  border-left: 4px solid var(--aviso-c);
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.55),
+    0 14px 34px rgb(0 0 0 / 0.6),
+    0 0 22px color-mix(in srgb, var(--aviso-c) 30%, transparent);
+}
+
 .hairline {
   border-color: var(--color-line);
 }
