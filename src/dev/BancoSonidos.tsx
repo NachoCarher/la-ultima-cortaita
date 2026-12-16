@@ -15,6 +15,8 @@ const EFECTOS: [Efecto, string][] = [
   ['propina', 'Propina'],
   ['rota', 'Vaso roto'],
   ['compra', 'Compra'],
+  ['brindis', 'Compra con Solera'],
+  ['criaderaLlena', 'Criadera completa'],
   ['salto', 'Salto ×2'],
   ['clic', 'Clic'],
   ['nope', 'No se puede'],
@@ -22,6 +24,7 @@ const EFECTOS: [Efecto, string][] = [
 ];
 
 const HITOS: [Hito, string][] = [
+  ['traspaso', 'Traspaso (persiana)'],
   ['fanfarria', 'Fanfarria (liberar)'],
   ['campanilla', 'Campanilla (logro)'],
   ['brunchify', 'Sintonía Brunchify'],

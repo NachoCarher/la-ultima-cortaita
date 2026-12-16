@@ -182,7 +182,7 @@ describe('fondo del bar', () => {
 describe('hitos', () => {
   it('cada hito del juego tiene su sonido; lo de rutina no suena', () => {
     expect(hitoDe({ type: 'liberated', barrio: 1 })).toBe('fanfarria');
-    expect(hitoDe({ type: 'traspaso', solera: 3 })).toBe('fanfarria');
+    expect(hitoDe({ type: 'traspaso', solera: 3 })).toBe('traspaso');
     expect(hitoDe({ type: 'ending' })).toBe('fanfarria');
     expect(hitoDe({ type: 'achievement', id: 'x' })).toBe('campanilla');
     expect(hitoDe({ type: 'parroquiano', id: 'x' })).toBe('campanilla');
@@ -201,6 +201,16 @@ describe('hitos', () => {
     expect(a.pasa('brunchify', 300)).toBe(false);
     expect(a.pasa('campanilla', 200 + VENTANA)).toBe(true);
     expect(PRIORIDAD.fanfarria).toBeGreaterThan(PRIORIDAD.campanilla);
+  });
+
+  it('el traspaso tiene su propio sonido y manda sobre todo lo que caiga a la vez', () => {
+    for (const h of Object.keys(PRIORIDAD)) if (h !== 'traspaso') expect(PRIORIDAD.traspaso).toBeGreaterThan(PRIORIDAD[h as keyof typeof PRIORIDAD]);
+    const a = new Agrupador();
+    expect(a.pasa('fanfarria', 0)).toBe(true);
+    expect(a.pasa('traspaso', 100)).toBe(true);
+    expect(a.pasa('fanfarria', 200)).toBe(false);
+    // liberar no cambia: sigue con la fanfarria
+    expect(hitoDe({ type: 'liberated', barrio: 2 })).toBe('fanfarria');
   });
 
   it('cada hito tiene su vibración, y todas son cortas (un toque, no una llamada)', () => {

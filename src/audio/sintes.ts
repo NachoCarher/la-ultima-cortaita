@@ -3,7 +3,7 @@
 // corriendo por el mármol, monedas, cristales, caja registradora y clics de madera.
 import { ACORDE_FA, ACORDE_LAM, ACORDE_MI, ACORDE_SOL, MI3, notaDeRacha, semitono } from './escala';
 import type { Hito } from './hitos';
-import { agacharFondo, bucle, tocar, type Bucle, type Receta, type Salida } from './motor';
+import { agacharFondo, bucle, callarFondo, tocar, type Bucle, type Receta, type Salida } from './motor';
 import { muestra, TRAMOS, type Tramo } from './muestras';
 
 // ───────── Piezas ─────────
@@ -283,6 +283,68 @@ function campana(s: Salida, hz: number, t: number, vol: number) {
   for (const [r, v, d] of [[1, 1, 0.9], [2.4, 0.35, 0.5], [3.9, 0.18, 0.3], [5.2, 0.08, 0.2]] as const) tono(s, hz * r, t, vol * v, d);
 }
 
+/** Una copa fina de cristal: un «clinc» limpio con parciales inarmónicos que tarda en apagarse. */
+function copa(s: Salida, hz: number, t: number, vol: number) {
+  // el golpe del borde contra la otra copa
+  ruido(s, t, vol * 0.35, 0.02, 'highpass', 5000, 0.8);
+  for (const [r, v, d] of [[1, 1, 0.9], [2.32, 0.3, 0.55], [4.25, 0.12, 0.3], [6.1, 0.05, 0.18]] as const) tono(s, hz * r, t + 0.002, vol * v, d);
+}
+
+/** La persiana metálica del bar que baja: lamas que traquetean cada vez más deprisa y el golpe contra el suelo. Devuelve cuándo toca el suelo. */
+function persiana(s: Salida, t: number) {
+  const dura = 1.15;
+  // el rumor de la chapa enrollada, que baja de tono según cae
+  const src = s.ctx.createBufferSource();
+  src.buffer = s.ruido;
+  src.loop = true;
+  const bp = filtro(s.ctx, 'bandpass', 1400, 1.4);
+  bp.frequency.setValueAtTime(1400, t);
+  bp.frequency.exponentialRampToValueAtTime(380, t + dura);
+  const g = ganancia(s);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.09, t + 0.12);
+  g.gain.setValueAtTime(0.09, t + dura - 0.1);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dura + 0.05);
+  src.connect(bp).connect(g);
+  src.start(t, Math.random() * 1.5);
+  src.stop(t + dura + 0.1);
+  // las lamas: un traqueteo metálico que acelera y baja de tono
+  let dt = 0;
+  for (let i = 0; dt < dura - 0.04; i++) {
+    const x = dt / dura;
+    const hz = 2300 - 1400 * x;
+    ruido(s, t + dt, 0.12 + 0.06 * x, 0.025, 'bandpass', hz * azar(0.92, 1.08), 3);
+    if (i % 2 === 0) tono(s, hz * 0.37 * azar(0.97, 1.03), t + dt, 0.025, 0.06, 'triangle');
+    dt += 0.075 - 0.04 * x + azar(-0.006, 0.006);
+  }
+  // el golpe contra el suelo: grave, y la chapa que vibra un poco
+  const suelo = t + dura;
+  tono(s, 95, suelo, 0.5, 0.25, 'sine', 42);
+  ruido(s, suelo, 0.3, 0.12, 'lowpass', 700, 0.8);
+  for (const [hz, v] of [[183, 0.06], [437, 0.04], [712, 0.025], [1290, 0.012]] as const) tono(s, hz, suelo + 0.004, v, 0.45);
+  return suelo;
+}
+
+/** La cadencia andaluza entera desde `t`, La m → Sol → Fa → Mi, y la palma final. */
+function cadenciaAndaluza(s: Salida, t: number) {
+  pasada(s, ACORDE_LAM, t, 0.32, 0.012);
+  pasada(s, ACORDE_SOL, t + 0.3, 0.32, 0.012);
+  pasada(s, ACORDE_FA, t + 0.6, 0.36, 0.012);
+  // el Mi de llegada: el remate grabado si está; si no, abanico y a dejarlo sonar
+  if (!tocarTramo(s, TRAMOS.remateFinal, t + 0.9)) {
+    golpe(s, t + 0.9, 0.4);
+    abanico(s, ACORDE_MI, t + 0.9, 0.34);
+  }
+  palma(s, t + 0.9, 0.55, 4);
+}
+
+/** Los dos «clinc» del brindis, con el tono un poco distinto cada vez (que no canse). */
+function brindis(s: Salida) {
+  const v = azar(0.95, 1.05);
+  copa(s, 2950 * v, s.t, 0.1);
+  copa(s, 3320 * v, s.t + 0.14, 0.08);
+}
+
 // ───────── Recetas ─────────
 
 const R = {
@@ -388,6 +450,21 @@ const R = {
     dura: 120,
     tocar: (s) => tono(s, 170, s.t, 0.2, 0.09, 'sine', 110),
   }),
+  /** Compra con Solera: un brindis con dos copas finas (distinto de la caja registradora de comprar con caja). */
+  brindis: (): Receta => ({
+    limite: { hueco: 70 },
+    dura: 900,
+    tocar: brindis,
+  }),
+  /** La compra con Solera que deja la criadera completa: el brindis y, encima, el arpegio de campanillas. */
+  criaderaLlena: (): Receta => ({
+    limite: { hueco: 70 },
+    dura: 1600,
+    tocar: (s) => {
+      brindis(s);
+      [0, 4, 7, 12].forEach((n, i) => campana(s, semitono(MI3 * 8, n), s.t + 0.3 + i * 0.07, 0.07 - i * 0.008));
+    },
+  }),
   /** Al encender el sonido: el remate de la cadencia andaluza, Fa → Mi, en rasgueo. */
   ole: (): Receta => ({
     limite: { hueco: 400, prioridad: true },
@@ -406,7 +483,20 @@ const R = {
 // ───────── Hitos ─────────
 
 const H: Record<Hito, () => Receta> = {
-  /** Liberar, cerrar a Brunchify, traspasar, el final: palmas por bulerías y la cadencia andaluza entera, La m → Sol → Fa → Mi. */
+  /**
+   * Traspasar (o empezar temporada): se echa la persiana del bar, el fondo se apaga con ella, un respiro, y
+   * la cadencia andaluza entera. Mientras, el ambiente y la música pasan al bar nuevo y vuelven despacio.
+   */
+  traspaso: () => ({
+    limite: { hueco: 1500, prioridad: true },
+    dura: 4600,
+    tocar: (s) => {
+      callarFondo(4.6);
+      const suelo = persiana(s, s.t);
+      cadenciaAndaluza(s, suelo + 0.55);
+    },
+  }),
+  /** Liberar, cerrar a Brunchify, el final: palmas por bulerías y la cadencia andaluza entera, La m → Sol → Fa → Mi. */
   fanfarria: () => ({
     limite: { hueco: 1500, prioridad: true },
     dura: 3200,
@@ -414,16 +504,7 @@ const H: Record<Hito, () => Receta> = {
       agacharFondo(3.2);
       // seis palmas a contratiempo (las fuertes, en 3 y 6), como para arrancar
       [0, 0.13, 0.26, 0.39, 0.52, 0.65].forEach((dt, i) => palma(s, s.t + dt, i === 2 || i === 5 ? 0.5 : 0.28));
-      const t = s.t + 0.8;
-      pasada(s, ACORDE_LAM, t, 0.32, 0.012);
-      pasada(s, ACORDE_SOL, t + 0.3, 0.32, 0.012);
-      pasada(s, ACORDE_FA, t + 0.6, 0.36, 0.012);
-      // el Mi de llegada: el remate grabado si está; si no, abanico y a dejarlo sonar
-      if (!tocarTramo(s, TRAMOS.remateFinal, t + 0.9)) {
-        golpe(s, t + 0.9, 0.4);
-        abanico(s, ACORDE_MI, t + 0.9, 0.34);
-      }
-      palma(s, t + 0.9, 0.55, 4);
+      cadenciaAndaluza(s, s.t + 0.8);
     },
   }),
   /** Logros, parroquianos, las cinco estrellas: arpegio de Mi mayor en campanillas, para arriba. */
@@ -470,7 +551,7 @@ export function hito(id: Hito, forzar = false) {
   tocar(`hito-${id}`, H[id](), forzar);
 }
 
-export type Efecto = 'propina' | 'llega' | 'rota' | 'compra' | 'salto' | 'clic' | 'nope' | 'ole' | 'mala';
+export type Efecto = 'propina' | 'llega' | 'rota' | 'compra' | 'brindis' | 'criaderaLlena' | 'salto' | 'clic' | 'nope' | 'ole' | 'mala';
 
 /** Suena un efecto suelto. `forzar`: suena aunque el sonido esté apagado (banco de sonidos). */
 export function efecto(id: Efecto, forzar = false) {

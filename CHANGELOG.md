@@ -7,6 +7,14 @@ Lo que cambia en cada versión de *La Última Cortaita* (TabernaOS). La versión
 - el tercero, con arreglos, textos y ajustes de balance;
 - el 2.0 se guarda para un salto grande.
 
+## [1.17.1] · 2026-12-16
+
+- **Sonido al traspasar y al comprar con Solera** (#60).
+  - El traspaso (y «Brunchify contraataca», que lanza el mismo evento) tiene un hito propio en `hitos.ts`, `traspaso`, con la prioridad más alta: la persiana metálica que baja, con lamas que traquetean cada vez más deprisa y el golpe contra el suelo, un respiro y la cadencia andaluza entera. Liberar un barrio se queda con la fanfarria. Sigue sonando cuando sale el aviso, como los demás hitos.
+  - Con la persiana, el ambiente y la música caen casi a silencio (`callarFondo` en `motor.ts`) y vuelven despacio con el bar nuevo, para que el cambio de barrio no suene a corte. La vibración es la de la fanfarria.
+  - Comprar una criadera suena a brindis, dos copas finas con el tono un poco distinto cada vez (`efecto('brindis')`), y ya no a caja registradora. Si con esa compra la criadera llega a su nivel máximo, suena además el arpegio de campanillas (`criaderaLlena`). No vibra, como las demás compras.
+  - Todo sintetizado y en el banco de sonidos de `?debug`.
+
 ## [1.17.0] · 2026-12-15
 
 - **La racha es de quien tira** (#57, #58; PR #64).

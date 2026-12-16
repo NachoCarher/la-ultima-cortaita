@@ -10,6 +10,7 @@ export const PATRONES = {
   propina: [8, 50, 8],
   rota: [40, 30, 70],
   fanfarria: [30, 60, 30, 60, 90],
+  traspaso: [30, 60, 30, 60, 90], // la de la fanfarria
   campanilla: [15],
   brunchify: [90],
   ole: [20, 40, 20, 40, 20],

@@ -9,6 +9,14 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: '1.17.1',
+    fecha: '2026-12-16',
+    cambios: [
+      'Traspasar el bar ya suena a cierre: se echa la persiana, el bar se queda en silencio y vuelve a arrancar con una cadencia por todo lo alto.',
+      'Comprar con Solera suena a brindis, no a caja registradora. Y cuando completas una criadera, con campanillas.',
+    ],
+  },
+  {
     version: '1.17.0',
     fecha: '2026-12-15',
     cambios: [
