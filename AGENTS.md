@@ -78,6 +78,8 @@ tests/engine/ Tests del motor y de los sprites.
 
 El plan de mejoras en curso (legibilidad en móvil, explicaciones, pixel art, eventos, freidora y balance de la Solera) está en [docs/PLAN.md](docs/PLAN.md). Está ordenado por fases e incluye las decisiones ya tomadas y la causa de cada incidencia. Antes de tocar algo de esa lista, léelo y marca la incidencia como hecha en el mismo commit.
 
+Para trabajar una issue de principio a fin (preguntas, código, comprobaciones y PR) está el agente [`.claude/agents/issue.md`](.claude/agents/issue.md). Como hace preguntas, conviene arrancarlo como agente principal: `claude --agent issue` (o `claude --agent issue "#53"`).
+
 ## Idioma y tono
 
 - Código, comentarios, nombres de dominio, textos de UI y mensajes de commit van **en español**. Los identificadores mezclan español del dominio (`barrio`, `franja`, `cuota`, `traspaso`) con inglés técnico (`tick`, `flows`, `mods`).
