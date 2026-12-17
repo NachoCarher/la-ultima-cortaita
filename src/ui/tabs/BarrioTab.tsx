@@ -2,8 +2,8 @@ import { BARRIOS } from '../../content/barrios';
 import { PRODUCT_MAP } from '../../content/products';
 import { JORNADA } from '../../engine/calendar';
 import { SHARE_TO_WIN } from '../../engine/economy';
-import { dec, duration, pct } from '../../engine/format';
-import { activeTwists, cropGrowTime, cropProgress, CROPS, canteEfecto, cuadroLevels, isDerbiDay, velaEfecto, type TwistId } from '../../engine/twists';
+import { dec, duration, durationCorta, pct } from '../../engine/format';
+import { activeTwists, cropGrowTime, cropProgress, CROPS, canteEfecto, delHuerto, huertoEfecto, cuadroLevels, isDerbiDay, velaEfecto, type TwistId } from '../../engine/twists';
 import { hasP } from '../../engine/util';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
@@ -115,53 +115,61 @@ function TwistPanel({ t }: { t: TwistId }) {
         </Card>
       );
     }
-    case 'huerto':
+    case 'huerto': {
+      const h = huertoEfecto(s);
       return (
-        <Card title={<><PixelSprite name="c_espinaca" size={16} /> Huertos del parque</>} right={hasP(s, 'abuelo') && <span className="text-[11px] text-olive">El abuelo se encarga</span>}>
-          <div className="grid grid-cols-2 gap-2 @md:grid-cols-4">
-            {CROPS.map((c, i) => {
-              const p = cropProgress(s, i);
-              const km0 = s.twist.km0Until[i] > s.time;
-              const ready = p >= 1;
-              return (
-                <div key={c.id} className={`rounded-[6px] border p-2 ${km0 ? 'border-olive-2/70 bg-olive-3/20' : 'border-line'}`}>
-                  <div className="flex items-center gap-2">
-                    <PixelSprite name={p < 0 ? 'c_brote' : p < 0.5 ? 'c_brote' : c.sprite} size={32} muted={p < 0} />
-                    <div className="min-w-0">
-                      <div className="text-[12px] font-semibold text-ink">{c.name}</div>
-                      <div className="text-[10.5px] leading-snug text-ink-4">{km0 ? `Km 0 · ${duration(s.twist.km0Until[i] - s.time)}` : c.products.map((id) => PRODUCT_MAP[id].name).join(', ')}</div>
+        <div data-tuto="huertos">
+          <Card title={<><PixelSprite name="c_espinaca" size={16} /> Huertos del parque</>} right={hasP(s, 'abuelo') && <span className="text-[11px] text-olive">El abuelo se encarga</span>}>
+            <p className="mb-2 border-l-2 border-olive-2/70 pl-2 text-[11.5px] leading-snug text-ink-2">
+              Lo que recoges es <span className="text-olive">del huerto del bar</span> durante {h.jornadas} jornadas: sus tapas se piden <span className="num text-ink">+{pct(h.demanda)}</span> y se cobran <span className="num text-ink">+{pct(h.precio)}</span>, y cada cultivo da <span className="num text-ink">+{dec(h.rep)} ★</span>.
+            </p>
+            <div className="grid grid-cols-2 gap-2 @md:grid-cols-4">
+              {CROPS.map((c, i) => {
+                const p = cropProgress(s, i);
+                const km0 = delHuerto(s, i);
+                const ready = p >= 1;
+                return (
+                  <div key={c.id} className={`rounded-[6px] border p-2 ${km0 ? 'border-olive-2/70 bg-olive-3/20' : 'border-line'}`}>
+                    <div className="flex items-center gap-2">
+                      <PixelSprite name={p < 0 ? 'c_brote' : p < 0.5 ? 'c_brote' : c.sprite} size={32} muted={p < 0} />
+                      <div className="min-w-0">
+                        <div className="text-[12px] font-semibold text-ink">{c.name}</div>
+                        <div className="text-[10.5px] leading-snug text-ink-4">{c.products.map((id) => PRODUCT_MAP[id].name).join(', ')}</div>
+                      </div>
                     </div>
+                    {km0 && <div className="mt-1 text-[10.5px] leading-snug text-olive">Del huerto del bar · {duration(s.twist.km0Until[i] - s.time)}</div>}
+                    {p >= 0 && !ready && <ProgressBar value={p} tone="olive" height={4} className="mt-1.5" />}
+                    {p >= 0 && !ready && <div className="mt-1 text-[10.5px] text-ink-4">Cosecha en {duration((1 - p) * cropGrowTime(s))}</div>}
+                    {p < 0 && (
+                      <PressButton variant="ghost" onPress={() => g.plant(i)} className="mt-1.5 w-full">
+                        Plantar
+                      </PressButton>
+                    )}
+                    {ready && (
+                      <PressButton
+                        variant="olive"
+                        onPress={(btn) => {
+                          const ok = g.harvest(i);
+                          if (ok) {
+                            burstAt(btn, { count: 14, colors: PALETTES.oliva, up: 160 });
+                            floatAt(btn, 'Del huerto', 'rate', { dy: -14 });
+                          }
+                          return ok;
+                        }}
+                        className="mt-1.5 w-full"
+                      >
+                        Recoger
+                      </PressButton>
+                    )}
                   </div>
-                  {p >= 0 && !ready && <ProgressBar value={p} tone="olive" height={4} className="mt-1.5" />}
-                  {p >= 0 && !ready && <div className="mt-1 text-[10.5px] text-ink-4">Cosecha en {duration((1 - p) * cropGrowTime(s))}</div>}
-                  {p < 0 && (
-                    <PressButton variant="ghost" onPress={() => g.plant(i)} className="mt-1.5 w-full">
-                      Plantar
-                    </PressButton>
-                  )}
-                  {ready && (
-                    <PressButton
-                      variant="olive"
-                      onPress={(btn) => {
-                        const ok = g.harvest(i);
-                        if (ok) {
-                          burstAt(btn, { count: 14, colors: PALETTES.oliva, up: 160 });
-                          floatAt(btn, 'Km 0', 'rate', { dy: -14 });
-                        }
-                        return ok;
-                      }}
-                      className="mt-1.5 w-full"
-                    >
-                      Recoger
-                    </PressButton>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-          <p className="mt-2 text-[11.5px] text-ink-3">Planta, espera a que crezca y recoge. Lo cosechado (Km 0) hace esos platos más pedidos (+30 %) y más caros (+25 %) durante dos jornadas, y sube la reputación.</p>
-        </Card>
+                );
+              })}
+            </div>
+            <p className="mt-2 text-[11.5px] text-ink-3">Planta, espera a que crezca ({durationCorta(cropGrowTime(s))}) y recoge. Plantar es gratis.</p>
+          </Card>
+        </div>
       );
+    }
     case 'resenas': {
       const top = s.service >= 0.98;
       return (

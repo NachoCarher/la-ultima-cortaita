@@ -35,6 +35,7 @@ export function freshTwist(bando: TwistState['bando'] = null): TwistState {
     aceite: 1,
     crops: [{ plantedAt: null }, { plantedAt: null }, { plantedAt: null }, { plantedAt: null }],
     km0Until: [0, 0, 0, 0],
+    cosechaAvisada: [false, false, false, false],
     autenticidad: 1,
     paella: false,
     paellaUsed: false,

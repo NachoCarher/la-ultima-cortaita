@@ -1,4 +1,20 @@
+import { dec, pct } from '../engine/format';
 import type { BarrioDef } from '../engine/types';
+
+/**
+ * Huertos de Miraflores (El Salvador, a medias): lo que da cada cosecha. Lo recogido es «del huerto del bar»
+ * durante `jornadas` jornadas. El motor (engine/twists.ts) y los textos leen estos números.
+ */
+export const HUERTO = {
+  /** cuántas jornadas dura lo recogido */
+  jornadas: 2,
+  /** demanda de las tapas de ese cultivo */
+  demanda: 0.3,
+  /** precio de las tapas de ese cultivo */
+  precio: 0.25,
+  /** reputación por cada cultivo del huerto del bar */
+  rep: 0.15,
+};
 
 // rival: facturación de Brunchify en el barrio (€/s). rent: fracción de ingresos (alquiler + luz).
 // Afinado con scripts/simulate.ts
@@ -23,7 +39,7 @@ export const BARRIOS: BarrioDef[] = [
   },
   {
     id: 'miraflores', name: 'Miraflores', twist: 'El huerto del parque', traffic: 19, rival: 13_000_000_000, rent: 0.068,
-    twistBlurb: 'Planta en los huertos del parque. Lo cosechado se pide más y se cobra más caro (kilómetro cero de verdad).',
+    twistBlurb: `Planta en los huertos del parque. Lo que recoges es del huerto del bar durante ${HUERTO.jornadas} jornadas: sus tapas se piden +${pct(HUERTO.demanda)} y se cobran +${pct(HUERTO.precio)}, y cada cultivo da +${dec(HUERTO.rep)} ★. Kilómetro cero de verdad.`,
     lore: 'El parque que levantaron los vecinos a pulso, con sus huertos y su hacienda. Brunchify vende “kale de proximidad”, importado de Holanda en avión.',
     liberatedText: 'El kale de proximidad vuelve a Holanda. En avión, claro.',
   },
