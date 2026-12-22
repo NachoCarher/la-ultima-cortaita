@@ -17,7 +17,7 @@ type Pos = { left: number; top: number };
  * - Lector de pantalla: el texto es la descripción del disparador (aria-describedby a un nodo oculto).
  * Se pinta en un portal con posición fija y ajustado a la pantalla, así que nunca ensancha la página.
  */
-export function Tip({ children, tip, className = '', side = 'top' }: { children: ReactNode; tip: ReactNode; className?: string; side?: 'top' | 'bottom' }) {
+export function Tip({ children, tip, className = '', side = 'top', nombre }: { /** nombre del disparador si lo de dentro no tiene texto (una barra, un dibujo) */ nombre?: string; children: ReactNode; tip: ReactNode; className?: string; side?: 'top' | 'bottom' }) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<Pos | null>(null);
   const anchor = useRef<HTMLSpanElement>(null);
@@ -75,6 +75,7 @@ export function Tip({ children, tip, className = '', side = 'top' }: { children:
       ref={anchor}
       tabIndex={0}
       role="button"
+      aria-label={nombre}
       aria-expanded={open}
       aria-describedby={id}
       className={`relative inline-flex outline-none focus-visible:rounded-[3px] focus-visible:ring-1 focus-visible:ring-gold-2 ${className}`}

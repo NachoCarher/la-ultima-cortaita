@@ -53,7 +53,7 @@ export function Sheet({ title, onClose, children, lado = 'abajo' }: { title: str
       >
         <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
           <h2 className="pixel text-[10px] uppercase leading-[16px] tracking-[0.06em] text-ink-3">{title}</h2>
-          <button onClick={onClose} aria-label="Cerrar" className="grid h-8 w-8 place-items-center rounded-[4px] text-ink-3 hover:bg-surface-3 hover:text-ink">
+          <button onClick={onClose} aria-label="Cerrar" className="toque grid h-8 w-8 place-items-center rounded-[4px] text-ink-3 hover:bg-surface-3 hover:text-ink">
             ✕
           </button>
         </div>

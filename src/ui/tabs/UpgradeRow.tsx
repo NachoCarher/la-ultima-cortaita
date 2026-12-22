@@ -99,7 +99,7 @@ export function UpgradeRow({ id, extra }: { id: string; extra?: string }) {
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-          <Tip tip={u.blurb} className="min-w-0">
+          <Tip tip={u.blurb} className="toque min-w-0">
             <span className={`text-[13px] font-semibold leading-tight ${TIP_MARK} ${lvl > 0 ? 'text-ink' : 'text-ink-2'}`}>{u.name}</span>
           </Tip>
           {lvl > 0 && !oneShot && <span className="pixel shrink-0 whitespace-nowrap text-[9px] text-gold-2">Nv {lvl}</span>}

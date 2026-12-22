@@ -375,7 +375,7 @@ export function Toasts() {
               style={movil ? undefined : { order: -1 }}
               type="button"
               onClick={closeAll}
-              className="pointer-events-auto self-end rounded-[4px] border border-line-2 bg-surface px-2 py-1 text-[11px] text-ink-2 shadow-lg shadow-black/40 transition-colors hover:bg-surface-3 hover:text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
+              className="toque pointer-events-auto self-end rounded-[4px] border border-line-2 bg-surface px-2 py-1 text-[11px] text-ink-2 shadow-lg shadow-black/40 transition-colors hover:bg-surface-3 hover:text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
             >
               Cerrar todos{esperan > 0 ? ` (${esperan} más esperando)` : ''}
             </button>
@@ -457,7 +457,7 @@ function Aviso({ t, deslizable, detras, onClose, onParar }: { t: Toast; deslizab
           onClick={onClose}
           aria-label="Cerrar aviso"
           title="Cerrar"
-          className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-[3px] text-ink-2 transition-colors hover:bg-surface-3 hover:text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
+          className="toque absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-[3px] text-ink-2 transition-colors hover:bg-surface-3 hover:text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
         >
           <svg viewBox="0 0 8 8" width="8" height="8" shapeRendering="crispEdges" aria-hidden>
             <path d="M0 0h1v1h-1zM7 0h1v1h-1zM1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM3 4h1v1h-1zM5 5h1v1h-1zM2 5h1v1h-1zM6 6h1v1h-1zM1 6h1v1h-1zM7 7h1v1h-1zM0 7h1v1h-1z" fill="currentColor" />

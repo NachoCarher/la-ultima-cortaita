@@ -30,6 +30,7 @@ export function BuyAmount() {
   const g = useGame();
   return (
     <Segmented
+      nombre="Cuánto comprar de una vez"
       value={String(g.state.settings.buyAmount)}
       options={[
         { value: '1', label: '×1' },
@@ -154,7 +155,7 @@ function BotonEspecialidad({ id }: { id: ProductDef['id'] }) {
       disabled={!puede}
       onClick={() => g.elegirEspecialidad(id)}
       title={puede ? 'Hacerla especialidad de la casa' : `Podrás cambiar de especialidad dentro de ${duration(espera)}`}
-      className="pixel shrink-0 whitespace-nowrap rounded-[4px] border border-line px-1.5 py-0.5 text-[9px] text-ink-3 transition-colors hover:border-gold-2 hover:text-gold disabled:opacity-40 disabled:hover:border-line disabled:hover:text-ink-3"
+      className="toque pixel min-h-6 shrink-0 whitespace-nowrap rounded-[4px] border border-line px-1.5 py-0.5 text-[9px] text-ink-3 transition-colors hover:border-gold-2 hover:text-gold disabled:opacity-40 disabled:hover:border-line disabled:hover:text-ink-3"
     >
       ☆ Especialidad
     </button>
@@ -188,9 +189,9 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
   });
 
   return (
-    <div ref={rowRef} data-product={p.id} className={`rounded-[7px] border border-line bg-bg-2/60 p-2.5 transition-colors hover:border-line-2 ${available ? '' : 'opacity-60'}`}>
+    <div ref={rowRef} data-product={p.id} className={`rounded-[7px] border border-line bg-bg-2/60 p-2.5 transition-colors hover:border-line-2 ${available ? '' : 'border-dashed'}`}>
       <div className="flex items-start gap-2.5">
-        <div className="mt-0.5 rounded-[5px] border border-line bg-surface-2 p-1">
+        <div className={`mt-0.5 rounded-[5px] border border-line bg-surface-2 p-1 ${available ? '' : 'opacity-50 grayscale'}`}>
           <HopSprite name={p.sprite} perMin={served} size={32} />
         </div>
         <div className="min-w-0 flex-1">
@@ -211,7 +212,7 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
             </p>
           ) : (
             <>
-              <Tip tip={p.blurb} className="block w-full">
+              <Tip tip={p.blurb} className="block min-h-6 w-full">
                 {/* pb: que line-clamp no corte el subrayado punteado */}
                 <p className={`mt-1 line-clamp-1 pb-[3px] text-[11.5px] text-ink-3 ${TIP_MARK}`}>{p.blurb}</p>
               </Tip>
@@ -239,7 +240,7 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
           <div className="num text-ink-2">{Math.round(share * 100)} %</div>
         </div>
       </div>
-      <Tip tip={<>Servido {fmt(served, true)} de {fmt(demand, true)} pedidos/min</>} className="mt-1.5 block w-full">
+      <Tip tip={<>Servido {fmt(served, true)} de {fmt(demand, true)} pedidos/min</>} nombre="Pedidos servidos" className="-mb-2.5 -mt-1 block w-full py-2.5">
         <ProgressBar value={demand > 0 ? served / demand : 0} tone={demand > 0 && served / demand < 0.85 ? 'beer' : 'olive'} height={4} />
       </Tip>
 
@@ -279,7 +280,7 @@ function ProductCard({ p, share }: { p: ProductDef; share: number }) {
 /** Aviso: hay tapa en carta (o a punto) pero no hay cocina que la saque. */
 function SinCocina() {
   return (
-    <Tip tip={<>Sin fogones no sale ni una tapa. Cómpralos en Mejoras → Cocina.</>}>
+    <Tip tip={<>Sin fogones no sale ni una tapa. Cómpralos en Mejoras → Cocina.</>} className="min-h-6 items-center">
       <Badge tone="bad">Sin cocina</Badge>
     </Tip>
   );
@@ -299,7 +300,7 @@ function PriceSlider({ id }: { id: ProductDef['id'] }) {
         value={pm}
         onChange={(e) => g.setPrice(id, Number(e.target.value))}
         className="slider flex-1"
-        aria-label="Multiplicador de precio"
+        aria-label={`Multiplicador de precio: ${PRODUCT_MAP[id].name}`}
       />
       <span className={`num w-[38px] text-right ${pm > 1 ? 'text-gold' : pm < 1 ? 'text-olive' : 'text-ink-2'}`}>×{pm.toFixed(2).replace('.', ',')}</span>
     </div>

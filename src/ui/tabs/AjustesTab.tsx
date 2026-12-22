@@ -65,6 +65,7 @@ export function AjustesTab() {
           <textarea
             value={code}
             onChange={(e) => setCode(e.target.value)}
+            aria-label="Código de la partida"
             placeholder="Pega aquí un código LUC1:…"
             className="mt-2 h-[84px] w-full resize-none rounded-[5px] border border-line bg-bg-2 p-2 font-mono text-[11px] text-ink-2 outline-none focus:border-olive-2"
             spellCheck={false}
@@ -136,7 +137,7 @@ function Volumen({ nombre, valor, activo, onCambio, onSuelta }: { nombre: string
         onChange={(e) => onCambio(Number(e.target.value) / 100)}
         onPointerUp={onSuelta}
         onKeyUp={onSuelta}
-        className="h-[18px] min-w-0 flex-1 accent-gold disabled:opacity-40"
+        className="h-6 min-w-0 pointer-coarse:h-11 flex-1 accent-gold disabled:opacity-40"
         aria-label={`Volumen de ${nombre.toLowerCase()}`}
       />
       <span className="num w-[44px] shrink-0 whitespace-nowrap text-right">{Math.round(valor * 100)} %</span>
@@ -271,7 +272,7 @@ function NovedadesCard() {
         ))}
       </ul>
       {NOVEDADES.length > 2 && (
-        <button type="button" onClick={() => setTodas((x) => !x)} className="mt-2 text-[11.5px] text-ink-3 underline-offset-2 hover:text-gold hover:underline">
+        <button type="button" onClick={() => setTodas((x) => !x)} className="toque mt-2 min-h-6 text-[11.5px] text-ink-3 underline-offset-2 hover:text-gold hover:underline">
           {todas ? 'Ver menos' : 'Ver versiones anteriores'}
         </button>
       )}

@@ -7,6 +7,16 @@ Lo que cambia en cada versión de *La Última Cortaita* (TabernaOS). La versión
 - el tercero, con arreglos, textos y ajustes de balance;
 - el 2.0 se guarda para un salto grande.
 
+## [1.19.1] · 2026-12-22
+
+- **Accesibilidad de todo el juego.** Decidido con `/grill-me` el 22 de diciembre. Auditado con axe en todas las pestañas y partidas de prueba, a 390, 900 y 1350 px.
+  - **Contraste:** `ink-3`, `ink-4`, `olive`, `gold-2` y `bad` se aclaran hasta 4,5:1 sobre todos los fondos; la pizarra gana sus propios `olive`, `gold-2` y `bad`, y en la comanda se oscurecen `ink-4` y `beer`. Lo vigila `tests/engine/contraste.test.ts`. Lo que aún no te puedes permitir y lo que está fuera de temporada ya no se apagan bajando la opacidad (el texto dejaba de leerse).
+  - **Zona de toque:** clase `.toque`, 44 px con el dedo aunque el botón se vea más pequeño; 24 px como mínimo con ratón.
+  - **Estructura:** los títulos de las tarjetas pasan a `h2`; nombres accesibles que coinciden con lo que se ve; `aria-pressed` y `aria-current` donde tocan; el informe de cierre, el final y la persiana reciben el foco al abrirse (`useFocoDentro`).
+- **Arranque más ligero:** las pestañas que no se ven al entrar, el final y la persiana van en ficheros aparte y se traen en ratos muertos (`diferido.tsx`). Cada sprite es un trazo por color en vez de un `<rect>` por tramo, solo se cargan las fuentes latinas, el primer pintado se reparte (`startTransition`) y Er Manolo sale con la página.
+- **Aviso falso de versión nueva:** en la primera visita, `clients.claim()` dispara `controllerchange` y se tomaba por una actualización. Test en `tests/engine/pwa.test.ts`. Además, esa primera descarga para jugar sin conexión espera a que la página haya cargado.
+- **Al compartir el enlace** sale una tarjeta con la escena del bar, y la página tiene descripción para los buscadores.
+
 ## [1.19.0] · 2026-12-16
 
 - **Los huertos de Miraflores se explican y avisan** (#61, PR #69). Decidido con `/grilling` el 16 de diciembre. El efecto en la economía no cambia (el ritmo sale igual: oficina, El Salvador el día 38,00; casual, el 86,75).

@@ -21,7 +21,7 @@ export function Charlas() {
       sel={p.target}
       tab={p.tab}
       saltar={
-        <button type="button" onClick={terminar} className="text-[11px] text-ink-4 underline-offset-2 hover:text-ink-2 hover:underline">
+        <button type="button" onClick={terminar} className="toque min-h-6 text-[11px] text-ink-4 underline-offset-2 hover:text-ink-2 hover:underline">
           Ya lo sé
         </button>
       }
@@ -35,7 +35,7 @@ export function Charlas() {
               <button
                 type="button"
                 onClick={() => (ultimo ? terminar() : setPaso({ id: c.id, i: i + 1 }))}
-                className="press press-3d pixel mt-2 rounded-[5px] border border-gold-2/70 bg-gold-3/60 px-3 py-1 text-[11px] text-gold"
+                className="toque press press-3d pixel mt-2 rounded-[5px] border border-gold-2/70 bg-gold-3/60 px-3 py-1 text-[11px] text-gold"
               >
                 {ultimo ? 'Entendido' : 'Sigue'}
               </button>
