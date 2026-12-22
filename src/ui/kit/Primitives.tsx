@@ -28,7 +28,7 @@ export function Card({
     <section id={id} className={`${base} flex min-w-0 flex-col ${className}`}>
       {(title || right) && (
         <header data-tuto={tuto} className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
-          <h3 className="pixel flex min-w-0 items-center gap-2 text-[10px] uppercase leading-[16px] tracking-[0.06em] text-ink-3">{title}</h3>
+          <h2 className="pixel flex min-w-0 items-center gap-2 text-[10px] uppercase leading-[16px] tracking-[0.06em] text-ink-3">{title}</h2>
           {right}
         </header>
       )}
@@ -50,14 +50,16 @@ export function Badge({ children, tone = 'muted', className = '' }: { children: 
 
 export { Tip, TIP_MARK } from './Tip';
 
-export function Segmented<T extends string | number>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
+export function Segmented<T extends string | number>({ value, options, onChange, nombre }: { /** para el lector de pantalla */ nombre: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (
-    <div className="inline-flex rounded-[5px] border border-line bg-bg-2 p-[2px]">
+    <div role="group" aria-label={nombre} className="inline-flex rounded-[5px] border border-line bg-bg-2 p-[2px]">
       {options.map((o) => (
         <button
           key={String(o.value)}
+          type="button"
+          aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
-          className={`press rounded-[3px] px-2 py-[3px] text-[11px] font-medium ${o.value === value ? 'bg-surface-3 text-ink shadow-[inset_0_0_0_1px_var(--color-line-2)]' : 'text-ink-3 hover:text-ink-2'}`}
+          className={`press toque min-h-6 rounded-[3px] px-2 py-[3px] text-[11px] pointer-coarse:min-h-8 pointer-coarse:min-w-11 font-medium ${o.value === value ? 'bg-surface-3 text-ink shadow-[inset_0_0_0_1px_var(--color-line-2)]' : 'text-ink-3 hover:text-ink-2'}`}
         >
           {o.label}
         </button>
@@ -78,7 +80,7 @@ export function Stat({ label, value, sub }: { label: ReactNode; value: ReactNode
 
 export function Stars({ value }: { value: number }) {
   return (
-    <span className="inline-flex gap-[2px]" aria-label={`${value.toFixed(1)} de 5`}>
+    <span role="img" className="inline-flex gap-[2px]" aria-label={`${value.toFixed(1)} de 5`}>
       {[0, 1, 2, 3, 4].map((i) => {
         const f = Math.max(0, Math.min(1, value - i));
         return (

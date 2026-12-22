@@ -16,7 +16,7 @@ function serviceWorker(): Plugin {
     apply: 'build',
     generateBundle(_, bundle) {
       const pub = readdirSync('public', { withFileTypes: true })
-        .filter((d) => d.isFile() && !d.name.startsWith('.'))
+        .filter((d) => d.isFile() && !d.name.startsWith('.') && d.name !== 'tarjeta.png') // la tarjeta es para quien comparte el enlace
         .map((d) => d.name);
       // fuentes: solo woff2 de alfabeto latino; el resto lo pide el navegador si hace falta y el SW lo guarda entonces
       const essential = (f: string) => !/\.woff2?$/.test(f) || (f.endsWith('.woff2') && /-latin(-ext)?-/.test(f));

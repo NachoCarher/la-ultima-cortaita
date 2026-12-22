@@ -46,8 +46,8 @@ export const PressButton = forwardRef<HTMLButtonElement, Props>(function PressBu
           if (particles) burstAt(el, { count: 10, colors: PALETTES.oro, up: 120, spread: 90 });
         }
       }}
-      className={`press press-3d overflow-hidden rounded-[5px] border px-2 py-1 text-[12px] font-medium disabled:cursor-not-allowed disabled:opacity-40 ${STYLES[variant]} ${
-        affordable ? '' : 'opacity-55 saturate-50'
+      className={`press press-3d toque rounded-[5px] border px-2 py-1 text-[12px] font-medium disabled:cursor-not-allowed disabled:opacity-40 ${STYLES[variant]} ${
+        affordable ? '' : '!border-line !bg-transparent !text-ink-3 saturate-50'
       } ${className}`}
     >
       {children}

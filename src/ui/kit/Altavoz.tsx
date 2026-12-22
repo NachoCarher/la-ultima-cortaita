@@ -43,20 +43,20 @@ function Icono({ on }: { on: boolean }) {
 /** Chapita como las de «Nivel» y «Libreta»: dorada si suena, apagada si no. Con más zona de toque de la que se ve. */
 export function Altavoz() {
   const p = useAudioPrefs();
+  const estado = p.sonido ? 'Sonido' : 'Mudo';
   const txt = p.sonido ? 'Quitar el sonido' : 'Poner sonido';
   return (
     <button
       type="button"
-      aria-pressed={p.sonido}
-      aria-label={txt}
+      aria-label={`${estado}: ${txt.toLowerCase()}`}
       title={txt}
       onClick={() => (p.sonido ? setAudioPrefs({ sonido: false, ofrecido: true }) : encenderSonido())}
-      className={`press pixel relative inline-flex h-[18px] shrink-0 items-center gap-1 whitespace-nowrap rounded-[3px] border px-1.5 pt-px text-[10px] leading-none transition-colors after:absolute after:-inset-x-1.5 after:-inset-y-2.5 after:content-[''] ${
+      className={`press pixel inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-[3px] border px-1.5 pt-px text-[10px] leading-none transition-colors toque ${
         p.sonido ? 'border-gold-2/50 bg-gold-3/40 text-gold' : 'border-line-2 bg-surface-2/70 text-ink-3 hover:text-ink-2'
       }`}
     >
       <Icono on={p.sonido} />
-      <span className="hidden sm:inline">{p.sonido ? 'Sonido' : 'Mudo'}</span>
+      <span className="hidden sm:inline">{estado}</span>
     </button>
   );
 }

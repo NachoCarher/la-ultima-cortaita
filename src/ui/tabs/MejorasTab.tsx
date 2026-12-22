@@ -91,7 +91,7 @@ function FamaEnLaCarta() {
       <span>
         {esp ? <>Tu especialidad ({esp.name}): +{dec(especialidadRep(s))} ★</> : 'Sin especialidad de la casa todavía'} · variedad +{dec(variedadRep(s))} ★
       </span>
-      <button type="button" onClick={() => senalar('[data-tuto="carta-fama"]', 'barra')} className="ml-auto whitespace-nowrap text-gold hover:underline">
+      <button type="button" onClick={() => senalar('[data-tuto="carta-fama"]', 'barra')} className="toque ml-auto min-h-6 whitespace-nowrap text-gold hover:underline">
         {esp ? 'Mejorar en la Carta →' : 'Elegirla en la Carta →'}
       </button>
     </div>

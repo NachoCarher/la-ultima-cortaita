@@ -16,21 +16,22 @@
   /* Crema y beige */
   --color-ink: #f1e7d1;
   --color-ink-2: #c7b89d;
-  --color-ink-3: #92826b;
-  --color-ink-4: #6a5c4b;
+  /* ink-3 e ink-4 llegan a 4,5:1 sobre todos los fondos (tests/engine/contraste.test.ts) */
+  --color-ink-3: #b0a188;
+  --color-ink-4: #9f8e75;
 
   /* Acentos */
-  --color-olive: #8a9a55;
+  --color-olive: #90a05b;
   --color-olive-2: #6b7a3e;
   --color-olive-3: #3d4626;
   --color-gold: #c9a24a;
-  --color-gold-2: #a8863a;
+  --color-gold-2: #b08f45;
   --color-gold-3: #4a3d1f;
   --color-wood: #8f5e38;
   --color-wood-2: #5e3c22;
   --color-foam: #f3ecd9;
   --color-beer: #d9a441;
-  --color-bad: #b86a4f;
+  --color-bad: #cc8a70;
   --color-bad-2: #4a2a1f;
   --color-good: #9aae62;
   --color-azul: #5b8db8;
@@ -121,6 +122,26 @@ button,
 [role='button'],
 input {
   touch-action: manipulation;
+}
+/*
+ * Zona de toque: en pantallas táctiles, lo pulsable responde en 44 px (Apple, WCAG 2.5.5) aunque se vea más pequeño.
+ * En `base`, para que las clases de posición del propio botón (absolute…) manden.
+ */
+@layer base {
+  .toque {
+    position: relative;
+  }
+  @media (pointer: coarse) {
+    .toque::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
 }
 /* el grifo se mantiene pulsado: ni menú contextual ni selección */
 [data-tuto='grifo'] {
@@ -268,10 +289,17 @@ body::before {
 input[type='range'].slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
-  background: var(--color-line-2);
-  border-radius: 2px;
-  outline: none;
+  /* el carril mide 4 px, pero se agarra en 24 (44 con el dedo) */
+  height: 24px;
+  background: linear-gradient(var(--color-line-2), var(--color-line-2)) center / 100% 4px no-repeat;
+}
+@media (pointer: coarse) {
+  input[type='range'].slider {
+    height: 44px;
+  }
+}
+input[type='range'].slider:focus-visible {
+  outline: 1px solid var(--color-gold);
 }
 input[type='range'].slider::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -316,8 +344,11 @@ input[type='range'].slider::-moz-range-thumb {
   --color-line-2: #4a5c51;
   --color-ink: #ece8da;
   --color-ink-2: #c9c7b9;
-  --color-ink-3: #959a8d;
-  --color-ink-4: #6f776c;
+  --color-ink-3: #b1b4a7;
+  --color-ink-4: #a2a599;
+  --color-olive: #a0af6e;
+  --color-gold-2: #c2a35c;
+  --color-bad: #d69982;
   background:
     radial-gradient(60% 40% at 18% 12%, rgb(235 230 216 / 0.035), transparent 70%),
     radial-gradient(50% 50% at 85% 80%, rgb(235 230 216 / 0.03), transparent 70%),
@@ -333,7 +364,7 @@ input[type='range'].slider::-moz-range-thumb {
 .pizarra > header {
   border-bottom: 1px dashed rgb(235 230 216 / 0.16);
 }
-.pizarra > header h3 {
+.pizarra > header h2 {
   color: var(--color-chalk);
   text-shadow: 0 0 1px rgb(235 230 216 / 0.35);
 }
@@ -349,7 +380,7 @@ input[type='range'].slider::-moz-range-thumb {
   --color-ink: #2a1f17;
   --color-ink-2: #4a3a2a;
   --color-ink-3: #55432f;
-  --color-ink-4: #6a5640;
+  --color-ink-4: #604d38;
   --color-gold: #6e4c12;
   --color-gold-2: #6e4c12;
   --color-gold-3: #e6cf92;
@@ -358,7 +389,7 @@ input[type='range'].slider::-moz-range-thumb {
   --color-olive-3: #d3d8ad;
   --color-bad: #8a3220;
   --color-bad-2: #f0cdbd;
-  --color-beer: #76500f;
+  --color-beer: #6e4a0d;
   position: relative;
   color: var(--color-ink);
   background:
@@ -399,7 +430,7 @@ input[type='range'].slider::-moz-range-thumb {
 .comanda > header {
   border-bottom: 1px dashed var(--color-line-2);
 }
-.comanda > header h3 {
+.comanda > header h2 {
   color: var(--color-ink-2);
 }
 

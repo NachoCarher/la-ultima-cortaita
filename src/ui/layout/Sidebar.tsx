@@ -26,7 +26,7 @@ export function Sidebar({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => void 
               setTimeout(() => document.getElementById(NOVEDADES_ID)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
             }}
             title="Edición barra · novedades de esta versión"
-            className="whitespace-nowrap text-[11px] text-ink-4 underline-offset-2 transition-colors hover:text-gold hover:underline focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
+            className="min-h-6 whitespace-nowrap text-[11px] text-ink-4 underline-offset-2 transition-colors hover:text-gold hover:underline focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
           >
             v{VERSION} · novedades
           </button>
@@ -40,6 +40,7 @@ export function Sidebar({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => void 
           <button
             key={t.id}
             data-tuto={`tab-${t.id}`}
+            aria-current={active ? 'page' : undefined}
             onClick={() => onTab(t.id)}
             title={`${t.label} · ${t.hint}`}
             className={`press group relative flex animate-rise items-center gap-2.5 rounded-[6px] px-2 py-[7px] text-left text-[13px] ${
@@ -82,9 +83,9 @@ export function BottomNav({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => voi
   const masHint = restoHints.includes('alert') ? 'alert' : restoHints.find(Boolean);
   const dentro = resto.some((t) => t.id === tab);
   const mitad = Math.floor((abajo.length + (resto.length > 0 ? 1 : 0)) / 2);
-  const item = 'press relative flex flex-1 flex-col items-center gap-0.5 rounded-[5px] py-1 text-[10.5px]';
+  const item = 'press relative flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-[5px] py-1 text-[10.5px]';
   const boton = (t: (typeof tabs)[number]) => (
-    <button key={t.id} data-tuto={`tab-${t.id}`} onClick={() => onTab(t.id)} className={`${item} ${t.id === tab ? 'bg-surface-2 text-ink' : 'text-ink-3'}`}>
+    <button key={t.id} data-tuto={`tab-${t.id}`} aria-current={t.id === tab ? 'page' : undefined} onClick={() => onTab(t.id)} className={`${item} ${t.id === tab ? 'bg-surface-2 text-ink' : 'text-ink-3'}`}>
       <PixelSprite name={t.sprite} size={16} />
       <span className="max-w-full truncate">{t.label}</span>
       {dot(aviso(t), 'right-3 top-1')}
@@ -119,6 +120,7 @@ export function BottomNav({ tab, onTab }: { tab: TabId; onTab: (t: TabId) => voi
                 <li key={t.id}>
                   <button
                     data-tuto={`tab-${t.id}`}
+                    aria-current={t.id === tab ? 'page' : undefined}
                     onClick={() => {
                       setMas(false);
                       onTab(t.id);

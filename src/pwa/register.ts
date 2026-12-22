@@ -101,7 +101,13 @@ export function registerPwa(opts: { beforeReload: () => void; canReloadNow: () =
   window.addEventListener('pointerdown', touch, { capture: true, once: true });
   window.addEventListener('keydown', touch, { capture: true, once: true });
 
+  // en la primera visita nadie manda aún en la página: cuando el service worker recién instalado la toma
+  // (clients.claim) también salta controllerchange, pero no hay versión nueva que anunciar
+  let conControl = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    const primera = !conControl;
+    conControl = true;
+    if (primera && !reloading) return;
     if (reloading) location.reload();
     // la activó otra pestaña: esta sigue con ficheros viejos, que conviene cambiar cuanto antes
     else set({ updateReady: true });
@@ -115,7 +121,7 @@ export function registerPwa(opts: { beforeReload: () => void; canReloadNow: () =
     else set({ updateReady: true });
   };
 
-  navigator.serviceWorker
+  const registrar = () => navigator.serviceWorker
     .register('./sw.js')
     .then((reg) => {
       if (reg.waiting) onWaiting(reg.waiting);
@@ -133,4 +139,7 @@ export function registerPwa(opts: { beforeReload: () => void; canReloadNow: () =
     .catch(() => {
       /* sin service worker se juega igual, solo que no sin conexión */
     });
+  // la primera vez descarga el juego entero para guardarlo: que no compita con lo que se está pintando
+  if (conControl || document.readyState === 'complete') registrar();
+  else window.addEventListener('load', registrar, { once: true });
 }

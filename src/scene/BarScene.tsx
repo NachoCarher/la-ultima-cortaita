@@ -15,8 +15,11 @@ import { BarWorld, H, PERSON_Y } from './world';
 const FPS = 15;
 
 /** Azulejo de 8×8 como imagen de fondo (para el marco de la cámara). */
+const azulejos = new Map<number, string>();
 export function azulejoUrl(barrio: number) {
-  return `url("${azulejoDataUri(barrio)}")`;
+  let url = azulejos.get(barrio);
+  if (!url) azulejos.set(barrio, (url = `url("${azulejoDataUri(barrio)}")`));
+  return url;
 }
 
 /** El mismo azulejo como data URI de SVG (la tarjeta para compartir lo pinta en un canvas). */
@@ -139,7 +142,7 @@ export function BarScene() {
         <div className="pixel flex shrink-0 items-center gap-2 text-[10px] uppercase tracking-[0.06em] text-ink-3">
           <span className="hidden truncate sm:inline">{BARRIOS[s.barrio].name}</span>
           <span className="text-ink-4">·</span>
-          <span className="text-[#d0442f]">En directo</span>
+          <span className="text-bad">En directo</span>
         </div>
       </header>
       <div className="p-[6px]" style={{ backgroundImage: azulejoUrl(s.barrio), backgroundSize: `${8 * scale}px ${8 * scale}px`, imageRendering: 'pixelated' }}>

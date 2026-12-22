@@ -55,7 +55,7 @@ export function EventoPanel() {
               onPress={() => g.elegirOpcionEvento(o.id)}
               extra={
                 o.giro && (
-                  <span className="rounded-[3px] bg-wood-2/70 px-1 text-[10px] text-gold">
+                  <span className="rounded-[3px] bg-wood-2/70 px-1 text-[10px] text-beer">
                     {enSalvador ? `de ${BARRIOS[barrioDelGiro(o.giro)].name}, a medias` : `solo en ${BARRIOS[s.barrio].name}`}
                   </span>
                 )
@@ -79,10 +79,10 @@ function OpcionBoton({ o, nivel = 1, extra, sinEfecto, onPress }: { o: OpcionEve
       <span className="block">
         <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
           <span className="font-semibold">{o.nombre}</span>
-          {o.segura && <span className="rounded-[3px] bg-olive-3/60 px-1 text-[10px] text-olive">la segura</span>}
+          {o.segura && <span className="rounded-[3px] bg-olive-3/60 px-1 text-[10px] text-ink">la segura</span>}
           {extra}
         </span>
-        <span className="mt-0.5 block text-[11px] font-normal leading-snug text-ink-3">{o.lore}</span>
+        <span className="mt-0.5 block text-[11px] font-normal leading-snug text-ink-2">{o.lore}</span>
         <span className="mt-0.5 block text-[11px] font-normal leading-snug text-ink-2">{efectoTexto(o, nivel, sinEfecto)}</span>
       </span>
     </PressButton>

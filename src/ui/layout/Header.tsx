@@ -53,15 +53,15 @@ export function Header() {
         <div className="flex min-w-0 items-center gap-2 md:block">
           <div className="flex items-center gap-2">
             <h1 className="truncate text-[14px] font-semibold leading-[20px] tracking-tight text-ink max-md:sr-only sm:text-[15px]">La Última Cortaita</h1>
-            <Tip tip={<>Nivel del bar: pura honra, no cambia nada. Sube con lo ganado en toda su historia.</>} side="bottom">
-              <span className="pixel inline-flex h-[18px] items-center shrink-0 whitespace-nowrap rounded-[3px] border border-gold-2/50 bg-gold-3/40 px-1.5 pt-px text-[10px] leading-none text-gold"><span className="sm:hidden">Nv</span><span className="hidden sm:inline">Nivel</span>&nbsp;{lvl.level}</span>
+            <Tip tip={<>Nivel del bar: pura honra, no cambia nada. Sube con lo ganado en toda su historia.</>} side="bottom" className="min-h-6 items-center">
+              <span className="pixel inline-flex h-6 items-center shrink-0 whitespace-nowrap rounded-[3px] border border-gold-2/50 bg-gold-3/40 px-1.5 pt-px text-[10px] leading-none text-gold"><span className="sm:hidden">Nv</span><span className="hidden sm:inline">Nivel</span>&nbsp;{lvl.level}</span>
             </Tip>
             <Altavoz />
             {/* libreta en la misma línea que el título: fija, no baila con la caja */}
             {hasFeature(s, 'libreta') && (
               <div className="hidden shrink-0 sm:block">
-                <Tip tip={<>Libreta: {lib.done} de {lib.total} entradas apuntadas (barrios, productos, parroquianos y logros).</>} side="bottom">
-                  <div className="flex h-[18px] items-center gap-1.5 whitespace-nowrap rounded-[3px] border border-line-2 bg-surface-2/70 px-1.5 text-[11px] text-ink-3">
+                <Tip tip={<>Libreta: {lib.done} de {lib.total} entradas apuntadas (barrios, productos, parroquianos y logros).</>} side="bottom" className="min-h-6 items-center">
+                  <div className="flex h-6 items-center gap-1.5 whitespace-nowrap rounded-[3px] border border-line-2 bg-surface-2/70 px-1.5 text-[11px] text-ink-3">
                     <PixelSprite name="libreta" size={12} />
                     <span>Libreta</span>
                     <ProgressBar value={lib.pct} tone="gold" height={4} className="w-[56px]" />
@@ -74,7 +74,7 @@ export function Header() {
           <div className="flex flex-wrap items-center gap-x-1.5 text-[11.5px] text-ink-3">
             <span className="text-ink-2">{barrio.name}</span>
             {s.season > 0 && (
-              <Tip tip={<>Brunchify contraataca: tras liberar El Salvador, Sevilla vuelve a empezar con reglas extra más duras.</>} side="bottom">
+              <Tip tip={<>Brunchify contraataca: tras liberar El Salvador, Sevilla vuelve a empezar con reglas extra más duras.</>} side="bottom" className="min-h-6 items-center">
                 <span className="text-gold-2">· <span className={TIP_MARK}>Temporada {s.season + 1}</span></span>
               </Tip>
             )}
@@ -82,7 +82,7 @@ export function Header() {
             {hasFeature(s, 'calendario') && (
               <span className="hidden flex-wrap items-center gap-x-1.5 xl:inline-flex">
                 <span className="text-ink-4">·</span>
-                <Tip tip={<>Cada jornada dura 30 minutos reales y cuenta como una quincena del calendario.</>} side="bottom">
+                <Tip tip={<>Cada jornada dura 30 minutos reales y cuenta como una quincena del calendario.</>} side="bottom" className="min-h-6 items-center">
                   <span className={TIP_MARK}>Jornada {cal.j + 1}</span>
                 </Tip>
                 <span className="text-ink-4">·</span>
@@ -90,7 +90,7 @@ export function Header() {
                 <span className="text-ink-4">·</span>
                 <span>{franja.label}</span>
                 {mainEvent && (
-                  <Tip tip={<>{EVENT_LABEL[mainEvent]}: {EVENT_EFFECT[mainEvent]}.</>} side="bottom">
+                  <Tip tip={<>{EVENT_LABEL[mainEvent]}: {EVENT_EFFECT[mainEvent]}.</>} side="bottom" className="min-h-6 items-center">
                     <span className={`ml-1 ${EVENT_CHIP}`}>{EVENT_LABEL[mainEvent]}</span>
                   </Tip>
                 )}

@@ -56,7 +56,7 @@ export function EquipoTab() {
                   <button
                     type="button"
                     onClick={() => g.setAutobuyTodas(!todas)}
-                    className="press shrink-0 whitespace-nowrap rounded-[5px] border border-line-2 px-2 py-1 text-[11px] text-ink-2 hover:text-ink"
+                    className="toque press shrink-0 whitespace-nowrap rounded-[5px] border border-line-2 px-2 py-1 text-[11px] text-ink-2 hover:text-ink"
                   >
                     {todas ? 'Desmarcar todo' : 'Marcar todo'}
                   </button>
@@ -67,8 +67,9 @@ export function EquipoTab() {
                     return (
                       <button
                         key={c}
+                        aria-pressed={on}
                         onClick={() => g.toggleAutobuy(c)}
-                        className={`press flex items-center gap-2 rounded-[5px] border px-2 py-1.5 text-left text-[12px] ${on ? 'border-olive-2 bg-olive-3/40 text-ink' : 'border-line text-ink-3 hover:text-ink-2'}`}
+                        className={`toque press flex items-center gap-2 rounded-[5px] border px-2 py-1.5 text-left text-[12px] ${on ? 'border-olive-2 bg-olive-3/40 text-ink' : 'border-line text-ink-3 hover:text-ink-2'}`}
                       >
                         <span className={`h-[8px] w-[8px] rounded-[1px] ${on ? 'bg-olive' : 'bg-line-2'}`} />
                         {AUTO_LABEL[c]}
@@ -149,7 +150,7 @@ function HistorialEncargado() {
         ))}
       </ul>
       {compras.length > HISTORIAL_PLEGADO && (
-        <button type="button" onClick={() => setTodo(!todo)} className="press mt-1 text-[11px] text-gold hover:text-ink">
+        <button type="button" onClick={() => setTodo(!todo)} className="toque press mt-1 min-h-6 text-[11px] text-gold hover:text-ink">
           {todo ? 'Ver menos' : `Ver las ${compras.length} últimas`}
         </button>
       )}

@@ -1,8 +1,9 @@
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/silkscreen/400.css';
-import { lazy, StrictMode, Suspense } from 'react';
+// solo el alfabeto latino (con sus tildes y eñes): los demás engordan la hoja de estilos, que bloquea el primer pintado
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/silkscreen/latin-400.css';
+import { lazy, startTransition, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { registerPwa } from './pwa/register';
@@ -19,13 +20,17 @@ if (import.meta.env.DEV || DEBUG) import('./dev/overflow').then((m) => m.watchOv
 // Con el informe de ausencia en pantalla no se recarga sola: se perdería (solo vive en memoria).
 registerPwa({ beforeReload: () => game.save(), canReloadNow: () => !game.offlineReport });
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-    {DebugPanel && (
-      <Suspense fallback={null}>
-        <DebugPanel />
-      </Suspense>
-    )}
-  </StrictMode>,
+const root = createRoot(document.getElementById('root')!);
+// como transición, React reparte el primer pintado en trozos cortos en vez de bloquear la página de un tirón
+startTransition(() =>
+  root.render(
+    <StrictMode>
+      <App />
+      {DebugPanel && (
+        <Suspense fallback={null}>
+          <DebugPanel />
+        </Suspense>
+      )}
+    </StrictMode>,
+  ),
 );

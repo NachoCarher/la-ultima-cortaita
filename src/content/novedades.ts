@@ -9,6 +9,17 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: '1.19.1',
+    fecha: '2026-12-22',
+    cambios: [
+      'Los textos pequeños se leen mejor: los grises, el rojo y el verde son más claros, también en la pizarra y en el papel.',
+      'En el móvil los botones pequeños responden aunque no aciertes de lleno.',
+      'El juego abre antes, sobre todo en el móvil.',
+      'Quien entra por primera vez ya no ve el aviso «Hay versión nueva del bar» sin que la haya.',
+      'Va mejor con lector de pantalla: botones con su nombre, títulos en orden y ventanas que se anuncian al abrirse.',
+    ],
+  },
+  {
     version: '1.19.0',
     fecha: '2026-12-16',
     cambios: [

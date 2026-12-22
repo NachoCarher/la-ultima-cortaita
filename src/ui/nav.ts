@@ -38,7 +38,7 @@ export function goToTab(t: TabId) {
 export function senalar(selector: string, tab?: TabId) {
   if (tab) goTab?.(tab);
   unspot();
-  let tries = 20;
+  let tries = 90; // con la pestaña aún por descargar, tarda algo más
   const find = () => {
     const el = visible(selector);
     if (!el) {

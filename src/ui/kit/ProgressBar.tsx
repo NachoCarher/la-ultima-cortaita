@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface Props {
   value: number; // 0..1
@@ -35,14 +35,14 @@ export function ProgressBar({ value, tone = 'olive', segmented = true, height = 
   const [auto, setAuto] = useState(segments ?? 16);
   const seg = segmented && height > 3;
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (!seg || segments || !ref.current) return;
     const el = ref.current;
     const measure = () => {
       const w = el.clientWidth;
       if (w > 0) setAuto(Math.max(MIN_SEGS, Math.min(MAX_SEGS, Math.round(w / SEG_PX))));
     };
-    measure();
+    // el observador ya avisa al empezar: medir aquí a mano forzaría el layout de toda la página
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();

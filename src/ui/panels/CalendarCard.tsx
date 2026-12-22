@@ -95,7 +95,7 @@ export function CalendarCard({ soloElegida = false }: { soloElegida?: boolean })
 
       <div className="flex items-baseline justify-between gap-2 text-[11px] text-ink-3">
         <span>Cierra en {duration(left)} reales. Cada jornada dura 30 min y cuenta como una quincena.</span>
-        <button type="button" onClick={() => setVerAnio(true)} className="shrink-0 font-semibold text-gold underline-offset-2 hover:underline">
+        <button type="button" onClick={() => setVerAnio(true)} className="toque min-h-6 shrink-0 font-semibold text-gold underline-offset-2 hover:underline">
           Ver el año
         </button>
       </div>

@@ -3,14 +3,17 @@ import { duration, fmt } from '../../engine/format';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { useGame } from '../../store/useGame';
 import { PressButton } from '../kit/PressButton';
+import { useFocoDentro } from '../kit/useFocoDentro';
 
 export function Ending({ onGoSolera }: { onGoSolera: () => void }) {
   const g = useGame();
   const s = g.state;
-  if (!s.ending.pending || s.ending.seen) return null;
+  const visible = s.ending.pending && !s.ending.seen;
+  const panel = useFocoDentro<HTMLDivElement>(visible);
+  if (!visible) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[3px] animate-fade-in">
-      <div className="card animate-rise w-[460px] max-w-full overflow-hidden shadow-2xl shadow-black/70">
+      <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="final-titulo" className="card animate-rise w-[460px] outline-none max-w-full overflow-hidden shadow-2xl shadow-black/70">
         <div className="flex items-end justify-center gap-6 border-b border-line bg-bg-2 px-6 pb-4 pt-6">
           <PixelSprite name="pelayo" size={56} />
           <PixelSprite name="cortaita" size={40} className="mb-1" />
@@ -18,7 +21,7 @@ export function Ending({ onGoSolera }: { onGoSolera: () => void }) {
         </div>
         <div className="space-y-3 px-6 py-5 text-center">
           <div className="pixel text-[11px] uppercase tracking-[0.2em] text-gold">Sevilla liberada</div>
-          <h2 className="text-[19px] font-semibold text-ink">La última cortaita</h2>
+          <h2 id="final-titulo" className="text-[19px] font-semibold text-ink">La última cortaita</h2>
           <p className="text-[13px] leading-relaxed text-ink-2">{BARRIOS[10].liberatedText}</p>
           <p className="text-[12.5px] leading-relaxed text-ink-3">
             Er Manolo levanta la vista del periódico, asiente una vez y vuelve a su crucigrama. En Sevilla eso es una ovación.

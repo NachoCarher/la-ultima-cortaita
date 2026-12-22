@@ -47,9 +47,9 @@ function KpiLinea({ onOpen }: { onOpen: () => void }) {
         type="button"
         onClick={onOpen}
         aria-expanded={false}
-        aria-label="Desplegar beneficio, clientes, cuota, reputación y calendario"
         className="card press flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-1.5 text-left"
       >
+        <span className="sr-only">Desplegar los indicadores.</span>
         <span id="kpi-profit" className="min-w-0 shrink-0">
           <span className="block text-[9.5px] uppercase leading-tight tracking-[0.08em] text-ink-3">Beneficio</span>
           <AnimatedNumber value={f.profit} format={rateFmt} className={`num text-[14px] font-semibold leading-[18px] ${f.profit >= 0 ? 'text-ink' : 'text-bad'}`} />
@@ -195,7 +195,7 @@ function KpiTarjetas({ onClose }: { onClose?: () => void }) {
       {/* en móvil, el calendario es una tarjeta más: rellena el hueco si quedan impares y, si no, va a lo ancho */}
       {onClose && hasFeature(s, 'calendario') && <CalendarStrip enTarjeta className={tarjetas % 2 === 1 ? '' : 'col-span-2'} />}
       {onClose && (
-        <button type="button" onClick={onClose} aria-expanded className="col-span-2 -mt-0.5 flex items-center justify-center gap-1 py-0.5 text-[10.5px] text-ink-3">
+        <button type="button" onClick={onClose} aria-expanded className="toque col-span-2 -mt-0.5 min-h-6 flex items-center justify-center gap-1 py-0.5 text-[10.5px] text-ink-3">
           Plegar <span aria-hidden>▴</span>
         </button>
       )}

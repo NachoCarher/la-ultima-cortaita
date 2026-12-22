@@ -48,7 +48,7 @@ function Manolo({ children }: { children: React.ReactNode }) {
   );
 }
 
-const boton = 'press press-3d pixel rounded-[5px] border border-gold-2/70 bg-gold-3/60 px-3 py-1 text-[11px] text-gold';
+const boton = 'toque press press-3d pixel rounded-[5px] border border-gold-2/70 bg-gold-3/60 px-3 py-1 text-[11px] text-gold';
 
 export function Tutorial() {
   const g = useGame();
@@ -125,7 +125,7 @@ export function Tutorial() {
       <button
         type="button"
         onClick={() => setMin(false)}
-        className="press press-3d pixel mb-3 flex items-center gap-2 rounded-[5px] border border-gold-2/70 bg-surface-3 px-2 py-1 text-[10px] uppercase text-gold"
+        className="toque press press-3d pixel mb-3 flex items-center gap-2 rounded-[5px] border border-gold-2/70 bg-surface-3 px-2 py-1 text-[10px] uppercase text-gold"
       >
         <PixelSprite name="p_manolo" size={16} /> Comandas {Math.min(step, STEPS.length)}/{STEPS.length}
       </button>
@@ -136,11 +136,11 @@ export function Tutorial() {
     {focoEl}
     <section aria-label="Comandas del aprendiz" data-tuto="comanda" className="comanda animate-rise">
       <header className="flex items-center justify-between gap-2 px-3 py-1.5">
-        <h3 className="pixel text-[10px] uppercase leading-[16px] tracking-[0.06em]">
+        <h2 className="pixel text-[10px] uppercase leading-[16px] tracking-[0.06em]">
           Comandas del aprendiz · {Math.min(step, STEPS.length)}/{STEPS.length}
-        </h3>
+        </h2>
         <div className="flex items-center gap-1">
-          <button type="button" onClick={() => setMin(true)} className="rounded-[3px] px-1.5 text-[11px] text-ink-3 hover:bg-surface-3 hover:text-ink" aria-label="Minimizar" title="Minimizar">
+          <button type="button" onClick={() => setMin(true)} className="toque h-6 min-w-6 rounded-[3px] px-1.5 text-[11px] text-ink-3 hover:bg-surface-3 hover:text-ink" aria-label="Minimizar" title="Minimizar">
             ▁
           </button>
         </div>
@@ -194,7 +194,7 @@ export function SectionTip({ tab }: { tab: TabId }) {
       <button
         type="button"
         onClick={() => game.tipSeen(tab)}
-        className="press press-3d pixel shrink-0 self-center rounded-[5px] border border-gold-2/70 bg-gold-3/60 px-2.5 py-1 text-[10px] text-gold"
+        className="toque press press-3d pixel shrink-0 self-center rounded-[5px] border border-gold-2/70 bg-gold-3/60 px-2.5 py-1 text-[10px] text-gold"
       >
         Entendido
       </button>
@@ -234,10 +234,10 @@ export function SeccionNueva() {
       </div>
       <Manolo>{info.text}</Manolo>
       <div className="mt-2 flex justify-end gap-2">
-        <button type="button" onClick={() => game.markSeen(f)} className="rounded-[5px] px-2.5 py-1 text-[11.5px] text-ink-3 hover:text-ink-2">
+        <button type="button" onClick={() => game.markSeen(f)} className="toque rounded-[5px] px-2.5 py-1 text-[11.5px] text-ink-3 hover:text-ink-2">
           Luego
         </button>
-        <button type="button" onClick={ver} className="press press-3d pixel rounded-[5px] border border-gold-2/70 bg-gold-3/60 px-3 py-1 text-[10.5px] text-gold">
+        <button type="button" onClick={ver} className="toque press press-3d pixel rounded-[5px] border border-gold-2/70 bg-gold-3/60 px-3 py-1 text-[10.5px] text-gold">
           Ver
         </button>
       </div>
