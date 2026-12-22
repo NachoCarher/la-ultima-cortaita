@@ -1,6 +1,6 @@
 // Foco del tutorial: Er Manolo junto a lo que hay que mirar. Solo al principio oscurece la pantalla menos lo que hay
 // que tocar y no deja tocar nada más; después habla sin tapar nada. Siempre se puede saltar el tutorial.
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { PixelSprite } from '../../sprites/PixelSprite';
 import { game } from '../../store/game';
@@ -104,7 +104,8 @@ export function Foco({ sel, tab, bloquea = false, tapa = false, saltar, children
     };
   }, [bloquea]);
 
-  useEffect(() => {
+  // la primera medida, antes de pintar: así Manolo sale con la página y no un fotograma después
+  useLayoutEffect(() => {
     let raf = 0;
     cur.current = null;
     const frame = () => {
@@ -123,7 +124,7 @@ export function Foco({ sel, tab, bloquea = false, tapa = false, saltar, children
       }
       raf = requestAnimationFrame(frame);
     };
-    raf = requestAnimationFrame(frame);
+    frame();
     return () => cancelAnimationFrame(raf);
   }, [sel, tab, bloquea]);
 
@@ -147,7 +148,8 @@ export function Foco({ sel, tab, bloquea = false, tapa = false, saltar, children
   const velo = `M0 0H${vw}V${vh}H0Z` + rrect(hole);
 
   return createPortal(
-    <div className="pointer-events-none fixed inset-0 z-[60] animate-fade-in" aria-live="polite">
+    // sin fundido de entrada: en la primera visita es el texto principal, y transparente no cuenta como pintado
+    <div className="pointer-events-none fixed inset-0 z-[60]" aria-live="polite">
       {bloquea && (
         <>
           <svg className="absolute inset-0" width={vw} height={vh} aria-hidden>
@@ -196,7 +198,7 @@ export function SaltarTutorial() {
         }
         game.tutorialDone();
       }}
-      className="text-[11px] text-ink-4 underline-offset-2 hover:text-ink-2 hover:underline"
+      className="toque min-h-6 text-[11px] text-ink-4 underline-offset-2 hover:text-ink-2 hover:underline"
     >
       {armed ? '¿Seguro? Pulsa otra vez para saltarlo' : 'Saltar tutorial'}
     </button>

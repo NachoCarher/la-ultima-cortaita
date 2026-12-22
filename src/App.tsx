@@ -9,12 +9,11 @@ import { CalendarStrip } from './ui/panels/CalendarStrip';
 import { BottomNav, Sidebar } from './ui/layout/Sidebar';
 import { Ticker } from './ui/layout/Ticker';
 import { BarrioIntro } from './ui/overlays/BarrioIntro';
-import { Ending } from './ui/overlays/Ending';
-import { Persiana } from './scene/Persiana';
 import { OfflineReport } from './ui/overlays/OfflineReport';
 import { Toasts } from './ui/overlays/Toasts';
 import { Charlas } from './ui/tutorial/CharlaManolo';
 import { ShareSheet } from './ui/share/ShareSheet';
+import { diferido, precargar } from './ui/kit/diferido';
 import { setTabNavigator } from './ui/nav';
 import { efecto } from './audio/sintes';
 import { FondoSonoro } from './ui/kit/FondoSonoro';
@@ -26,15 +25,19 @@ import { VentanaTirada } from './ui/panels/VentanaTirada';
 import { RivalCard } from './ui/panels/RivalCard';
 import { hasFeature } from './engine/reveal';
 import { TABS, visibleTabs, type TabId } from './ui/tabs';
-import { AjustesTab } from './ui/tabs/AjustesTab';
 import { BarraTab } from './ui/tabs/BarraTab';
-import { BarrioTab } from './ui/tabs/BarrioTab';
-import { DatosTab } from './ui/tabs/DatosTab';
-import { EquipoTab } from './ui/tabs/EquipoTab';
-import { LibretaTab } from './ui/tabs/LibretaTab';
-import { MejorasTab } from './ui/tabs/MejorasTab';
-import { SoleraTab } from './ui/tabs/SoleraTab';
 import { SeccionNueva, SectionTip, Tutorial } from './ui/tutorial/Tutorial';
+
+// La Carta es lo que se ve al entrar; lo demás se descarga aparte (primero lo que antes se abre).
+const MejorasTab = diferido(() => import('./ui/tabs/MejorasTab').then((m) => m.MejorasTab));
+const EquipoTab = diferido(() => import('./ui/tabs/EquipoTab').then((m) => m.EquipoTab));
+const BarrioTab = diferido(() => import('./ui/tabs/BarrioTab').then((m) => m.BarrioTab));
+const AjustesTab = diferido(() => import('./ui/tabs/AjustesTab').then((m) => m.AjustesTab));
+const DatosTab = diferido(() => import('./ui/tabs/DatosTab').then((m) => m.DatosTab));
+const LibretaTab = diferido(() => import('./ui/tabs/LibretaTab').then((m) => m.LibretaTab));
+const SoleraTab = diferido(() => import('./ui/tabs/SoleraTab').then((m) => m.SoleraTab));
+const Ending = diferido(() => import('./ui/overlays/Ending').then((m) => m.Ending));
+const Persiana = diferido(() => import('./scene/Persiana').then((m) => m.Persiana));
 
 const TAB_KEY = 'luc.tab';
 /** En móvil, si el jugador dejó los KPI desplegados ('1') o en una línea (lo de por defecto). */
@@ -81,6 +84,7 @@ export default function App() {
 
   useEffect(() => {
     game.start();
+    return precargar();
   }, []);
 
   const setTab = (t: TabId) => {
@@ -188,8 +192,8 @@ export default function App() {
       <Toasts />
       <ShareSheet />
       <OfflineReport />
-      <Ending onGoSolera={() => setTab('solera')} />
-      <Persiana />
+      {s.ending.pending && !s.ending.seen && <Ending onGoSolera={() => setTab('solera')} />}
+      {s.persiana !== null && <Persiana />}
     </div>
   );
 }

@@ -2,10 +2,11 @@ import { memo } from 'react';
 import { PALETTE } from './palette';
 import { NO_CENTER, SPRITES } from './sprites';
 
-// Convierte cada sprite a rects agrupados por tramos de color (una sola vez)
+// Convierte cada sprite a un trazo por color (una sola vez): con un <rect> por tramo, los sprites eran
+// dos tercios de los elementos de la página y retrasaban el primer pintado.
 // y calcula el desplazamiento que centra ópticamente el dibujo en su caja 16×16.
 interface Built {
-  rects: { x: number; y: number; w: number; fill: string }[];
+  trazos: { fill: string; d: string }[];
   ox: number;
   oy: number;
 }
@@ -15,7 +16,7 @@ function build(name: string): Built {
   const hit = cache.get(name);
   if (hit) return hit;
   const rows = SPRITES[name] ?? SPRITES.lock;
-  const out: Built['rects'] = [];
+  const out: { x: number; y: number; w: number; fill: string }[] = [];
   rows.forEach((r, y) => {
     let x = 0;
     while (x < r.length) {
@@ -41,7 +42,9 @@ function build(name: string): Built {
     ox = Math.round(minX - (16 - (maxX - minX + 1)) / 2);
     oy = Math.round(minY - (16 - (maxY - minY + 1)) / 2);
   }
-  const built = { rects: out, ox, oy };
+  const porColor = new Map<string, string>();
+  for (const r of out) porColor.set(r.fill, `${porColor.get(r.fill) ?? ''}M${r.x} ${r.y}h${r.w}v1h-${r.w}z`);
+  const built = { trazos: [...porColor].map(([fill, d]) => ({ fill, d })), ox, oy };
   cache.set(name, built);
   return built;
 }
@@ -55,7 +58,7 @@ interface Props {
 }
 
 export const PixelSprite = memo(function PixelSprite({ name, size = 16, className = '', title, muted }: Props) {
-  const { rects, ox, oy } = build(name);
+  const { trazos, ox, oy } = build(name);
   return (
     <svg
       viewBox={`${ox} ${oy} 16 16`}
@@ -66,8 +69,8 @@ export const PixelSprite = memo(function PixelSprite({ name, size = 16, classNam
       role={title ? 'img' : undefined}
     >
       {title && <title>{title}</title>}
-      {rects.map((r, i) => (
-        <rect key={i} x={r.x} y={r.y} width={r.w} height={1} fill={r.fill} />
+      {trazos.map((t) => (
+        <path key={t.fill} fill={t.fill} d={t.d} />
       ))}
     </svg>
   );
