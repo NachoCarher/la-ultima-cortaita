@@ -9,7 +9,7 @@ Lo que cambia en cada versión de *La Última Cortaita* (TabernaOS). La versión
 
 ## [1.19.1] · 2026-12-22
 
-- **Accesibilidad de todo el juego.** Decidido con `/grill-me` el 22 de diciembre. Auditado con axe en todas las pestañas y partidas de prueba, a 390, 900 y 1350 px.
+- **Accesibilidad de todo el juego** (PR #70). Decidido con `/grill-me` el 22 de diciembre. Auditado con axe en todas las pestañas y partidas de prueba, a 390, 900 y 1350 px.
   - **Contraste:** `ink-3`, `ink-4`, `olive`, `gold-2` y `bad` se aclaran hasta 4,5:1 sobre todos los fondos; la pizarra gana sus propios `olive`, `gold-2` y `bad`, y en la comanda se oscurecen `ink-4` y `beer`. Lo vigila `tests/engine/contraste.test.ts`. Lo que aún no te puedes permitir y lo que está fuera de temporada ya no se apagan bajando la opacidad (el texto dejaba de leerse).
   - **Zona de toque:** clase `.toque`, 44 px con el dedo aunque el botón se vea más pequeño; 24 px como mínimo con ratón.
   - **Estructura:** los títulos de las tarjetas pasan a `h2`; nombres accesibles que coinciden con lo que se ve; `aria-pressed` y `aria-current` donde tocan; el informe de cierre, el final y la persiana reciben el foco al abrirse (`useFocoDentro`).
